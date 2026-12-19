@@ -1,0 +1,175 @@
+// Moderation console: side navigation with counts instead of ten wrapping tab buttons,
+// an overview that says what needs attention, and the same actions as before.
+import React, { useEffect, useMemo, useState } from 'react';
+import { useAppContext } from '../../context/AppContext';
+import FeedRankingPanel from '../../components/FeedRankingPanel';
+import IdentityAdminTab, { RevokeBadgeButton } from '../../components/identity/IdentityAdminTab';
+import { Page, PageHeader, Stat, List, Item, Empty, Button, Chip, Card, Filters, SearchField, Avatar, timeAgo } from '../ui';
+
+const INBOX_TYPES = {
+    feedback: ['feedback', 'website_feedback'],
+    ban_review: ['ban_review', 'ban_reviews'],
+    role_request: ['role_request', 'applications', 'application'],
+};
+const INBOX_ALL = Object.values(INBOX_TYPES).flat();
+
+const AdminScreen = () => {
+    const {
+        user, canModerate, isAdmin, allUsers, ideas, getSystemStats, getModerationReports,
+        getCategoryRequests, approveCategoryRequest, rejectCategoryRequest, reviewReport,
+        deleteIdeaModeration, banUser, unbanUser, assignUserRole,
+    } = useAppContext();
+    const [section, setSection] = useState('overview');
+    const [stats, setStats] = useState({});
+    const [reports, setReports] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [inboxFilter, setInboxFilter] = useState('all');
+    const [userQ, setUserQ] = useState('');
+    const [ideaQ, setIdeaQ] = useState('');
+
+    const load = async () => {
+        const [s, r, c] = await Promise.all([
+            getSystemStats?.(), getModerationReports?.(), getCategoryRequests ? getCategoryRequests() : [],
+        ]);
+        setStats(s || {});
+        setReports(Array.isArray(r) ? r : []);
+        setCategories(Array.isArray(c) ? c : []);
+    };
+    useEffect(() => { if (canModerate) void load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [canModerate]);
+
+    const openReports = useMemo(() => reports.filter((r) => !INBOX_ALL.includes(r.target_type) && (r.status || 'open') !== 'resolved' && r.status !== 'dismissed'), [reports]);
+    const inbox = useMemo(() => reports.filter((r) => (inboxFilter === 'all' ? INBOX_ALL : INBOX_TYPES[inboxFilter] || []).includes(r.target_type)), [reports, inboxFilter]);
+    const pendingCats = categories.filter((c) => (c.status || 'pending') === 'pending');
+    const users = useMemo(() => {
+        const q = userQ.trim().toLowerCase().replace(/^@/, '');
+        const list = allUsers || [];
+        return q ? list.filter((u) => `${u.username} ${u.handle} ${u.email}`.toLowerCase().includes(q)) : list.slice(0, 20);
+    }, [allUsers, userQ]);
+    const content = useMemo(() => {
+        const q = ideaQ.trim().toLowerCase();
+        const list = ideas || [];
+        return q ? list.filter((i) => `${i.title} ${i.author}`.toLowerCase().includes(q)) : list.slice(0, 20);
+    }, [ideas, ideaQ]);
+
+    if (!user || !canModerate) {
+        return <Page><Empty icon="🛡️" title="Staff only">You need a moderator or admin role to open this page.</Empty></Page>;
+    }
+
+    const NAV = [
+        { id: 'overview', label: 'Overview', icon: '📋' },
+        { id: 'reports', label: 'Reports', icon: '🚩', count: openReports.length },
+        { id: 'identity', label: 'Identity', icon: '🪪' },
+        { id: 'inbox', label: 'Inbox', icon: '📥', count: reports.filter((r) => INBOX_ALL.includes(r.target_type)).length },
+        { id: 'categories', label: 'Categories', icon: '🏷️', count: pendingCats.length },
+        { id: 'users', label: 'Users', icon: '👥' },
+        { id: 'content', label: 'Content', icon: '📝' },
+        ...(isAdmin ? [{ id: 'ranking', label: 'Feed ranking', icon: '🎚️' }] : []),
+    ];
+    const act = async (fn) => { const res = await fn(); if (res && res.success === false) window.alert(res.reason || 'That did not work'); await load(); };
+
+    const ReportRow = ({ r }) => (
+        <Item lead={<span className="ds-item-lead">🚩</span>}
+            title={<span style={{ whiteSpace: 'normal' }}>{r.reason || 'No reason given'}</span>}
+            meta={`${r.target_type} · ${String(r.target_id || '').slice(0, 8)} · ${timeAgo(r.created_at)}${r.details ? ` · ${r.details}` : ''}`}
+            trailing={<div className="ds-row" style={{ '--gap': '6px' }}>
+                <Button kind="secondary" size="sm" onClick={() => act(() => reviewReport(r.id, 'Resolved by moderator', 'resolved'))}>Resolve</Button>
+                <Button kind="ghost" size="sm" onClick={() => act(() => reviewReport(r.id, 'Dismissed', 'dismissed'))}>Dismiss</Button>
+            </div>} />
+    );
+
+    return (
+        <Page style={{ maxWidth: 1200 }}>
+            <PageHeader eyebrow={`Signed in as ${user.username} · ${user.role || 'user'}`} title="Moderation" />
+            <div className="ds-admin">
+                <nav className="ds-admin-nav" aria-label="Moderation sections">
+                    {NAV.map((n) => (
+                        <button key={n.id} type="button" className="ds-side-item" aria-current={section === n.id ? 'page' : undefined} onClick={() => setSection(n.id)}>
+                            <span aria-hidden="true">{n.icon}</span>{n.label}{n.count ? <span className="ds-count">{n.count}</span> : null}
+                        </button>
+                    ))}
+                </nav>
+
+                <div className="ds-admin-panel">
+                    {section === 'overview' && (
+                        <>
+                            <div className="ds-stats">
+                                <Stat label="People" value={(stats.totalUsers || 0).toLocaleString()} />
+                                <Stat label="Ideas" value={(stats.totalIdeas || 0).toLocaleString()} />
+                                <Stat label="Open reports" value={(stats.pendingReports ?? openReports.length).toLocaleString()} onClick={() => setSection('reports')} />
+                                <Stat label="Category requests" value={pendingCats.length} onClick={() => setSection('categories')} />
+                            </div>
+                            <Card>
+                                <h2 className="ds-h3" style={{ marginBottom: 10 }}>Needs attention</h2>
+                                {openReports.length === 0 && pendingCats.length === 0
+                                    ? <Empty icon="✅" title="Nothing waiting">New reports and requests will show up here.</Empty>
+                                    : <List>{openReports.slice(0, 5).map((r) => <ReportRow key={r.id} r={r} />)}
+                                        {pendingCats.slice(0, 3).map((c) => <Item key={c.id} lead={<span className="ds-item-lead">🏷️</span>} title={`New category: ${c.name || c.category_name}`} meta="Category request" onClick={() => setSection('categories')} />)}
+                                    </List>}
+                            </Card>
+                        </>
+                    )}
+
+                    {section === 'reports' && (openReports.length
+                        ? <List>{openReports.map((r) => <ReportRow key={r.id} r={r} />)}</List>
+                        : <Card quiet><Empty icon="✅" title="No open reports" /></Card>)}
+
+                    {section === 'identity' && <Card><IdentityAdminTab isAdmin={isAdmin} /></Card>}
+
+                    {section === 'inbox' && (
+                        <>
+                            <Filters value={inboxFilter} onChange={setInboxFilter} options={[
+                                { id: 'all', label: 'All' }, { id: 'feedback', label: 'Feedback' }, { id: 'ban_review', label: 'Ban reviews' }, { id: 'role_request', label: 'Role requests' },
+                            ]} />
+                            {inbox.length ? <List>{inbox.map((r) => <ReportRow key={r.id} r={r} />)}</List> : <Card quiet><Empty icon="📥" title="Inbox is empty" /></Card>}
+                        </>
+                    )}
+
+                    {section === 'categories' && (categories.length ? (
+                        <List>{categories.map((c) => (
+                            <Item key={c.id} lead={<span className="ds-item-lead">🏷️</span>} title={c.name || c.category_name || 'Unnamed'} meta={`Requested by ${c.requested_by || 'someone'} · ${c.status || 'pending'}`}
+                                trailing={(c.status || 'pending') === 'pending' && <div className="ds-row" style={{ '--gap': '6px' }}>
+                                    <Button kind="go" size="sm" onClick={() => act(() => approveCategoryRequest?.(c.id))}>Approve</Button>
+                                    <Button kind="ghost" size="sm" onClick={() => act(() => rejectCategoryRequest?.(c.id))}>Reject</Button>
+                                </div>} />
+                        ))}</List>
+                    ) : <Card quiet><Empty icon="🏷️" title="No category requests" /></Card>)}
+
+                    {section === 'users' && (
+                        <>
+                            <SearchField value={userQ} onChange={setUserQ} placeholder="Search by name, @handle or email" />
+                            <List>{users.map((u) => (
+                                <Item key={u.id} lead={<Avatar src={u.avatar} name={u.username} size={36} />}
+                                    title={<>{u.username}{u.isVerified ? ' ✔' : ''} {u.is_banned && <Chip tone="brand">banned</Chip>}</>}
+                                    meta={[u.handle && `@${u.handle}`, u.email, u.role || 'user'].filter(Boolean).join(' · ')}
+                                    trailing={<div className="ds-row" style={{ '--gap': '6px' }}>
+                                        {isAdmin && (
+                                            <select className="ds-select" defaultValue={u.role || 'user'} aria-label={`Role for ${u.username}`}
+                                                onChange={(e) => act(() => assignUserRole(u.id, e.target.value))}>
+                                                <option value="user">user</option><option value="moderator">moderator</option><option value="admin">admin</option>
+                                            </select>
+                                        )}
+                                        {isAdmin && u.isVerified && <RevokeBadgeButton userId={u.id} onDone={(res) => { if (!res.success) window.alert(res.reason); }} />}
+                                        <Button kind={u.is_banned ? 'secondary' : 'danger'} size="sm" onClick={() => act(() => (u.is_banned ? unbanUser(u.id) : banUser(u.id, 'Manual moderation action')))}>{u.is_banned ? 'Unban' : 'Ban'}</Button>
+                                    </div>} />
+                            ))}</List>
+                        </>
+                    )}
+
+                    {section === 'content' && (
+                        <>
+                            <SearchField value={ideaQ} onChange={setIdeaQ} placeholder="Search ideas by title or author" />
+                            <List>{content.map((i) => (
+                                <Item key={i.id} lead={<span className="ds-item-lead">💡</span>} title={i.title} meta={`by ${i.author || 'Unknown'} · ${timeAgo(i.created_at || i.timestamp)}`}
+                                    trailing={<Button kind="danger" size="sm" onClick={() => { if (window.confirm('Delete this idea?')) void act(() => deleteIdeaModeration(i.id)); }}>Delete</Button>} />
+                            ))}</List>
+                        </>
+                    )}
+
+                    {section === 'ranking' && <Card><FeedRankingPanel /></Card>}
+                </div>
+            </div>
+        </Page>
+    );
+};
+
+export default AdminScreen;
