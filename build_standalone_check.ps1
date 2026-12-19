@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Continue"
 
 Write-Host "Running Vite Build..."
-& npm run build 2>&1 | Tee-Object -FilePath "build_log_debug.txt"
+& npm run build:standalone 2>&1 | Tee-Object -FilePath "build_log_debug.txt"
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "Build Successful. Copying files..."
