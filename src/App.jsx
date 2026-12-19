@@ -35,7 +35,11 @@ const AdminScreen = lazy(() => import('./redesign/screens/AdminScreen'));
 const StoreScreen = lazy(() => import('./redesign/screens/StoreScreen'));
 const NeedsScreen = lazy(() => import('./redesign/screens/NeedsScreen'));
 const FieldGuideScreen = lazy(() => import('./redesign/screens/FieldGuideScreen'));
+const AboutScreen = lazy(() => import('./redesign/screens/AboutScreen'));
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
+
+// Pages that /?page=<id> may open directly.
+const LINKABLE_PAGES = ['about'];
 
 // Inner component to access context
 function AppContent() {
@@ -65,6 +69,9 @@ function AppContent() {
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
             }
+            // /?page=about (About, How it works, FAQ, pitch) opens an info page.
+            const pageParam = new URLSearchParams(window.location.search).get('page');
+            if (pageParam && LINKABLE_PAGES.includes(pageParam)) setCurrentPage(pageParam);
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
                 // GroupsPage opens this club once its list has loaded.
@@ -202,6 +209,11 @@ function AppContent() {
                                     <img src={logo} alt="World of Ideas Logo" className="home-brand-logo" />
                                     <h1 className="hero-title home-brand-title">World of Ideas.</h1>
                                     <p className="subtitle home-brand-sub">Submit your idea. Change the world.</p>
+                                    {v2 && (
+                                        <button type="button" className="home-how-link" onClick={() => { try { localStorage.setItem('woi_info_tab', 'how'); } catch { /* private mode */ } setCurrentPage('about'); window.scrollTo(0, 0); }}>
+                                            New here? See how it works
+                                        </button>
+                                    )}
                                 </div>
                                 {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
                             </div>
@@ -230,6 +242,7 @@ function AppContent() {
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {currentPage === 'quests' && <QuestPrototype />}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
+            {v2 && currentPage === 'about' && <AboutScreen />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
         </Shell>

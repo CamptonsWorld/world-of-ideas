@@ -611,3 +611,18 @@ body[data-variant] .ds-shell-main > .ds-page { padding-left: 0; padding-right: 0
     font: 500 var(--t-sm)/1.4 var(--f-ui); box-shadow: var(--shadow-2); animation: ds-fade 0.15s ease;
 }
 .ds-notice .ds-iconbtn { color: var(--surface); width: 32px; height: 32px; }
+
+/* About page: FAQ and the scores table */
+.ds-faq-item + .ds-faq-item { border-top: 1px solid var(--line); }
+.ds-faq-q {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+    padding: var(--s4); background: none; border: 0; cursor: pointer; text-align: left;
+    font: 600 var(--t-md, 1rem)/1.4 var(--f-ui); color: var(--ink); min-height: 48px;
+}
+.ds-faq-q:hover { background: var(--surface-2); }
+.ds-faq-q[aria-expanded='true'] { color: var(--hue-ink, var(--ink)); }
+.ds-faq-a { padding: 0 var(--s4) var(--s4); color: var(--ink-2); }
+.ds-info-table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.ds-info-table th, .ds-info-table td { padding: var(--s3) var(--s4); text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.ds-info-table thead th { border-top: 0; font: 600 var(--t-xs)/1.2 var(--f-ui); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.ds-info-table tbody th { font-weight: 600; color: var(--ink); white-space: nowrap; }

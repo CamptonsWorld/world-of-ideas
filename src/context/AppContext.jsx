@@ -152,9 +152,11 @@ export const AppProvider = ({ children }) => {
     const canModerate = isAdmin || isModerator;
     const pushAuthDiagnostic = (..._args) => { };
     const clearAuthDiagnostics = () => setAuthDiagnostics([]);
-    const clearAuthClientState = () => {
+    // keepPage: on first load with no session there is nothing to leave, so a
+    // link like /?page=about keeps the page it asked for.
+    const clearAuthClientState = ({ keepPage = false } = {}) => {
         setUser(null);
-        setCurrentPage('home');
+        if (!keepPage) setCurrentPage('home');
         setVotedIdeaIds([]);
         setDownvotedIdeaIds([]);
         setSavedIdeaIds([]);
@@ -1708,7 +1710,7 @@ export const AppProvider = ({ children }) => {
                     }
                 } else {
                     pushAuthDiagnostic('init', 'info', 'No active session found - Clearing any stale cache');
-                    clearAuthClientState();
+                    clearAuthClientState({ keepPage: true });
                 }
 
                 // Parallel fetch with individual timeouts - Increased to 15s
