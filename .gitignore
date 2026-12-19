@@ -25,3 +25,4 @@ Thumbs.db
 # temporary files used while applying SQL from the dashboard
 supabase/.apply_tmp.sql
 supabase/.post_tmp.html
+share-card-previews

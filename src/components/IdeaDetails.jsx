@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
+import ShareSheet from '../share/ShareSheet';
 import CommentSection from './CommentSection';
 import RichTextEditor from './RichTextEditor';
 import ForkIcon from './icons/ForkIcon';
@@ -324,6 +325,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     const [wikiSelectedEntryId, setWikiSelectedEntryId] = useState(null);
     const [wikiUploadingMedia, setWikiUploadingMedia] = useState(false);
     const [isSharing, setIsSharing] = useState(false); // Added Sharing State
+    const [isMakingImage, setIsMakingImage] = useState(false);
     const voteCount = Number(idea?.votes ?? idea?.vote_count ?? 0);
 
     // Modal States
@@ -2811,7 +2813,27 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                 )}
 
                 {isSharing && (
-                    <ShareCard idea={idea} rank="1" onShare={() => incrementIdeaShares(idea.id)} onClose={() => setIsSharing(false)} />
+                    <ShareSheet
+                        kind="idea"
+                        id={idea.id}
+                        data={idea}
+                        isOwner={Boolean(user?.id && user.id === idea.author_id)}
+                        title="Share this idea"
+                        onShared={() => incrementIdeaShares(idea.id)}
+                        onClose={() => setIsSharing(false)}
+                        extraActions={(
+                            <button
+                                type="button"
+                                onClick={() => { setIsSharing(false); setIsMakingImage(true); }}
+                                style={{ width: '100%', padding: '0.75rem', borderRadius: '14px', border: '1px dashed var(--color-border)', background: 'transparent', color: 'var(--color-text-main)', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                                Make an image for Instagram or Stories
+                            </button>
+                        )}
+                    />
+                )}
+                {isMakingImage && (
+                    <ShareCard idea={idea} rank="1" onShare={() => incrementIdeaShares(idea.id)} onClose={() => setIsMakingImage(false)} />
                 )}
 
                 {/* Evolution Studio Modal */}
