@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { buildCardTree, CARD_WIDTH, CARD_HEIGHT } from './cardTemplate';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-800.css';
+import '@fontsource/fraunces/latin-700.css';
 
 // Turns a satori element tree into React DOM, so the in-app preview is the
 // same design the server renders into the PNG.
@@ -23,7 +24,7 @@ const toReact = (node, key) => {
     return React.createElement(node.type, { key, style: domStyle }, toReact(children));
 };
 
-export default function CardPreview({ kind, data, origin, radius = 16 }) {
+export default function CardPreview({ kind, data, origin, colorway, type, radius = 16 }) {
     const wrapRef = useRef(null);
     const [scale, setScale] = useState(0.4);
 
@@ -38,7 +39,7 @@ export default function CardPreview({ kind, data, origin, radius = 16 }) {
         return () => ro.disconnect();
     }, []);
 
-    const tree = buildCardTree({ kind, data, origin });
+    const tree = buildCardTree({ kind, data, origin, colorway, type });
 
     return (
         <div
