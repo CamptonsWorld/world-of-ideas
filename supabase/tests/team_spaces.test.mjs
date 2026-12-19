@@ -258,9 +258,17 @@ await as(D, async () => {
   ok('10 MB cap', !!(await fails(() => db.query(`insert into group_files (group_id, name, kind, storage_path, mime_type, size_bytes) values ($1, 'big.pdf', 'file', $2, 'application/pdf', 20000000)`, [g.id, `${g.id}/big.pdf`]))));
   await db.query(`insert into group_files (group_id, name, kind, storage_path, mime_type, size_bytes) values ($1, 'plan.pdf', 'file', $2, 'application/pdf', 2048)`, [g.id, `${g.id}/1-plan.pdf`]);
   ok('members see all club files', (await q(`select * from group_files where group_id = $1`, [g.id])).length === 3);
+  await db.query(`update group_files set name = 'Cleanup plan.pdf', folder = 'Plans', is_public = true where storage_path = $1`, [`${g.id}/1-plan.pdf`]);
+  const renamed = await one(`select * from group_files where name = 'Cleanup plan.pdf'`);
+  ok('uploader can rename, move and share a file', renamed.folder === 'Plans' && renamed.is_public === true);
+  await db.query(`update group_files set storage_path = 'other/secret.pdf', size_bytes = 0, kind = 'link', url = 'https://evil.example',
+    group_id = (select id from groups where id <> $2 limit 1) where id = $1`, [renamed.id, g.id]);
+  const after = await one(`select * from group_files where id = $1`, [renamed.id]);
+  ok('uploader cannot repoint, resize or move a file to another club',
+     after.storage_path === `${g.id}/1-plan.pdf` && Number(after.size_bytes) === 2048 && after.kind === 'file' && after.url === null && after.group_id === g.id);
 });
 await asAnon(async () => {
-  ok('visitors see only public files', (await q(`select name from group_files where group_id = $1`, [g.id])).map((r) => r.name).join() === 'Creek map');
+  ok('visitors see only public files', (await q(`select name from group_files where group_id = $1 order by name`, [g.id])).map((r) => r.name).join() === 'Cleanup plan.pdf,Creek map');
 });
 
 // --- proposals and voting ---------------------------------------------------------------------

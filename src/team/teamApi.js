@@ -180,6 +180,7 @@ export const uploadFile = async (groupId, file, { folder = '', description = '',
         throw e;
     }
 };
+export const updateFile = async (fileId, patch) => unwrap(await supabase.from('group_files').update(patch).eq('id', fileId).select().single());
 export const fileUrl = async (row) => {
     if (row.kind === 'link') return row.url;
     const { data, error } = await supabase.storage.from(FILE_BUCKET).createSignedUrl(row.storage_path, 300);
