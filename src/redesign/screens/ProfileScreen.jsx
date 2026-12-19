@@ -1,15 +1,17 @@
 // Profile as a full page (not a floating modal): compact header, one action row,
 // a stat strip, then tabs. Editing still uses the existing profile editor.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { ArrowLeft, Share2, MapPin, BadgeCheck } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
-import ProfileView from '../../components/ProfileView';
 import ShareSheet from '../../share/ShareSheet';
 import IdentityPanel, { IdentityHeaderLine } from '../../components/identity/IdentityPanel';
 import { Page, Tabs, List, Empty, Avatar, Button, Chip, Card, Lead, toneFor, pairFor, compact } from '../ui';
 import { IdeaRow } from './YouScreen';
 import useOpenIdea from '../useOpenIdea';
 import { ConnectButton, OpenToCard } from '../club/PeopleConnect';
+
+// The full profile editor is big and only needed when you press Edit profile.
+const ProfileView = lazy(() => import('../../components/ProfileView'));
 
 const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? (Array.isArray(u?.[key]) ? u[key].length : 0)) || 0;
 
@@ -74,17 +76,18 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                 <button type="button" className="ds-iconbtn" onClick={() => setSharing(true)} aria-label="Share profile"><Share2 size={18} /></button>
             </div>
 
-            <Page style={{ maxWidth: 960 }}>
+            <Page style={{ maxWidth: 1080 }}>
                 <div className="ds-profile-cover" aria-hidden="true" style={{ '--p1': `var(--c-${coverA})`, '--p2': `var(--c-${coverB})` }} />
                 <div className="ds-profile-head">
-                    <Avatar src={profile.avatar} name={profile.username} size={window.innerWidth < 760 ? 64 : 96} ring={ring} />
-                    <div style={{ minWidth: 0 }}>
+                    <span className="ds-only-desktop"><Avatar src={profile.avatar} name={profile.username} size={96} ring={ring} /></span>
+                    <span className="ds-only-mobile"><Avatar src={profile.avatar} name={profile.username} size={64} ring={ring} /></span>
+                    <div className="ds-profile-text" style={{ minWidth: 0 }}>
                         <h1 className="ds-profile-name">{profile.username}{profile.isVerified && <BadgeCheck size={20} color="var(--info)" aria-label="Verified" />}</h1>
                         <IdentityHeaderLine profileUser={profile} />
                         {profile.location && <div className="ds-muted" style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 4 }}><MapPin size={13} />{profile.location}</div>}
                         {profile.bio && <p style={{ margin: '10px 0 0', fontSize: 'var(--t-sm)', lineHeight: 1.5, maxWidth: '60ch' }}>{profile.bio}</p>}
                     </div>
-                    <div className="ds-profile-actions" style={{ gridColumn: window.innerWidth < 760 ? '1 / -1' : '2' }}>
+                    <div className="ds-profile-actions">
                         {isSelf ? (
                             <>
                                 <Button kind="primary" onClick={() => setEditing(true)}>Edit profile</Button>
@@ -149,7 +152,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                 </div>
             </Page>
 
-            {editing && <ProfileView targetUserId={profile.id} startEditing onClose={() => setEditing(false)} />}
+            {editing && <Suspense fallback={null}><ProfileView targetUserId={profile.id} startEditing onClose={() => setEditing(false)} /></Suspense>}
             {sharing && (
                 <ShareSheet kind="profile" id={profile.id} data={profile} isOwner={isSelf}
                     title={isSelf ? 'Share your profile' : 'Share this profile'} onClose={() => setSharing(false)} />
