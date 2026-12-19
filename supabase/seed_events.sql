@@ -10,8 +10,10 @@
 -- removes them with the ideas.
 
 -- 0. Demo people host and join in-person events, which are for adults.
-update public.profiles set age_band = '18+', age_confirmed_at = coalesce(age_confirmed_at, now())
-where is_seed and age_band is null;
+insert into public.profile_private (user_id, age_band, age_confirmed_at)
+select id, '18+', now() from public.profiles where is_seed
+on conflict (user_id) do update set age_band = '18+', age_confirmed_at = coalesce(public.profile_private.age_confirmed_at, now())
+where public.profile_private.age_band is null;
 
 -- 1. Upcoming in-person events for demo ideas that have a city.
 with src as (
