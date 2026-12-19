@@ -18,11 +18,33 @@ const Dashboard = () => {
         } catch (_) { }
     }, []);
 
+    // getUserActivity is async and returns raw rows (ideas by author, upvote log
+    // rows). Resolve it, then use the app's loaded ideas where we have them so
+    // IdeaCard gets the shape it expects.
     useEffect(() => {
-        if (user) {
-            setActivity(getUserActivity(user.id));
-        }
-    }, [user, getUserActivity]);
+        if (!user?.id) return undefined;
+        let active = true;
+        Promise.resolve(getUserActivity?.(user.id)).then((res) => {
+            if (!active) return;
+            const loaded = Array.isArray(ideas) ? ideas : [];
+            const byId = new Map(loaded.map((i) => [String(i.id), i]));
+            const mine = loaded.filter((i) => String(i.author_id) === String(user.id));
+            (Array.isArray(res?.myIdeas) ? res.myIdeas : []).forEach((row) => {
+                if (row?.id && !mine.some((i) => String(i.id) === String(row.id))) mine.push(byId.get(String(row.id)) || row);
+            });
+            const seen = new Set();
+            const sparks = (Array.isArray(res?.sparksGiven) ? res.sparksGiven : [])
+                .map((row) => byId.get(String(row?.idea_id)))
+                .filter((i) => i && !seen.has(i.id) && seen.add(i.id));
+            const forks = mine.filter((i) => i.forkedFrom || i.parentIdeaId || i.forked_from);
+            setActivity({ myIdeas: mine, sparksGiven: sparks, myForks: forks });
+        }).catch(() => {
+            if (active) setActivity({ myIdeas: [], sparksGiven: [], myForks: [] });
+        });
+        return () => { active = false; };
+        // getUserActivity is a new function on every context render; keying on it would refetch forever.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user?.id, ideas]);
 
     // Calculate admin stats from real data
     useEffect(() => {
@@ -80,16 +102,16 @@ const Dashboard = () => {
                         <div style={{ fontSize: '2.5rem', fontWeight: '800', color: 'var(--color-primary)' }}>{user.influence}</div>
                     </div>
                     <div style={{ background: 'var(--bg-card)', padding: '1.5rem', borderRadius: '16px', flex: 1, minWidth: '200px', border: '1px solid var(--color-border)' }}>
-                        <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Cash Balance</span>
-                        <div style={{ fontSize: '2.5rem', fontWeight: '800', color: '#2ecc71' }}>${user.cash?.toFixed(2) || '0.00'}</div>
+                        <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Coins</span>
+                        <div style={{ fontSize: '2.5rem', fontWeight: '800', color: '#f39c12' }}>🪙 {Number(user.coins ?? 0).toLocaleString()}</div>
                     </div>
                 </div>
             </div>
 
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '2rem', overflowX: 'auto', padding: '0 1rem' }}>
-                <TabButton id="my_ideas" label="My Ideas" count={activity.myIdeas.length} />
-                <TabButton id="sparks" label="Sparks Given" count={activity.sparksGiven.length} />
-                <TabButton id="forks" label="My Forks" count={activity.myForks.length} />
+                <TabButton id="my_ideas" label="My Ideas" count={activity.myIdeas?.length || 0} />
+                <TabButton id="sparks" label="Sparks Given" count={activity.sparksGiven?.length || 0} />
+                <TabButton id="forks" label="My Forks" count={activity.myForks?.length || 0} />
                 {isAdmin && <TabButton id="admin_analytics" label="Admin Analytics" count="🔒" />}
             </div>
 
