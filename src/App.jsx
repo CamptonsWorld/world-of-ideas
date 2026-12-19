@@ -17,6 +17,7 @@ import GuidesFeed from './components/GuidesFeed'; // Added
 import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import PeoplePage from './components/PeoplePage';
+import './styles/home-layout.css';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation } from './utils/deepLinks';
 
 // Inner component to access context
@@ -141,10 +142,12 @@ function AppContent() {
                     {!selectedIdea && (
                         <>
                             {/* Header / Hero */}
-                            <div className="hero-section">
-                                <img src={logo} alt="World of Ideas Logo" style={{ width: '180px', height: 'auto', marginBottom: '-1rem', position: 'relative', zIndex: 2 }} />
-                                <h1 className="hero-title" style={{ position: 'relative', zIndex: 1 }}>World of Ideas.</h1>
-                                <p className="subtitle" style={{ marginTop: '1.9rem', lineHeight: 1.4 }}>Submit your idea. Change the world.</p>
+                            <div className="hero-section home-hero">
+                                <div className="home-brand">
+                                    <img src={logo} alt="World of Ideas Logo" className="home-brand-logo" />
+                                    <h1 className="hero-title home-brand-title">World of Ideas.</h1>
+                                    <p className="subtitle home-brand-sub">Submit your idea. Change the world.</p>
+                                </div>
                                 {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
                             </div>
 
