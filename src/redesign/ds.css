@@ -621,3 +621,13 @@ body[data-variant] .ds-shell-main > .ds-page { padding-left: 0; padding-right: 0
 .ds-feature-preview { max-width: var(--page-max, 1100px); margin: var(--s3) auto 0; padding: 8px 12px; border-radius: 10px; font-size: var(--t-sm, 0.875rem);
     background: #fff6d6; color: #6b4e00; border: 1px solid #f1dc94; }
 body.dark-mode .ds-feature-preview { background: #3a3110; color: #f5e3a3; border-color: #5d4c12; }
+
+/* Site banner and emergency-switch notices (src/SiteNotice.jsx). */
+.ds-site-notices { display: grid; gap: 6px; max-width: var(--page-max, 1100px); margin: var(--s3) auto 0; padding: 0 var(--s4); }
+.ds-site-notice { padding: 8px 12px; border-radius: 10px; font-size: var(--t-sm, 0.875rem); line-height: 1.4; border: 1px solid transparent; }
+.ds-site-notice.is-info { background: #e8f0fd; color: #1d4b9a; border-color: #c9dbfa; }
+.ds-site-notice.is-good { background: #e2f4ee; color: #0b6b52; border-color: #bfe5d7; }
+.ds-site-notice.is-warning { background: #fff6d6; color: #6b4e00; border-color: #f1dc94; }
+body.dark-mode .ds-site-notice.is-info { background: #14284a; color: #c9dbfa; border-color: #24406f; }
+body.dark-mode .ds-site-notice.is-good { background: #0d3328; color: #bfe5d7; border-color: #1a5442; }
+body.dark-mode .ds-site-notice.is-warning { background: #3a3110; color: #f5e3a3; border-color: #5d4c12; }

@@ -488,6 +488,9 @@ const FUND_SCHEMA = {
 async function fundCheck() {
   const b = await budget();
   if (!b.enabled || b.jobs?.fund_check === false) return { skipped: 'AI fund checks are off' };
+  // Money and legal work waits for the Idea Fund wave.
+  const { data: flag } = await service.from('feature_flags').select('state').eq('key', 'idea_fund').maybeSingle();
+  if (flag && flag.state !== 'on') return { skipped: 'the Idea Fund wave has not opened yet' };
   const fund = await lookup(service, 'fund') as Json;
   if (!fund || fund.available === false) return { skipped: 'Idea Fund not installed' };
   const open = (fund.open_grants as Json[]) || [];
