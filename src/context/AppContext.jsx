@@ -3,6 +3,7 @@ import { supabase } from '../supabaseClient';
 import { fetchRows, fetchSingle, insertRow, updateRow, deleteRows, upsertRow, getLastSupabaseError } from './supabaseHelpers';
 import { debugError, debugInfo, debugWarn } from '../debug/runtimeDebug';
 import { buildIdeaLink } from '../utils/deepLinks';
+import { setMonitoringUser } from '../monitoring/sentry';
 
 const AppContext = createContext();
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
@@ -81,6 +82,8 @@ const IDEA_SUBMIT_DEDUPE_MS = 20 * 1000;
 
 export const AppProvider = ({ children }) => {
     const [user, setUser] = useState(null);
+    // Error reports carry the account id (never the email) so one person's problem can be traced.
+    useEffect(() => { setMonitoringUser(user); }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
     const [authDiagnostics, setAuthDiagnostics] = useState([]);
 
     // [CACHE] Warm start ideas
@@ -4703,6 +4706,31 @@ export const AppProvider = ({ children }) => {
     };
 
     // ─── Idea Comments ──────────────────────────────────────────
+    // Fresh counts for one idea, from the live updates on the idea page
+    // (src/realtime/useIdeaLive.js). Patches the feed list and the open idea.
+    const applyLiveIdeaCounts = (ideaId, counts = {}) => {
+        if (!ideaId || !counts) return;
+        const num = (v) => (v === null || v === undefined || v === '' ? NaN : Number(v));
+        const patch = (row) => {
+            if (!row || row.id !== ideaId) return row;
+            const next = { ...row };
+            const votes = num(counts.votes);
+            const commentsCount = num(counts.comment_count);
+            const shares = num(counts.shares);
+            const views = num(counts.view_count);
+            if (Number.isFinite(votes)) { next.votes = votes; next.vote_count = votes; }
+            if (Number.isFinite(commentsCount)) { next.commentCount = commentsCount; next.comment_count = commentsCount; }
+            if (Number.isFinite(shares)) next.shares = shares;
+            if (Number.isFinite(views)) {
+                const v = Math.max(Number(row.views ?? row.view_count ?? 0), views);
+                next.views = v; next.view_count = v;
+            }
+            return next;
+        };
+        setIdeas((prev) => (Array.isArray(prev) && prev.some((i) => i?.id === ideaId) ? prev.map(patch) : prev));
+        setSelectedIdea((prev) => patch(prev));
+    };
+
     const getIdeaComments = async (ideaId, options = {}) => {
         if (!ideaId) return [];
         if (isLocalTemporaryId(ideaId)) return [];
@@ -5483,7 +5511,7 @@ export const AppProvider = ({ children }) => {
             selectedProfileUserId, setSelectedProfileUserId, viewProfile,
             votedIdeaIds, downvotedIdeaIds,
             votedCommentIds, downvotedCommentIds, // [NEW] Exported state
-            getIdeaComments, addIdeaComment, voteIdeaComment,
+            getIdeaComments, addIdeaComment, voteIdeaComment, applyLiveIdeaCounts,
             guides, voteGuide, addGuide, getGuideComments, addGuideComment, votedGuideIds,
             developerMode, toggleDeveloperMode: () => setDeveloperMode(prev => !prev),
             requestCategory, getCategoryRequests, approveCategoryRequest, rejectCategoryRequest,
