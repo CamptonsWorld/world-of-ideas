@@ -1392,6 +1392,9 @@ begin
   update public.connections set status = case when p_accept then 'accepted' else 'declined' end, responded_at = now()
   where id = p_id;
   if p_accept then
+    -- A message they sent before you connected stops waiting in Requests.
+    update public.messages set is_request = false
+    where is_request and ((from_id = c.requester_id and to_id = c.addressee_id) or (from_id = c.addressee_id and to_id = c.requester_id));
     insert into public.notifications (user_id, actor_id, type, message, link)
     values (c.requester_id, auth.uid(), 'connection_accepted',
             coalesce((select display_name from public.profiles where id = auth.uid()), 'Someone') || ' accepted your request to connect.',
