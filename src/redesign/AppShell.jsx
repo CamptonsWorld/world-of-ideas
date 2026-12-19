@@ -3,7 +3,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useState, lazy, Suspense } from 'react';
-import { Home, Users, Plus, MessageCircle, Bell, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout } from 'lucide-react';
+import { Home, Users, Plus, MessageCircle, Bell, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
 import { LegalModal } from '../components/LegalModal';
@@ -19,6 +19,7 @@ import logo from '../assets/logo.png';
 const MAIN_NAV = [
     { id: 'home', label: 'Home', icon: Home, tone: 'ideas' },
     { id: 'needs', label: 'Needs you', icon: HeartHandshake, tone: 'needs' },
+    { id: 'opportunities', label: 'Opportunities', icon: Briefcase, tone: 'people' },
     { id: 'groups', label: 'Clubs', icon: Users, tone: 'clubs' },
     { id: 'people', label: 'People', icon: Compass, tone: 'people' },
     { id: 'fieldguide', label: 'Field Guide', icon: BookOpen, tone: 'guide' },
@@ -29,7 +30,7 @@ const MAIN_NAV = [
 export const TONE_BY_PAGE = {
     home: 'ideas', needs: 'needs', groups: 'clubs', people: 'people', fieldguide: 'guide', guides: 'guide',
     leaderboard: 'ranks', you: 'you', dashboard: 'you', store: 'coins', admin: 'staff',
-    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund',
+    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide',
 };
 
 const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
@@ -181,7 +182,7 @@ const AppShell = ({ variant, children }) => {
                     </button>
                     <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label="Main">
                         {MAIN_NAV.map(({ id, label, tone: t }) => (
-                            <button key={id} type="button" data-tone={t} className={id === 'leaderboard' ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
+                            <button key={id} type="button" data-tone={t} className={id === 'leaderboard' || id === 'opportunities' ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
                         ))}
                     </nav>
                     <div className="ds-topbar-spacer" />
@@ -200,7 +201,7 @@ const AppShell = ({ variant, children }) => {
                     <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico"><Users size={22} /></span>Clubs</button>
                     <button type="button" className="ds-tab" onClick={openCreate} aria-label="Create"><span className="ds-tab-create"><Plus size={24} /></span></button>
                     <button type="button" className="ds-tab" data-tone="inbox" onClick={openInbox}><span className="ds-tab-ico"><MessageCircle size={22} /></span>Inbox</button>
-                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
+                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
                         <span className="ds-tab-ico">{user ? <Avatar src={user.avatar} name={user.username} size={24} /> : <UserRound size={22} />}</span>You
                     </button>
                 </nav>
