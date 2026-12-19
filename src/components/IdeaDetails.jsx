@@ -5,6 +5,7 @@ import ShareCard from './ShareCard';
 import CommentSection from './CommentSection';
 import RichTextEditor from './RichTextEditor';
 import ForkIcon from './icons/ForkIcon';
+import { BoostButton, TipButton } from './coins/CoinActions';
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -2358,6 +2359,12 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                     {/* Bottom right: Comments, Forks, Share (far right) */}
                     {/* Bottom right: Comments, Forks, Share (far right) */}
                     <div className="action-items-group" style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', flexWrap: 'wrap' }}>
+
+                        {/* Coins: boost the idea, or tip its author */}
+                        <div className="action-item coins" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '4px 6px', fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--color-text-muted)' }}>
+                            <BoostButton ideaId={idea.id} />
+                            <TipButton recipientId={idea.author_id} recipientName={idea.author} />
+                        </div>
 
                         {/* Comments - Outline Bubble */}
                         <div

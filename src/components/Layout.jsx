@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import ProfileView from './ProfileView';
 import AuthModal from './AuthModal';
+import { CoinBalance } from './coins/CoinActions';
 import AboutModal from './AboutModal';
 import { LegalModal } from './LegalModal';
 import AnalyticsDashboard from './AnalyticsDashboard';
@@ -245,18 +246,8 @@ const Layout = ({ children }) => {
 
                     {user ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
-                            {/* Influence/Coins - HIDDEN FOR SIMPLIFICATION */}
-                            {/* <div
-                                onClick={() => {
-                                    setShowBuyCoins(true);
-                                    setIsMenuOpen(false);
-                                }}
-                                className="influence-container"
-                                title="Buy Coins"
-                            >
-                                <span style={{ fontSize: '0.75rem', color: '#e58e26' }}>🪙</span>
-                                <span style={{ fontWeight: '600', fontSize: '0.85rem', color: 'var(--color-text-main)', lineHeight: 1 }}>{user.cash ?? user.coins ?? user.influence ?? 0}</span>
-                            </div> */}
+                            {/* Coin balance; opens the coin shop */}
+                            <CoinBalance onClick={() => { setShowBuyCoins(true); setIsMenuOpen(false); }} />
 
                             {/* Create Menu Button (+) */}
                             <div style={{ position: 'relative' }}>
