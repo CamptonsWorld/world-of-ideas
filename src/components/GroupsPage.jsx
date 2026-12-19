@@ -81,7 +81,8 @@ const roleLabel = (role) => {
 };
 
 // onBack: when the redesigned clubs list hosts this page for one club, "Back" returns there.
-const GroupsPage = ({ onBack } = {}) => {
+// onCreated: the redesigned clubs screen opens a new club in its team space.
+const GroupsPage = ({ onBack, onCreated } = {}) => {
     const {
         getGroups, createGroup, joinGroup, leaveGroup,
         getGroupPosts, addGroupPost,
@@ -267,6 +268,7 @@ const GroupsPage = ({ onBack } = {}) => {
         setNewClubEmoji('🏠');
         setInviteInput('');
         setShowCreateForm(false);
+        if (onCreated) { onCreated(result.group); return; }
         await loadClubs();
         const created = (await getGroups()).find(c => c.id === result.group.id);
         if (created) await openClub(created);
