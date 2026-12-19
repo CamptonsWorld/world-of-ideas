@@ -1,0 +1,495 @@
+/* =========================================================
+   Layout mockups for the home hero + feed (?variant=<id>).
+   Every rule is scoped to body[data-variant=...] or a mk-*
+   class, so the live layout ('current') is untouched.
+   ========================================================= */
+
+/* ---------- Switcher ---------- */
+.mk-switcher {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 9999;
+  max-width: min(560px, calc(100vw - 32px));
+  background: rgba(20, 20, 28, 0.92);
+  color: #fff;
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  font-family: var(--font-main);
+}
+.mk-switcher-toggle {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 2px 4px;
+}
+.mk-switcher-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+.mk-switcher-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.mk-switcher-btn.active {
+  background: #ff6b6b;
+  border-color: #ff6b6b;
+  font-weight: 700;
+}
+.mk-switcher-blurb {
+  opacity: 0.8;
+  padding: 0 4px 2px;
+}
+.mk-switcher-keys {
+  opacity: 0.6;
+  margin-left: 6px;
+}
+
+/* ---------- Shared brand block ---------- */
+.mk-hero.hero-section {
+  padding: 1.5rem 0 1rem;
+}
+.mk-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.mk-brand-center {
+  flex-direction: column;
+  gap: 0;
+}
+.mk-brand-left {
+  text-align: left;
+}
+.mk-brand-logo {
+  width: 72px;
+  height: auto;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+}
+.mk-brand .mk-brand-title {
+  font-size: 4rem;
+  margin: 0;
+  line-height: 1.05;
+}
+.mk-brand .mk-brand-sub {
+  margin: 0.35rem 0 0;
+  line-height: 1.3;
+}
+.mk-brand-center .mk-brand-sub {
+  margin: 0.7rem 0 1rem;
+}
+.mk-brand-left .mk-brand-sub {
+  margin-top: 0.6rem;
+}
+.mk-brand-sm .mk-brand-logo { width: 56px; }
+.mk-brand-sm .mk-brand-title { font-size: 3rem; }
+.mk-brand-xs .mk-brand-logo { width: 40px; }
+.mk-brand-xs .mk-brand-title { font-size: 2.2rem; }
+.mk-brand-xs .mk-brand-sub { font-size: 0.85rem; margin-top: 0.1rem; }
+
+/* Smaller idea box everywhere in mockups */
+body:not([data-variant="current"]) .mk-hero .hero-input-trigger {
+  padding: 0.9rem 1.5rem;
+  font-size: 1.15rem;
+}
+body:not([data-variant="current"]) .mk-hero .hero-input-container {
+  max-width: 620px;
+}
+
+/* Thinner activity ticker */
+body:not([data-variant="current"]) .activity-feed-container {
+  margin: 0.25rem 0 !important;
+  padding: 0.25rem 0 !important;
+}
+
+/* ---------- Shared feed toolbar ---------- */
+.mk-feed-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1.25rem 0 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.mk-feed-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--color-text-main);
+  white-space: nowrap;
+}
+.mk-feed-toolbar .feed-primary-tabs {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0.5rem !important;
+  justify-content: flex-start !important;
+}
+.mk-feed-search {
+  margin-left: auto;
+  flex: 0 1 320px;
+}
+.mk-feed-search > div {
+  margin: 0 !important;
+  justify-content: flex-end !important;
+}
+.mk-feed-search > div > div {
+  width: 100% !important;
+  padding: 0.4rem 1rem !important;
+}
+
+/* Denser cards in all mockups */
+body:not([data-variant="current"]) .feed-list {
+  gap: 1.25rem;
+}
+body:not([data-variant="current"]) .idea-card {
+  min-height: 0;
+}
+body:not([data-variant="current"]) .idea-card-inner {
+  padding: 1.1rem 1.1rem 0.75rem !important;
+}
+body:not([data-variant="current"]) .idea-card-header {
+  margin-bottom: 0.6rem !important;
+}
+body:not([data-variant="current"]) .idea-card-title {
+  font-size: 1.2rem !important;
+  margin-bottom: 0.4rem !important;
+}
+body:not([data-variant="current"]) .idea-card-body {
+  min-height: 0 !important;
+  margin-bottom: 0.6rem !important;
+}
+body:not([data-variant="current"]) .idea-card-media {
+  height: 110px !important;
+}
+body:not([data-variant="current"]) .feed-main {
+  gap: 2rem !important;
+}
+
+/* ---------- A · Tightened ---------- */
+body[data-variant="tight"] .featured-idea-container {
+  min-height: 0 !important;
+  max-width: 1100px;
+  margin: 0.75rem auto 0 !important;
+}
+body[data-variant="tight"] .featured-top-section {
+  min-height: 220px !important;
+}
+
+/* ---------- B · Split hero ---------- */
+.mk-hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 2.5rem;
+  align-items: center;
+  text-align: left;
+}
+.mk-hero-split-left .hero-input-container {
+  margin: 1.25rem 0 0;
+}
+.mk-hero-split-right .featured-idea-container {
+  min-height: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+.mk-hero-split-right .featured-top-section {
+  min-height: 240px !important;
+}
+
+/* ---------- C · Slim banner / E · Feed-first ---------- */
+.mk-hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  text-align: left;
+}
+.mk-hero-row-input {
+  flex: 0 1 560px;
+}
+.mk-hero-row-input .hero-input-container {
+  margin: 0;
+}
+.mk-hero-strip.hero-section {
+  padding: 1rem 0 0.5rem;
+}
+.mk-hero-strip .hero-input-trigger {
+  padding: 0.7rem 1.25rem !important;
+  font-size: 1rem !important;
+}
+
+/* C: Featured as a wide card inside the grid */
+.mk-grid-featured {
+  grid-column: span 2;
+  display: flex;
+}
+.mk-grid-featured .featured-idea-container {
+  min-height: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100%;
+}
+.mk-grid-featured .featured-top-section {
+  min-height: 0 !important;
+  flex: 1;
+}
+
+/* E: Featured squeezed into one strip */
+.mk-featured-strip {
+  margin-top: 0.75rem;
+}
+.mk-featured-strip .featured-idea-container {
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  flex-direction: row !important;
+  align-items: center;
+  border-width: 1px !important;
+  border-top-width: 1px !important;
+  border-left-width: 6px !important;
+  box-shadow: 0 0 18px rgba(247, 183, 49, 0.3) !important;
+}
+.mk-featured-strip .featured-top-section {
+  min-height: 0 !important;
+  flex: 1;
+  align-items: center;
+}
+.mk-featured-strip .featured-idea-image {
+  flex: 0 0 160px !important;
+  width: 160px !important;
+  min-height: 0 !important;
+  height: 84px !important;
+  align-self: stretch;
+}
+.mk-featured-strip .featured-idea-image * {
+  font-size: 0.6rem;
+}
+.mk-featured-strip .featured-idea-content {
+  padding: 0.6rem 1.25rem !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.mk-featured-strip .featured-idea-content > * {
+  margin: 0 !important;
+}
+.mk-featured-strip .featured-idea-title {
+  font-size: 1.3rem !important;
+  margin: 0 !important;
+}
+.mk-featured-strip .featured-idea-content p {
+  display: none !important;
+}
+.mk-featured-strip .featured-footer {
+  border-top: none !important;
+  padding: 0 1.25rem !important;
+  flex: 0 0 auto;
+}
+
+/* ---------- D · Feed + sidebar ---------- */
+.mk-sidebar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.75rem;
+  align-items: start;
+}
+.mk-sidebar-layout .feed-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mk-sidebar-layout .idea-card {
+  min-width: 0 !important;
+}
+.mk-sidebar-aside {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.mk-aside-heading {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.mk-sidebar-aside .featured-idea-container {
+  min-height: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+.mk-sidebar-aside .featured-top-section {
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+.mk-sidebar-aside .featured-idea-image {
+  width: 100% !important;
+  flex: 0 0 140px !important;
+  min-height: 140px !important;
+}
+.mk-sidebar-aside .featured-idea-content {
+  padding: 0.9rem 1rem !important;
+}
+.mk-sidebar-aside .featured-idea-title {
+  font-size: 1.3rem !important;
+}
+.mk-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.5rem !important;
+}
+.mk-activity-list .activity-item {
+  margin-right: 0 !important;
+  white-space: normal !important;
+  border-radius: 12px !important;
+}
+
+/* ---------- Narrow screens: stack the side-by-side variants ---------- */
+@media (max-width: 1100px) {
+  .mk-sidebar-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-sidebar-aside {
+    position: static;
+    order: -1;
+  }
+  .mk-sidebar-layout .feed-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .mk-hero-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .mk-hero-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .mk-hero-row-input {
+    flex-basis: auto;
+  }
+  .mk-grid-featured {
+    grid-column: 1 / -1;
+  }
+  .mk-feed-search {
+    flex-basis: 100%;
+  }
+  .mk-brand .mk-brand-title {
+    font-size: 2.8rem;
+  }
+  .mk-featured-strip .featured-idea-image {
+    display: none !important;
+  }
+}
+@media (max-width: 600px) {
+  .mk-sidebar-layout .feed-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-brand-left {
+    gap: 0.6rem;
+  }
+  .mk-brand .mk-brand-title {
+    font-size: 2.2rem;
+  }
+}
+
+/* Phones: one scrollable row of tabs, shorter cards */
+@media (max-width: 600px) {
+  .mk-feed-toolbar {
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+  .mk-feed-title {
+    font-size: 1.3rem;
+  }
+  body:not([data-variant="current"]) .mk-feed-toolbar .feed-primary-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-width: 100%;
+    padding: 0 !important;
+  }
+  body:not([data-variant="current"]) .mk-feed-toolbar .feed-primary-tab {
+    flex: 0 0 auto !important;
+    min-height: 36px !important;
+    max-width: none !important;
+    padding: 0.4rem 0.8rem !important;
+  }
+  body:not([data-variant="current"]) .idea-card {
+    min-height: 0 !important;
+  }
+  body:not([data-variant="current"]) .idea-card-media {
+    height: 120px !important;
+  }
+  .mk-hero.hero-section {
+    padding: 0.75rem 0 0.5rem !important;
+  }
+}
+
+/* E on narrow screens: strip wraps into a short card */
+@media (max-width: 900px) {
+  .mk-featured-strip .featured-idea-container {
+    flex-direction: column !important;
+    align-items: stretch;
+  }
+  .mk-featured-strip .featured-top-section {
+    flex-direction: row !important;
+  }
+  .mk-featured-strip .featured-idea-content {
+    padding: 0.75rem 1rem 0.25rem !important;
+    gap: 0.5rem;
+  }
+  .mk-featured-strip .featured-idea-title {
+    font-size: 1.15rem !important;
+    flex-basis: 100%;
+  }
+  .mk-featured-strip .featured-footer {
+    padding: 0.25rem 1rem 0.6rem !important;
+  }
+}
+
+/* Featured card: shorter text block in every mockup that keeps it as a card */
+body[data-variant="tight"] .featured-idea-content,
+.mk-hero-split-right .featured-idea-content,
+.mk-grid-featured .featured-idea-content {
+  padding: 1.5rem 2rem 0.75rem !important;
+}
+body[data-variant="tight"] .featured-idea-content > div:first-child,
+.mk-hero-split-right .featured-idea-content > div:first-child,
+.mk-grid-featured .featured-idea-content > div:first-child,
+.mk-sidebar-aside .featured-idea-content > div:first-child {
+  margin-bottom: 0.75rem !important;
+}
+body[data-variant="tight"] .featured-idea-title,
+.mk-hero-split-right .featured-idea-title,
+.mk-grid-featured .featured-idea-title {
+  font-size: 1.9rem !important;
+  margin-bottom: 0.6rem !important;
+}
+body[data-variant="tight"] .featured-idea-content p,
+.mk-hero-split-right .featured-idea-content p,
+.mk-grid-featured .featured-idea-content p {
+  -webkit-line-clamp: 2 !important;
+  font-size: 1rem !important;
+  margin-bottom: 0.25rem !important;
+}
+.mk-sidebar-aside .featured-idea-content p {
+  -webkit-line-clamp: 3 !important;
+  font-size: 0.9rem !important;
+}

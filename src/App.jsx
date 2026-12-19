@@ -17,6 +17,11 @@ import GuidesFeed from './components/GuidesFeed'; // Added
 import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import PeoplePage from './components/PeoplePage';
+import FeaturedIdea from './components/FeaturedIdea';
+import HeroVariant from './mockups/HeroVariants';
+import VariantSwitcher from './mockups/VariantSwitcher';
+import { getVariant } from './mockups/variants';
+import './mockups/mockups.css';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation } from './utils/deepLinks';
 
 // Inner component to access context
@@ -24,8 +29,18 @@ function AppContent() {
     const {
         isFormOpen, setIsFormOpen, draftTitle, setDraftTitle, draftData,
         currentPage, selectedIdea, setSelectedIdea, ideas, loading, refreshIdeas, setCurrentPage,
-        selectedProfileUserId, setSelectedProfileUserId
+        selectedProfileUserId, setSelectedProfileUserId, incrementIdeaViews
     } = useAppContext();
+    const variant = getVariant();
+
+    React.useEffect(() => {
+        document.body.dataset.variant = variant;
+    }, [variant]);
+
+    const openFeatured = (idea) => {
+        setSelectedIdea(idea);
+        incrementIdeaViews?.(idea?.id);
+    };
     const [isDarkMode, setIsDarkMode] = React.useState(false);
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
@@ -140,16 +155,28 @@ function AppContent() {
                     {/* Hide Hero/QuickSubmit when viewing an idea to prevent ghost clicks and glitches */}
                     {!selectedIdea && (
                         <>
-                            {/* Header / Hero */}
-                            <div className="hero-section">
-                                <img src={logo} alt="World of Ideas Logo" style={{ width: '180px', height: 'auto', marginBottom: '-1rem', position: 'relative', zIndex: 2 }} />
-                                <h1 className="hero-title" style={{ position: 'relative', zIndex: 1 }}>World of Ideas.</h1>
-                                <p className="subtitle" style={{ marginTop: '1.9rem', lineHeight: 1.4 }}>Submit your idea. Change the world.</p>
-                                {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
-                            </div>
+                            {variant === 'current' ? (
+                                <>
+                                {/* Header / Hero */}
+                                <div className="hero-section">
+                                    <img src={logo} alt="World of Ideas Logo" style={{ width: '180px', height: 'auto', marginBottom: '-1rem', position: 'relative', zIndex: 2 }} />
+                                    <h1 className="hero-title" style={{ position: 'relative', zIndex: 1 }}>World of Ideas.</h1>
+                                    <p className="subtitle" style={{ marginTop: '1.9rem', lineHeight: 1.4 }}>Submit your idea. Change the world.</p>
+                                    {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
+                                </div>
 
-                            {/* Activity Feed */}
-                            <ActivityFeed />
+                                {/* Activity Feed */}
+                                <ActivityFeed />
+                                </>
+                            ) : (
+                                <HeroVariant
+                                    variant={variant}
+                                    logo={logo}
+                                    isFormOpen={isFormOpen}
+                                    onQuickStart={handleQuickStart}
+                                    onFeaturedOpen={openFeatured}
+                                />
+                            )}
 
                             {isFormOpen && (
                                 <SubmissionForm
@@ -168,7 +195,17 @@ function AppContent() {
                             )}
                         </>
                     )}
-                    <Feed />
+                    {variant === 'sidebar' && !selectedIdea ? (
+                        <div className="mk-sidebar-layout">
+                            <div className="mk-sidebar-main"><Feed /></div>
+                            <aside className="mk-sidebar-aside">
+                                <FeaturedIdea onOpen={openFeatured} />
+                                <ActivityFeed layout="list" />
+                            </aside>
+                        </div>
+                    ) : (
+                        <Feed />
+                    )}
 
                     {/* People & Guides moved after Feed */}
                     <PeopleFeed />
@@ -182,6 +219,7 @@ function AppContent() {
             {currentPage === 'dashboard' && <Dashboard />}
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {currentPage === 'quests' && <QuestPrototype />}
+            <VariantSwitcher />
         </Layout>
     );
 }

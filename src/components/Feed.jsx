@@ -6,6 +6,7 @@ import FeaturedIdea from './FeaturedIdea';
 import { CATEGORIES } from '../data/categories';
 
 import { debugInfo } from '../debug/runtimeDebug';
+import { getVariant } from '../mockups/variants';
 // Stories moved to messaging only
 
 
@@ -51,6 +52,7 @@ const FeedTabIcon = ({ type }) => {
 
 const Feed = () => {
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage } = useAppContext();
+    const variant = getVariant();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'groups', or categoryID
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
@@ -353,13 +355,8 @@ const Feed = () => {
         );
     }
 
-    return (
-        <div className="feed-container">
-            <FeaturedIdea onOpen={handleIdeaOpen} />
-
-            <h2 style={{ textAlign: 'center', fontSize: '2.5rem', margin: '1rem 0 1rem 0', fontWeight: '800', color: 'var(--color-text-main)' }}>Idea Feed</h2>
-
-            {/* Slightly Transparent Search Bubble - Moved Here */}
+    const searchBox = (
+        <>
             {activeTab !== 'groups' && (
                 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
                     <div style={{
@@ -402,9 +399,11 @@ const Feed = () => {
                     </div>
                 </div>
             )}
+        </>
+    );
 
-            {/* HIGH LEVEL TABS */}
-            <div className="feed-tabs feed-primary-tabs" style={{ paddingBottom: '0.5rem', marginBottom: '1rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.8rem' }}>
+    const primaryTabs = (
+        <div className="feed-tabs feed-primary-tabs" style={{ paddingBottom: '0.5rem', marginBottom: '1rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.8rem' }}>
                 <button
                     className={`tab-btn feed-primary-tab hot ${activeTab === 'hot' ? 'active' : ''}`}
                     onClick={() => setActiveTab('hot')}
@@ -463,10 +462,35 @@ const Feed = () => {
                     </span>
                 </button>
             </div>
+    );
+
+    const isMockup = variant !== 'current';
+    const featuredInGrid = variant === 'banner';
+
+    return (
+        <div className="feed-container">
+            {(variant === 'current' || variant === 'tight') && <FeaturedIdea onOpen={handleIdeaOpen} />}
+            {variant === 'strip' && (
+                <div className="mk-featured-strip"><FeaturedIdea onOpen={handleIdeaOpen} /></div>
+            )}
+
+            {isMockup ? (
+                <div className="mk-feed-toolbar">
+                    <h2 className="mk-feed-title">Idea Feed</h2>
+                    {primaryTabs}
+                    <div className="mk-feed-search">{searchBox}</div>
+                </div>
+            ) : (
+                <>
+                    <h2 style={{ textAlign: 'center', fontSize: '2.5rem', margin: '1rem 0 1rem 0', fontWeight: '800', color: 'var(--color-text-main)' }}>Idea Feed</h2>
+                    {searchBox}
+                    {primaryTabs}
+                </>
+            )}
 
             {/* EXPLORE NAVIGATION (Themes + Tags) - Visible on For You & Discover */}
             {showCategories && (
-                <div style={{ marginBottom: '2rem' }}>
+                <div className="feed-explore" style={{ marginBottom: activeTab === 'discover' || !isMockup ? '2rem' : 0 }}>
 
                     {/* Top Row: Themes */}
                     {activeTab === 'discover' && (
@@ -561,7 +585,7 @@ const Feed = () => {
             )}
 
             {/* MAIN CONTENT AREA */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
+            <div className="feed-main" style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
 
                 {/* 1. IDEA / DISCUSSION LIST */}
                 <div className="feed-list">
@@ -632,6 +656,9 @@ const Feed = () => {
                     ) : (
                         // IDEAS VIEW
                         <>
+                            {featuredInGrid && !searchQuery.trim() && (
+                                <div className="mk-grid-featured"><FeaturedIdea onOpen={handleIdeaOpen} /></div>
+                            )}
                             {/* Ensure unique ideas only */}
                             {Array.from(new Map(ideasToRender.map(item => [item.id, item])).values())
                                 .slice(0, visibleCount) // Pagination slice

@@ -19,7 +19,7 @@ const readCachedActivities = () => {
     }
 };
 
-const ActivityFeed = () => {
+const ActivityFeed = ({ layout = 'ticker' }) => {
     const { ideas, allUsers, setSelectedIdea, getDiscussions, viewProfile } = useAppContext();
     const [isPaused, setIsPaused] = useState(false);
     const [activities, setActivities] = useState(() => readCachedActivities());
@@ -173,6 +173,17 @@ const ActivityFeed = () => {
         );
     }
 
+    if (layout === 'list') {
+        return (
+            <div className="activity-feed-container mk-activity-list">
+                <div className="mk-aside-heading">Live sparks</div>
+                {activities.slice(0, 8).map((act) => (
+                    <ActivityItem key={act.id} activity={act} onClick={() => handleClick(act)} />
+                ))}
+            </div>
+        );
+    }
+
     return (
         <div
             className="activity-feed-container"
@@ -230,6 +241,7 @@ const ActivityItem = ({ activity, onClick }) => {
 
     return (
         <div
+            className="activity-item"
             onClick={onClick}
             style={{
                 display: 'flex',
