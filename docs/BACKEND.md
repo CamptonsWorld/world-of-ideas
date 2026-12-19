@@ -6,6 +6,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 |---|---|
 | `supabase/migrations/20261219000000_initial_schema.sql` | The whole database: tables, counters, coin ledger, functions, security rules, storage buckets |
 | `supabase/migrations/20261220000000_plans_and_commitments.sql` | Plans, milestones, tasks, proof of done, idea stages, the Join ladder and age bands |
+| `supabase/migrations/20261226000000_idea_fund.sql` | The public Idea Fund: dollar ledger, grant requests, council approvals (see `docs/IDEA_FUND.md`) |
 | `supabase/seed.sql` | Demo people, ideas, clubs, threads and guides (the old mock data) |
 | `supabase/seed_plans.sql` | Starter plans for the solarpunk demo ideas, built from their write-ups |
 | `supabase/seed_impact.sql` | Demo progress: finished tasks, a reached milestone, impact points and skill vouches between the demo people |
@@ -25,6 +26,8 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/tests/spread.test.mjs` | Checks Spread: share links, new members, comment upvotes, caps and privacy (`npm run test:spread`) |
 | `supabase/tests/missions.test.mjs` | Checks missions and globe pins: posting rules, bounty escrow, claiming, proof and review, reports, upkeep (`npm run test:missions`) |
 | `supabase/tests/sponsors.test.mjs` | Checks sponsors and grants: who can pledge, asks, the team's answers, moderation, privacy and the wall totals (`npm run test:sponsors`) |
+| `supabase/seed_fund.sql` | Demo Idea Fund entries and grants, labelled Demo on the page (run after `seed_solarpunk.sql`) |
+| `supabase/tests/fund.test.mjs` | Checks the fund ledger, grants, approvals and conflict-of-interest rules (`npm run test:fund`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project

@@ -16,6 +16,7 @@ import SponsorsPage from './components/sponsors/SponsorsPage';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
 import FieldGuide from './components/FieldGuide';
+import IdeaFundPage from './fund/IdeaFundPage';
 
 import logo from './assets/logo.png';
 import ActivityFeed from './components/ActivityFeed';
@@ -283,6 +284,7 @@ function AppContent() {
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
+            {currentPage === 'fund' && <IdeaFundPage />}
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
         </Shell>
     );
