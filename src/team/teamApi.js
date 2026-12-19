@@ -1,5 +1,5 @@
 // Club team spaces and connections: talks to the tables and functions in
-// supabase/migrations/20261226000000_team_spaces.sql (see docs/TEAM_SPACES.md).
+// supabase/migrations/20261226100000_team_spaces.sql (see docs/TEAM_SPACES.md).
 import { supabase } from '../supabaseClient';
 
 const PROFILE = 'id, display_name, username, avatar_url, skills, location, open_to';
