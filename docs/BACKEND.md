@@ -11,12 +11,14 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/seed_impact.sql` | Demo progress: finished tasks, a reached milestone, impact points and skill vouches between the demo people |
 | `supabase/seed_events.sql` | Demo volunteer events: upcoming days in the demo ideas' cities, online sessions, sign-ups and two finished events |
 | `supabase/seed_roles.sql` | Demo roles from each demo idea's "people needed", three paid roles, and applications at every stage |
+| `supabase/seed_licenses.sql` | Licenses on most demo ideas (a few are left with none) |
 | `supabase/remove_seed.sql` | Takes the demo data out again |
 | `supabase/tests/schema.test.mjs` | Runs all of the above in a throwaway Postgres and checks it (`npm run test:db`) |
 | `supabase/tests/plans.test.mjs` | Checks plans, tasks, proofs, stages and joining (`npm run test:plans`) |
 | `supabase/tests/impact.test.mjs` | Checks impact points, Trust, vouches and the scoreboard (`npm run test:impact`) |
 | `supabase/tests/events.test.mjs` | Checks volunteer events, sign-ups, the waitlist, check-in and points (`npm run test:events`) |
 | `supabase/tests/roles.test.mjs` | Checks the roles marketplace: posting rules, scam checks, moderation, applying and completing (`npm run test:roles`) |
+| `supabase/tests/licenses.test.mjs` | Checks idea licenses and the copyright claim process (`npm run test:licenses`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
@@ -24,7 +26,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql` then `seed_roles.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events and roles).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql` then `seed_licenses.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles and licenses).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
@@ -117,6 +119,12 @@ A role (`roles`) belongs to an idea or a club and is volunteer or paid. Its stew
 The checks are in the functions. Paid roles must show their pay and need Builder Trust (300) or a verified identity to post, and a poster's first paid role waits for a moderator. Every post and edit goes through `woi_role_scan`, which flags asking applicants for money, gift cards or crypto, moving to WhatsApp, Telegram or a phone number, asking for ID or bank details, and pay that is too good to be true. A flagged post waits for a moderator instead of going live. `report_role` files a report, and three reporters pause an open role. Moderators approve or remove with `review_role` (removing needs a note to the poster, and closes the reports). Paid and in-person roles are for adults; remote volunteer roles are open to 13+. Money never moves through the site.
 
 `list_roles` reads the open marketplace (filters: volunteer or paid, skill, cause, remote or city, search), roles your teams post, roles you applied to, the moderators' queue, or one role by id. `list_role_applications` shows the team its applicants with their Trust and vouched skills.
+
+## Licenses and copyright claims
+
+Each idea has a `license`: `cc-by-4.0`, `cc-by-sa-4.0`, `cc0-1.0`, `all-rights-reserved`, or none (which works like all rights reserved). The submit form offers CC BY 4.0 first; ideas from before this change keep no license until their author picks one. The trigger `woi_guard_idea_license` lets only the author change it (moderators' edits leave it alone), keeps forks of a CC BY-SA idea CC BY-SA, and starts a new fork of a closed or unlicensed idea with the same license as the original. The license covers reuse outside the site; showing and forking on the site is covered by the Terms.
+
+`ip_claims` is the notice and counter-notice process from the IP policy (in `src/data/legal.js`). Someone signed in files a claim with `submit_ip_claim` (their name, contact, the original work, what was copied, two good-faith statements and a signature; up to 5 a day; not about their own idea), and the idea's author is notified. The author can answer with `counter_ip_claim`; the claimant can `withdraw_ip_claim`. A moderator closes it with `decide_ip_claim` (upheld or rejected, with a reason both sides see). Upholding records the decision only: moderators hide or remove the copy with the usual moderation tools. `list_ip_claims('mine')` returns claims you sent or that are about your ideas; `list_ip_claims('review')` is the moderators' queue. Contact details are visible only to the claimant and moderators.
 
 ## Demo data
 

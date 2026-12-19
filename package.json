@@ -15,6 +15,7 @@
     "test:impact": "node supabase/tests/impact.test.mjs",
     "test:events": "node supabase/tests/events.test.mjs",
     "test:roles": "node supabase/tests/roles.test.mjs",
+    "test:licenses": "node supabase/tests/licenses.test.mjs",
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",
