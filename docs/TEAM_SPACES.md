@@ -1,6 +1,6 @@
 # Club team spaces
 
-Every club is a small team space: a home page, chat channels, a forum, shared files, written rules, member roles, and votes. Everything lives in `supabase/migrations/20261226000000_team_spaces.sql` and is checked by `npm run test:teams`.
+Every club is a small team space: a home page, chat channels, a forum, shared files, written rules, member roles, and votes. Everything lives in `supabase/migrations/20261226100000_team_spaces.sql` and is checked by `npm run test:teams`.
 
 ## Roles
 
