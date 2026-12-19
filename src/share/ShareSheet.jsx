@@ -4,6 +4,8 @@ import CardPreview from './CardPreview';
 import { buildShareMeta } from './cardTemplate';
 import { composePost, SHARE_TARGETS, X_TARGET } from './shareTargets';
 import { buildShareLink } from '../utils/deepLinks';
+import { useAppContext } from '../context/AppContext';
+import { useShareCode, withShareCode } from '../components/impact/spread';
 
 const X_LIMIT = 280;
 const X_LINK_LENGTH = 23; // X counts every link as 23 characters.
@@ -42,7 +44,10 @@ const XLogo = ({ size = 18 }) => (
  * post on X (plus copy link, the phone's own share menu and other networks).
  */
 export default function ShareSheet({ kind, id, data, isOwner = false, title, onClose, onShared, extraActions }) {
-    const url = useMemo(() => buildShareLink(kind, id), [kind, id]);
+    const { user } = useAppContext();
+    // Signed-in people's links carry their Spread code (see components/impact/spread.js).
+    const shareCode = useShareCode(user?.id);
+    const url = useMemo(() => withShareCode(buildShareLink(kind, id), shareCode), [kind, id, shareCode]);
     const [text, setText] = useState(() => composePost({ kind, data, isOwner }));
     const [copied, setCopied] = useState(false);
     const meta = buildShareMeta({ kind, data });
@@ -189,6 +194,12 @@ export default function ShareSheet({ kind, id, data, isOwner = false, title, onC
                         </button>
                     ))}
                 </div>
+
+                {shareCode && kind !== 'profile' && (
+                    <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', marginTop: '0.9rem', textAlign: 'center' }}>
+                        Your link is yours: when someone it brings votes, comments or joins, you earn Spread points.
+                    </div>
+                )}
 
                 {extraActions && <div style={{ marginTop: '1rem' }}>{extraActions}</div>}
             </div>
