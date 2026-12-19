@@ -1,0 +1,119 @@
+/* =========================================================
+   Idea card (cover photo), the idea page (full page with a
+   cover picture) and full-screen reading: scrolling down an
+   idea hides the header, tabs and vote bar; scrolling up
+   brings them back. Picked from the round 2 mockups.
+   ========================================================= */
+
+/* ---------- Idea card: cover photo across the top ---------- */
+.feed-list .idea-card-media {
+  order: -1;
+  width: calc(100% + 2.2rem) !important;
+  margin: -1.1rem -1.1rem 0.9rem !important;
+  height: 160px !important;
+  border-radius: 0 !important;
+}
+.feed-list .idea-card-media img {
+  opacity: 1 !important;
+}
+.feed-list .idea-card-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .feed-list {
+    gap: 0.75rem !important;
+  }
+}
+
+/* ---------- Idea page: full page with a cover picture ---------- */
+.idea-page {
+  background: var(--bg-main, #ebe5cf) !important;
+  backdrop-filter: none !important;
+}
+.idea-page .submission-expanded {
+  max-width: 1100px !important;
+  width: 100% !important;
+  height: 100vh !important;
+  margin: 0 auto !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 0 1px var(--color-border) !important;
+}
+.idea-page-cover {
+  height: 200px;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  transition: height 0.3s ease;
+}
+.idea-page .idea-details-title {
+  font-size: clamp(1.8rem, 5vw, 2.8rem) !important;
+}
+.idea-page .detail-content-padding {
+  padding: 2rem 2rem 4rem !important;
+}
+@media (max-width: 600px) {
+  .idea-page-cover {
+    height: 130px;
+  }
+  .idea-page .detail-content-padding {
+    padding: 1.25rem 1.1rem 3rem !important;
+  }
+  .idea-page .idea-body {
+    font-size: 1rem !important;
+  }
+  .idea-page .detail-nav-tabs {
+    gap: 1rem !important;
+  }
+}
+
+/* ---------- Full-screen reading ---------- */
+.idea-page .detail-top-bar,
+.idea-page .detail-nav-tabs,
+.idea-page .detail-footer-stats,
+.idea-page .detail-title-section > div {
+  max-height: 260px;
+  overflow: hidden;
+  transition: max-height 0.32s ease, opacity 0.22s ease, padding 0.32s ease, margin 0.32s ease;
+}
+.idea-page .detail-footer-stats {
+  overflow: visible;
+}
+.idea-page .idea-details-title {
+  transition: font-size 0.32s ease;
+}
+
+.idea-page.is-immersed .detail-top-bar,
+.idea-page.is-immersed .detail-nav-tabs,
+.idea-page.is-immersed .detail-title-section > div {
+  max-height: 0 !important;
+  opacity: 0;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+}
+.idea-page.is-immersed .detail-footer-stats {
+  max-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-top: none !important;
+  overflow: hidden !important;
+  opacity: 0;
+}
+.idea-page.is-immersed .detail-title-section {
+  padding: 0.6rem 1.5rem !important;
+}
+.idea-page.is-immersed .idea-details-title {
+  font-size: 1.15rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.idea-page.is-immersed .idea-page-cover {
+  height: 0;
+}
+body.reading-immersed .app-header {
+  transform: translateX(-50%) translateY(-110%) !important;
+}
