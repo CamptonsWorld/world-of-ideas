@@ -1,0 +1,132 @@
+// Club home: what needs you (open votes), what's new, the rules, and who to team up with.
+import React, { useEffect, useState } from 'react';
+import { Vote, MessageSquare, FileText, Users } from 'lucide-react';
+import { Section, Card, Item, List, Chip, Button, Empty, timeAgo } from '../ui';
+import * as api from '../../team/teamApi';
+import { nameOf, Person, RoleChip } from './shared';
+
+const HomeTab = ({ ctx }) => {
+    const { club, members, rules, isMember, goTab, openProfile, message, user } = ctx;
+    const [votes, setVotes] = useState([]);
+    const [threads, setThreads] = useState([]);
+    const [files, setFiles] = useState([]);
+
+    useEffect(() => {
+        let live = true;
+        Promise.all([
+            api.getProposals(club.id).catch(() => []),
+            api.getThreads(club.id).catch(() => []),
+            api.getFiles(club.id).catch(() => []),
+        ]).then(([p, t, f]) => { if (live) { setVotes(p); setThreads(t); setFiles(f); } });
+        return () => { live = false; };
+    }, [club.id]);
+
+    const open = votes.filter((p) => p.status === 'open' || p.status === 'sponsoring');
+    const teammates = members.filter((m) => m.user_id !== user?.id && (m.profile?.open_to || []).length > 0).slice(0, 6);
+    const leads = members.filter((m) => m.role !== 'member');
+
+    return (
+        <div className="ts-layout">
+            <div>
+                <Section title="Open votes" action={open.length ? 'All votes' : null} onAction={() => goTab('votes')} style={{ marginTop: 0 }}>
+                    {open.length === 0 ? (
+                        <Card quiet><span className="ds-muted">No open votes. {isMember ? 'Members can propose changes on the Votes tab.' : ''}</span></Card>
+                    ) : (
+                        <List>
+                            {open.slice(0, 3).map((p) => (
+                                <Item key={p.id} lead={<span className="ds-item-lead"><Vote size={18} /></span>}
+                                    title={p.title}
+                                    meta={p.status === 'sponsoring' ? 'Needs a second to open voting'
+                                        : `${p.yes_count + p.no_count + p.abstain_count} of ${p.eligible_count} voted · closes ${new Date(p.closes_at).toLocaleDateString()}`}
+                                    trailing={<Chip tone={p.binding ? 'brand' : undefined}>{p.binding ? 'Binding' : 'Poll'}</Chip>}
+                                    onClick={() => goTab('votes')} />
+                            ))}
+                        </List>
+                    )}
+                </Section>
+
+                <Section title="Forum" action="Open forum" onAction={() => goTab('forum')}>
+                    {threads.length === 0 ? (
+                        <Empty icon="💬" title="No threads yet" action={isMember ? <Button kind="primary" onClick={() => goTab('forum')}>Start one</Button> : null}>
+                            Ask a question, share a plan, or post an event.
+                        </Empty>
+                    ) : (
+                        <List>
+                            {threads.slice(0, 4).map((t) => (
+                                <Item key={t.id} lead={<span className="ds-item-lead"><MessageSquare size={18} /></span>}
+                                    title={<>{t.pinned && <Chip tone="gold">Pinned</Chip>} {t.title}</>}
+                                    meta={`${nameOf(t.author)} · ${t.reply_count} ${t.reply_count === 1 ? 'reply' : 'replies'} · ${timeAgo(t.last_activity_at)}`}
+                                    onClick={() => goTab('forum')} />
+                            ))}
+                        </List>
+                    )}
+                </Section>
+
+                {files.length > 0 && (
+                    <Section title="Latest files" action="All files" onAction={() => goTab('files')}>
+                        <List>
+                            {files.slice(0, 3).map((f) => (
+                                <Item key={f.id} lead={<span className="ds-item-lead"><FileText size={18} /></span>}
+                                    title={f.name} meta={`${f.folder ? `${f.folder} · ` : ''}${nameOf(f.uploader)} · ${timeAgo(f.created_at)}`}
+                                    onClick={() => goTab('files')} />
+                            ))}
+                        </List>
+                    </Section>
+                )}
+            </div>
+
+            <aside>
+                <Card>
+                    <h3 className="ds-h3" style={{ marginTop: 0 }}>About</h3>
+                    <p className="ds-small" style={{ whiteSpace: 'pre-wrap' }}>{club.charter || 'No charter yet.'}</p>
+                    <p className="ds-small" style={{ marginBottom: 0 }}><b>{api.GOVERNANCE[club.governance]?.label}:</b> {api.GOVERNANCE[club.governance]?.says}</p>
+                </Card>
+                <Card style={{ marginTop: 'var(--s4)' }}>
+                    <div className="ds-section-head" style={{ marginBottom: 'var(--s2)' }}>
+                        <h3 className="ds-h3" style={{ margin: 0 }}>Rules</h3>
+                        <button type="button" className="ds-link" onClick={() => goTab('rules')}>See all</button>
+                    </div>
+                    {rules.length === 0 ? <span className="ds-muted ds-small">No club rules yet. The site rules apply.</span> : (
+                        <ol className="ds-small" style={{ paddingLeft: '1.2em', margin: 0 }}>
+                            {rules.slice(0, 4).map((r) => <li key={r.id}>{r.title}</li>)}
+                        </ol>
+                    )}
+                </Card>
+                <Card style={{ marginTop: 'var(--s4)' }}>
+                    <div className="ds-section-head" style={{ marginBottom: 'var(--s2)' }}>
+                        <h3 className="ds-h3" style={{ margin: 0 }}>Leads</h3>
+                        <button type="button" className="ds-link" onClick={() => goTab('members')}>Everyone</button>
+                    </div>
+                    <div className="ds-stack" style={{ '--gap': '8px' }}>
+                        {leads.map((m) => (
+                            <div key={m.user_id} className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
+                                <Person profile={m.profile} onClick={() => openProfile(m.user_id)} />
+                                <RoleChip role={m.role} title={m.title} />
+                            </div>
+                        ))}
+                    </div>
+                </Card>
+                {teammates.length > 0 && (
+                    <Card style={{ marginTop: 'var(--s4)' }}>
+                        <h3 className="ds-h3" style={{ marginTop: 0 }}><Users size={16} style={{ verticalAlign: '-2px' }} /> Find a teammate</h3>
+                        <div className="ds-stack" style={{ '--gap': '10px' }}>
+                            {teammates.map((m) => (
+                                <div key={m.user_id}>
+                                    <div className="ds-row" style={{ '--gap': '8px', justifyContent: 'space-between' }}>
+                                        <Person profile={m.profile} onClick={() => openProfile(m.user_id)} />
+                                        {user && <Button size="sm" onClick={() => message(m.user_id)}>Message</Button>}
+                                    </div>
+                                    <div className="ts-person-reasons">
+                                        {(m.profile.open_to || []).map((t) => api.OPEN_TO.find((o) => o.id === t)?.label).filter(Boolean).join(' · ')}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                )}
+            </aside>
+        </div>
+    );
+};
+
+export default HomeTab;

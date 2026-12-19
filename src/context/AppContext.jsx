@@ -2520,12 +2520,18 @@ export const AppProvider = ({ children }) => {
         const result = Object.values(threads).map(thread => {
             const otherUser = allUsers.find(u => u.id === thread.otherId) || { id: thread.otherId, username: 'Unknown User', avatar: null };
             const lastMsg = thread.messages[thread.messages.length - 1];
+            // A first message from someone you haven't connected with waits in Requests
+            // until you reply or accept (see messages.is_request).
+            const isRequest = thread.messages.some((m) => m.is_request && m.to_id === user.id)
+                && !thread.messages.some((m) => m.from_id === user.id);
 
             return {
                 channelId: thread.channelId,
                 participants: [user, otherUser],
                 messages: thread.messages,
                 lastMessage: lastMsg,
+                isRequest,
+                requestDeclined: isRequest && thread.messages.every((m) => m.read),
                 isGroup: false, // Initial support for 1-on-1 only
                 unreadCount: 0 // TODO: Track read status
             };
