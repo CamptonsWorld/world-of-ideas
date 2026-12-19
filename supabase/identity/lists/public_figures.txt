@@ -1,0 +1,650 @@
+# Well-known people. Claimable by the real person after review.
+# Tech and business
+Elon Musk
+Jeff Bezos
+Bill Gates
+Melinda French Gates
+Mark Zuckerberg
+Priscilla Chan
+Tim Cook
+Sundar Pichai
+Satya Nadella
+Steve Jobs
+Steve Wozniak
+Larry Page
+Sergey Brin
+Jensen Huang
+Lisa Su
+Sam Altman
+Greg Brockman
+Ilya Sutskever
+Dario Amodei
+Daniela Amodei
+Demis Hassabis
+Mustafa Suleyman
+Andrew Ng
+Fei-Fei Li
+Geoffrey Hinton
+Yann LeCun
+Yoshua Bengio
+Andrej Karpathy
+Marc Andreessen
+Ben Horowitz
+Peter Thiel
+Reid Hoffman
+Paul Graham
+Jessica Livingston
+Garry Tan
+Naval Ravikant
+Jack Dorsey
+Evan Spiegel
+Kevin Systrom
+Brian Chesky
+Travis Kalanick
+Dara Khosrowshahi
+Daniel Ek
+Reed Hastings
+Susan Wojcicki
+Sheryl Sandberg
+Marissa Mayer
+Whitney Wolfe Herd
+Patrick Collison
+John Collison
+Vitalik Buterin
+Changpeng Zhao
+Brian Armstrong
+Michael Saylor
+Satoshi Nakamoto
+Warren Buffett
+Charlie Munger
+Jamie Dimon
+Ray Dalio
+Larry Fink
+Cathie Wood
+Michael Bloomberg
+Mark Cuban
+Richard Branson
+Jack Ma
+Masayoshi Son
+Mukesh Ambani
+Gautam Adani
+Bernard Arnault
+Carlos Slim
+Larry Ellison
+Michael Dell
+Steve Ballmer
+Phil Knight
+Howard Schultz
+Indra Nooyi
+Mary Barra
+Bob Iger
+Jimmy Wales
+Tim Berners-Lee
+Linus Torvalds
+Guido van Rossum
+Alexis Ohanian
+Steve Huffman
+Drew Houston
+Stewart Butterfield
+Tobi Lutke
+Palmer Luckey
+Alex Karp
+Chamath Palihapitiya
+David Sacks
+Jason Calacanis
+Lex Fridman
+Tim Ferriss
+Gary Vaynerchuk
+Simon Sinek
+Tony Robbins
+Seth Godin
+Malcolm Gladwell
+Yuval Noah Harari
+Adam Grant
+Brene Brown
+# World leaders and politics
+Donald Trump
+Melania Trump
+JD Vance
+Joe Biden
+Jill Biden
+Kamala Harris
+Barack Obama
+Michelle Obama
+George W Bush
+Bill Clinton
+Hillary Clinton
+Jimmy Carter
+Nancy Pelosi
+Mike Johnson
+Chuck Schumer
+Mitch McConnell
+Hakeem Jeffries
+Bernie Sanders
+Alexandria Ocasio-Cortez
+AOC
+Elizabeth Warren
+Ted Cruz
+Marco Rubio
+Ron DeSantis
+Gavin Newsom
+Pete Buttigieg
+Robert F Kennedy Jr
+RFK Jr
+Nikki Haley
+Vivek Ramaswamy
+Tulsi Gabbard
+Marjorie Taylor Greene
+Kevin McCarthy
+Liz Cheney
+Dick Cheney
+Mike Pence
+Josh Shapiro
+Gretchen Whitmer
+Greg Abbott
+Kathy Hochul
+Zohran Mamdani
+Eric Adams
+John Roberts
+Clarence Thomas
+Sonia Sotomayor
+Elena Kagan
+Amy Coney Barrett
+Brett Kavanaugh
+Neil Gorsuch
+Samuel Alito
+Ketanji Brown Jackson
+Keir Starmer
+Rishi Sunak
+Boris Johnson
+Liz Truss
+Theresa May
+David Cameron
+Tony Blair
+Nigel Farage
+King Charles III
+Prince William
+Kate Middleton
+Prince Harry
+Meghan Markle
+Emmanuel Macron
+Marine Le Pen
+Olaf Scholz
+Friedrich Merz
+Angela Merkel
+Giorgia Meloni
+Pedro Sanchez
+Ursula von der Leyen
+Mark Rutte
+Volodymyr Zelenskyy
+Zelensky
+Vladimir Putin
+Xi Jinping
+Narendra Modi
+Rahul Gandhi
+Shehbaz Sharif
+Imran Khan
+Benjamin Netanyahu
+Mohammed bin Salman
+Recep Tayyip Erdogan
+Justin Trudeau
+Mark Carney
+Pierre Poilievre
+Anthony Albanese
+Jacinda Ardern
+Christopher Luxon
+Luiz Inacio Lula da Silva
+Lula
+Javier Milei
+Claudia Sheinbaum
+Andres Manuel Lopez Obrador
+Nayib Bukele
+Cyril Ramaphosa
+Bola Tinubu
+William Ruto
+Paul Kagame
+Kim Jong Un
+Yoon Suk Yeol
+Lee Jae-myung
+Shigeru Ishiba
+Sanae Takaichi
+Fumio Kishida
+Antonio Guterres
+Pope Francis
+Pope Leo
+Pope Leo XIV
+Dalai Lama
+Nelson Mandela
+Martin Luther King Jr
+MLK
+Malala Yousafzai
+Greta Thunberg
+Jane Goodall
+David Attenborough
+Al Gore
+Ralph Nader
+Noam Chomsky
+Jordan Peterson
+Ben Shapiro
+Tucker Carlson
+Joe Rogan
+Charlie Kirk
+Candace Owens
+Steve Bannon
+Rachel Maddow
+Anderson Cooper
+Jake Tapper
+Sean Hannity
+Megyn Kelly
+Piers Morgan
+Jon Stewart
+Stephen Colbert
+Jimmy Kimmel
+Jimmy Fallon
+John Oliver
+Trevor Noah
+Seth Meyers
+Bill Maher
+Oprah Winfrey
+Oprah
+Ellen DeGeneres
+# Music
+Taylor Swift
+Beyonce
+Rihanna
+Drake
+Kanye West
+Kendrick Lamar
+Jay-Z
+Eminem
+Snoop Dogg
+Dr Dre
+Nicki Minaj
+Cardi B
+Megan Thee Stallion
+Travis Scott
+Post Malone
+The Weeknd
+Bad Bunny
+J Balvin
+Karol G
+Shakira
+Ariana Grande
+Billie Eilish
+Olivia Rodrigo
+Sabrina Carpenter
+Dua Lipa
+Doja Cat
+SZA
+Lizzo
+Adele
+Ed Sheeran
+Harry Styles
+Justin Bieber
+Selena Gomez
+Miley Cyrus
+Lady Gaga
+Katy Perry
+Bruno Mars
+Lana Del Rey
+Chappell Roan
+Charli XCX
+Billie Joe Armstrong
+Paul McCartney
+Ringo Starr
+Mick Jagger
+Elton John
+Bruce Springsteen
+Bob Dylan
+Madonna
+Cher
+Dolly Parton
+Celine Dion
+Mariah Carey
+Whitney Houston
+Michael Jackson
+Janet Jackson
+Prince Rogers Nelson
+Stevie Wonder
+Bono
+U2
+Coldplay
+Chris Martin
+BTS
+Blackpink
+Lisa Manoban
+Jennie Kim
+Jungkook
+Morgan Wallen
+Luke Combs
+Zach Bryan
+Garth Brooks
+Kenny Chesney
+Shania Twain
+Lil Wayne
+Lil Nas X
+Metro Boomin
+21 Savage
+Tyler the Creator
+Frank Ocean
+Childish Gambino
+Donald Glover
+Pharrell Williams
+Calvin Harris
+David Guetta
+Marshmello
+Skrillex
+Diplo
+Avicii
+Daft Punk
+# Film and TV
+Tom Hanks
+Tom Cruise
+Leonardo DiCaprio
+Brad Pitt
+Angelina Jolie
+Jennifer Aniston
+Jennifer Lawrence
+Jennifer Lopez
+JLo
+Ben Affleck
+Matt Damon
+George Clooney
+Denzel Washington
+Will Smith
+Jada Pinkett Smith
+Keanu Reeves
+Robert Downey Jr
+Scarlett Johansson
+Chris Hemsworth
+Chris Evans
+Chris Pratt
+Ryan Reynolds
+Blake Lively
+Ryan Gosling
+Margot Robbie
+Emma Stone
+Emma Watson
+Zendaya
+Tom Holland
+Timothee Chalamet
+Florence Pugh
+Pedro Pascal
+Dwayne Johnson
+The Rock
+Kevin Hart
+Vin Diesel
+Jason Statham
+Sydney Sweeney
+Jenna Ortega
+Millie Bobby Brown
+Anya Taylor-Joy
+Cillian Murphy
+Christopher Nolan
+Steven Spielberg
+Martin Scorsese
+Quentin Tarantino
+Greta Gerwig
+James Cameron
+Denis Villeneuve
+Ridley Scott
+Jordan Peele
+Meryl Streep
+Viola Davis
+Morgan Freeman
+Samuel L Jackson
+Al Pacino
+Robert De Niro
+Anthony Hopkins
+Nicole Kidman
+Julia Roberts
+Sandra Bullock
+Reese Witherspoon
+Natalie Portman
+Anne Hathaway
+Keira Knightley
+Kate Winslet
+Hugh Jackman
+Daniel Radcliffe
+Rupert Grint
+Johnny Depp
+Amber Heard
+Mel Gibson
+Arnold Schwarzenegger
+Sylvester Stallone
+Jackie Chan
+Jet Li
+Bruce Lee
+Shah Rukh Khan
+Amitabh Bachchan
+Priyanka Chopra
+Deepika Padukone
+Salman Khan
+Aamir Khan
+Kim Kardashian
+Khloe Kardashian
+Kourtney Kardashian
+Kendall Jenner
+Kylie Jenner
+Kris Jenner
+Paris Hilton
+Martha Stewart
+Gordon Ramsay
+Guy Fieri
+Bear Grylls
+Steve Harvey
+Simon Cowell
+Ryan Seacrest
+# Creators
+MrBeast
+Jimmy Donaldson
+PewDiePie
+Felix Kjellberg
+Markiplier
+Jacksepticeye
+Tyler Blevins
+Pokimane
+xQc
+Kai Cenat
+IShowSpeed
+Logan Paul
+Jake Paul
+KSI
+Addison Rae
+Charli DAmelio
+Dixie DAmelio
+Khaby Lame
+Bella Poarch
+Emma Chamberlain
+MKBHD
+Marques Brownlee
+Linus Sebastian
+Casey Neistat
+Mark Rober
+Veritasium
+Derek Muller
+Kurzgesagt
+Vsauce
+Michael Stevens
+Hank Green
+John Green
+Dude Perfect
+Ryan Kaji
+Hasan Piker
+Andrew Tate
+Ludwig
+Valkyrae
+Technoblade
+Smosh
+Lilly Singh
+Zach King
+David Dobrik
+Alex Cooper
+Theo Von
+Andrew Huberman
+Peter Attia
+Bryan Johnson
+# Sports
+LeBron James
+Bronny James
+Stephen Curry
+Michael Jordan
+Kobe Bryant
+Shaquille ONeal
+Shaq
+Kevin Durant
+Giannis Antetokounmpo
+Nikola Jokic
+Luka Doncic
+Victor Wembanyama
+Caitlin Clark
+Angel Reese
+Serena Williams
+Venus Williams
+Coco Gauff
+Naomi Osaka
+Roger Federer
+Rafael Nadal
+Novak Djokovic
+Carlos Alcaraz
+Jannik Sinner
+Tiger Woods
+Rory McIlroy
+Scottie Scheffler
+Tom Brady
+Patrick Mahomes
+Travis Kelce
+Jason Kelce
+Aaron Rodgers
+Josh Allen
+Lamar Jackson
+Joe Burrow
+Peyton Manning
+Cristiano Ronaldo
+CR7
+Lionel Messi
+Leo Messi
+Neymar
+Kylian Mbappe
+Erling Haaland
+Mohamed Salah
+Jude Bellingham
+Vinicius Junior
+Lamine Yamal
+David Beckham
+Victoria Beckham
+Zinedine Zidane
+Pele
+Diego Maradona
+Ronaldinho
+Kaka
+Wayne Rooney
+Harry Kane
+Megan Rapinoe
+Alex Morgan
+Usain Bolt
+Simone Biles
+Michael Phelps
+Katie Ledecky
+Shohei Ohtani
+Aaron Judge
+Mike Trout
+Derek Jeter
+Babe Ruth
+Muhammad Ali
+Mike Tyson
+Floyd Mayweather
+Canelo Alvarez
+Conor McGregor
+Jon Jones
+Khabib Nurmagomedov
+Ronda Rousey
+John Cena
+Lewis Hamilton
+Max Verstappen
+Charles Leclerc
+Lando Norris
+Wayne Gretzky
+Sidney Crosby
+Connor McDavid
+Alex Ovechkin
+Virat Kohli
+Sachin Tendulkar
+MS Dhoni
+# Science, history and culture
+Albert Einstein
+Isaac Newton
+Nikola Tesla
+Thomas Edison
+Marie Curie
+Charles Darwin
+Stephen Hawking
+Carl Sagan
+Neil deGrasse Tyson
+Bill Nye
+Richard Dawkins
+Brian Cox
+Michio Kaku
+Jennifer Doudna
+Katalin Kariko
+Anthony Fauci
+Jonas Salk
+Alan Turing
+Ada Lovelace
+Grace Hopper
+Leonardo da Vinci
+Michelangelo
+Vincent van Gogh
+Pablo Picasso
+Frida Kahlo
+Banksy
+William Shakespeare
+Jane Austen
+Mark Twain
+Ernest Hemingway
+George Orwell
+JK Rowling
+Stephen King
+George RR Martin
+Neil Gaiman
+Margaret Atwood
+Toni Morrison
+Maya Angelou
+Michelle Obama
+Abraham Lincoln
+George Washington
+Thomas Jefferson
+Benjamin Franklin
+Alexander Hamilton
+John F Kennedy
+JFK
+Franklin D Roosevelt
+FDR
+Theodore Roosevelt
+Ronald Reagan
+Winston Churchill
+Mahatma Gandhi
+Gandhi
+Mother Teresa
+Rosa Parks
+Harriet Tubman
+Frederick Douglass
+Malcolm X
+Che Guevara
+Fidel Castro
+Napoleon Bonaparte
+Julius Caesar
+Cleopatra
+Confucius
+Buddha
+Jesus Christ
+Prophet Muhammad
+Socrates
+Plato
+Aristotle
+Karl Marx
+Adolf Hitler
+Joseph Stalin
+Mao Zedong
+Osama bin Laden
+Saddam Hussein
