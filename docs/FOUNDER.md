@@ -68,15 +68,15 @@ search path; and admins or moderators who were not there in the previous briefin
 
 ### Schedule
 
-The migration schedules it with pg_cron every day at 12:00 UTC when pg_cron is available
+The migration schedules it with pg_cron every day at 14:00 UTC (7:00 AM in Phoenix) when pg_cron is available
 (on Supabase: Database > Extensions > pg_cron). If the extension was off when the migration
 ran, turn it on and run:
 
 ```sql
-select cron.schedule('woi-daily-briefing', '0 12 * * *', 'select public.run_daily_briefing()');
+select cron.schedule('woi-daily-briefing', '0 14 * * *', 'select public.run_daily_briefing()');
 ```
 
-To change the time (for example 13:30 UTC):
+To change the time (for example 13:30 UTC; cron times are UTC):
 
 ```sql
 select cron.alter_job((select jobid from cron.job where jobname = 'woi-daily-briefing'), schedule => '30 13 * * *');
