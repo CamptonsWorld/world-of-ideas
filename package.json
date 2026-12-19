@@ -20,6 +20,7 @@
     "test:licenses": "node supabase/tests/licenses.test.mjs",
     "test:spread": "node supabase/tests/spread.test.mjs",
     "test:missions": "node supabase/tests/missions.test.mjs",
+    "test:sponsors": "node supabase/tests/sponsors.test.mjs",
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",
