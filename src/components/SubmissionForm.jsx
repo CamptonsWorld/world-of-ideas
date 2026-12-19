@@ -5,13 +5,13 @@ import { supabase } from '../supabaseClient';
 import IdeaCard from './IdeaCard';
 import { CATEGORIES as categories } from '../data/categories';
 import RichTextEditor from './RichTextEditor';
-import { buildIdeaLink } from '../utils/deepLinks';
+import ShareSheet from '../share/ShareSheet';
 
 const FORM_DRAFT_KEY = 'woi_submission_form_draft_v1';
 const SUCCESS_STEP_INDEX = 6;
 
 const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
-    const { submitIdea, user, requestCategory, uploadIdeaImage, setDraftData } = useAppContext();
+    const { submitIdea, user, requestCategory, uploadIdeaImage, setDraftData, incrementIdeaShares } = useAppContext();
     const isDraftEnvelope = Boolean(
         initialData
         && typeof initialData === 'object'
@@ -38,6 +38,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
     const [isSaving, setIsSaving] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submittedIdea, setSubmittedIdea] = useState(null);
+    const [isSharingSubmitted, setIsSharingSubmitted] = useState(false);
     const [imageFile, setImageFile] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
     const submitInFlightRef = useRef(false);
@@ -587,14 +588,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                 {/* Share Idea Button */}
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        const url = buildIdeaLink(submittedIdea.id);
-                                        navigator.clipboard.writeText(url).then(() => {
-                                            alert('🔗 Link copied! Share your idea with the world.');
-                                        }).catch(() => {
-                                            alert(`Share this idea: ${submittedIdea.title}`);
-                                        });
-                                    }}
+                                    onClick={() => setIsSharingSubmitted(true)}
                                     style={{
                                         padding: '1rem 2rem',
                                         borderRadius: '50px',
@@ -614,6 +608,17 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                 >
                                     🔗 Share Idea
                                 </button>
+                                {isSharingSubmitted && (
+                                    <ShareSheet
+                                        kind="idea"
+                                        id={submittedIdea.id}
+                                        data={{ ...submittedIdea, author: submittedIdea.author || user?.username, authorAvatar: submittedIdea.authorAvatar || user?.avatar }}
+                                        isOwner
+                                        title="Your idea is live. Share it."
+                                        onShared={() => incrementIdeaShares?.(submittedIdea.id)}
+                                        onClose={() => setIsSharingSubmitted(false)}
+                                    />
+                                )}
 
                                 {/* Back to Feed */}
                                 <button

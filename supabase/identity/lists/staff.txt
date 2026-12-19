@@ -1,0 +1,61 @@
+# Words that would let someone pose as World of Ideas staff or the site itself.
+# Lookalikes and decorated versions (the_admin, admin_official, adm1n) are blocked too.
+World of Ideas
+WorldOfIdeas
+World Ideas
+WOI
+WOI Team
+Ideas Team
+admin
+administrator
+admins
+sysadmin
+superuser
+root
+moderator
+moderators
+mod
+mods
+modteam
+staff
+official
+officials
+support
+help
+helpdesk
+helpcenter
+customer service
+customer support
+security
+trust and safety
+trustandsafety
+abuse
+appeals
+verify
+verified
+verification
+verification team
+billing
+payments
+refunds
+treasury
+founder
+founders
+cofounder
+ceo
+cto
+system
+announcements
+announcement
+legal
+privacy
+compliance
+community team
+guides team
+automod
+notifications
+noreply
+no reply
+postmaster
+webmaster
+hostmaster

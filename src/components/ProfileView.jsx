@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
+import ShareSheet from '../share/ShareSheet';
 import { buildProfileLink } from '../utils/deepLinks';
+import IdentityPanel, { IdentityHeaderLine } from './identity/IdentityPanel';
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
@@ -193,6 +195,8 @@ const ProfileView = ({ onClose, targetUserId }) => {
         });
     }, [profileUser]);
 
+    const [isSharingProfile, setIsSharingProfile] = useState(false);
+
     if (!profileUser) {
         return (
             <div className="dimmer-overlay" onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
@@ -376,29 +380,23 @@ const ProfileView = ({ onClose, targetUserId }) => {
     };
 
     const isFollowing = profileUser && user?.following?.includes(profileUser.id);
-    const shareProfile = async () => {
-        const profileId = profileUser?.id || targetUserId || user?.id;
-        if (!profileId) return;
-        const url = buildProfileLink(profileId);
-        try {
-            if (navigator.share) {
-                await navigator.share({
-                    title: `${profileUser?.username || 'User'} on World of Ideas`,
-                    text: 'Check out this profile on World of Ideas',
-                    url
-                });
-                return;
-            }
-        } catch (_) { }
-        try {
-            await navigator.clipboard.writeText(url);
-            alert('Profile link copied to clipboard.');
-        } catch (_) {
-            prompt('Copy this profile link:', url);
-        }
+    const shareProfileId = profileUser?.id || targetUserId || user?.id;
+    const shareProfile = () => {
+        if (shareProfileId) setIsSharingProfile(true);
     };
 
     return (
+        <>
+        {isSharingProfile && shareProfileId && (
+            <ShareSheet
+                kind="profile"
+                id={shareProfileId}
+                data={profileUser || user}
+                isOwner={Boolean(user?.id && user.id === shareProfileId)}
+                title={user?.id === shareProfileId ? 'Share your profile' : 'Share this profile'}
+                onClose={() => setIsSharingProfile(false)}
+            />
+        )}
         <div className="dimmer-overlay" onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
             <div className="submission-expanded" onClick={e => e.stopPropagation()} style={{
                 maxWidth: '900px',
@@ -524,6 +522,7 @@ const ProfileView = ({ onClose, targetUserId }) => {
                             >
                                 Share Profile
                             </button>
+                            <IdentityPanel profileUser={profileUser} isSelf={isSelf} />
 
                             {isEditing && (
                                 <>
@@ -654,7 +653,7 @@ const ProfileView = ({ onClose, targetUserId }) => {
                                     <div style={{ flex: 1, minWidth: '280px' }}>
                                         {isEditing ? (
                                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', minWidth: '280px' }}>
-                                                <input name="profile_username" value={editData.username} onChange={e => setEditData({ ...editData, username: e.target.value })} style={{ fontSize: '2.5rem', fontWeight: '800', width: '100%', border: 'none', borderBottom: '2px solid var(--color-secondary)', background: 'transparent' }} placeholder="Username" />
+                                                <input name="profile_username" value={editData.username} onChange={e => setEditData({ ...editData, username: e.target.value })} style={{ fontSize: '2.5rem', fontWeight: '800', width: '100%', border: 'none', borderBottom: '2px solid var(--color-secondary)', background: 'transparent' }} placeholder="Display name" />
                                             </div>
                                         ) : (
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
@@ -664,6 +663,7 @@ const ProfileView = ({ onClose, targetUserId }) => {
                                                 </h1>                    {profileUser.mentorship?.verifiedCoach && <span title="Verified Coach" style={{ fontSize: '1.2rem', background: '#e0ffe0', padding: '4px', borderRadius: '50%' }}>✅</span>}
                                             </div>
                                         )}
+                                        <IdentityHeaderLine profileUser={profileUser} />
 
                                         <div style={{ marginTop: '0.8rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--color-text-muted)', fontWeight: 700 }}>
@@ -1046,6 +1046,7 @@ const ProfileView = ({ onClose, targetUserId }) => {
                 </div>
             </div>
         </div>
+        </>
     );
 };
 

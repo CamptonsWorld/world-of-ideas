@@ -1,0 +1,189 @@
+/* =========================================================
+   Compact home layout: hero, Featured idea, feed toolbar and
+   denser idea cards. Picked from the hero + feed mockups
+   (layout A, "Tightened") on 2026-12-19.
+   ========================================================= */
+
+/* ---------- Hero ---------- */
+.home-hero.hero-section {
+  padding: 1.5rem 0 1rem;
+}
+.home-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.home-brand-logo {
+  width: 72px;
+  height: auto;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+}
+.home-brand .home-brand-title {
+  font-size: 4rem;
+  margin: 0;
+  line-height: 1.05;
+}
+.home-brand .home-brand-sub {
+  margin: 0.7rem 0 1rem;
+  line-height: 1.3;
+}
+.home-hero .hero-input-container {
+  max-width: 620px;
+}
+.home-hero .hero-input-trigger {
+  padding: 0.9rem 1.5rem;
+  font-size: 1.15rem;
+}
+
+/* Thinner activity ticker */
+.activity-feed-container {
+  margin: 0.25rem 0 !important;
+  padding: 0.25rem 0 !important;
+}
+
+/* ---------- Featured idea: shorter card ---------- */
+.feed-container > .featured-idea-container {
+  min-height: 0 !important;
+  max-width: 1100px;
+  margin: 0.75rem auto 0 !important;
+}
+.feed-container > .featured-idea-container .featured-top-section {
+  min-height: 220px !important;
+}
+.feed-container > .featured-idea-container .featured-idea-content {
+  padding: 1.5rem 2rem 0.75rem !important;
+}
+.feed-container > .featured-idea-container .featured-idea-content > div:first-child {
+  margin-bottom: 0.75rem !important;
+}
+.feed-container > .featured-idea-container .featured-idea-title {
+  font-size: 1.9rem !important;
+  margin-bottom: 0.6rem !important;
+}
+.feed-container > .featured-idea-container .featured-idea-content p {
+  -webkit-line-clamp: 2 !important;
+  font-size: 1rem !important;
+  margin-bottom: 0.25rem !important;
+}
+
+/* ---------- Feed toolbar: title, tabs and search on one row ---------- */
+.feed-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1.25rem 0 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.feed-toolbar-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--color-text-main);
+  white-space: nowrap;
+}
+.feed-toolbar .feed-primary-tabs {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0.5rem !important;
+  justify-content: flex-start !important;
+}
+.feed-toolbar-search {
+  margin-left: auto;
+  flex: 0 1 320px;
+}
+.feed-toolbar-search > div {
+  margin: 0 !important;
+  justify-content: flex-end !important;
+}
+.feed-toolbar-search > div > div {
+  width: 100% !important;
+  padding: 0.4rem 1rem !important;
+}
+
+/* ---------- Denser idea cards ---------- */
+.feed-list {
+  gap: 1.25rem;
+}
+.feed-list .idea-card {
+  min-height: 0;
+}
+.feed-list .idea-card-inner {
+  padding: 1.1rem 1.1rem 0.75rem !important;
+}
+.feed-list .idea-card-header {
+  margin-bottom: 0.6rem !important;
+}
+.feed-list .idea-card-title {
+  font-size: 1.2rem !important;
+  margin-bottom: 0.4rem !important;
+}
+.feed-list .idea-card-body {
+  min-height: 0 !important;
+  margin-bottom: 0.6rem !important;
+}
+.feed-list .idea-card-media {
+  height: 110px !important;
+}
+.feed-container .feed-main {
+  gap: 2rem !important;
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .feed-toolbar-search {
+    flex-basis: 100%;
+  }
+  .home-brand .home-brand-title {
+    font-size: 2.8rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-hero.hero-section {
+    padding: 0.75rem 0 0.5rem !important;
+  }
+  .home-brand .home-brand-title {
+    font-size: 2.4rem;
+  }
+  .feed-toolbar {
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+  .feed-toolbar-title {
+    font-size: 1.3rem;
+  }
+  .feed-toolbar .feed-primary-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-width: 100%;
+    padding: 0 !important;
+  }
+  .feed-toolbar .feed-primary-tab {
+    flex: 0 0 auto !important;
+    min-height: 36px !important;
+    max-width: none !important;
+    padding: 0.4rem 0.8rem !important;
+  }
+  .feed-list .idea-card {
+    min-height: 0 !important;
+  }
+  .feed-list .idea-card-media {
+    height: 120px !important;
+  }
+  .feed-container > .featured-idea-container .featured-idea-image {
+    height: 140px !important;
+    min-height: 140px !important;
+    flex: 0 0 140px !important;
+  }
+  .feed-container > .featured-idea-container .featured-top-section {
+    min-height: 0 !important;
+  }
+  .feed-container > .featured-idea-container .featured-idea-content {
+    padding: 1rem 1.1rem 0.5rem !important;
+  }
+  .feed-container > .featured-idea-container .featured-idea-title {
+    font-size: 1.4rem !important;
+  }
+}

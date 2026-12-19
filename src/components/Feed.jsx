@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
 import IdeaCard from './IdeaCard';
 import IdeaDetails from './IdeaDetails';
+import NeedsYou from './plan/NeedsYou';
 import FeaturedIdea from './FeaturedIdea';
 import { CATEGORIES } from '../data/categories';
+import { rankIdeas } from '../utils/feedRanking';
 
 import { debugInfo } from '../debug/runtimeDebug';
 // Stories moved to messaging only
@@ -50,7 +52,7 @@ const FeedTabIcon = ({ type }) => {
 };
 
 const Feed = () => {
-    const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage } = useAppContext();
+    const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'groups', or categoryID
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
@@ -69,6 +71,24 @@ const Feed = () => {
         debugInfo('feed', 'Feed mounted');
         return () => debugInfo('feed', 'Feed unmounted');
     }, []);
+
+    // "For You" order from the database ranking (weights + staff pins/boosts +
+    // AI signals). Null until loaded, or when unavailable: then the feed ranks
+    // in the browser with the default weights.
+    const [feedRank, setFeedRank] = useState(null);
+    const fetchFeedRankRef = useRef(fetchFeedRank);
+    fetchFeedRankRef.current = fetchFeedRank;
+    useEffect(() => {
+        if (activeTab !== 'hot' || typeof fetchFeedRankRef.current !== 'function') return undefined;
+        let active = true;
+        fetchFeedRankRef.current(500).then((rows) => {
+            if (!active) return;
+            setFeedRank(Array.isArray(rows) && rows.length > 0
+                ? new Map(rows.map((r) => [String(r.idea_id), Number(r.rank)]))
+                : null);
+        });
+        return () => { active = false; };
+    }, [activeTab, ideas.length]);
 
     // Combine real loading state with UI transition
     const isLoading = showFakeLoading || (loading && ideas.length === 0) || isRetrying || (!!dataLoading?.ideas && ideas.length === 0);
@@ -216,18 +236,21 @@ const Feed = () => {
             });
         }
 
-        // 'For You' (Hot) Logic: Mocking "Top Ideas + Following"
+        // 'For You' (Hot): the ranked feed. Ideas the database ranking has not
+        // placed (hidden by staff, or not yet ranked) fall back to the browser
+        // ranking after the ranked ones; hidden ones are left out.
         if (activeTab === 'hot') {
-            // Blend momentum + recency so new ideas are still visible.
-            return filtered.sort((a, b) => {
-                const aVotes = Number(a?.votes || 0);
-                const bVotes = Number(b?.votes || 0);
-                const aTs = Number(a?.timestamp || 0);
-                const bTs = Number(b?.timestamp || 0);
-                const aScore = (aVotes * 3) + (aTs / 1e10);
-                const bScore = (bVotes * 3) + (bTs / 1e10);
-                return bScore - aScore;
-            });
+            const local = rankIdeas(filtered);
+            if (!feedRank) return local.map((r) => r.idea);
+            const ranked = filtered
+                .filter((i) => feedRank.has(String(i.id)))
+                .sort((a, b) => feedRank.get(String(a.id)) - feedRank.get(String(b.id)));
+            const newest = feedRank.size > 0 ? Math.max(...ranked.map((i) => Number(i.timestamp || 0)), 0) : 0;
+            // Ideas newer than anything ranked (just posted) go through the browser ranking.
+            const unranked = local
+                .map((r) => r.idea)
+                .filter((i) => !feedRank.has(String(i.id)) && Number(i.timestamp || 0) > newest);
+            return [...ranked, ...unranked];
         }
 
         if (activeTab === 'following') {
@@ -353,13 +376,8 @@ const Feed = () => {
         );
     }
 
-    return (
-        <div className="feed-container">
-            <FeaturedIdea onOpen={handleIdeaOpen} />
-
-            <h2 style={{ textAlign: 'center', fontSize: '2.5rem', margin: '1rem 0 1rem 0', fontWeight: '800', color: 'var(--color-text-main)' }}>Idea Feed</h2>
-
-            {/* Slightly Transparent Search Bubble - Moved Here */}
+    const searchBox = (
+        <>
             {activeTab !== 'groups' && (
                 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
                     <div style={{
@@ -402,9 +420,11 @@ const Feed = () => {
                     </div>
                 </div>
             )}
+        </>
+    );
 
-            {/* HIGH LEVEL TABS */}
-            <div className="feed-tabs feed-primary-tabs" style={{ paddingBottom: '0.5rem', marginBottom: '1rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.8rem' }}>
+    const primaryTabs = (
+        <div className="feed-tabs feed-primary-tabs" style={{ paddingBottom: '0.5rem', marginBottom: '1rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.8rem' }}>
                 <button
                     className={`tab-btn feed-primary-tab hot ${activeTab === 'hot' ? 'active' : ''}`}
                     onClick={() => setActiveTab('hot')}
@@ -463,10 +483,23 @@ const Feed = () => {
                     </span>
                 </button>
             </div>
+    );
+
+    return (
+        <div className="feed-container">
+            <FeaturedIdea onOpen={handleIdeaOpen} />
+
+            <NeedsYou onOpen={handleIdeaOpen} />
+
+            <div className="feed-toolbar">
+                <h2 className="feed-toolbar-title">Idea Feed</h2>
+                {primaryTabs}
+                <div className="feed-toolbar-search">{searchBox}</div>
+            </div>
 
             {/* EXPLORE NAVIGATION (Themes + Tags) - Visible on For You & Discover */}
             {showCategories && (
-                <div style={{ marginBottom: '2rem' }}>
+                <div className="feed-explore" style={{ marginBottom: activeTab === 'discover' ? '2rem' : 0 }}>
 
                     {/* Top Row: Themes */}
                     {activeTab === 'discover' && (
@@ -561,7 +594,7 @@ const Feed = () => {
             )}
 
             {/* MAIN CONTENT AREA */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
+            <div className="feed-main" style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
 
                 {/* 1. IDEA / DISCUSSION LIST */}
                 <div className="feed-list">

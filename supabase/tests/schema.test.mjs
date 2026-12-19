@@ -24,7 +24,7 @@ const fails = async (fn) => { try { await fn(); return false; } catch (e) { retu
 
 // --- minimal stand-in for Supabase's auth schema ---
 await db.exec(`
-  create role anon nologin; create role authenticated nologin; create role service_role nologin;
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth;
   create table auth.users (
     instance_id uuid, id uuid primary key, aud text, role text, email text, encrypted_password text,
@@ -206,6 +206,68 @@ await db.exec(`select set_config('request.jwt.claim.role', 'service_role', false
 ok('purchase credit is idempotent', (await one(`select credit_purchase('${A}', 500, 'evt_1', 'pack') r`)).r === true && (await one(`select credit_purchase('${A}', 500, 'evt_1', 'pack') r`)).r === false);
 await db.exec(`select set_config('request.jwt.claim.role', '', false)`);
 
+// --- launch hardening: limits hold even when the app is skipped ---
+ok('rate-limit triggers on 27 tables', (await one(`select count(*)::int n from pg_trigger where tgname like 'trg_%_rate_limit'`)).n === 27);
+const C = 'cccccccc-0000-4000-8000-000000000003';
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${C}', 'c@test.dev', '{"display_name":"Carol"}');`);
+let seedIdea = (await one(`select id from ideas where is_seed limit 1`)).id;
+await as(C, async () => {
+  await db.query(`insert into ideas (title) values ('c1')`);
+  await db.query(`insert into ideas (title) values ('c2')`);
+  const third = await fails(() => db.query(`insert into ideas (title) values ('c3')`));
+  ok('direct insert: 3rd idea in a minute is refused', !!third && /rate limit/.test(third), third || '');
+});
+// age C's ideas past the 1-minute window, then the daily cap of 5 applies
+await db.exec(`update ideas set created_at = now() - interval '2 minutes' where author_id = '${C}'`);
+await as(C, async () => {
+  await db.query(`insert into ideas (title) values ('c3')`);
+  await db.query(`insert into ideas (title) values ('c4')`);
+});
+await db.exec(`update ideas set created_at = now() - interval '2 minutes' where author_id = '${C}'`);
+await as(C, async () => {
+  await db.query(`insert into ideas (title) values ('c5')`);
+  ok('daily idea cap reached at 5', !!(await fails(() => db.query(`insert into ideas (title) values ('c6')`))));
+  ok('can_create_idea agrees', (await one(`select allowed, used_count from can_create_idea($1)`, [C])).allowed === false);
+  ok('length cap on comments', /check constraint|_len/.test(await fails(() => db.query(`insert into guide_comments (guide_id, text) select id, repeat('x', 6000) from guides limit 1`)) || ''));
+  for (let i = 0; i < 6; i++) await db.query(`insert into idea_comments (idea_id, text) values ($1, $2)`, [seedIdea, 'hi ' + i]);
+  ok('7th comment in a minute refused (shared across comment tables)', !!(await fails(() => db.query(`insert into discussion_comments (discussion_id, content) select id, 'x' from discussions limit 1`))));
+  ok('wiki rejects javascript: links', !!(await fails(() => db.query(`insert into idea_wiki_entries (idea_id, title, url) values ($1, 'x', 'javascript:alert(1)')`, [seedIdea]))));
+  ok('length cap on idea title', !!(await fails(() => db.query(`update ideas set title = repeat('x', 300) where author_id = $1`, [C]))));
+  for (let i = 0; i < 10; i++) await db.query(`insert into messages (to_id, text) values ($1, $2)`, [A, 'm' + i]);
+  ok('11th DM in a minute refused', !!(await fails(() => db.query(`insert into messages (to_id, text) values ($1, 'spam')`, [A]))));
+  ok('cannot raise own limits', !!(await fails(() => db.query(`update rate_limits set max_count = 9999`))) || (await one(`select max(max_count) m from rate_limits where bucket='idea'`)).m === 5);
+});
+// staff and server-side writes are exempt
+await as(A, async () => {
+  for (let i = 0; i < 4; i++) await db.query(`insert into ideas (title) values ($1)`, ['admin ' + i]);
+  ok('admin is exempt from limits', true);
+});
+await db.exec(`insert into ideas (title, author_id) select 'server ' || g, '${C}' from generate_series(1, 3) g`);
+ok('server-side insert is exempt', (await one(`select count(*)::int n from ideas where author_id='${C}'`)).n === 8);
+// --- billing ---
+await db.exec(`select set_config('request.jwt.claim.role', 'service_role', false)`);
+await db.exec(`set role service_role`);
+await db.query(`insert into billing_customers (user_id, stripe_customer_id) values ($1, 'cus_A')`, [A]);
+await db.query(`insert into billing_subscriptions (id, user_id, tier, status) values ('sub_1', $1, 'pro', 'active')`, [A]);
+ok('webhook can set tier from subscription', (await one(`select woi_refresh_tier($1) t`, [A])).t === 'pro' && (await one(`select tier from profiles where id=$1`, [A])).tier === 'pro');
+await db.query(`update billing_subscriptions set status = 'canceled' where id = 'sub_1'`);
+ok('cancelled subscription drops tier to free', (await one(`select woi_refresh_tier($1) t`, [A])).t === 'free');
+const before = Number((await one(`select coins from profiles where id=$1`, [A])).coins);
+ok('coin pack credited once per checkout session', (await one(`select credit_purchase($1, 350, 'stripe:cs_test_1', 'pack') r`, [A])).r === true
+  && (await one(`select credit_purchase($1, 350, 'stripe:cs_test_1', 'pack') r`, [A])).r === false
+  && Number((await one(`select coins from profiles where id=$1`, [A])).coins) === before + 350);
+await db.exec(`reset role; select set_config('request.jwt.claim.role', '', false)`);
+await as(B, async () => {
+  ok('users cannot read others\' billing', (await q(`select * from billing_customers`)).length === 0);
+  ok('users cannot call credit_purchase', !!(await fails(() => db.query(`select credit_purchase($1, 99999, 'x', 'free money')`, [B]))));
+  ok('users cannot set their own tier', !!(await fails(() => db.query(`select woi_refresh_tier($1)`, [B]))));
+  ok('users cannot write billing rows', !!(await fails(() => db.query(`insert into billing_subscriptions (id, user_id, tier, status) values ('sub_x', $1, 'visionary', 'active')`, [B]))));
+});
+await as(A, async () => {
+  ok('users can read their own billing', (await q(`select * from billing_customers`)).length === 1);
+});
+ok('ledger balances after purchases', Number((await one(`select coalesce(sum(amount),0) s from ledger_entries`)).s) === 0);
+
 // --- moderation queue ---
 {
   const M = 'dddddddd-0000-4000-8000-000000000004', R1 = 'eeeeeeee-0000-4000-8000-000000000005', R2 = 'ffffffff-0000-4000-8000-000000000006';
@@ -267,7 +329,7 @@ ok('RLS enabled on every table', (await q(`select tablename from pg_tables where
 // seed removal
 await db.exec(fs.readFileSync(`${dir}/remove_seed.sql`, 'utf8'));
 ok('remove_seed clears demo data', (await one(`select (select count(*) from profiles where is_seed) + (select count(*) from ideas where is_seed) + (select count(*) from groups where is_seed) as n`)).n == 0);
-ok('real data survives', (await one(`select count(*)::int n from ideas`)).n === 1);
+ok('real data survives', (await one(`select count(*)::int n from ideas where not is_seed`)).n > 1);
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);
