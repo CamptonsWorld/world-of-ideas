@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { COIN_PACK_IDS, PLAN_IDS, startCheckout } from '../../payments/checkout';
 import { Coins } from 'lucide-react';
-import { Page, PageHeader, Section, Card, Button, Chip, compact } from '../ui';
+import { Page, PageHeader, Section, Card, Button, Chip, Notice, compact } from '../ui';
 import { openShell } from '../AppShell';
 
 const PACKS = [
@@ -23,17 +23,18 @@ const PLAN_TONES = { Free: 'night', Pro: 'you', Visionary: 'staff' };
 const StoreScreen = () => {
     const { user } = useAppContext();
     const [busy, setBusy] = useState(null);
+    const [notice, setNotice] = useState('');
     const buy = async (itemId) => {
         if (!user) { openShell('signup'); return; }
         if (busy) return;
         setBusy(itemId);
         const res = await startCheckout(itemId);
-        if (!res.ok) { setBusy(null); window.alert(res.reason); }
+        if (!res.ok) { setBusy(null); setNotice(res.reason || 'Checkout could not start. Please try again.'); }
     };
     const plan = String(user?.tier || 'Free').toLowerCase();
 
     return (
-        <Page style={{ maxWidth: 960 }}>
+        <Page>
             <PageHeader icon={Coins} title="Coins and plans" subtitle="Coins let you tip people, back ideas and boost them in the feed. Every coin is tracked in a ledger you can trust." />
 
             <Card style={{ display: 'flex', alignItems: 'center', gap: 'var(--s4)', flexWrap: 'wrap', background: 'linear-gradient(135deg, var(--gold-soft), var(--surface))' }}>
@@ -48,7 +49,7 @@ const StoreScreen = () => {
             </Card>
 
             <Section title="Top up">
-                <div className="ds-grid" style={{ '--min': '140px' }}>
+                <div className="ds-grid is-fit" style={{ '--min': '140px' }}>
                     {PACKS.map((p) => (
                         <button key={p.amount} type="button" className={`ds-pack${p.featured ? ' is-featured' : ''}`} disabled={!!busy} onClick={() => buy(COIN_PACK_IDS[p.amount])}>
                             {p.featured && <span className="ds-pack-flag"><Chip tone="gold">Best value</Chip></span>}
@@ -61,7 +62,7 @@ const StoreScreen = () => {
             </Section>
 
             <Section title="Plans">
-                <div className="ds-grid" style={{ '--min': '240px' }}>
+                <div className="ds-grid is-fit" style={{ '--min': '240px' }}>
                     {PLANS.map((p) => {
                         const current = plan === p.name.toLowerCase();
                         return (
@@ -81,6 +82,7 @@ const StoreScreen = () => {
                 </div>
                 <p className="ds-small" style={{ marginTop: 'var(--s3)' }}>Payments go through Stripe. You can cancel a plan any time.</p>
             </Section>
+            <Notice text={notice} onClose={() => setNotice('')} />
         </Page>
     );
 };
