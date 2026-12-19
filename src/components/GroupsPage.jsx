@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import IdeaCard from './IdeaCard';
 import ShareSheet from '../share/ShareSheet';
+import ReportButton from '../moderation/ReportButton';
+import { HeldLabel } from '../safety/SafetyCenter';
 
 const CLUB_QUICK_OPEN_KEY = 'woi_open_club_id';
 const DETAIL_TABS = [
@@ -392,7 +394,11 @@ const GroupsPage = () => {
                                 {posts.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>No board posts yet.</p> : posts.map(post => (
                                     <div key={post.id} style={{ background: 'var(--bg-card)', border: '1px solid var(--color-border)', borderRadius: '14px', padding: '1rem', marginBottom: '0.7rem' }}>
                                         <div style={{ fontWeight: 700 }}>{post.title}</div>
-                                        <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', marginBottom: '0.45rem' }}>{post.author?.username || 'Member'}</div>
+                                        <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', marginBottom: '0.45rem', display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+                                            {post.author?.username || 'Member'}
+                                            <ReportButton targetType="group_post" targetId={post.id} authorId={post.author_id} compact />
+                                        </div>
+                                        {post.held_at && <HeldLabel style={{ marginBottom: '0.4rem' }} />}
                                         <div>{post.body}</div>
                                     </div>
                                 ))}
@@ -446,8 +452,12 @@ const GroupsPage = () => {
                                     {chatMessages.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>No chat messages yet.</p> : chatMessages.map(msg => (
                                         <div key={msg.id} style={{ marginBottom: '0.6rem', display: 'flex', justifyContent: msg.user_id === user?.id ? 'flex-end' : 'flex-start' }}>
                                             <div style={{ maxWidth: '74%', background: msg.user_id === user?.id ? activeClub.color : 'var(--bg-panel)', color: msg.user_id === user?.id ? 'white' : 'var(--color-text-main)', borderRadius: '12px', border: msg.user_id === user?.id ? 'none' : '1px solid var(--color-border)', padding: '0.5rem 0.7rem' }}>
-                                                <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>{msg.author?.username || 'Member'}</div>
+                                                <div style={{ fontSize: '0.75rem', opacity: 0.8, display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                                                    {msg.author?.username || 'Member'}
+                                                    {msg.user_id !== user?.id && <ReportButton targetType="group_chat_message" targetId={msg.id} authorId={msg.user_id} compact />}
+                                                </div>
                                                 <div>{msg.text}</div>
+                                                {msg.user_id === user?.id && msg.held_at && <div style={{ fontSize: '0.7rem', marginTop: '0.2rem', opacity: 0.85 }}>Only you and moderators can see this while it's reviewed.</div>}
                                             </div>
                                         </div>
                                     ))}
