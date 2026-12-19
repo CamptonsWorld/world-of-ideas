@@ -49,7 +49,7 @@ Fund requests are always advisory. The Idea Fund council decides and releases mo
 
 ## Files
 
-`group_files` holds links (https only) and uploads in the private `club-files` bucket at `<group id>/<uuid>-<name>`. Allowed: PDF, images, Office and OpenDocument files, CSV, text and Markdown, 10 MB each, 500 MB per club, 20 uploads a day per person. Members see every file; visitors see files marked public in public clubs. The app shows uploads through short-lived signed links.
+`group_files` holds links (https only) and uploads in the private `club-files` bucket at `<group id>/<uuid>-<name>`. Allowed: PDF, images, Office and OpenDocument files, CSV, text and Markdown, 10 MB each, 500 MB per club, 20 uploads a day per person. Members see every file; visitors see files marked public in public clubs. The app shows uploads through short-lived signed links. The uploader and club leads can rename, move between folders and share a file; its link, storage path, size, club and uploader are fixed once added.
 
 ## Connecting people
 
