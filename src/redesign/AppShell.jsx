@@ -1,0 +1,244 @@
+// App shell for the Studio layout.
+// Phones: slim top bar + five-tab bottom bar (Home, Clubs, Create, Inbox, You).
+// Desktop: a left sidebar with every section; each section has its own colour,
+// which the shell puts on <body data-tone> so the page picks it up.
+import React, { useEffect, useState } from 'react';
+import { Home, Users, Plus, MessageCircle, Bell, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
+import AuthModal from '../components/AuthModal';
+import { LegalModal } from '../components/LegalModal';
+import CheckoutNotice from '../payments/CheckoutNotice';
+import MessagingModal from '../components/MessagingModal';
+import ProfileScreen from './screens/ProfileScreen';
+import { Avatar, Sheet, Item, Empty, Lead, timeAgo, go } from './ui';
+import { VARIANTS, setVariant, variantChosen } from './variant';
+import logo from '../assets/logo.png';
+
+const MAIN_NAV = [
+    { id: 'home', label: 'Home', icon: Home, tone: 'ideas' },
+    { id: 'needs', label: 'Needs you', icon: HeartHandshake, tone: 'needs' },
+    { id: 'groups', label: 'Clubs', icon: Users, tone: 'clubs' },
+    { id: 'people', label: 'People', icon: Compass, tone: 'people' },
+    { id: 'fieldguide', label: 'Field Guide', icon: BookOpen, tone: 'guide' },
+    { id: 'leaderboard', label: 'Leaderboard', icon: Trophy, tone: 'ranks' },
+];
+
+// Which colour each page wears. Anything not listed is an idea page.
+export const TONE_BY_PAGE = {
+    home: 'ideas', needs: 'needs', groups: 'clubs', people: 'people', fieldguide: 'guide', guides: 'guide',
+    leaderboard: 'ranks', you: 'you', dashboard: 'you', store: 'coins', admin: 'staff',
+    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund',
+};
+
+const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
+    <button type="button" className="ds-side-item" data-tone={tone} aria-current={current ? 'page' : undefined} onClick={onClick}>
+        <span className="ds-side-icon"><Icon size={16} /></span>{label}{count ? <span className="ds-count">{count}</span> : null}
+    </button>
+);
+
+export const VariantSwitch = ({ variant }) => (
+    <div className="ds-variant-switch" role="group" aria-label="Layout variant">
+        {VARIANTS.map((v) => (
+            <button key={v.id} type="button" aria-pressed={variant === v.id} onClick={() => setVariant(v.id)}>{v.label}</button>
+        ))}
+    </div>
+);
+
+const AppShell = ({ variant, children }) => {
+    const {
+        user, currentPage, setCurrentPage, setIsFormOpen, setDraftTitle, selectedIdea,
+        showMessaging, setShowMessaging, messagingUserId, setMessagingUserId,
+        selectedProfileUserId, setSelectedProfileUserId,
+        getNotifications, markAllNotificationsRead, markNotificationRead, canModerate,
+        isDarkMode, toggleTheme,
+    } = useAppContext();
+    const [sheet, setSheet] = useState(null); // 'create' | 'notifications'
+    const [authModal, setAuthModal] = useState(null);
+    const [legal, setLegal] = useState(null);
+    const [notifications, setNotifications] = useState([]);
+    const [hidden, setHidden] = useState(false);
+
+    useEffect(() => {
+        document.body.dataset.variant = variant;
+        return () => { delete document.body.dataset.variant; delete document.body.dataset.tone; };
+    }, [variant]);
+
+    useEffect(() => {
+        let active = true;
+        if (!user || !getNotifications) { setNotifications([]); return undefined; }
+        Promise.resolve(getNotifications()).then((rows) => { if (active) setNotifications(Array.isArray(rows) ? rows : []); });
+        return () => { active = false; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user?.id]);
+
+    // Hide the top bar while scrolling down, show it again on the way up.
+    useEffect(() => {
+        let last = window.scrollY;
+        const onScroll = () => {
+            const y = window.scrollY;
+            setHidden(y > 80 && y > last);
+            last = y;
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
+    // Pages can ask the shell for things it owns (legal pages, sign in).
+    useEffect(() => {
+        const onOpen = (e) => {
+            const what = e.detail;
+            if (what === 'rules' || what === 'policy') setLegal(what);
+            if (what === 'login' || what === 'signup') setAuthModal(what);
+        };
+        window.addEventListener('woi-shell-open', onOpen);
+        return () => window.removeEventListener('woi-shell-open', onOpen);
+    }, []);
+
+    // Dev-only hook so screenshot scripts can move between pages.
+    useEffect(() => {
+        if (!import.meta.env.DEV) return undefined;
+        window.__woiNav = (id) => { setSelectedProfileUserId(null); setCurrentPage(id); window.scrollTo(0, 0); };
+        window.__woiSheet = setSheet;
+        return () => { delete window.__woiNav; delete window.__woiSheet; };
+    }, [setCurrentPage, setSelectedProfileUserId]);
+
+    const unread = notifications.filter((n) => !n.read).length;
+    const idea = !!selectedIdea;
+    const page = currentPage === 'dashboard' ? 'you' : currentPage;
+    const tone = selectedProfileUserId ? 'you' : (TONE_BY_PAGE[page] || 'ideas');
+    useEffect(() => { document.body.dataset.tone = tone; }, [tone]);
+    const nav = (id) => { setSheet(null); setSelectedProfileUserId(null); go(setCurrentPage, id); };
+    const needUser = (fn) => () => { if (!user) { setAuthModal('login'); return; } fn(); };
+    const openCreate = needUser(() => setSheet('create'));
+    const openInbox = needUser(() => { setSheet(null); setShowMessaging(true); });
+    const newIdea = () => { setSheet(null); setDraftTitle(''); setIsFormOpen(true); };
+    const studioSide = variant === 'studio';
+
+    const right = user ? (
+        <>
+            <button type="button" className="ds-coins ds-only-desktop" onClick={() => nav('store')} title="Coins and plans">🪙 {Number(user.coins ?? 0).toLocaleString()}</button>
+            <button type="button" className="ds-create ds-only-desktop ds-no-studio-desktop" onClick={openCreate}><Plus size={16} /> Create</button>
+            <button type="button" className="ds-iconbtn ds-only-desktop" onClick={openInbox} aria-label="Messages"><MessageCircle size={20} /></button>
+            <button type="button" className="ds-iconbtn" onClick={() => setSheet('notifications')} aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
+                <Bell size={20} />{unread > 0 && <span className="ds-dot">{unread > 9 ? '9+' : unread}</span>}
+            </button>
+            <button type="button" className="ds-iconbtn ds-only-desktop" onClick={() => nav('you')} aria-label="Your space">
+                <Avatar src={user.avatar} name={user.username} size={30} />
+            </button>
+        </>
+    ) : (
+        <>
+            <button type="button" className="ds-btn ds-btn-ghost is-sm" onClick={() => setAuthModal('login')}>Log in</button>
+            <button type="button" className="ds-btn ds-btn-primary is-sm" onClick={() => setAuthModal('signup')}>Join free</button>
+        </>
+    );
+
+    return (
+        <div className="ds-shell">
+            {studioSide && !idea && (
+                <aside className="ds-sidebar ds-studio-desktop" aria-label="Main">
+                    <button type="button" className="ds-brand" onClick={() => nav('home')}><img src={logo} alt="" />World of Ideas</button>
+                    <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} /> Create</button>
+                    {MAIN_NAV.map(({ id, label, icon, tone: t }) => (
+                        <SideItem key={id} icon={icon} label={label} tone={t} current={page === id} onClick={() => nav(id)} />
+                    ))}
+                    <div className="ds-side-label">You</div>
+                    <SideItem icon={UserRound} label="Your space" tone="you" current={page === 'you'} onClick={needUser(() => nav('you'))} />
+                    <SideItem icon={MessageCircle} label="Messages" tone="inbox" onClick={openInbox} />
+                    <SideItem icon={Coins} label="Coins and plans" tone="coins" current={page === 'store'} onClick={() => nav('store')} />
+                    <SideItem icon={Sprout} label="Idea Fund" tone="fund" current={page === 'fund'} onClick={() => nav('fund')} />
+                    {canModerate && (
+                        <>
+                            <div className="ds-side-label">Staff</div>
+                            <SideItem icon={Shield} label="Moderation" tone="staff" current={page === 'admin'} onClick={() => nav('admin')} />
+                        </>
+                    )}
+                    <div style={{ flex: 1 }} />
+                    <SideItem icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} tone="night" onClick={toggleTheme} />
+                </aside>
+            )}
+
+            {!idea && (
+                <header className={`ds-topbar${hidden ? ' is-hidden' : ''}`}>
+                    <button type="button" className={`ds-brand${studioSide ? ' ds-no-studio-desktop' : ''}`} onClick={() => nav('home')}>
+                        <img src={logo} alt="" /><span className="ds-only-desktop">World of Ideas</span>
+                    </button>
+                    <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label="Main">
+                        {MAIN_NAV.map(({ id, label, tone: t }) => (
+                            <button key={id} type="button" data-tone={t} className={id === 'leaderboard' ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
+                        ))}
+                    </nav>
+                    <div className="ds-topbar-spacer" />
+                    {user && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
+                    {right}
+                </header>
+            )}
+
+            <main className="ds-shell-main">{children}</main>
+
+            {!idea && (
+                <nav className="ds-tabbar ds-only-mobile" aria-label="Main">
+                    <button type="button" className="ds-tab" data-tone="ideas" aria-current={page === 'home' ? 'page' : undefined} onClick={() => nav('home')}><span className="ds-tab-ico"><Home size={22} /></span>Home</button>
+                    <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico"><Users size={22} /></span>Clubs</button>
+                    <button type="button" className="ds-tab" onClick={openCreate} aria-label="Create"><span className="ds-tab-create"><Plus size={24} /></span></button>
+                    <button type="button" className="ds-tab" data-tone="inbox" onClick={openInbox}><span className="ds-tab-ico"><MessageCircle size={22} /></span>Inbox</button>
+                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
+                        <span className="ds-tab-ico">{user ? <Avatar src={user.avatar} name={user.username} size={24} /> : <UserRound size={22} />}</span>You
+                    </button>
+                </nav>
+            )}
+
+            {sheet === 'create' && (
+                <Sheet title="Create" onClose={() => setSheet(null)}>
+                    <Item lead={<Lead tone="ideas" icon={Lightbulb} solid />} title="Post an idea" meta="A problem and how you'd fix it" onClick={newIdea} />
+                    <Item lead={<Lead tone="guide" icon={BookMarked} solid />} title="Write a guide" meta="Teach something you know" onClick={() => nav('guides')} />
+                    <Item lead={<Lead tone="clubs" icon={Users} solid />} title="Start a club" meta="Gather people around a cause" onClick={() => { try { localStorage.setItem('woi_open_club_create', '1'); } catch { /* */ } nav('groups'); }} />
+                    <Item lead={<Lead tone="inbox" icon={MessageCircle} solid />} title="Share a story" meta="A quick update for your followers" onClick={openInbox} />
+                </Sheet>
+            )}
+
+            {sheet === 'notifications' && (
+                <Sheet title="Notifications" onClose={() => setSheet(null)}
+                    footer={unread > 0 ? (
+                        <div style={{ padding: 12, borderTop: '1px solid var(--line)' }}>
+                            <button type="button" className="ds-btn ds-btn-secondary is-block" onClick={() => { markAllNotificationsRead?.(); setNotifications((p) => p.map((n) => ({ ...n, read: true }))); }}>Mark all read</button>
+                        </div>
+                    ) : null}>
+                    {notifications.length === 0
+                        ? <Empty icon="🔔" title="You're all caught up">Replies, follows and club news will show up here.</Empty>
+                        : notifications.slice(0, 30).map((n) => (
+                            <Item key={n.id}
+                                lead={n.read ? <span className="ds-item-lead"><Sparkles size={18} /></span> : <Lead tone="you" icon={Sparkles} />}
+                                title={<span style={{ whiteSpace: 'normal', fontWeight: n.read ? 500 : 600 }}>{n.message}</span>}
+                                meta={timeAgo(n.timestamp || n.created_at)}
+                                onClick={() => {
+                                    markNotificationRead?.(n.id);
+                                    setNotifications((p) => p.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+                                    // Same as the live header: links like "/?idea=..." open their item.
+                                    if (typeof n.link === 'string' && n.link.startsWith('/?')) {
+                                        setSheet(null);
+                                        window.history.pushState({}, '', n.link);
+                                        window.dispatchEvent(new PopStateEvent('popstate'));
+                                    }
+                                }} />
+                        ))}
+                </Sheet>
+            )}
+
+            {selectedProfileUserId && (
+                <ProfileScreen userId={selectedProfileUserId} onClose={() => setSelectedProfileUserId(null)} onNavigate={nav} />
+            )}
+            {authModal && <AuthModal initialMode={authModal} onClose={() => setAuthModal(null)} />}
+            {legal && <LegalModal type={legal} onClose={() => setLegal(null)} />}
+            <CheckoutNotice />
+            {showMessaging && (
+                <MessagingModal onClose={() => { setShowMessaging(false); setMessagingUserId(null); }} initialUserId={messagingUserId} />
+            )}
+            {variantChosen() && <VariantSwitch variant={variant} />}
+        </div>
+    );
+};
+
+export const openShell = (what) => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: what }));
+
+export default AppShell;

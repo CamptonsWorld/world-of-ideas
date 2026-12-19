@@ -61,3 +61,13 @@ from (values
 ) e(ref, days_ago, direction, amount_cents, category, counterparty, idea_title, grant_title, source, memo)
 left join idea i on i.title = e.idea_title
 on conflict (external_ref) do nothing;
+
+-- Two demo council approvals on the demo grants that were approved or paid,
+-- so the page shows how decisions read. Removed with the demo accounts.
+insert into public.fund_grant_decisions (grant_id, user_id, decision, note, created_at)
+select g.id, p.id, 'approve', 'Clear budget and a way to show it worked. (Demo)', g.created_at + interval '3 days'
+from public.fund_grants g
+cross join public.profiles p
+where g.is_seed and g.status in ('approved', 'paid')
+  and p.id in ('5eed0000-0000-4000-8000-000000000002', '5eed0000-0000-4000-8000-000000000003')
+on conflict (grant_id, user_id) do nothing;
