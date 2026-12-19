@@ -890,13 +890,22 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['ideas', 'idea_comments', 'discussions', 'discussion_comments', 'guides', 'guide_comments',
-                           'groups', 'group_posts', 'group_chat_messages', 'chat_messages', 'messages'] loop
+  -- New posts of any kind. Reports, appeals, blocks and IP notices are never
+  -- paused: people must always be able to ask for help.
+  foreach t in array array['ideas', 'idea_comments', 'idea_wiki_entries', 'discussions', 'discussion_comments',
+                           'guides', 'guide_comments', 'groups', 'group_posts', 'group_post_replies',
+                           'group_chat_messages', 'group_files', 'group_media', 'group_wikis', 'group_proposals',
+                           'chat_messages', 'messages', 'ama_questions', 'resources', 'plans', 'plan_milestones',
+                           'plan_tasks', 'proofs', 'volunteer_events', 'roles', 'missions', 'sponsor_asks', 'fund_grants'] loop
     if to_regclass('public.' || t) is not null then
       execute format('create trigger woi_site_write_guard_post before insert on public.%I for each row execute function public.woi_site_write_guard(''post'')', t);
     end if;
   end loop;
-  foreach t in array array['idea_votes', 'idea_comment_votes', 'saved_ideas', 'follows', 'group_members', 'applications', 'stakes'] loop
+  -- Everything else a member does: votes, saves, follows, joins, sign-ups.
+  foreach t in array array['idea_votes', 'idea_comment_votes', 'discussion_votes', 'discussion_comment_votes', 'guide_votes',
+                           'group_post_votes', 'group_proposal_votes', 'feasibility_votes', 'saved_ideas', 'follows',
+                           'group_members', 'group_join_requests', 'applications', 'role_applications', 'stakes',
+                           'commitments', 'event_signups', 'mission_claims', 'sponsor_pledges', 'connections', 'skill_vouches'] loop
     if to_regclass('public.' || t) is not null then
       execute format('create trigger woi_site_write_guard_other before insert on public.%I for each row execute function public.woi_site_write_guard(''other'')', t);
     end if;

@@ -200,7 +200,8 @@ await as(REPORTER, () => q(`insert into reports (reporter_id, target_type, targe
   const w = (await as(ADMIN, () => one(`select founder_ai_lookup('feed_weights') v`))).v;
   ok('feed weights lookup lists every weight', w.length >= 10);
   const f = (await as(ADMIN, () => one(`select founder_ai_lookup('fund') v`))).v;
-  ok('fund lookup says when the fund is not installed', f.available === false);
+  ok('fund lookup returns the fund totals and open grants (or says it is not installed)',
+    f.available === false || Array.isArray(f.open_grants), JSON.stringify(f).slice(0, 200));
   ok('an unknown lookup is refused', !!(await as(ADMIN, () => fails(() => q(`select founder_ai_lookup('drop_tables')`)))));
   const l = (await as(ADMIN, () => one(`select founder_ai_lookup('library') v`))).v;
   ok('library lookup lists the docs', l.some((x) => x.title === 'Terms of Service'));
@@ -293,7 +294,13 @@ await as(REPORTER, () => q(`insert into reports (reporter_id, target_type, targe
   ok('members cannot read the campaign board', (await as(MEMBER, () => q(`select * from launch_campaign_items`))).length === 0);
   ok('bad links are refused', !!(await as(ADMIN, () => fails(() => q(`insert into launch_campaign_items (title, link) values ('x', 'http://insecure.example')`)))));
   const lo = await as(ADMIN, () => one(`select launch_overview() v`));
-  ok('campaign items show sign-ups by share code (0 before Spread is installed)', lo.v.campaign[0].signups === 0);
+  ok('campaign items show sign-ups by share code', lo.v.campaign[0].signups === 0);
+  if ((await one(`select to_regclass('public.share_arrivals') is not null t`)).t) {
+    await q(`insert into share_codes (user_id, code) values ($1, 'camptonx1') on conflict (user_id) do update set code = excluded.code`, [ADMIN]);
+    await q(`insert into share_arrivals (sharer_id, visitor_id, kind, target_id, new_member) values ($1, $2, 'idea', $3, true)`, [ADMIN, NEWBIE, idea]);
+    const lo2 = await as(ADMIN, () => one(`select launch_overview() v`));
+    ok('a new member who came through the code is counted', lo2.v.campaign[0].signups === 1, JSON.stringify(lo2.v.campaign[0]));
+  }
 }
 
 // --- 8. Emergency switches and the banner ----------------------------------------------
