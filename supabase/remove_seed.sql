@@ -1,0 +1,17 @@
+-- World of Ideas: remove the demo data added by supabase/seed.sql.
+--
+-- Deletes every row flagged is_seed and the demo accounts themselves. Anything
+-- real people attached to demo content (comments, votes, saves) goes with it.
+-- Ledger history is kept: the demo wallets simply become ownerless.
+
+begin;
+
+delete from public.guides where is_seed;
+delete from public.discussions where is_seed;
+delete from public.groups where is_seed;
+delete from public.ideas where is_seed;
+
+-- Removing the auth user removes the profile and everything hanging off it.
+delete from auth.users where id in (select id from public.profiles where is_seed);
+
+commit;
