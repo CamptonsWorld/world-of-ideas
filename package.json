@@ -12,6 +12,7 @@
     "test:ranking": "node supabase/tests/feed_ranking.test.mjs",
     "test:identity": "node supabase/tests/identity.test.mjs",
     "test:plans": "node supabase/tests/plans.test.mjs",
+    "test:safety": "node supabase/tests/safety.test.mjs",
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",

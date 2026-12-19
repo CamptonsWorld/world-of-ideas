@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import ModerationQueue from '../moderation/ModerationQueue';
+import SafetyQueue from '../safety/SafetyQueue';
+import AppealsQueue from '../safety/AppealsQueue';
+import SafetyRulesPanel from '../safety/SafetyRulesPanel';
 import { useAppContext } from '../context/AppContext';
 import FeedRankingPanel from './FeedRankingPanel';
 import IdentityAdminTab, { RevokeBadgeButton } from './identity/IdentityAdminTab';
@@ -91,7 +93,9 @@ const AdminPage = () => {
 
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
                 <TabButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} label="Dashboard" />
-                <TabButton active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} label="Reports" />
+                <TabButton active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} label="Safety Queue" />
+                <TabButton active={activeTab === 'appeals'} onClick={() => setActiveTab('appeals')} label="Appeals" />
+                <TabButton active={activeTab === 'safety_rules'} onClick={() => setActiveTab('safety_rules')} label="Safety Checks" />
                 <TabButton active={activeTab === 'identity'} onClick={() => setActiveTab('identity')} label="Identity & Verification" />
                 <TabButton active={activeTab === 'category'} onClick={() => setActiveTab('category')} label="Category Submissions" />
                 <TabButton active={activeTab === 'feedback'} onClick={() => setActiveTab('feedback')} label="Feedback Inbox" />
@@ -110,7 +114,9 @@ const AdminPage = () => {
                 </div>
             )}
 
-            {activeTab === 'reports' && <ModerationQueue onChanged={loadData} />}
+            {activeTab === 'reports' && <SafetyQueue onChanged={loadData} />}
+            {activeTab === 'appeals' && <AppealsQueue />}
+            {activeTab === 'safety_rules' && <SafetyRulesPanel isAdmin={isAdmin} />}
 
             {activeTab === 'category' && (
                 <div style={{ display: 'grid', gap: '0.8rem' }}>

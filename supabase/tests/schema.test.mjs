@@ -267,6 +267,7 @@ await as(A, async () => {
   ok('users can read their own billing', (await q(`select * from billing_customers`)).length === 1);
 });
 ok('ledger balances after purchases', Number((await one(`select coalesce(sum(amount),0) s from ledger_entries`)).s) === 0);
+
 // --- moderation queue ---
 {
   const M = 'dddddddd-0000-4000-8000-000000000004', R1 = 'eeeeeeee-0000-4000-8000-000000000005', R2 = 'ffffffff-0000-4000-8000-000000000006';

@@ -1,18 +1,34 @@
-// Reports from the app and the staff moderation queue. The rules (one open
-// report per person per thing, rate limits, who can act) live in the database:
-// supabase/migrations/20261219150000_moderation_queue.sql.
+// Reports from the app. The rules (one open report per person per thing, rate
+// limits, escalation, who can act) live in the database:
+// supabase/migrations/20261219150000_moderation_queue.sql and
+// 20261221000000_trust_and_safety.sql. The staff side is src/safety/.
 import { supabase } from '../supabaseClient';
 
+// The database maps each reason to a rule category by its wording
+// (woi_report_category in 20261221000000_trust_and_safety.sql), so keep the
+// key words (threat, doxxing, child, self-harm...) when renaming.
 export const REPORT_REASONS = [
     'Spam',
     'Harassment or bullying',
     'Hate speech',
-    'Sexual content',
+    'Threat of violence',
+    'Sharing private info (doxxing)',
     'Scam or fraud',
+    'Sexual content',
+    'Child safety',
+    'Self-harm or suicide concern',
     'Misinformation',
     'Copyright or stolen idea',
     'Something else',
 ];
+
+// Extra words shown under a reason when it is picked.
+export const REASON_NOTES = {
+    'Threat of violence': 'If someone is in immediate danger, call 911 or your local emergency number first.',
+    'Child safety': 'We hide the post at once and staff are alerted. If a child is in danger, call 911. You can also report to NCMEC at report.cybertip.org.',
+    'Self-harm or suicide concern': "We'll privately send them support resources. This never counts against them. If they're in immediate danger, call 911.",
+    'Sharing private info (doxxing)': "If it's your own information, say so in the details and we'll act faster.",
+};
 
 export const REPORT_DETAILS_MAX = 1000;
 
@@ -25,6 +41,10 @@ export const REPORTABLE = {
     guide: 'guide',
     guideComment: 'guide_comment',
     club: 'group',
+    clubPost: 'group_post',
+    clubChat: 'group_chat_message',
+    ideaChat: 'chat_message',
+    directMessage: 'message',
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -49,21 +69,4 @@ export async function submitContentReport({ targetType, targetId, reason, detail
     if (error.code === '23505') return { success: true, duplicate: true };
     if (error.code === 'P0429') return { success: false, reason: error.message.replace(/^rate limit:\s*/i, '') };
     return { success: false, reason: 'Could not send the report. Please try again.' };
-}
-
-export async function fetchModerationQueue(limit = 100) {
-    const { data, error } = await supabase.rpc('moderation_queue', { p_limit: limit });
-    if (error) return { success: false, reason: error.message, items: [] };
-    return { success: true, items: data || [] };
-}
-
-export async function moderateTarget(targetType, targetId, action, notes = null) {
-    const { data, error } = await supabase.rpc('moderate_target', {
-        p_target_type: targetType,
-        p_target_id: String(targetId),
-        p_action: action,
-        p_notes: notes || null,
-    });
-    if (error) return { success: false, reason: error.message };
-    return { success: true, closed: data || 0 };
 }
