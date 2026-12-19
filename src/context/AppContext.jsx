@@ -1908,7 +1908,11 @@ export const AppProvider = ({ children }) => {
             }
         } catch (_) { }
         pushAuthDiagnostic('login', 'start', 'Login attempt started', { email });
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+            options: options?.captchaToken ? { captchaToken: options.captchaToken } : undefined
+        });
         if (error) {
             const parsed = formatSupabaseError(error, 'auth.signInWithPassword');
             pushAuthDiagnostic('login', 'error', parsed.reason, parsed.debug || null);
@@ -1948,7 +1952,7 @@ export const AppProvider = ({ children }) => {
         return { success: true, user: finalUser };
     };
 
-    const register = async ({ email, password, displayName }) => {
+    const register = async ({ email, password, displayName, captchaToken }) => {
         try {
             try {
                 localStorage.setItem(REMEMBER_ME_KEY, '1');
@@ -1966,6 +1970,7 @@ export const AppProvider = ({ children }) => {
                 email,
                 password,
                 options: {
+                    ...(captchaToken ? { captchaToken } : {}),
                     data: {
                         display_name: normalizedDisplayName,
                         avatar_url: null
