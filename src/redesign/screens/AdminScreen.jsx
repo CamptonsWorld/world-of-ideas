@@ -5,7 +5,7 @@ import { useAppContext } from '../../context/AppContext';
 import FeedRankingPanel from '../../components/FeedRankingPanel';
 import IdentityAdminTab, { RevokeBadgeButton } from '../../components/identity/IdentityAdminTab';
 import { Shield, LayoutDashboard, Flag, BadgeCheck, Inbox, Tags, Users, FileText, SlidersHorizontal, Lightbulb } from 'lucide-react';
-import { Page, PageHeader, Stat, List, Item, Empty, Button, Chip, Card, Filters, SearchField, Avatar, Lead, timeAgo } from '../ui';
+import { Page, PageHeader, Stat, List, Item, Empty, Button, Chip, Card, Filters, SearchField, Avatar, Lead, Notice, timeAgo } from '../ui';
 
 const INBOX_TYPES = {
     feedback: ['feedback', 'website_feedback'],
@@ -21,6 +21,7 @@ const AdminScreen = () => {
         deleteIdeaModeration, banUser, unbanUser, assignUserRole,
     } = useAppContext();
     const [section, setSection] = useState('overview');
+    const [notice, setNotice] = useState('');
     const [stats, setStats] = useState({});
     const [reports, setReports] = useState([]);
     const [categories, setCategories] = useState([]);
@@ -66,7 +67,7 @@ const AdminScreen = () => {
         { id: 'content', label: 'Content', icon: FileText, tone: 'guide' },
         ...(isAdmin ? [{ id: 'ranking', label: 'Feed ranking', icon: SlidersHorizontal, tone: 'ranks' }] : []),
     ];
-    const act = async (fn) => { const res = await fn(); if (res && res.success === false) window.alert(res.reason || 'That did not work'); await load(); };
+    const act = async (fn) => { const res = await fn(); if (res && res.success === false) setNotice(res.reason || 'That did not work. Please try again.'); await load(); };
 
     const ReportRow = ({ r }) => (
         <Item lead={<Lead tone="ideas" icon={Flag} />}
@@ -149,7 +150,7 @@ const AdminScreen = () => {
                                                 <option value="user">user</option><option value="moderator">moderator</option><option value="admin">admin</option>
                                             </select>
                                         )}
-                                        {isAdmin && u.isVerified && <RevokeBadgeButton userId={u.id} onDone={(res) => { if (!res.success) window.alert(res.reason); }} />}
+                                        {isAdmin && u.isVerified && <RevokeBadgeButton userId={u.id} onDone={(res) => { if (!res.success) setNotice(res.reason || 'Could not remove the badge.'); }} />}
                                         <Button kind={u.is_banned ? 'secondary' : 'danger'} size="sm" onClick={() => act(() => (u.is_banned ? unbanUser(u.id) : banUser(u.id, 'Manual moderation action')))}>{u.is_banned ? 'Unban' : 'Ban'}</Button>
                                     </div>} />
                             ))}</List>
@@ -169,6 +170,7 @@ const AdminScreen = () => {
                     {section === 'ranking' && <Card><FeedRankingPanel /></Card>}
                 </div>
             </div>
+            <Notice text={notice} onClose={() => setNotice('')} />
         </Page>
     );
 };

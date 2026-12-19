@@ -2,16 +2,18 @@
 // Phones: slim top bar + five-tab bottom bar (Home, Clubs, Create, Inbox, You).
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Home, Users, Plus, MessageCircle, Bell, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
 import { LegalModal } from '../components/LegalModal';
 import CheckoutNotice from '../payments/CheckoutNotice';
-import MessagingModal from '../components/MessagingModal';
 import ProfileScreen from './screens/ProfileScreen';
 import { Avatar, Sheet, Item, Empty, Lead, timeAgo, go } from './ui';
 import { VARIANTS, setVariant, variantChosen } from './variant';
+import PageBoundary from './PageBoundary';
+
+const MessagingModal = lazy(() => import('../components/MessagingModal'));
 import logo from '../assets/logo.png';
 
 const MAIN_NAV = [
@@ -71,17 +73,29 @@ const AppShell = ({ variant, children }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user?.id]);
 
-    // Hide the top bar while scrolling down, show it again on the way up.
+    // Scrolling down hands the whole screen to the content: the top bar (and the
+    // tab bar on phones) slide away, and come back as soon as you scroll up.
+    // Small wobbles are ignored so the bars don't flicker, and the work runs at
+    // most once a frame.
     useEffect(() => {
         let last = window.scrollY;
+        let frame = 0;
         const onScroll = () => {
-            const y = window.scrollY;
-            setHidden(y > 80 && y > last);
-            last = y;
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                const y = window.scrollY;
+                const delta = y - last;
+                if (y < 80) setHidden(false);
+                else if (delta > 8) setHidden(true);
+                else if (delta < -8) setHidden(false);
+                if (Math.abs(delta) > 8 || y < 80) last = y;
+            });
         };
         window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
+        return () => { window.removeEventListener('scroll', onScroll); if (frame) cancelAnimationFrame(frame); };
     }, []);
+    useEffect(() => { setHidden(false); }, [currentPage]);
 
     // Pages can ask the shell for things it owns (legal pages, sign in).
     useEffect(() => {
@@ -113,6 +127,8 @@ const AppShell = ({ variant, children }) => {
     const openInbox = needUser(() => { setSheet(null); setShowMessaging(true); });
     const newIdea = () => { setSheet(null); setDraftTitle(''); setIsFormOpen(true); };
     const studioSide = variant === 'studio';
+    // While a profile is open, the sidebar marks Your space for your own profile and nothing for someone else's.
+    const sidePage = selectedProfileUserId ? (user && String(selectedProfileUserId) === String(user.id) ? 'you' : null) : page;
 
     const right = user ? (
         <>
@@ -140,16 +156,16 @@ const AppShell = ({ variant, children }) => {
                     <button type="button" className="ds-brand" onClick={() => nav('home')}><img src={logo} alt="" />World of Ideas</button>
                     <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} /> Create</button>
                     {MAIN_NAV.map(({ id, label, icon, tone: t }) => (
-                        <SideItem key={id} icon={icon} label={label} tone={t} current={page === id} onClick={() => nav(id)} />
+                        <SideItem key={id} icon={icon} label={label} tone={t} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
                     <div className="ds-side-label">You</div>
-                    <SideItem icon={UserRound} label="Your space" tone="you" current={page === 'you'} onClick={needUser(() => nav('you'))} />
+                    <SideItem icon={UserRound} label="Your space" tone="you" current={sidePage === 'you'} onClick={needUser(() => nav('you'))} />
                     <SideItem icon={MessageCircle} label="Messages" tone="inbox" onClick={openInbox} />
-                    <SideItem icon={Coins} label="Coins and plans" tone="coins" current={page === 'store'} onClick={() => nav('store')} />
+                    <SideItem icon={Coins} label="Coins and plans" tone="coins" current={sidePage === 'store'} onClick={() => nav('store')} />
                     {canModerate && (
                         <>
                             <div className="ds-side-label">Staff</div>
-                            <SideItem icon={Shield} label="Moderation" tone="staff" current={page === 'admin'} onClick={() => nav('admin')} />
+                            <SideItem icon={Shield} label="Moderation" tone="staff" current={sidePage === 'admin'} onClick={() => nav('admin')} />
                         </>
                     )}
                     <div style={{ flex: 1 }} />
@@ -173,10 +189,12 @@ const AppShell = ({ variant, children }) => {
                 </header>
             )}
 
-            <main className="ds-shell-main">{children}</main>
+            <main className="ds-shell-main">
+                <PageBoundary resetKey={`${page}:${selectedIdea?.id || ''}`} onHome={() => nav('home')}>{children}</PageBoundary>
+            </main>
 
             {!idea && (
-                <nav className="ds-tabbar ds-only-mobile" aria-label="Main">
+                <nav className={`ds-tabbar ds-only-mobile${hidden ? ' is-hidden' : ''}`} aria-label="Main">
                     <button type="button" className="ds-tab" data-tone="ideas" aria-current={page === 'home' ? 'page' : undefined} onClick={() => nav('home')}><span className="ds-tab-ico"><Home size={22} /></span>Home</button>
                     <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico"><Users size={22} /></span>Clubs</button>
                     <button type="button" className="ds-tab" onClick={openCreate} aria-label="Create"><span className="ds-tab-create"><Plus size={24} /></span></button>
@@ -231,7 +249,9 @@ const AppShell = ({ variant, children }) => {
             {legal && <LegalModal type={legal} onClose={() => setLegal(null)} />}
             <CheckoutNotice />
             {showMessaging && (
-                <MessagingModal onClose={() => { setShowMessaging(false); setMessagingUserId(null); }} initialUserId={messagingUserId} />
+                <Suspense fallback={null}>
+                    <MessagingModal onClose={() => { setShowMessaging(false); setMessagingUserId(null); }} initialUserId={messagingUserId} />
+                </Suspense>
             )}
             {variantChosen() && <VariantSwitch variant={variant} />}
         </div>
