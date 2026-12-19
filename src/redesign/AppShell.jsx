@@ -31,8 +31,7 @@ const MAIN_NAV = [
 export const TONE_BY_PAGE = {
     home: 'ideas', needs: 'needs', groups: 'clubs', people: 'people', fieldguide: 'guide', guides: 'guide',
     leaderboard: 'ranks', you: 'you', dashboard: 'you', store: 'coins', admin: 'staff',
-    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide',
-    missions: 'volunteer', map: 'volunteer', sponsors: 'coins',
+    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', missions: 'volunteer', map: 'volunteer', sponsors: 'coins',
 };
 
 const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
