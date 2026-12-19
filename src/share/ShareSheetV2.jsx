@@ -5,6 +5,7 @@ import CardPreview from './CardPreview';
 import { buildShareMeta } from './cardTemplate';
 import { composePost, SHARE_TARGETS } from './shareTargets';
 import { buildShareLink, buildShareImageUrl } from '../utils/deepLinks';
+import { getCardLook } from './shareVariants';
 import './share.css';
 
 // Share sheet mockups A, B and C (see shareVariants.js). Same behavior as the
@@ -56,7 +57,9 @@ function useShareActions({ kind, id, data, isOwner, onShared }, theme) {
     const url = useMemo(() => buildShareLink(kind, id), [kind, id]);
     const imageUrl = useMemo(() => {
         const base = buildShareImageUrl(kind, id);
-        return theme && theme !== 'midnight' ? `${base}?theme=${theme}` : base;
+        if (theme && theme !== 'midnight') return `${base}?theme=${theme}`;
+        const look = getCardLook();
+        return `${base}?colorway=${look.colorway}&type=${look.type}`;
     }, [kind, id, theme]);
     const [text, setText] = useState(() => composePost({ kind, data, isOwner }));
     const [copied, setCopied] = useState(false);
@@ -191,7 +194,7 @@ const PostEditor = ({ a, startOpen = false }) => {
 // A: same dark card, two clear buttons, one row of small icons.
 const Calm = ({ props, a, theme }) => (
     <Shell title={props.title} onClose={props.onClose} className="ws-calm">
-        <CardPreview kind={props.kind} data={props.data} origin={window.location.origin} theme={theme} radius={14} />
+        <CardPreview kind={props.kind} data={props.data} origin={window.location.origin} theme={theme} {...getCardLook()} radius={14} />
         <PostEditor a={a} />
         <div className="ws-primary">
             <button type="button" className="ws-btn ws-btn-x" onClick={() => a.open('x')}><XLogo size={16} /> Post on X</button>
