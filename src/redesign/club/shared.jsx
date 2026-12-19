@@ -1,7 +1,17 @@
 // Small pieces shared by the club team-space tabs.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Sheet, Button, Chip, Avatar } from '../ui';
+import { Sheet as UISheet, Button, Chip, Avatar } from '../ui';
 import { ROLE_LABEL } from '../../team/teamApi';
+
+// The kit's sheet with room around the content, a little wider for forms, and Escape to close.
+export const Sheet = ({ children, onClose, ...rest }) => {
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
+    return <UISheet onClose={onClose} {...rest}><div className="ts-sheet">{children}</div></UISheet>;
+};
 
 export const nameOf = (p) => p?.display_name || p?.username || 'Someone';
 

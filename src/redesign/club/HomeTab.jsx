@@ -1,12 +1,38 @@
 // Club home: what needs you (open votes), what's new, the rules, and who to team up with.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Vote, MessageSquare, FileText, Users } from 'lucide-react';
-import { Section, Card, Item, List, Chip, Button, Empty, timeAgo } from '../ui';
+import { Section, Card, Item, List, Chip, Button, Empty, Lead, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
 import { nameOf, Person, RoleChip } from './shared';
+import { useAppContext } from '../../context/AppContext';
+import { IdeaRow } from '../screens/YouScreen';
+import useOpenIdea from '../useOpenIdea';
+
+// Ideas tagged club:<id> (or filed under the club's name) belong to the club.
+const useClubIdeas = (club) => {
+    const { ideas } = useAppContext();
+    return useMemo(() => {
+        const tag = `club:${String(club.id)}`.toLowerCase();
+        const name = String(club.name || '').trim().toLowerCase();
+        return (ideas || []).filter((i) => {
+            const tags = Array.isArray(i?.tags) ? i.tags.map((t) => String(t || '').toLowerCase()) : [];
+            const filed = String(i?.group || i?.clan || '').trim().toLowerCase();
+            return tags.includes(tag) || (!!name && filed === name);
+        });
+    }, [ideas, club.id, club.name]);
+};
 
 const HomeTab = ({ ctx }) => {
     const { club, members, rules, isMember, goTab, openProfile, message, user } = ctx;
+    const { setDraftTitle, setDraftData, setIsFormOpen, setCurrentPage } = useAppContext();
+    const openIdea = useOpenIdea();
+    const clubIdeas = useClubIdeas(club);
+    const postIdea = () => {
+        setDraftTitle?.('');
+        setDraftData?.({ tags: [`club:${String(club.id)}`], body: '', subtitle: '', title: '', categories: ['invention'] });
+        setCurrentPage?.('home');
+        setIsFormOpen?.(true);
+    };
     const [votes, setVotes] = useState([]);
     const [threads, setThreads] = useState([]);
     const [files, setFiles] = useState([]);
@@ -34,7 +60,7 @@ const HomeTab = ({ ctx }) => {
                     ) : (
                         <List>
                             {open.slice(0, 3).map((p) => (
-                                <Item key={p.id} lead={<span className="ds-item-lead"><Vote size={18} /></span>}
+                                <Item key={p.id} lead={<Lead tone="clubs" icon={Vote} />}
                                     title={p.title}
                                     meta={p.status === 'sponsoring' ? 'Needs a second to open voting'
                                         : `${p.yes_count + p.no_count + p.abstain_count} of ${p.eligible_count} voted · closes ${new Date(p.closes_at).toLocaleDateString()}`}
@@ -53,7 +79,7 @@ const HomeTab = ({ ctx }) => {
                     ) : (
                         <List>
                             {threads.slice(0, 4).map((t) => (
-                                <Item key={t.id} lead={<span className="ds-item-lead"><MessageSquare size={18} /></span>}
+                                <Item key={t.id} lead={<Lead tone="inbox" icon={MessageSquare} />}
                                     title={<>{t.pinned && <Chip tone="gold">Pinned</Chip>} {t.title}</>}
                                     meta={`${nameOf(t.author)} · ${t.reply_count} ${t.reply_count === 1 ? 'reply' : 'replies'} · ${timeAgo(t.last_activity_at)}`}
                                     onClick={() => goTab('forum')} />
@@ -62,11 +88,19 @@ const HomeTab = ({ ctx }) => {
                     )}
                 </Section>
 
+                <Section title="Club ideas" action={isMember ? 'Post an idea' : null} onAction={postIdea}>
+                    {clubIdeas.length === 0 ? (
+                        <Card quiet><span className="ds-muted">No ideas filed under this club yet.{isMember ? ' Ideas you post from here are tagged to the club.' : ''}</span></Card>
+                    ) : (
+                        <List>{clubIdeas.slice(0, 5).map((i) => <IdeaRow key={i.id} idea={i} onOpen={openIdea} />)}</List>
+                    )}
+                </Section>
+
                 {files.length > 0 && (
                     <Section title="Latest files" action="All files" onAction={() => goTab('files')}>
                         <List>
                             {files.slice(0, 3).map((f) => (
-                                <Item key={f.id} lead={<span className="ds-item-lead"><FileText size={18} /></span>}
+                                <Item key={f.id} lead={<Lead tone="guide" icon={FileText} />}
                                     title={f.name} meta={`${f.folder ? `${f.folder} · ` : ''}${nameOf(f.uploader)} · ${timeAgo(f.created_at)}`}
                                     onClick={() => goTab('files')} />
                             ))}

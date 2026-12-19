@@ -87,3 +87,7 @@ body[data-variant] .ts-option small { display: block; color: var(--ink-2); margi
 body[data-variant] .ts-plain { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 body[data-variant] .ts-reasons { margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--t-xs); color: var(--ink-2); }
 body[data-variant] .ts-reasons li { padding: 1px 0; }
+body[data-variant] .ts-person-reasons { font-size: var(--t-xs); color: var(--ink-2); margin-top: 2px; }
+body[data-variant] .ts-sheet { padding: var(--s4); }
+@media (min-width: 761px) { body[data-variant] .ds-sheet:has(.ts-sheet) { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - var(--shell-top) - 24px); } }
+@media (max-width: 760px) { body[data-variant] .ts-messages { max-height: max(220px, calc(100dvh - 540px)); } }

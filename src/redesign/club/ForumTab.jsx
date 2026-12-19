@@ -1,9 +1,9 @@
 // Club forum: threads by category, replies, upvotes, pin/lock, mark answered.
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowUp, ArrowLeft, Pin, Lock, CheckCircle2, ShieldAlert, Trash2, Plus } from 'lucide-react';
-import { Card, Button, Chip, Empty, Filters, Sheet, timeAgo } from '../ui';
+import { Card, Button, Chip, Empty, Filters, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
-import { nameOf, Person, RemoveSheet, Field } from './shared';
+import { nameOf, Person, RemoveSheet, Field, Sheet } from './shared';
 
 const catLabel = (id) => api.THREAD_CATEGORIES.find((c) => c.id === id)?.label || 'General';
 

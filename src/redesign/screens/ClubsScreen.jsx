@@ -46,7 +46,7 @@ const ClubsScreen = () => {
     const [busy, setBusy] = useState(null);
     // An open club shows its team space; creating a club still uses the existing form.
     const [openId, setOpenId] = useState(() => {
-        try { const id = localStorage.getItem(OPEN_KEY); localStorage.removeItem(OPEN_KEY); return id || null; } catch { return null; }
+        try { return localStorage.getItem(OPEN_KEY) || null; } catch { return null; }
     });
     const [proposalId] = useState(() => new URLSearchParams(window.location.search).get('proposal'));
     const [hosting, setHosting] = useState(() => {
@@ -54,6 +54,7 @@ const ClubsScreen = () => {
     });
     // A deep link (/?club=) can arrive while this screen is already showing.
     useEffect(() => {
+        try { localStorage.removeItem(OPEN_KEY); } catch { /* private mode */ }
         const t = setInterval(() => {
             try {
                 const id = localStorage.getItem(OPEN_KEY);

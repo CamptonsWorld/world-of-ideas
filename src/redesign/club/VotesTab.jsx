@@ -2,9 +2,9 @@
 // governance log. One member, one vote.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, History } from 'lucide-react';
-import { Card, Button, Chip, Empty, Sheet, Section, Tabs, timeAgo } from '../ui';
+import { Card, Button, Chip, Empty, Section, Tabs, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
-import { nameOf, Field, describeLog, Person } from './shared';
+import { nameOf, Field, describeLog, Person, Sheet } from './shared';
 
 const STATUS = {
     sponsoring: { label: 'Needs a second', tone: 'gold' },
