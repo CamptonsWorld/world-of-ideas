@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import RichTextEditor from './RichTextEditor';
 import { TipButton } from './coins/CoinActions';
+import ReportButton from '../moderation/ReportButton';
+import { HeldLabel } from '../safety/SafetyCenter';
 
 const CommentItem = ({
     comment,
@@ -13,7 +15,8 @@ const CommentItem = ({
     onVote,
     onReplySubmit,
     onProfileClick,
-    onDelete = null
+    onDelete = null,
+    reportType = 'idea_comment'
 }) => {
     const { getUser, allUsers, user } = useAppContext();
     const isOwnComment = Boolean(user?.id && comment.author_id && comment.author_id === user.id);
@@ -110,6 +113,7 @@ const CommentItem = ({
                 </div>
             </div>
 
+            {comment.held_at && <HeldLabel style={{ marginLeft: '34px', marginBottom: '0.3rem' }} />}
             {/* Content Body */}
             <div style={{ fontSize: '0.95rem', lineHeight: '1.5', marginBottom: '0.4rem', paddingLeft: '34px', color: 'var(--color-text-main)' }}>
                 {renderText(comment.text)}
@@ -168,6 +172,7 @@ const CommentItem = ({
                             Delete
                         </button>
                     )}
+                    <ReportButton targetType={reportType} targetId={comment.id} authorId={comment.author_id || comment.user_id} />
                 </div>
             </div>
 
@@ -204,6 +209,7 @@ const CommentItem = ({
                             onReplySubmit={onReplySubmit}
                             onProfileClick={onProfileClick}
                             onDelete={onDelete}
+                            reportType={reportType}
                         />
                     ))}
                 </div>
@@ -212,7 +218,7 @@ const CommentItem = ({
     );
 };
 
-const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteComment = null }) => {
+const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteComment = null, reportType = 'idea_comment' }) => {
     const { user, allUsers, voteIdeaComment, deleteIdeaComment } = useAppContext();
     // Only idea comments can be deleted for now (discussions pass no ideaId).
     const deleteFn = ideaId ? deleteIdeaComment : null;
@@ -386,6 +392,7 @@ const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteC
                         onReplySubmit={handleReplySubmit}
                         onProfileClick={handleProfileClick}
                         onDelete={deleteFn ? handleDelete : null}
+                        reportType={reportType}
                     />
                 ))}
             </div>

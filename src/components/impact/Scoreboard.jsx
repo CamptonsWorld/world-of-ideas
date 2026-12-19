@@ -17,7 +17,7 @@ const SCOPES = [
     { id: 'cities', label: 'Cities' },
 ];
 
-const Segmented = ({ options, value, onChange, label }) => (
+export const Segmented = ({ options, value, onChange, label }) => (
     <div role="tablist" aria-label={label} style={{ display: 'inline-flex', background: 'var(--bg-pill)', borderRadius: '999px', padding: 3, gap: 2 }}>
         {options.map((o) => (
             <button key={o.id} type="button" role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)}
@@ -32,7 +32,7 @@ const Segmented = ({ options, value, onChange, label }) => (
     </div>
 );
 
-const Avatar = ({ src, name }) => {
+export const Avatar = ({ src, name }) => {
     const isImage = typeof src === 'string' && /^https?:\/\//.test(src);
     if (isImage) return <img src={src} alt="" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />;
     return (

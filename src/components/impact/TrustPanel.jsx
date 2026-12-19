@@ -2,6 +2,7 @@
 // and skills vouched for by teammates. Anyone can see it; teammates can vouch.
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
+import { supabase } from '../../supabaseClient';
 import { ui } from '../plan/ui';
 import { getTrust, vouchSkill, unvouchSkill, reverseImpact, trustLevel, KIND_LABELS, openIdeaById } from './api';
 
@@ -57,6 +58,16 @@ export default function TrustPanel({ userId, suggestedSkills = [] }) {
     }, [userId]);
     useEffect(() => { setTrust(null); load(); }, [load]);
 
+    // Spread (sharing and upvoted comments) is shown here but kept out of Trust.
+    const [spread, setSpread] = useState(null);
+    useEffect(() => {
+        let active = true;
+        if (!userId) return undefined;
+        supabase.from('profiles').select('spread_points').eq('id', userId).maybeSingle()
+            .then(({ data }) => { if (active) setSpread(data?.spread_points ?? null); }, () => {});
+        return () => { active = false; };
+    }, [userId]);
+
     const run = async (fn) => {
         setBusy(true);
         setError('');
@@ -99,6 +110,7 @@ export default function TrustPanel({ userId, suggestedSkills = [] }) {
                     <Stat value={counts.milestone_done || 0} label="Milestones reached" />
                     <Stat value={counts.review || 0} label="Work they confirmed" />
                     {(counts.volunteer_hours || 0) > 0 && <Stat value={counts.volunteer_hours} label="Volunteer shifts" />}
+                    {spread > 0 && <Stat value={spread} label="Spread: people brought in, upvoted comments" />}
                 </div>
                 <div style={{ ...ui.muted, fontSize: '0.78rem' }}>
                     Trust only counts work someone else confirmed. Votes and coins never count, and points from the last
