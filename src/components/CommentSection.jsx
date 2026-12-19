@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import RichTextEditor from './RichTextEditor';
+import ReportButton from '../moderation/ReportButton';
 
 const CommentItem = ({
     comment,
@@ -11,7 +12,8 @@ const CommentItem = ({
     setReplyText,
     onVote,
     onReplySubmit,
-    onProfileClick
+    onProfileClick,
+    reportType = 'idea_comment'
 }) => {
     const { getUser, allUsers } = useAppContext();
     const [authorProfile, setAuthorProfile] = useState(null);
@@ -153,6 +155,7 @@ const CommentItem = ({
                     >
                         <span>Reply</span>
                     </div>
+                    <ReportButton targetType={reportType} targetId={comment.id} authorId={comment.author_id || comment.user_id} />
                 </div>
             </div>
 
@@ -188,6 +191,7 @@ const CommentItem = ({
                             onVote={onVote}
                             onReplySubmit={onReplySubmit}
                             onProfileClick={onProfileClick}
+                            reportType={reportType}
                         />
                     ))}
                 </div>
@@ -196,7 +200,7 @@ const CommentItem = ({
     );
 };
 
-const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteComment = null }) => {
+const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteComment = null, reportType = 'idea_comment' }) => {
     const { user, tipUser, allUsers, voteIdeaComment } = useAppContext();
     const [localComments, setLocalComments] = useState(Array.isArray(comments) ? comments : []);
     const [newComment, setNewComment] = useState('');
@@ -351,6 +355,7 @@ const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteC
                         onVote={handleVote}
                         onReplySubmit={handleReplySubmit}
                         onProfileClick={handleProfileClick}
+                        reportType={reportType}
                     />
                 ))}
             </div>

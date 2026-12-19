@@ -12,6 +12,7 @@
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs"
   },
   "dependencies": {
+    "@sentry/react": "^11.28.0",
     "@supabase/supabase-js": "^2.95.3",
     "lucide-react": "^0.309.0",
     "react": "^18.2.0",

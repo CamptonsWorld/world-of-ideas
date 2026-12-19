@@ -2,8 +2,20 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './index.css'
 import { debugError, debugInfo, getDebugSnapshot, installGlobalDebugHooks } from './debug/runtimeDebug'
+import { ErrorBoundary, initMonitoring } from './monitoring/sentry'
+import CrashScreen from './monitoring/CrashScreen'
+
+// Before anything else, so errors during start-up are reported too.
+initMonitoring()
 
 if (typeof window !== 'undefined') {
+    // The full-screen debug overlay is for development, or for when the app
+    // never managed to start. Once it is running, one stray error (a browser
+    // extension, a dropped request) must not wipe the page for a visitor:
+    // monitoring records it and the page carries on.
+    let appMounted = false;
+    const overlayAllowed = () => import.meta.env.DEV || !appMounted;
+
     const showFatalOverlay = (title, detail) => {
         const root = document.getElementById('root');
         const box = document.createElement('div');
@@ -32,7 +44,8 @@ if (typeof window !== 'undefined') {
 
     window.addEventListener('error', (event) => {
         const msg = String(event?.error?.message || event?.message || 'Unknown runtime error');
-        showFatalOverlay('Runtime Error', msg);
+        if (overlayAllowed()) showFatalOverlay('Runtime Error', msg);
+        else console.error('[runtime error]', event?.error || msg);
     });
 
     window.addEventListener('unhandledrejection', (event) => {
@@ -43,7 +56,8 @@ if (typeof window !== 'undefined') {
             event.preventDefault();
             return;
         }
-        showFatalOverlay('Unhandled Promise Rejection', msg || String(reason || 'Unknown rejection'));
+        if (overlayAllowed()) showFatalOverlay('Unhandled Promise Rejection', msg || String(reason || 'Unknown rejection'));
+        else console.error('[unhandled rejection]', reason);
     });
 
     const bootstrap = async () => {
@@ -59,9 +73,12 @@ if (typeof window !== 'undefined') {
 
             ReactDOM.createRoot(root).render(
                 <React.StrictMode>
-                    <App />
+                    <ErrorBoundary fallback={({ resetError }) => <CrashScreen resetError={resetError} />}>
+                        <App />
+                    </ErrorBoundary>
                 </React.StrictMode>,
             );
+            appMounted = true;
             debugInfo('bootstrap', 'React root render invoked');
         } catch (err) {
             debugError('bootstrap', 'Fatal bootstrap failure', err);
