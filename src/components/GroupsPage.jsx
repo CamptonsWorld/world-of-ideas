@@ -78,7 +78,8 @@ const roleLabel = (role) => {
     return 'Member';
 };
 
-const GroupsPage = () => {
+// onBack: when the redesigned clubs list hosts this page for one club, "Back" returns there.
+const GroupsPage = ({ onBack } = {}) => {
     const {
         getGroups, createGroup, joinGroup, leaveGroup,
         getGroupPosts, addGroupPost,
@@ -336,7 +337,7 @@ const GroupsPage = () => {
                         onClose={() => setIsSharingClub(false)}
                     />
                 )}
-                <button onClick={() => { setIsSharingClub(false); setActiveClub(null); }} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginBottom: '1rem' }}>
+                <button onClick={() => { setIsSharingClub(false); setActiveClub(null); onBack?.(); }} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginBottom: '1rem' }}>
                     Back to Clubs
                 </button>
 
@@ -579,11 +580,11 @@ const GroupsPage = () => {
             )}
 
             {showCreateForm && (
-                <div className="clubhouse-modal-backdrop" onClick={() => setShowCreateForm(false)}>
+                <div className="clubhouse-modal-backdrop" onClick={() => { setShowCreateForm(false); onBack?.(); }}>
                     <div className="clubhouse-modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="clubhouse-modal-head">
                             <h3 className="clubhouse-modal-title" style={{ margin: 0 }}>Create Your Club</h3>
-                            <button type="button" className="clubhouse-close-btn" aria-label="Close create club modal" onClick={() => setShowCreateForm(false)}>×</button>
+                            <button type="button" className="clubhouse-close-btn" aria-label="Close create club modal" onClick={() => { setShowCreateForm(false); onBack?.(); }}>×</button>
                         </div>
                         <input className="clubhouse-field" value={newClubName} onChange={e => setNewClubName(e.target.value)} placeholder="Club name" style={{ width: '100%', padding: '0.82rem', borderRadius: '14px', border: '1px solid var(--color-border)', marginBottom: '0.6rem' }} />
                         <textarea className="clubhouse-field" value={newClubDescription} onChange={e => setNewClubDescription(e.target.value)} placeholder="Description" style={{ width: '100%', minHeight: '90px', padding: '0.82rem', borderRadius: '14px', border: '1px solid var(--color-border)', marginBottom: '0.6rem' }} />
@@ -672,4 +673,5 @@ const GroupsPage = () => {
     );
 };
 
+export { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FILTERS, CLUB_CATEGORY_COLORS };
 export default GroupsPage;
