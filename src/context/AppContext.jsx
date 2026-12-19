@@ -1730,8 +1730,11 @@ export const AppProvider = ({ children }) => {
         };
         init();
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            async (event, session) => {
+        // Supabase runs this callback while it holds its auth lock, and every
+        // query waits for that lock. Awaiting a query in here deadlocked until the
+        // soft timeout fired and left the user on the bare fallback profile (no
+        // bio, role or coins). Defer the work so the lock is released first.
+        const handleAuthStateChange = async (event, session) => {
                 const transitionId = Date.now() + Math.random();
                 authTransitionSeqRef.current = transitionId;
                 const isStale = () => authTransitionSeqRef.current !== transitionId;
@@ -1789,8 +1792,10 @@ export const AppProvider = ({ children }) => {
                     try { sessionStorage.removeItem(EPHEMERAL_SESSION_KEY); } catch (_) { }
                     clearAuthClientState();
                 }
-            }
-        );
+        };
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            setTimeout(() => { handleAuthStateChange(event, session); }, 0);
+        });
         return () => {
             debugInfo('app-context', 'AppProvider unmounted');
             subscription.unsubscribe();
