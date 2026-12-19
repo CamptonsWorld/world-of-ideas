@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import Scoreboard from './impact/Scoreboard';
 
 const Leaderboard = () => {
     const { getLeaderboard, viewProfile, voteIdea } = useAppContext();
     const [data, setData] = useState({ topUsers: [], topIdeas: [], topGroups: [] });
-    const [activeTab, setActiveTab] = useState('users');
+    const [activeTab, setActiveTab] = useState('impact');
 
     useEffect(() => {
         const load = async () => {
@@ -28,10 +29,13 @@ const Leaderboard = () => {
             <h2 className="section-title">Leaderboard</h2>
 
             <div className="tabs-header" style={{ marginBottom: '2rem' }}>
+                <TabButton id="impact" label="Doing good" />
                 <TabButton id="users" label="Top Visionaries" />
                 <TabButton id="ideas" label="Top Ideas" />
                 <TabButton id="groups" label="Top Groups" />
             </div>
+
+            {activeTab === 'impact' && <Scoreboard />}
 
             <div className="leaderboard-list">
                 {activeTab === 'users' && data.topUsers.map((u, index) => (
