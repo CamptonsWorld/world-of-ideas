@@ -52,16 +52,15 @@ export async function GET(req) {
   const kind = url.searchParams.get('kind');
   const id = (url.searchParams.get('id') || '').replace(/\.png$/i, '');
   const origin = siteOrigin(req);
-  // Card theme for the design mockups (?theme=paper|bold); the default is the live dark card.
-  const theme = ['paper', 'bold'].includes(url.searchParams.get('theme')) ? url.searchParams.get('theme') : 'midnight';
-  const colorway = url.searchParams.get('colorway') || 'midnight';
-  const type = url.searchParams.get('type') || 'classic';
+  // Optional look overrides (?colorway=, ?type=); cardTemplate.js picks the defaults.
+  const colorway = url.searchParams.get('colorway') || undefined;
+  const type = url.searchParams.get('type') || undefined;
   const row = KINDS[kind] && isValidId(id) ? await fetchRow(kind, id) : null;
 
   const fonts = await loadFonts(origin);
   const template = row ? KINDS[kind].template : 'site';
   const render = async (data) => {
-    const image = new ImageResponse(buildCardTree({ kind: template, data, origin, theme, colorway, type }), {
+    const image = new ImageResponse(buildCardTree({ kind: template, data, origin, colorway, type }), {
       width: CARD_WIDTH,
       height: CARD_HEIGHT,
       ...(fonts.length ? { fonts } : {}),
