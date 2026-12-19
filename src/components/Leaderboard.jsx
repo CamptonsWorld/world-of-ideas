@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import Scoreboard from './impact/Scoreboard';
 import SpreadBoard from './impact/SpreadBoard';
+import { useFeatures } from '../features';
 
 // /?board=spread (from Spread notifications) opens a tab here.
 const BOARD_KEY = 'woi_open_board';
@@ -17,7 +18,9 @@ const clearBoard = () => { try { localStorage.removeItem(BOARD_KEY); } catch { /
 const Leaderboard = () => {
     const { getLeaderboard, viewProfile, voteIdea } = useAppContext();
     const [data, setData] = useState({ topUsers: [], topIdeas: [], topGroups: [] });
-    const [activeTab, setActiveTab] = useState(() => takeBoard() || 'impact');
+    const [pickedTab, setActiveTab] = useState(() => takeBoard() || 'impact');
+    const spreadOn = useFeatures().isOn('spread_score');
+    const activeTab = pickedTab === 'spread' && !spreadOn ? 'impact' : pickedTab;
 
     useEffect(() => {
         clearBoard();
@@ -49,7 +52,7 @@ const Leaderboard = () => {
 
             <div className="tabs-header" style={{ marginBottom: '2rem' }}>
                 <TabButton id="impact" label="Doing good" />
-                <TabButton id="spread" label="Spreading ideas" />
+                {spreadOn && <TabButton id="spread" label="Spreading ideas" />}
                 <TabButton id="users" label="Top Visionaries" />
                 <TabButton id="ideas" label="Top Ideas" />
                 <TabButton id="groups" label="Top Groups" />
