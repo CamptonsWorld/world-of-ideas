@@ -33,7 +33,9 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
         () => (Array.isArray(seedActivePaths) && seedActivePaths.length > 0 ? seedActivePaths : ['invention'])
     ); // Array for multiple categories
     const [currentStep, setCurrentStep] = useState(
-        () => (Number.isInteger(seedStep) ? Math.max(0, Math.min(seedStep, SUCCESS_STEP_INDEX - 1)) : 0)
+        // Signed-in people start at the category step; the "What is an Idea?" intro
+        // is one Back away. Signed-out people still see the intro and its sign-up prompt.
+        () => (Number.isInteger(seedStep) ? Math.max(0, Math.min(seedStep, SUCCESS_STEP_INDEX - 1)) : (user ? 1 : 0))
     );
     const [isSaving, setIsSaving] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -510,7 +512,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                             <div>
                                 <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--color-secondary)', textTransform: 'uppercase', letterSpacing: '1.2px', marginBottom: '0.2rem' }}>
-                                    Step {currentStep + 1} / {totalSteps}
+                                    {currentStep === 0 ? 'Intro' : `Step ${currentStep} / ${totalSteps - 1}`}
                                 </div>
                                 <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-text-main)', letterSpacing: '-0.5px' }}>
                                     {currentStepObj.title}
