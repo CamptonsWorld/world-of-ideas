@@ -4,7 +4,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import FeedRankingPanel from '../../components/FeedRankingPanel';
 import IdentityAdminTab, { RevokeBadgeButton } from '../../components/identity/IdentityAdminTab';
-import { Shield, LayoutDashboard, Flag, BadgeCheck, Inbox, Tags, Users, FileText, SlidersHorizontal, Lightbulb } from 'lucide-react';
+import { Shield, LayoutDashboard, Flag, BadgeCheck, Inbox, Tags, Users, FileText, SlidersHorizontal, Lightbulb, Sparkles, ListChecks, Scale, Clock } from 'lucide-react';
+import FounderHome from '../../founder/FounderHome';
+import FounderInbox from '../../founder/FounderInbox';
+import SafetyQueue from '../../safety/SafetyQueue';
+import AppealsQueue from '../../safety/AppealsQueue';
+import SafetyRulesPanel from '../../safety/SafetyRulesPanel';
 import { Page, PageHeader, Stat, List, Item, Empty, Button, Chip, Card, Filters, SearchField, Avatar, Lead, Notice, timeAgo } from '../ui';
 
 const INBOX_TYPES = {
@@ -13,6 +18,12 @@ const INBOX_TYPES = {
     role_request: ['role_request', 'applications', 'application'],
 };
 const INBOX_ALL = Object.values(INBOX_TYPES).flat();
+// Where the founder inbox's "Open" buttons go: inbox lane -> section here (and inbox filter).
+const OPEN_TAB = {
+    reports: ['reports'], appeals: ['appeals'], identity: ['identity'], category: ['categories'], content: ['content'],
+    ranking: ['ranking'], safety_rules: ['safety_rules'],
+    feedback: ['inbox', 'feedback'], ban_reviews: ['inbox', 'ban_review'], role_requests: ['inbox', 'role_request'],
+};
 
 const AdminScreen = () => {
     const {
@@ -20,7 +31,16 @@ const AdminScreen = () => {
         getCategoryRequests, approveCategoryRequest, rejectCategoryRequest, reviewReport,
         deleteIdeaModeration, banUser, unbanUser, assignUserRole,
     } = useAppContext();
-    const [section, setSection] = useState('overview');
+    // Admins land on Founder home, moderators on the staff inbox.
+    const [picked, setSection] = useState(null);
+    const section = picked || (isAdmin ? 'founder' : 'waiting');
+    const openTab = (tab) => {
+        const to = OPEN_TAB[tab];
+        if (!to) return;
+        if (to[1]) setInboxFilter(to[1]);
+        setSection(to[0]);
+        window.scrollTo(0, 0);
+    };
     const [notice, setNotice] = useState('');
     const [stats, setStats] = useState({});
     const [reports, setReports] = useState([]);
@@ -58,8 +78,13 @@ const AdminScreen = () => {
     }
 
     const NAV = [
+        ...(isAdmin
+            ? [{ id: 'founder', label: 'Founder home', icon: Sparkles, tone: 'staff' }]
+            : [{ id: 'waiting', label: 'Waiting for staff', icon: Clock, tone: 'staff' }]),
         { id: 'overview', label: 'Overview', icon: LayoutDashboard, tone: 'staff' },
-        { id: 'reports', label: 'Reports', icon: Flag, tone: 'ideas', count: openReports.length },
+        { id: 'reports', label: 'Safety Queue', icon: Flag, tone: 'ideas', count: openReports.length },
+        { id: 'appeals', label: 'Appeals', icon: Scale, tone: 'people' },
+        { id: 'safety_rules', label: 'Safety checks', icon: ListChecks, tone: 'guide' },
         { id: 'identity', label: 'Identity', icon: BadgeCheck, tone: 'people' },
         { id: 'inbox', label: 'Inbox', icon: Inbox, tone: 'inbox', count: reports.filter((r) => INBOX_ALL.includes(r.target_type)).length },
         { id: 'categories', label: 'Categories', icon: Tags, tone: 'clubs', count: pendingCats.length },
@@ -81,7 +106,7 @@ const AdminScreen = () => {
 
     return (
         <Page style={{ maxWidth: 1200 }}>
-            <PageHeader icon={Shield} eyebrow={`Signed in as ${user.username} · ${user.role || 'user'}`} title="Moderation" />
+            {section !== 'founder' && <PageHeader icon={Shield} eyebrow={`Signed in as ${user.username} · ${user.role || 'user'}`} title={isAdmin ? 'Staff tools' : 'Moderation'} />}
             <div className="ds-admin">
                 <nav className="ds-admin-nav" aria-label="Moderation sections">
                     {NAV.map((n) => (
@@ -92,6 +117,14 @@ const AdminScreen = () => {
                 </nav>
 
                 <div className="ds-admin-panel">
+                    {section === 'founder' && isAdmin && (
+                        <FounderHome name={user.username} openableTabs={Object.keys(OPEN_TAB)} onOpenTab={openTab} />
+                    )}
+                    {section === 'waiting' && (
+                        <FounderInbox isAdmin={isAdmin} openableTabs={Object.keys(OPEN_TAB)} onOpenTab={openTab} />
+                    )}
+                    {section === 'appeals' && <Card><AppealsQueue /></Card>}
+                    {section === 'safety_rules' && <Card><SafetyRulesPanel isAdmin={isAdmin} /></Card>}
                     {section === 'overview' && (
                         <>
                             <div className="ds-stats">
@@ -111,9 +144,7 @@ const AdminScreen = () => {
                         </>
                     )}
 
-                    {section === 'reports' && (openReports.length
-                        ? <List>{openReports.map((r) => <ReportRow key={r.id} r={r} />)}</List>
-                        : <Card quiet><Empty icon="✅" title="No open reports" /></Card>)}
+                    {section === 'reports' && <Card><SafetyQueue onChanged={load} /></Card>}
 
                     {section === 'identity' && <Card><IdentityAdminTab isAdmin={isAdmin} /></Card>}
 

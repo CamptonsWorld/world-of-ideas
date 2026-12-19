@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import SafetyQueue from '../safety/SafetyQueue';
 import FounderInbox from '../founder/FounderInbox';
+import FounderHome from '../founder/FounderHome';
 import AppealsQueue from '../safety/AppealsQueue';
 import SafetyRulesPanel from '../safety/SafetyRulesPanel';
 import { useAppContext } from '../context/AppContext';
@@ -29,7 +30,9 @@ const AdminPage = () => {
         assignUserRole
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState('inbox');
+    const [pickedTab, setActiveTab] = useState(null);
+    // Admins land on Founder home; moderators on the founder inbox.
+    const activeTab = pickedTab || (isAdmin ? 'home' : 'inbox');
     const [stats, setStats] = useState({ totalUsers: 0, totalIdeas: 0, pendingReports: 0 });
     const [reports, setReports] = useState([]);
     const [categoryRequests, setCategoryRequests] = useState([]);
@@ -96,7 +99,8 @@ const AdminPage = () => {
             </p>
 
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-                <TabButton active={activeTab === 'inbox'} onClick={() => setActiveTab('inbox')} label="Founder Inbox" />
+                {isAdmin && <TabButton active={activeTab === 'home'} onClick={() => setActiveTab('home')} label="Founder Home" />}
+                <TabButton active={activeTab === 'inbox'} onClick={() => setActiveTab('inbox')} label={isAdmin ? 'Founder Inbox' : 'Waiting for staff'} />
                 <TabButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} label="Dashboard" />
                 <TabButton active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} label="Safety Queue" />
                 <TabButton active={activeTab === 'appeals'} onClick={() => setActiveTab('appeals')} label="Appeals" />
@@ -111,6 +115,13 @@ const AdminPage = () => {
                 <TabButton active={activeTab === 'ranking'} onClick={() => setActiveTab('ranking')} label="Feed Ranking" />
             </div>
 
+            {activeTab === 'home' && isAdmin && (
+                <FounderHome
+                    name={user?.username}
+                    openableTabs={ADMIN_TABS}
+                    onOpenTab={(tab) => { if (ADMIN_TABS.includes(tab)) { setActiveTab(tab); window.scrollTo(0, 0); } }}
+                />
+            )}
             {activeTab === 'inbox' && (
                 <FounderInbox
                     isAdmin={isAdmin}

@@ -10,7 +10,7 @@ import './founder.css';
 // suspected report brigades, appeals, verification, new ideas from new
 // accounts, feedback and requests, and (for admins) today's briefing.
 // Rows open the existing tool for that item; brigade rows are decided here.
-const FounderInbox = ({ onOpenTab, isAdmin, openableTabs = [] }) => {
+const FounderInbox = ({ onOpenTab, isAdmin, openableTabs = [], embedded = false }) => {
     const [items, setItems] = useState([]);
     const [summary, setSummary] = useState(null);
     const [briefing, setBriefing] = useState(null);
@@ -41,7 +41,7 @@ const FounderInbox = ({ onOpenTab, isAdmin, openableTabs = [] }) => {
         <section className="fi" aria-labelledby="fi-title">
             <header className="fi-head">
                 <div>
-                    <h2 id="fi-title" className="fi-title">Founder inbox</h2>
+                    <h2 id="fi-title" className={embedded ? 'fi-title fi-title-sm' : 'fi-title'}>{embedded ? 'Waiting for staff' : 'Founder inbox'}</h2>
                     <p className="fi-sub">Everything waiting for a decision, most urgent first.</p>
                 </div>
                 <button type="button" className="fi-btn" onClick={() => void load()} disabled={loading}>
@@ -51,12 +51,19 @@ const FounderInbox = ({ onOpenTab, isAdmin, openableTabs = [] }) => {
 
             {isAdmin && <BriefingCard briefing={briefing} onRefreshed={(b) => { setBriefing(b); void load(); }} />}
 
-            <div className="fi-stats" role="list">
-                <Stat label="Today" value={urgent} tone={urgent ? 'red' : 'calm'} />
-                <Stat label="Waiting" value={listed.length} />
-                <Stat label="Done today" value={summary?.done_today ?? '–'} tone="green" />
-                <Stat label="Oldest wait" value={oldest ? waited(oldest) : '–'} tone={oldest && Date.now() - new Date(oldest) > 48 * 36e5 ? 'red' : 'calm'} />
-            </div>
+            {embedded ? (
+                <p className="fi-sub fi-inline-stats">
+                    <strong className={urgent ? 'fi-bad' : undefined}>{urgent} urgent</strong> · {listed.length} waiting
+                    {oldest ? ` · oldest ${waited(oldest)}` : ''} · {summary?.done_today ?? 0} done today
+                </p>
+            ) : (
+                <div className="fi-stats" role="list">
+                    <Stat label="Today" value={urgent} tone={urgent ? 'red' : 'calm'} />
+                    <Stat label="Waiting" value={listed.length} />
+                    <Stat label="Done today" value={summary?.done_today ?? '–'} tone="green" />
+                    <Stat label="Oldest wait" value={oldest ? waited(oldest) : '–'} tone={oldest && Date.now() - new Date(oldest) > 48 * 36e5 ? 'red' : 'calm'} />
+                </div>
+            )}
 
             <nav className="fi-lanes" aria-label="Filter by kind">
                 <LaneChip active={lane === 'all'} onClick={() => setLane('all')} label="All" count={listed.length} color="#2d3436" />

@@ -13,6 +13,7 @@ import { Avatar, Sheet, Item, Empty, Lead, timeAgo, go } from './ui';
 import { VARIANTS, setVariant, variantChosen } from './variant';
 import PageBoundary from './PageBoundary';
 import { useFeatures, PAGE_FEATURE } from '../features';
+import SiteNotice from '../SiteNotice';
 
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
 import logo from '../assets/logo.png';
@@ -198,6 +199,7 @@ const AppShell = ({ variant, children }) => {
             )}
 
             <main className="ds-shell-main">
+                {!idea && <SiteNotice />}
                 <PageBoundary resetKey={`${page}:${selectedIdea?.id || ''}`} onHome={() => nav('home')}>{children}</PageBoundary>
             </main>
 

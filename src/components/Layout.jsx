@@ -16,6 +16,7 @@ import { BannedNotice, SuspensionBanner } from '../safety/SafetyCenter';
 import logo from '../assets/logo.png';
 import { debugInfo } from '../debug/runtimeDebug';
 import { useFeatures } from '../features';
+import SiteNotice from '../SiteNotice';
 
 const Layout = ({ children }) => {
     const {
@@ -579,6 +580,7 @@ const Layout = ({ children }) => {
                 </div>
             </header>
             <main className="main-content" style={{ paddingTop: '80px' }}>
+                <SiteNotice />
                 <SuspensionBanner />
                 {children}
             </main>
