@@ -12,6 +12,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/seed_events.sql` | Demo volunteer events: upcoming days in the demo ideas' cities, online sessions, sign-ups and two finished events |
 | `supabase/seed_roles.sql` | Demo roles from each demo idea's "people needed", three paid roles, and applications at every stage |
 | `supabase/seed_missions.sql` | Demo missions in the demo ideas' cities (beach and lakefront cleanups, planting, mapping), remote missions, bounties in escrow, and claims at every stage. Also places demo events on the globe |
+| `supabase/seed_sponsors.sql` | Two made-up verified sponsors (an outdoor shop and a community fund), asks on demo cleanups and ideas, and pledges at every stage, including a received grant |
 | `supabase/remove_seed.sql` | Takes the demo data out again |
 | `supabase/tests/schema.test.mjs` | Runs all of the above in a throwaway Postgres and checks it (`npm run test:db`) |
 | `supabase/tests/plans.test.mjs` | Checks plans, tasks, proofs, stages and joining (`npm run test:plans`) |
@@ -19,6 +20,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/tests/events.test.mjs` | Checks volunteer events, sign-ups, the waitlist, check-in and points (`npm run test:events`) |
 | `supabase/tests/roles.test.mjs` | Checks the roles marketplace: posting rules, scam checks, moderation, applying and completing (`npm run test:roles`) |
 | `supabase/tests/missions.test.mjs` | Checks missions and globe pins: posting rules, bounty escrow, claiming, proof and review, reports, upkeep (`npm run test:missions`) |
+| `supabase/tests/sponsors.test.mjs` | Checks sponsors and grants: who can pledge, asks, the team's answers, moderation, privacy and the wall totals (`npm run test:sponsors`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
@@ -26,7 +28,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql` then `seed_missions.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles and missions).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_missions.sql` then `seed_sponsors.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, missions and sponsors).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
@@ -140,3 +142,14 @@ In-person missions are posted and taken by adults, and posting one needs Helper 
 
 `woi_mission_housekeeping` expires missions past their deadline, lets go of claims with no proof and returns unused bounty coins. The migration schedules it hourly with pg_cron when the extension is enabled (Supabase: Database > Extensions > pg_cron, then re-run the `do` block at the end of the missions migration); staff can also run it with `run_mission_housekeeping`. Proofs left waiting more than 7 days show up in the moderators' list (`list_missions('review')`).
 
+## Sponsors and grants
+
+Brands, local businesses and funds back missions and ideas. At launch no money moves through the site: cash, goods and grants go straight from the sponsor to the team, and the site keeps the public record. Stripe Connect can come later without changing the record.
+
+A team (a mission's managers, or an idea's author and stewards) posts an ask with `create_sponsor_ask`: what it's for, an optional goal and currency, and which kinds it takes (cash, goods or services, grant). `close_sponsor_ask` marks it met, closes or reopens it. A sponsor offers support with `pledge_support`, against an ask or straight to a mission or idea. Pledging needs a verified identity, or Builder Trust (300) for an individual; grants need a verified identity. Nobody sponsors their own mission or idea, and a sponsor can make ten pledges a day.
+
+A pledge moves like this: `offered` → the team accepts or declines (`decide_pledge`) → the sponsor marks it `delivered` once it's handed over (`update_my_pledge`) → the team confirms `received` (`fulfilled`) or says it hasn't arrived (`not_received`, with a note). Only fulfilled pledges count as received on the sponsor wall (`sponsor_wall_totals`); accepted ones count as pledged. A sponsor can withdraw until it's delivered. Sponsors who turn off "show my name" appear as "A supporter" to everyone but themselves, the team and moderators.
+
+Every ask and pledge goes through `woi_role_scan`; flagged ones wait for a moderator (`moderate_sponsorship`, which needs a reason to remove). `list_pledges` reads the wall, your pledges, pledges to things you run or the moderators' queue; `list_sponsor_asks` reads open asks, your team's asks or held ones.
+
+When a sponsor's money goes into the pooled Idea Fund instead of straight to a team, the treasurer records it on the fund's own ledger, and an admin links the pledge to that line with `link_pledge_to_fund`. Coins never count as sponsorship.
