@@ -36,6 +36,25 @@ While testing you may want **Authentication > Sign In / Providers > Email > Conf
 - Staff actions (`set_user_role`, `set_user_banned_status`, `admin_grant_coins`) check the caller's role inside the database.
 - Blocking someone (`user_blocks`) stops their direct messages and notifications reaching you.
 
+## Spam limits
+
+`supabase/migrations/20261219120000_launch_hardening.sql` puts the posting limits on the tables themselves, so a bot that skips the app and talks to the database directly still hits them. Every insert into a posting, chat, vote or follow table checks the `rate_limits` table first:
+
+| Bucket | Per minute | Per day |
+|---|---|---|
+| ideas, guides | 2 | 5 |
+| discussions | 2 | 10 |
+| comments (idea, discussion and guide comments together) | 6 | 30 |
+| direct messages | 10 | 200 |
+| chat messages | 20 | 1000 |
+| votes (all kinds together) | 60 | 2000 |
+| follows | 20 | 300 |
+| reports | 5 | 30 |
+
+(Plus smaller ones for wiki entries, club posts, AMA questions and so on: `select * from rate_limits`.) Admins, moderators and server-side writes are exempt. To change a limit, edit the row in the SQL editor, e.g. `update rate_limits set max_count = 50 where bucket = 'comment' and window_secs = 86400;`. A refused insert fails with error code `P0429` and a message starting `rate limit:`.
+
+The same file caps text lengths (idea titles 200 characters, comments 5,000, and so on) and limits uploads to images of 5 MB or less.
+
 ## Coins: the ledger
 
 Coins are tracked like a bank does it, with a double-entry ledger.
