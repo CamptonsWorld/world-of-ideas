@@ -5,6 +5,8 @@ import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
 import ShareSheet from '../share/ShareSheet';
 import CommentSection from './CommentSection';
+import ReportButton from '../moderation/ReportButton';
+import { useIdeaLive, fetchIdeaCounts } from '../realtime/useIdeaLive';
 import RichTextEditor from './RichTextEditor';
 import ForkIcon from './icons/ForkIcon';
 import PlanPanel from './plan/PlanPanel';
@@ -269,7 +271,7 @@ const FeatureChat = ({ ideaId }) => {
 
 const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     // const onClose = onBack;
-    const { voteIdea, voteRedTeamAnalysis, answeredAMAQuestions, getRedTeamAnalyses, getAMAQuestions, getResources, getApplications, getForksOf, user, votedIdeaIds, downvotedIdeaIds, viewProfile, allUsers, addRedTeamAnalysis, askAMAQuestion, answerAMAQuestion, pledgeResource, applyForRole, forkIdea, addNotification, setIsFormOpen, setDraftData, setDraftTitle, setSelectedIdea, updateResourceStatus, getIdeaComments, addIdeaComment, updateApplicationStatus, incrementIdeaViews, incrementIdeaShares, getUser, getIdeaWikiEntries, addIdeaWikiEntry, saveIdea, savedIdeaIds } = useAppContext();
+    const { voteIdea, voteRedTeamAnalysis, answeredAMAQuestions, getRedTeamAnalyses, getAMAQuestions, getResources, getApplications, getForksOf, user, votedIdeaIds, downvotedIdeaIds, viewProfile, allUsers, addRedTeamAnalysis, askAMAQuestion, answerAMAQuestion, pledgeResource, applyForRole, forkIdea, addNotification, setIsFormOpen, setDraftData, setDraftTitle, setSelectedIdea, updateResourceStatus, getIdeaComments, addIdeaComment, updateApplicationStatus, incrementIdeaViews, incrementIdeaShares, getUser, getIdeaWikiEntries, addIdeaWikiEntry, saveIdea, savedIdeaIds, applyLiveIdeaCounts } = useAppContext();
     const [authorProfile, setAuthorProfile] = useState(null);
 
     // [FIX] Load author profile to resolve authorProfile reference
@@ -426,6 +428,19 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
             setCommentsLoading(false);
         }
     }, [idea?.id, getIdeaComments]);
+
+    // Live votes and comments while this idea is open (no loading spinner).
+    useIdeaLive(idea?.id, async ({ comments: commentsChanged }) => {
+        const ideaId = idea?.id;
+        const { data } = await fetchIdeaCounts(ideaId);
+        if (data) applyLiveIdeaCounts?.(ideaId, data);
+        if (!commentsChanged) return;
+        const latest = await getIdeaComments(ideaId, { force: true, maxAgeMs: 0 });
+        // A failed read returns []: don't wipe a list that still has comments.
+        if (Array.isArray(latest) && (latest.length > 0 || Number(data?.comment_count) === 0)) {
+            setComments(latest);
+        }
+    });
 
     // Increment view count on mount (once per session/view)
     useEffect(() => {
@@ -2448,6 +2463,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             </svg>
                             <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{idea.shares || 0}</span>
                         </div>
+
+                        <ReportButton
+                            targetType="idea"
+                            targetId={idea.id}
+                            authorId={idea.author_id || idea.authorId}
+                            compact
+                            style={{ padding: '4px 6px', fontSize: '0.85rem' }}
+                        />
                     </div>
                 </div >
 
