@@ -4,6 +4,7 @@ import IdeaCard from './IdeaCard';
 import IdeaDetails from './IdeaDetails';
 import FeaturedIdea from './FeaturedIdea';
 import { CATEGORIES } from '../data/categories';
+import { rankIdeas } from '../utils/feedRanking';
 
 import { debugInfo } from '../debug/runtimeDebug';
 // Stories moved to messaging only
@@ -50,7 +51,7 @@ const FeedTabIcon = ({ type }) => {
 };
 
 const Feed = () => {
-    const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage } = useAppContext();
+    const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'groups', or categoryID
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
@@ -69,6 +70,24 @@ const Feed = () => {
         debugInfo('feed', 'Feed mounted');
         return () => debugInfo('feed', 'Feed unmounted');
     }, []);
+
+    // "For You" order from the database ranking (weights + staff pins/boosts +
+    // AI signals). Null until loaded, or when unavailable: then the feed ranks
+    // in the browser with the default weights.
+    const [feedRank, setFeedRank] = useState(null);
+    const fetchFeedRankRef = useRef(fetchFeedRank);
+    fetchFeedRankRef.current = fetchFeedRank;
+    useEffect(() => {
+        if (activeTab !== 'hot' || typeof fetchFeedRankRef.current !== 'function') return undefined;
+        let active = true;
+        fetchFeedRankRef.current(500).then((rows) => {
+            if (!active) return;
+            setFeedRank(Array.isArray(rows) && rows.length > 0
+                ? new Map(rows.map((r) => [String(r.idea_id), Number(r.rank)]))
+                : null);
+        });
+        return () => { active = false; };
+    }, [activeTab, ideas.length]);
 
     // Combine real loading state with UI transition
     const isLoading = showFakeLoading || (loading && ideas.length === 0) || isRetrying || (!!dataLoading?.ideas && ideas.length === 0);
@@ -216,18 +235,21 @@ const Feed = () => {
             });
         }
 
-        // 'For You' (Hot) Logic: Mocking "Top Ideas + Following"
+        // 'For You' (Hot): the ranked feed. Ideas the database ranking has not
+        // placed (hidden by staff, or not yet ranked) fall back to the browser
+        // ranking after the ranked ones; hidden ones are left out.
         if (activeTab === 'hot') {
-            // Blend momentum + recency so new ideas are still visible.
-            return filtered.sort((a, b) => {
-                const aVotes = Number(a?.votes || 0);
-                const bVotes = Number(b?.votes || 0);
-                const aTs = Number(a?.timestamp || 0);
-                const bTs = Number(b?.timestamp || 0);
-                const aScore = (aVotes * 3) + (aTs / 1e10);
-                const bScore = (bVotes * 3) + (bTs / 1e10);
-                return bScore - aScore;
-            });
+            const local = rankIdeas(filtered);
+            if (!feedRank) return local.map((r) => r.idea);
+            const ranked = filtered
+                .filter((i) => feedRank.has(String(i.id)))
+                .sort((a, b) => feedRank.get(String(a.id)) - feedRank.get(String(b.id)));
+            const newest = feedRank.size > 0 ? Math.max(...ranked.map((i) => Number(i.timestamp || 0)), 0) : 0;
+            // Ideas newer than anything ranked (just posted) go through the browser ranking.
+            const unranked = local
+                .map((r) => r.idea)
+                .filter((i) => !feedRank.has(String(i.id)) && Number(i.timestamp || 0) > newest);
+            return [...ranked, ...unranked];
         }
 
         if (activeTab === 'following') {
