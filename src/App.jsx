@@ -18,7 +18,7 @@ import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import PeoplePage from './components/PeoplePage';
 import './styles/home-layout.css';
-import { extractIdeaIdFromLocation, extractProfileIdFromLocation } from './utils/deepLinks';
+import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Inner component to access context
 function AppContent() {
@@ -47,6 +47,20 @@ function AppContent() {
             const deepLinkedProfileId = extractProfileIdFromLocation();
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
+            }
+            const deepLinkedClubId = extractClubIdFromLocation();
+            if (deepLinkedClubId) {
+                // GroupsPage opens this club once its list has loaded.
+                try { localStorage.setItem('woi_open_club_id', String(deepLinkedClubId)); } catch { /* private mode */ }
+                setCurrentPage('groups');
+            }
+            // Share links arrive as /i/<id>, /u/<id> or /c/<id>. Once the id is
+            // read, move back to "/" (keeping utm_* and other params) so closing
+            // the item and reloading does not reopen it.
+            if (isSharePath()) {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('club');
+                window.history.replaceState({}, '', `/${url.search}${url.hash}`);
             }
         };
         syncFromUrl();

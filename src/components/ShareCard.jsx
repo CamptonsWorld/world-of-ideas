@@ -430,9 +430,9 @@ const ShareCard = ({ idea, onClose, onShare }) => {
 
                 {/* Social Row */}
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem' }}>
-                    <SocialIcon label="X" color="#000000" onClick={() => { if (onShare) onShare(); window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(idea.title)}&url=${encodeURIComponent('https://worldofideas.net')}`); }} />
-                    <SocialIcon label="FB" color="#1877F2" onClick={() => { if (onShare) onShare(); window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://worldofideas.net')}`); }} />
-                    <SocialIcon label="in" color="#0a66c2" onClick={() => { if (onShare) onShare(); window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://worldofideas.net')}`); }} />
+                    <SocialIcon label="X" color="#000000" onClick={() => { if (onShare) onShare(); window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(idea.title)}&url=${encodeURIComponent(buildIdeaLink(idea.id))}`); }} />
+                    <SocialIcon label="FB" color="#1877F2" onClick={() => { if (onShare) onShare(); window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(buildIdeaLink(idea.id))}`); }} />
+                    <SocialIcon label="in" color="#0a66c2" onClick={() => { if (onShare) onShare(); window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(buildIdeaLink(idea.id))}`); }} />
                 </div>
             </div>
         </div>
