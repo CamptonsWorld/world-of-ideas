@@ -273,5 +273,24 @@ await as(A, async () => {
   ok('one mission by id', (await q(`select id from list_missions('open', null, null, null, null, null, null, 50, $1)`, [rew.id])).length === 1);
 });
 
+// --- more mission types, and the "done" layer ------------------------------------------------
+await db.exec(`update missions set created_at = created_at - interval '2 days'`); // clear today's posting limit
+const creek = await post(A, { title: 'Creek cleanup', category: 'water', place: 'Creek trailhead' });
+ok('new mission types: water', creek.category === 'water');
+for (const c of ['wildlife', 'animals', 'health', 'civic', 'energy']) {
+  ok(`new mission types: ${c}`, (await post(D, { title: `A ${c} mission`, category: c, remote: true, city: null, lat: null, lng: null, place: null })).category === c);
+}
+ok('unknown types are refused', !!(await fails(() => post(A, { title: 'Odd one', category: 'bogus' }))));
+await asAnon(async () => {
+  ok('live pins leave out the done layer', (await q(`select pin_type from globe_pins()`)).every((p) => p.pin_type !== 'done'));
+  const done = await q(`select * from globe_pins(array['done'])`);
+  ok('done layer: only done pins', done.length > 0 && done.every((p) => p.pin_type === 'done'));
+  ok('done layer: missions with confirmed work', done.some((p) => p.id === vol.id && p.kind === 'mission' && /^\d+ (person|people)$/.test(p.reward)));
+  ok('done layer: finished volunteer days with check-ins', done.some((p) => p.kind === 'event'));
+  ok('done layer: nothing still open for claims', done.every((p) => p.spots_left === null && p.deadline === null));
+  ok('done layer: rounded spots only', done.every((p) => Math.abs(p.lat * 100 - Math.round(p.lat * 100)) < 1e-6));
+  ok('live and done together', new Set((await q(`select pin_type from globe_pins(array['mission', 'done'])`)).map((p) => p.pin_type)).size === 2);
+});
+
 console.log(failed ? `\n${failed} missions check(s) failed` : '\nall missions checks passed');
 process.exit(failed ? 1 : 0);

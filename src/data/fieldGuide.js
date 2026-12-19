@@ -318,6 +318,51 @@ export const FIELD_GUIDE_ARTICLES = [
             { q: 'Where do lessons learned go?', options: ['The idea\u2019s wiki', 'Nowhere'], answer: 0 },
         ],
     },
+    {
+        id: 'run-a-mission',
+        chapter: 3,
+        title: 'Running a local mission',
+        summary: 'A beach cleanup, a tree planting, a food drive: how to post one, run it safely, and get it backed.',
+        sections: [
+            {
+                heading: 'Post it in two steps',
+                list: [
+                    'Open Missions, pick a ready-made mission (beach cleanup, tree planting, food drive and more), and say where and until when. Everything else is filled in, and you can change it.',
+                    'Or zoom the globe in on your town and tap the spot. Pins are rounded to about 1 km, and missions never show an address.',
+                    'Saw a good mission somewhere else? Open it and choose Run this in your area to copy it with your own place and dates.',
+                ],
+            },
+            {
+                heading: 'Pick a safe, public spot',
+                list: [
+                    'Meet at a beach access, park entrance, library or community center. Never a home.',
+                    'Check whether the place needs permission: parks, schools and private land usually do. Food banks, shelters and blood services want you to sign up with them too.',
+                    'In-person missions are for adults, and posting one needs Helper Trust. Remote missions are open to everyone 13 and up.',
+                ],
+            },
+            {
+                heading: 'On the day',
+                list: [
+                    'Say what to bring, and bring a first-aid kit and water.',
+                    'Nobody wades into water, climbs, or handles needles, glass or chemicals. Note where they are and tell the city or the site\u2019s staff.',
+                    'Ask before photographing people, and never post photos of children without a parent\u2019s permission.',
+                ],
+            },
+            {
+                heading: 'Confirm the work',
+                text: 'People send proof on the mission: a photo link, a count, a short note. You confirm it, and only then do the points or coins go out. Ask for more if something\u2019s missing; turn it down if it isn\u2019t real. Confirmed missions stay on the globe as a check mark, so the next person can see what\u2019s been done there.',
+            },
+            {
+                heading: 'Get it sponsored',
+                text: 'Tick "Ask local businesses to sponsor the gear" when you post, or choose Ask for sponsors on the mission later. Local shops and funds offer gloves, bags, snacks or a small grant. They hand it to you directly, never through the site, and it only counts on the public sponsor wall once you confirm it arrived. Nobody genuine asks you for a fee to receive a sponsorship.',
+            },
+        ],
+        check: [
+            { q: 'Where should a cleanup meet?', options: ['Someone\u2019s driveway', 'A public beach access or park entrance', 'Wherever, it\u2019s private'], answer: 1 },
+            { q: 'Someone finds broken glass in the creek. They…', options: ['Wade in and get it', 'Leave it and note where it is', 'Ignore it'], answer: 1 },
+            { q: 'A "sponsor" asks you to pay a processing fee first. You…', options: ['Pay it', 'Don\u2019t pay, and report it'], answer: 1 },
+        ],
+    },
 ];
 
 export const getFieldGuideArticle = (id) => FIELD_GUIDE_ARTICLES.find((a) => a.id === id) || null;
