@@ -5,6 +5,7 @@ import { ArrowLeft, Share2, MapPin, BadgeCheck } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import ShareSheet from '../../share/ShareSheet';
 import IdentityPanel, { IdentityHeaderLine } from '../../components/identity/IdentityPanel';
+import TrustPanel from '../../components/impact/TrustPanel';
 import { Page, Tabs, List, Empty, Avatar, Button, Chip, Card, Lead, toneFor, pairFor, compact } from '../ui';
 import { IdeaRow } from './YouScreen';
 import useOpenIdea from '../useOpenIdea';
@@ -22,7 +23,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
     const fromContext = isSelf ? user : (allUsers || []).find((u) => String(u.id) === String(userId));
     const [fresh, setFresh] = useState(null);
     const profile = (isSelf ? user : fresh) || fromContext;
-    const [tab, setTab] = useState('ideas');
+    const [tab, setTab] = useState('trust');
     const [saved, setSaved] = useState([]);
     const [clubs, setClubs] = useState([]);
     const [editing, setEditing] = useState(false);
@@ -62,6 +63,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
     const [coverA, coverB] = pairFor(profile.username);
 
     const tabs = [
+        { id: 'trust', label: 'Trust' },
         { id: 'ideas', label: 'Ideas', count: theirIdeas.length },
         { id: 'clubs', label: 'Clubs', count: clubs.length },
         ...(isSelf ? [{ id: 'saved', label: 'Saved', count: saved.length }] : []),
@@ -117,6 +119,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                 <div className="ds-two-col" style={{ marginTop: 'var(--s5)', '--cols': 'minmax(0,1fr) 280px' }}>
                     <div>
                         <Tabs tabs={tabs} value={tab} onChange={setTab} style={{ marginBottom: 'var(--s3)' }} />
+                        {tab === 'trust' && <TrustPanel userId={profile.id} suggestedSkills={skills} />}
                         {tab === 'ideas' && (theirIdeas.length
                             ? <List>{theirIdeas.map((i) => <IdeaRow key={i.id} idea={i} onOpen={(x) => { onClose(); openIdea(x); }} />)}</List>
                             : <Card quiet><Empty icon="💡" title={isSelf ? 'No ideas yet' : 'No ideas posted yet'}>{isSelf ? 'Ideas you post show up here.' : 'When they post, you will see it here.'}</Empty></Card>)}

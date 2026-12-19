@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
@@ -146,10 +146,11 @@ const YouScreen = () => {
                     <Tile tone="guide" icon={BookOpen} label="Field Guide" hint="How it works, staying safe" onClick={() => nav('fieldguide')} />
                     <Tile tone="volunteer" icon={Sparkles} label="Volunteer" hint="Events and shifts near you" onClick={() => nav('quests')} />
                     <Tile tone="fund" icon={Sprout} label="Idea Fund" hint="Every dollar in and out" onClick={() => nav('fund')} />
+                    <Tile tone="people" icon={Briefcase} label="Opportunities" hint="Volunteer and paid roles" onClick={() => nav('opportunities')} />
                     {canModerate && <Tile tone="staff" icon={Shield} label="Moderation" hint="Reports and users" onClick={() => nav('admin')} />}
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
                     <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
-                    <Tile tone="people" icon={Lock} label="Privacy" hint="Privacy policy" onClick={() => openShell('policy')} />
+                    <Tile tone="people" icon={Lock} label="Terms & privacy" hint="Terms, privacy, IP and copyright" onClick={() => nav('legal')} />
                 </div>
                 <div style={{ marginTop: 'var(--s5)', display: 'flex', justifyContent: 'center' }}>
                     <Button kind="danger" onClick={() => logout?.()}>Log out</Button>
