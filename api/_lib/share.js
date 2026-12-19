@@ -1,0 +1,76 @@
+// Shared helpers for the link-preview endpoints (api/share.js and api/og.js).
+// These run on Vercel's edge runtime: no Node APIs, no window/document.
+
+export { SITE_NAME } from '../../src/share/cardTemplate.js';
+
+// kind in the URL -> table, columns to read, and the in-app link
+export const KINDS = {
+  i: { table: 'ideas', template: 'idea', app: (id) => `/?idea=${id}`,
+       cols: 'id,title,description,category,tags,author_name,author_avatar,title_image,thumbnail_url,votes,base_votes,comment_count,forks,city' },
+  u: { table: 'profiles', template: 'profile', app: (id) => `/?profile=${id}`,
+       cols: 'id,display_name,username,avatar_url,border_color,bio,job,location,followers_count,influence,submissions' },
+  c: { table: 'groups', template: 'club', app: (id) => `/?club=${id}`,
+       cols: 'id,name,description,badge,category,color,banner_url,is_public' },
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isValidId = (id) => typeof id === 'string' && UUID.test(id);
+
+const env = (name) => (typeof process !== 'undefined' && process.env ? process.env[name] : undefined);
+
+export const siteOrigin = (req) => {
+  const configured = env('SITE_URL') || env('VITE_SITE_URL');
+  if (configured) return configured.replace(/\/+$/, '');
+  const url = new URL(req.url);
+  const host = req.headers.get('x-forwarded-host') || url.host;
+  const proto = req.headers.get('x-forwarded-proto') || url.protocol.replace(':', '');
+  return `${proto}://${host}`;
+};
+
+// Reads one public row with the anon key, the same access an anonymous
+// visitor has, so row-level security decides what a preview may show.
+export async function fetchRow(kind, id) {
+  const spec = KINDS[kind];
+  const base = env('SUPABASE_URL') || env('VITE_SUPABASE_URL');
+  const key = env('SUPABASE_ANON_KEY') || env('VITE_SUPABASE_ANON_KEY');
+  if (!spec || !isValidId(id) || !base || !key) return null;
+  const url = `${base.replace(/\/+$/, '')}/rest/v1/${spec.table}?id=eq.${id}&select=${spec.cols}&limit=1`;
+  try {
+    const res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row) return null;
+    if (kind === 'c' && row.is_public === false) return null;
+    if (kind === 'i') row.votes = ideaVotes(row);  // demo ideas keep a starting count in base_votes
+    if (kind === 'c') row.member_count = await countRows(base, key, `group_members?group_id=eq.${id}`);
+    return row;
+  } catch {
+    return null;
+  }
+}
+
+async function countRows(base, key, path) {
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/${path}&select=group_id`, {
+      method: 'HEAD',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Prefer: 'count=exact', Range: '0-0' },
+    });
+    const total = Number((res.headers.get('content-range') || '').split('/')[1]);
+    return Number.isFinite(total) ? total : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const stripTags = (s) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/[#*_`>~]/g, '').replace(/\s+/g, ' ').trim();
+export const clip = (s, n) => {
+  const t = stripTags(s);
+  return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t;
+};
+
+export const escapeHtml = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+export const ideaVotes = (row) => Number(row?.votes || 0) + Number(row?.base_votes || 0);
