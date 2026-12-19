@@ -1,8 +1,8 @@
 import React from 'react';
 
-export const LegalModal = ({ type, onClose }) => {
-    const isRules = type === 'rules';
-    const title = isRules ? "Community Rules" : "Privacy Policy & Terms";
+export const LegalModal = ({ onClose }) => {
+    // The community rules are their own page now (src/safety/CommunityRules.jsx).
+    const title = "Privacy Policy & Terms";
 
     return (
         <div className="dimmer-overlay" onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -29,32 +29,14 @@ export const LegalModal = ({ type, onClose }) => {
 
                 {/* Content */}
                 <div style={{ padding: '2rem', overflowY: 'auto', lineHeight: '1.6', color: 'var(--color-text-main)' }}>
-                    {isRules ? (
-                        <>
-                            <h3 style={{ marginTop: 0 }}>1. Be Respectful</h3>
-                            <p>Constructive criticism determines the value of an idea. Personal attacks decrease the value of the network. We have zero tolerance for hate speech or harassment.</p>
-
-                            <h3>2. Originality & Attribution</h3>
-                            <p>When you fork an idea, you acknowledge the original spark. Do not claim others' work as solely your own without proper credit (forking handles this automatically).</p>
-
-                            <h3>3. Constructive "Red Teaming"</h3>
-                            <p>The Red Team exists to test ideas, not destroy them. Critique the feasibility, the utility, or the ethics, not the person.</p>
-
-                            <h3>4. No Spam or Bots</h3>
-                            <p>Our bot protection systems are active. Automated solicitation or low-effort spam will result in an immediate shadow ban.</p>
-                        </>
-                    ) : (
-                        <>
                             <h3 style={{ marginTop: 0 }}>Data Collection</h3>
                             <p>We collect only what is necessary to maintain the integrity of the World of Ideas. Your intellectual property remains yours, though by posting, you grant the platform a license to display and for others to fork your concepts.</p>
 
-                            <h3>Shadow Banning</h3>
-                            <p>We reserve the right to "shadow ban" users who violate community guidelines. This means your content may be visible only to you, without notification.</p>
+                            <h3>Moderation</h3>
+                            <p>We don't shadow-ban. A post may be hidden from others while a moderator reviews it, and if anything of yours is hidden or removed, or your account is limited, we tell you why and how to appeal. See the Community Rules.</p>
 
                             <h3>Cookies</h3>
                             <p>We use local storage to save your preferences (like dark mode). No third-party tracking cookies are used.</p>
-                        </>
-                    )}
                 </div>
 
                 {/* Footer */}

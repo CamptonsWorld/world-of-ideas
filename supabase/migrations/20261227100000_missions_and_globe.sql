@@ -659,7 +659,7 @@ create function public.list_missions(
                            or exists (select 1 from public.commitments c where c.space_type = 'idea' and c.space_id = m.idea_id
                                       and c.user_id = me.uid and c.level = 'steward')
                            or exists (select 1 from public.group_members gm where gm.group_id = m.group_id
-                                      and gm.user_id = me.uid and gm.role in ('leader', 'moderator')))
+                                      and gm.user_id = me.uid and gm.role in ('leader', 'co_lead', 'moderator')))
           when 'doing' then mc.id is not null and mc.status <> 'withdrawn'
           when 'review' then me.is_mod and (m.status = 'review' or exists (
                  select 1 from public.mission_claims c where c.mission_id = m.id and c.status = 'submitted'

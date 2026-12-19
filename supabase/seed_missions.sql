@@ -110,8 +110,7 @@ on conflict (id) do nothing;
 insert into public.mission_claims (mission_id, user_id, status, created_at)
 select m.id, p.id, 'claimed', now() - interval '2 days'
 from public.missions m
-join public.profiles p on p.is_seed and p.id <> m.creator_id
-join public.profile_private pp on pp.user_id = p.id and pp.age_band = '18+'
+join public.profiles p on p.is_seed and p.id <> m.creator_id and public.woi_age_band(p.id) = '18+'
 where m.is_seed and m.status = 'open' and m.kind <> 'paid'
   and abs(hashtext(m.id::text || p.id::text)) % 3 = 0
 on conflict do nothing;

@@ -28,6 +28,14 @@
     {
       "source": "/og/:kind(i|u|c)/:file",
       "destination": "/api/og?kind=:kind&id=:file"
+    },
+    {
+      "source": "/rules",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/safety",
+      "destination": "/index.html"
     }
   ],
   "headers": [

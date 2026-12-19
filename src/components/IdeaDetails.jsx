@@ -7,12 +7,16 @@ import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
 import ShareSheet from '../share/ShareSheet';
 import CommentSection from './CommentSection';
+import ReportButton from '../moderation/ReportButton';
+import { useIdeaLive, fetchIdeaCounts } from '../realtime/useIdeaLive';
 import RichTextEditor from './RichTextEditor';
 import ForkIcon from './icons/ForkIcon';
 import PlanPanel from './plan/PlanPanel';
 import JoinButton from './plan/JoinButton';
 import StageBadge from './plan/StageBadge';
 import { BoostButton, TipButton } from './coins/CoinActions';
+import { IdeaLicense } from './legal/License';
+import IdeaCredits from './rise/IdeaCredits';
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -246,7 +250,9 @@ const FeatureChat = ({ ideaId }) => {
                             <div style={{ maxWidth: '70%', padding: '0.6rem 1rem', borderRadius: '12px', borderBottomLeftRadius: isMe ? '12px' : '2px', borderBottomRightRadius: isMe ? '2px' : '12px', background: isMe ? '#0984e3' : '#f1f2f6', color: isMe ? 'white' : 'var(--color-text-main)', fontSize: '0.9rem', lineHeight: '1.4' }}>
                                 {!isMe && <div style={{ fontSize: '0.7rem', fontWeight: 'bold', marginBottom: '0.2rem', color: 'rgba(0,0,0,0.5)' }}>{msg.author}</div>}
                                 {msg.text}
+                                {isMe && msg.held_at && <div style={{ fontSize: '0.7rem', marginTop: '0.2rem', opacity: 0.85 }}>Only you and moderators can see this while it's reviewed.</div>}
                             </div>
+                            {!isMe && <ReportButton targetType="chat_message" targetId={msg.id} authorId={msg.user_id} compact style={{ marginBottom: '4px' }} />}
                         </div>
                     );
                 })}
@@ -271,7 +277,7 @@ const FeatureChat = ({ ideaId }) => {
 
 const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     // const onClose = onBack;
-    const { voteIdea, voteRedTeamAnalysis, answeredAMAQuestions, getRedTeamAnalyses, getAMAQuestions, getResources, getApplications, getForksOf, user, votedIdeaIds, downvotedIdeaIds, viewProfile, allUsers, addRedTeamAnalysis, askAMAQuestion, answerAMAQuestion, pledgeResource, applyForRole, forkIdea, addNotification, setIsFormOpen, setDraftData, setDraftTitle, setSelectedIdea, updateResourceStatus, getIdeaComments, addIdeaComment, updateApplicationStatus, incrementIdeaViews, incrementIdeaShares, getUser, getIdeaWikiEntries, addIdeaWikiEntry, saveIdea, savedIdeaIds } = useAppContext();
+    const { voteIdea, voteRedTeamAnalysis, answeredAMAQuestions, getRedTeamAnalyses, getAMAQuestions, getResources, getApplications, getForksOf, user, votedIdeaIds, downvotedIdeaIds, viewProfile, allUsers, addRedTeamAnalysis, askAMAQuestion, answerAMAQuestion, pledgeResource, applyForRole, forkIdea, addNotification, setIsFormOpen, setDraftData, setDraftTitle, setSelectedIdea, updateResourceStatus, getIdeaComments, addIdeaComment, updateApplicationStatus, incrementIdeaViews, incrementIdeaShares, getUser, getIdeaWikiEntries, addIdeaWikiEntry, saveIdea, savedIdeaIds, applyLiveIdeaCounts } = useAppContext();
     const [authorProfile, setAuthorProfile] = useState(null);
 
     // [FIX] Load author profile to resolve authorProfile reference
@@ -388,28 +394,47 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     const [showControls, setShowControls] = useState(true);
     const lastScrollY = React.useRef(0);
 
-    // Full-screen reading: scrolling down hides the header, tabs and vote bar,
-    // scrolling up (or reaching the top) brings them back.
+    // Full-screen reading. The whole page scrolls as one: the cover, author row
+    // and title scroll away, the tabs stick to the top and the vote bar sticks to
+    // the bottom, so both stay in reach. Once the title is out of view a slim bar
+    // with Back, the title, Save and Share slides in above the tabs.
     const [immersed, setImmersed] = useState(false);
+    const panelRef = React.useRef(null);
+    const titleRef = React.useRef(null);
+    const scrollFrame = React.useRef(0);
     useEffect(() => {
         document.body.classList.toggle('reading-immersed', immersed);
         return () => document.body.classList.remove('reading-immersed');
     }, [immersed]);
+    // Reading starts once the title has slid under the 48px mini bar, so the bar
+    // takes over from the title with no jump and the tabs stay right under it.
+    const MINIBAR = 48;
+    const readingStart = () => {
+        const t = titleRef.current;
+        return t ? Math.max(0, t.offsetTop + t.offsetHeight - MINIBAR) : 0;
+    };
 
     const handleScroll = (e) => {
-        const currentScrollY = e.target.scrollTop;
-        const delta = currentScrollY - lastScrollY.current;
-        if (currentScrollY < 40) setImmersed(false);
-        else if (delta > 6) setImmersed(true);
-        else if (delta < -12) setImmersed(false);
-        // Disable auto-hide for better mobile UX
-        // if (currentScrollY > lastScrollY.current && currentScrollY > 50) {
-        //     setShowControls(false); // Hide on scroll down
-        // } else {
-        //     setShowControls(true); // Show on scroll up
-        // }
-        lastScrollY.current = currentScrollY;
+        const panel = e.currentTarget;
+        if (scrollFrame.current) return;
+        scrollFrame.current = requestAnimationFrame(() => {
+            scrollFrame.current = 0;
+            const y = panel.scrollTop;
+            setImmersed(y > readingStart() - 8);
+            lastScrollY.current = y;
+        });
     };
+    useEffect(() => () => { if (scrollFrame.current) cancelAnimationFrame(scrollFrame.current); }, []);
+
+    // Switching tabs while deep in a long idea starts the new tab at its top,
+    // just under the sticky tabs, instead of somewhere in the middle.
+    useEffect(() => {
+        const panel = panelRef.current;
+        if (!panel) return;
+        const start = readingStart();
+        if (panel.scrollTop > start) panel.scrollTop = start;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeView]);
 
     // Lock Body Scroll
     useEffect(() => {
@@ -440,6 +465,19 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
             setCommentsLoading(false);
         }
     }, [idea?.id, getIdeaComments]);
+
+    // Live votes and comments while this idea is open (no loading spinner).
+    useIdeaLive(idea?.id, async ({ comments: commentsChanged }) => {
+        const ideaId = idea?.id;
+        const { data } = await fetchIdeaCounts(ideaId);
+        if (data) applyLiveIdeaCounts?.(ideaId, data);
+        if (!commentsChanged) return;
+        const latest = await getIdeaComments(ideaId, { force: true, maxAgeMs: 0 });
+        // A failed read returns []: don't wipe a list that still has comments.
+        if (Array.isArray(latest) && (latest.length > 0 || Number(data?.comment_count) === 0)) {
+            setComments(latest);
+        }
+    });
 
     // Increment view count on mount (once per session/view)
     useEffect(() => {
@@ -712,7 +750,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
             {/* Mobile Close Button - Fixed Overlay - Moved outside transformed containers */}
             {/* REMOVED: Old fixed close button */}
 
-            <div className="submission-expanded" onClick={e => e.stopPropagation()}
+            <div className="submission-expanded" ref={panelRef} onScroll={handleScroll} onClick={e => e.stopPropagation()}
                 style={{
                     width: '95%',
                     maxWidth: '1000px',
@@ -860,7 +898,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                     </div>
 
                     {/* Title & Tags */}
-                    <div className="detail-title-section" style={{ padding: '0.5rem 1.5rem 1rem 1.5rem' }}>
+                    <div className="detail-title-section" ref={titleRef} style={{ padding: '0.5rem 1.5rem 1rem 1.5rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
                             <span className={`card-type type-${idea.type}`} style={{ fontSize: '0.7rem', padding: '4px 8px', borderRadius: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center' }}>
                                 {idea.type}
@@ -875,7 +913,20 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                         </div>
                     </div>
 
-                    {/* Navigation Tabs - Minimal Top-Border Style with SVG Icons */}
+                    {/* Tabs stick to the top while reading; the slim bar above them appears once the title is gone. */}
+                    <div className="idea-sticky">
+                    <div className="idea-minibar" aria-hidden={!immersed}>
+                        <button type="button" className="idea-mini-btn" onClick={onClose} aria-label="Back" tabIndex={immersed ? 0 : -1}>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5" /><path d="M12 19l-7-7 7-7" /></svg>
+                        </button>
+                        <span className="idea-mini-title">{idea.title}</span>
+                        <button type="button" className={`idea-mini-btn${isSavedIdea ? ' is-on' : ''}`} onClick={handleToggleSaveIdea} aria-label={isSavedIdea ? 'Unsave idea' : 'Save idea'} tabIndex={immersed ? 0 : -1}>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill={isSavedIdea ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" /></svg>
+                        </button>
+                        <button type="button" className="idea-mini-btn" onClick={() => setIsSharing(true)} aria-label="Share idea" tabIndex={immersed ? 0 : -1}>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 14 20 9 15 4" /><path d="M4 20v-7a4 4 0 0 1 4-4h12" /></svg>
+                        </button>
+                    </div>
                     <div className="detail-nav-tabs" style={{
                         display: 'flex',
                         gap: '1.5rem',
@@ -922,16 +973,23 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                         ].map(tab => (
                             <button
                                 key={tab.id}
+                                type="button"
+                                aria-pressed={activeView === tab.id}
                                 onClick={(e) => {
                                     setActiveView(tab.id);
-                                    e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                                    // Centre the tab in the strip sideways only. scrollIntoView would also
+                                    // scroll the page up to where the sticky tabs started.
+                                    const strip = e.currentTarget.parentElement;
+                                    const br = e.currentTarget.getBoundingClientRect();
+                                    const sr = strip.getBoundingClientRect();
+                                    strip.scrollBy({ left: (br.left + br.width / 2) - (sr.left + sr.width / 2), behavior: 'smooth' });
                                 }}
                                 style={{
                                     background: 'transparent',
                                     color: activeView === tab.id ? 'var(--color-text-main)' : 'var(--color-text-muted)',
                                     border: 'none',
-                                    borderTop: activeView === tab.id ? '3px solid #ff7675' : '3px solid transparent', // Pink top border like reference
-                                    padding: '1rem 0.2rem',
+                                    borderBottom: activeView === tab.id ? '3px solid #ff7675' : '3px solid transparent',
+                                    padding: '0.85rem 0.2rem',
                                     fontSize: '0.9rem',
                                     fontWeight: activeView === tab.id ? '700' : '600',
                                     cursor: 'pointer',
@@ -940,7 +998,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     alignItems: 'center',
                                     gap: '0.5rem',
                                     whiteSpace: 'nowrap',
-                                    marginTop: '-1px' // Align nicely
+                                    marginBottom: '-1px'
                                 }}
                             >
                                 <span style={{ display: 'flex', alignItems: 'center' }}>{tab.icon}</span>
@@ -948,10 +1006,11 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             </button>
                         ))}
                     </div>
+                    </div>
                 </div>
 
                 {/* 2. BODY CONTENT */}
-                <div className="detail-content-padding" onScroll={handleScroll} style={{
+                <div className="detail-content-padding" style={{
                     padding: '2rem 3rem 4rem 3rem',
                     minHeight: '400px',
                     background: 'var(--bg-panel)',
@@ -1040,6 +1099,8 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     </>
                                 );
                             })()}
+                            <IdeaCredits idea={idea} />
+                            <IdeaLicense idea={idea} />
                         </div>
                     )}
 
@@ -1215,7 +1276,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                         <div>
                                             <h3 style={{ margin: 0 }}>👥 Open Roles</h3>
-                                            <p style={{ margin: '0.5rem 0 0 0', color: 'var(--color-text-muted)' }}>Join the team. Claims are verified on-chain.</p>
+                                            <p style={{ margin: '0.5rem 0 0 0', color: 'var(--color-text-muted)' }}>Join the team. The idea's author reviews each application.</p>
                                         </div>
                                         {user && user.username === authorName ? (
                                             <button
@@ -2351,7 +2412,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     <path d="M13.414 2.086a2 2 0 0 0-2.828 0l-8 8A2 2 0 0 0 4 13.5h3v7a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7h3a2 2 0 0 0 1.414-3.414l-8-8z" />
                                 </svg>
                             </span>
-                            <span className="action-count" style={{ fontSize: '1.2rem', fontWeight: '800', color: typeColor, lineHeight: '1', minWidth: '1.5ch', textAlign: 'center' }}>
+                            <span className="action-count" style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--color-text-main)', lineHeight: '1', minWidth: '1.5ch', textAlign: 'center' }}>
                                 {voteCount}
                             </span>
                             <span
@@ -2464,6 +2525,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             </svg>
                             <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{idea.shares || 0}</span>
                         </div>
+
+                        <ReportButton
+                            targetType="idea"
+                            targetId={idea.id}
+                            authorId={idea.author_id || idea.authorId}
+                            compact
+                            style={{ padding: '4px 6px', fontSize: '0.85rem' }}
+                        />
                     </div>
                 </div >
 

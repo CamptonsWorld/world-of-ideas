@@ -217,7 +217,7 @@ ok('reports closed on review', (await one(`select count(*)::int n from reports w
 
 // --- club roles ------------------------------------------------------------------------
 const club = (await one(`select id from groups where is_public and is_seed limit 1`)).id;
-await db.exec(`insert into group_members (group_id, user_id, role) values ('${club}', '${D}', 'leader') on conflict (group_id, user_id) do update set role = 'leader'`);
+await db.exec(`insert into group_members (group_id, user_id, role) values ('${club}', '${D}', 'co_lead') on conflict (group_id, user_id) do update set role = 'co_lead'`);
 const clubRole = await post(D, { idea: null, group: club, title: 'Club newsletter editor' });
 ok('club leaders post club roles', clubRole.group_id === club && clubRole.status === 'open');
 const appE = (await apply(E, clubRole.id, 'I edit newsletters.')).id;

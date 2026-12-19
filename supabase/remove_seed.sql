@@ -6,6 +6,10 @@
 
 begin;
 
+-- Demo Idea Fund figures (seed_fund.sql). Entries first: they point at grants.
+delete from public.fund_entries where is_seed;
+delete from public.fund_grants where is_seed;
+
 delete from public.guides where is_seed;
 delete from public.discussions where is_seed;
 delete from public.groups where is_seed;
