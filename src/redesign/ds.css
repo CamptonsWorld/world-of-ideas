@@ -29,8 +29,8 @@ body[data-variant='studio'] {
     --canvas: #f5f1e6;
     --surface: #ffffff;
     --surface-2: #faf8f2;
-    --brand: #d4553f;          /* coral, AA with white text */
-    --brand-ink: #b8432f;
+    --brand: #c44a35;          /* coral, 4.8:1 with white text (AA) */
+    --brand-ink: #a83c29;
     --brand-soft: #fbe9e4;
     --go: #0f8a6a;             /* actions that move work forward */
     --go-soft: #e2f4ee;
@@ -169,7 +169,7 @@ body[data-variant] .ds-shell-main {
 .ds-tab { all: unset; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 500 11px/1 var(--f-ui); color: var(--ink-3); cursor: pointer; position: relative; }
 .ds-tab[aria-current='page'] { color: var(--ink); }
 .ds-tab .ds-dot { top: -4px; right: calc(50% - 18px); }
-.ds-tab-create { width: 44px; height: 44px; margin: 0 auto; border-radius: 14px; display: grid; place-items: center; background: var(--brand); color: #fff; box-shadow: 0 6px 16px rgba(212, 85, 63, 0.35); }
+.ds-tab-create { width: 44px; height: 44px; margin: 0 auto; border-radius: 14px; display: grid; place-items: center; background: var(--brand); color: #fff; box-shadow: 0 6px 16px rgba(196, 74, 53, 0.35); }
 
 .ds-variant-switch {
     position: fixed; right: 12px; bottom: calc(var(--shell-bottom) + 12px + env(safe-area-inset-bottom, 0px)); z-index: 950;
