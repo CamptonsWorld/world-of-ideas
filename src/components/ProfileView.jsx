@@ -25,7 +25,7 @@ const VoteUpIcon = ({ size = 14, color = 'currentColor' }) => (
     </svg>
 );
 
-const ProfileView = ({ onClose, targetUserId }) => {
+const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
     const { user, allUsers, ideas, updateProfile, saveAvatarUrl, uploadAvatar, getGroups, joinGroup, getUserGroup, toggleMentorshipStatus, voteMentor, followUser, openMessenger, getUserActivity, getCoinsGiven, getSavedIdeas, setCurrentPage, setSelectedIdea, getProfileFresh } = useAppContext();
 
 
@@ -37,7 +37,7 @@ const ProfileView = ({ onClose, targetUserId }) => {
     const [userGroup, setUserGroup] = useState(null);
     const [availableGroups, setAvailableGroups] = useState([]);
     const [activeTab, setActiveTab] = useState('trust'); // trust, contributions, saved, completed, badges
-    const [isEditing, setIsEditing] = useState(false);
+    const [isEditing, setIsEditing] = useState(Boolean(startEditing));
     const [activityData, setActivityData] = useState({ myIdeas: [], sparksGiven: [] }); // Real Data
     const [savedIdeas, setSavedIdeas] = useState([]);
     const [showUserList, setShowUserList] = useState(null); // 'followers' or 'following'
