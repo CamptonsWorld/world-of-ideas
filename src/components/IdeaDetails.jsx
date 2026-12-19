@@ -5,6 +5,9 @@ import ShareCard from './ShareCard';
 import CommentSection from './CommentSection';
 import RichTextEditor from './RichTextEditor';
 import ForkIcon from './icons/ForkIcon';
+import PlanPanel from './plan/PlanPanel';
+import JoinButton from './plan/JoinButton';
+import StageBadge from './plan/StageBadge';
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -283,7 +286,10 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
         return () => { document.body.style.overflow = ''; };
     }, []);
 
-    const [activeView, setActiveView] = useState(initialView); // 'details', 'discussion', 'contribute', 'forks', 'wiki'
+    const [activeView, setActiveView] = useState(initialView); // 'details', 'plan', 'discussion', 'contribute', 'forks', 'wiki'
+    const [planVersion, setPlanVersion] = useState(0); // bumps when the plan or someone's commitment changes
+    const [liveStage, setLiveStage] = useState(null);
+    useEffect(() => { setLiveStage(null); }, [idea?.id]);
 
     // Sync if prop changes
     useEffect(() => {
@@ -444,6 +450,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                 }
                 return;
             }
+            if (activeView === 'plan') return; // PlanPanel loads its own data
 
             setViewDataLoading(true);
             setViewDataError('');
@@ -838,13 +845,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             <span className={`card-type type-${idea.type}`} style={{ fontSize: '0.7rem', padding: '4px 8px', borderRadius: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center' }}>
                                 {idea.type}
                             </span>
-                            <span style={{ padding: '4px 8px', borderRadius: '6px', background: voteCount >= 210 ? '#eafaf1' : '#fff8e6', color: voteCount >= 210 ? '#27ae60' : '#b8860b', fontWeight: '600', fontSize: '0.7rem', border: `1px solid ${voteCount >= 210 ? '#d5f5e3' : '#ffe4a0'}`, display: 'inline-flex', alignItems: 'center' }}>
-                                {voteCount >= 210 ? '✓ Validated' : 'Concept Phase'}
-                            </span>
+                            <StageBadge stage={liveStage || idea.stage} />
                         </div>
                         <h1 className="idea-details-title" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontFamily: "'Playfair Display', Georgia, serif", fontWeight: '700', margin: '0', lineHeight: '1.1', color: 'var(--color-text-main)' }}>
                             {idea.title}
                         </h1>
+                        <div style={{ marginTop: '0.8rem' }}>
+                            <JoinButton spaceType="idea" spaceId={idea.id} refreshKey={planVersion} onChange={() => setPlanVersion((v) => v + 1)} />
+                        </div>
                     </div>
 
                     {/* Navigation Tabs - Minimal Top-Border Style with SVG Icons */}
@@ -865,6 +873,11 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 id: 'details',
                                 label: 'Details',
                                 icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            },
+                            {
+                                id: 'plan',
+                                label: 'Plan',
+                                icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
                             },
                             {
                                 id: 'discussion',
@@ -1008,6 +1021,16 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 );
                             })()}
                         </div>
+                    )}
+
+                    {/* PLAN VIEW: goal, milestones, tasks, proof and crew */}
+                    {activeView === 'plan' && (
+                        <PlanPanel
+                            idea={idea}
+                            refreshKey={planVersion}
+                            onChanged={() => setPlanVersion((v) => v + 1)}
+                            onStageChange={setLiveStage}
+                        />
                     )}
 
                     {/* DISCUSSION VIEW (Forum + Chat + Resources) */}

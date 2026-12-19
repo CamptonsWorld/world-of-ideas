@@ -8,6 +8,7 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         displayName: '',
         email: '',
         password: '',
+        ageBand: '',
         rememberMe: true
     });
     const [error, setError] = useState('');
@@ -37,10 +38,19 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                     setError(result.reason || 'Login failed');
                 }
             } else {
+                if (formData.ageBand === 'under13') {
+                    setError('World of Ideas is for people 13 and older. Thanks for your interest, and come back when you can!');
+                    return;
+                }
+                if (!formData.ageBand) {
+                    setError('Please tell us your age range.');
+                    return;
+                }
                 const result = await withTimeout(register({
                     email: formData.email,
                     password: formData.password,
-                    displayName: formData.displayName
+                    displayName: formData.displayName,
+                    ageBand: formData.ageBand
                 }));
                 if (result.success) {
                     onClose();
@@ -145,6 +155,27 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                             style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px', border: '1px solid var(--color-border)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit', background: 'var(--bg-app)', color: 'var(--color-text-main)' }}
                         />
                     </div>
+                    {mode === 'signup' && (
+                        <div>
+                            <label htmlFor="auth-age-band" style={{ display: 'block', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--color-text-muted)' }}>How old are you?</label>
+                            <select
+                                id="auth-age-band"
+                                name="ageBand"
+                                required
+                                value={formData.ageBand}
+                                onChange={(e) => setFormData({ ...formData, ageBand: e.target.value })}
+                                style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px', border: '1px solid var(--color-border)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit', background: 'var(--bg-app)', color: 'var(--color-text-main)' }}
+                            >
+                                <option value="">Choose one</option>
+                                <option value="18+">18 or older</option>
+                                <option value="13-17">13 to 17</option>
+                                <option value="under13">Under 13</option>
+                            </select>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
+                                We only keep the range, never your birthday. In-person tasks are for adults.
+                            </div>
+                        </div>
+                    )}
                     {mode === 'login' && (
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem', color: 'var(--color-text-muted)', userSelect: 'none' }}>
                             <input

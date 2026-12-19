@@ -1948,7 +1948,7 @@ export const AppProvider = ({ children }) => {
         return { success: true, user: finalUser };
     };
 
-    const register = async ({ email, password, displayName }) => {
+    const register = async ({ email, password, displayName, ageBand }) => {
         try {
             try {
                 localStorage.setItem(REMEMBER_ME_KEY, '1');
@@ -1968,7 +1968,8 @@ export const AppProvider = ({ children }) => {
                 options: {
                     data: {
                         display_name: normalizedDisplayName,
-                        avatar_url: null
+                        avatar_url: null,
+                        ...(ageBand === '13-17' || ageBand === '18+' ? { age_band: ageBand } : {})
                     }
                 }
             });

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
 import IdeaCard from './IdeaCard';
 import IdeaDetails from './IdeaDetails';
+import NeedsYou from './plan/NeedsYou';
 import FeaturedIdea from './FeaturedIdea';
 import { CATEGORIES } from '../data/categories';
 
@@ -356,6 +357,8 @@ const Feed = () => {
     return (
         <div className="feed-container">
             <FeaturedIdea onOpen={handleIdeaOpen} />
+
+            <NeedsYou onOpen={handleIdeaOpen} />
 
             <h2 style={{ textAlign: 'center', fontSize: '2.5rem', margin: '1rem 0 1rem 0', fontWeight: '800', color: 'var(--color-text-main)' }}>Idea Feed</h2>
 

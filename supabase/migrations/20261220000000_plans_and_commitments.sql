@@ -766,24 +766,33 @@ returns table (
       and i.stage <> 'paused'
       and (auth.uid() is null or i.author_id is distinct from auth.uid())
       and not exists (select 1 from me where me.age_band is distinct from '18+' and not t.is_remote)
+  ),
+  ranked as (
+    select s.*,
+           (least(s.skill_hits, 3) * 3
+            + case when s.near then 4 when s.is_remote then 1 else 0 end
+            + case when s.followed then 3 else 0 end
+            + case when s.same_cause then 1 else 0 end
+            + case s.size when 'hour' then 2 when 'day' then 1 else 0 end
+            + case when s.idea_stage in ('planned', 'active') then 1 else 0 end)::integer as score,
+           case when s.skill_hits > 0 then 'Matches your skills'
+                when s.near then 'Near you'
+                when s.followed then 'From an idea you follow'
+                when s.same_cause then 'A cause you care about'
+                when s.size = 'hour' then 'Takes about an hour'
+                when s.is_remote then 'Can be done from anywhere'
+                else 'Needs a hand' end as reason
+    from scored s
+  ),
+  -- Best task per idea first, so one busy idea doesn't fill the whole list.
+  spread as (
+    select r.*, row_number() over (partition by r.idea_id order by r.score desc, r.position, r.created_at) as rn
+    from ranked r
   )
-  select s.id, s.idea_id, s.idea_title, s.idea_category, s.idea_stage,
-         s.title, s.details, s.size, s.skills, s.is_remote, s.city, s.milestone_title,
-         (least(s.skill_hits, 3) * 3
-          + case when s.near then 4 when s.is_remote then 1 else 0 end
-          + case when s.followed then 3 else 0 end
-          + case when s.same_cause then 1 else 0 end
-          + case s.size when 'hour' then 2 when 'day' then 1 else 0 end
-          + case when s.idea_stage in ('planned', 'active') then 1 else 0 end)::integer as score,
-         case when s.skill_hits > 0 then 'Matches your skills'
-              when s.near then 'Near you'
-              when s.followed then 'From an idea you follow'
-              when s.same_cause then 'A cause you care about'
-              when s.size = 'hour' then 'Takes about an hour'
-              when s.is_remote then 'Can be done from anywhere'
-              else 'Needs a hand' end as reason
-  from scored s
-  order by score desc, s.created_at desc
+  select x.id, x.idea_id, x.idea_title, x.idea_category, x.idea_stage,
+         x.title, x.details, x.size, x.skills, x.is_remote, x.city, x.milestone_title, x.score, x.reason
+  from spread x
+  order by (x.rn = 1) desc, x.score desc, x.created_at desc
   limit least(greatest(coalesce(p_limit, 20), 1), 100);
 $$;
 
