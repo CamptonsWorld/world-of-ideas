@@ -9,6 +9,8 @@ import Feed from './components/Feed';
 import AdminPage from './components/AdminPage';
 import QuestPrototype from './components/QuestPrototype';
 import { AppProvider, useAppContext } from './context/AppContext';
+import { PlansProvider } from './context/PlansContext';
+import FieldGuide from './components/FieldGuide';
 
 import logo from './assets/logo.png';
 import ActivityFeed from './components/ActivityFeed';
@@ -201,6 +203,7 @@ function AppContent() {
             {currentPage === 'dashboard' && <Dashboard />}
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {currentPage === 'quests' && <QuestPrototype />}
+            {currentPage === 'fieldguide' && <FieldGuide />}
         </Layout>
     );
 }
@@ -246,7 +249,9 @@ function App() {
     return (
         <ErrorBoundary>
             <AppProvider>
-                <AppContent />
+                <PlansProvider>
+                    <AppContent />
+                </PlansProvider>
             </AppProvider>
         </ErrorBoundary>
     );
