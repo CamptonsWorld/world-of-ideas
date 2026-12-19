@@ -8,7 +8,11 @@ export async function searchPlaces(text, { count = 5, signal } = {}) {
     const name = String(text || '').split(',')[0].trim();
     if (name.length < 2) return [];
     const url = `${ENDPOINT}?name=${encodeURIComponent(name)}&count=${count}&language=en&format=json`;
-    const res = await fetch(url, { signal });
+    let res;
+    try { res = await fetch(url, { signal }); } catch (e) {
+        if (e?.name === 'AbortError') throw e;
+        throw new Error('Place search is not answering. Try again in a minute.');
+    }
     if (!res.ok) throw new Error('Place search is not answering. Try again in a minute.');
     const body = await res.json();
     const hint = String(text).split(',').slice(1).join(',').trim().toLowerCase();
