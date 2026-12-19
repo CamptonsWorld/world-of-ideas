@@ -4,6 +4,7 @@ import { useAppContext } from '../../context/AppContext';
 import { levelInfo, usePlans } from '../../context/PlansContext';
 import { FieldGuideLink } from '../FieldGuide';
 import { SIZE_LABELS, ui } from './ui';
+import IdeaEvents from '../volunteer/IdeaEvents';
 
 const PLAN_TEMPLATES = {
     local: {
@@ -605,6 +606,8 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
                     )}
                 </>
             )}
+
+            <IdeaEvents idea={idea} canHost={canEdit} />
 
             {/* Crew */}
             <section style={{ ...ui.card, marginTop: '0.5rem' }}>

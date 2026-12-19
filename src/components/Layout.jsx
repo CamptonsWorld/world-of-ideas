@@ -688,7 +688,7 @@ const Layout = ({ children }) => {
                             <MenuItem icon="📜" label="My Ideas" leftMeta={`${influenceDisplay} ⚡`} badge={myIdeaCount || null} onClick={() => { localStorage.setItem('woi_dashboard_tab', 'my_ideas'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon="👥" label="Find Talent" onClick={() => { setIsMenuOpen(false); setCurrentPage('people'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="🔮" label="Clubs" onClick={() => { setIsMenuOpen(false); setCurrentPage('groups'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🧭" label="Quests" onClick={() => { setIsMenuOpen(false); setCurrentPage('quests'); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="🤝" label="Volunteer" onClick={() => { setIsMenuOpen(false); setCurrentPage('volunteer'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📗" label="Field Guide" onClick={() => { setIsMenuOpen(false); setCurrentPage('fieldguide'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📊" label="Leaderboard" onClick={() => { setCurrentPage('leaderboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={<ForkIcon size={18} color="currentColor" />} label="My Forks" onClick={() => { localStorage.setItem('woi_dashboard_tab', 'forks'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
