@@ -5,6 +5,8 @@ import { usePlans } from '../../context/PlansContext';
 import { FieldGuideLink } from '../FieldGuide';
 import { ui } from '../plan/ui';
 import { EVENT_KINDS, kindInfo, listHostableSpaces, createEvent, updateEvent } from './api';
+import { setEventLocation } from '../missions/api';
+import { geocodeCity } from '../missions/geocode';
 
 const pad = (n) => String(n).padStart(2, '0');
 const toDateInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -99,6 +101,11 @@ export default function HostEventForm({ event = null, privateDetails = null, pre
         setBusy(true);
         try {
             const saved = editing ? await updateEvent(event.id, payload) : await createEvent(payload);
+            // Put a new in-person event on the Missions globe (rounded to about
+            // 1 km). Best effort: the event is saved either way.
+            if (!editing && saved?.id && !saved.is_online && saved.city) {
+                geocodeCity(saved.city).then((p) => (p ? setEventLocation(saved.id, p.lat, p.lng) : null)).catch(() => {});
+            }
             onDone?.(saved);
         } catch (err) {
             setError(err.message);

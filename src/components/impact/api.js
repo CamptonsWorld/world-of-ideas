@@ -26,6 +26,7 @@ export const KIND_LABELS = {
     volunteer_hours: 'Volunteered',
     event_organized: 'Organized an event',
     role_completed: 'Role completed',
+    mission_done: 'Mission done',
     adjustment: 'Adjustment',
 };
 
