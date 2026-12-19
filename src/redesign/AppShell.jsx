@@ -12,6 +12,8 @@ import ProfileScreen from './screens/ProfileScreen';
 import { Avatar, Sheet, Item, Empty, Lead, timeAgo, go } from './ui';
 import { VARIANTS, setVariant, variantChosen } from './variant';
 import PageBoundary from './PageBoundary';
+import { useFeatures, PAGE_FEATURE } from '../features';
+import SiteNotice from '../SiteNotice';
 
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
 import logo from '../assets/logo.png';
@@ -53,9 +55,13 @@ const AppShell = ({ variant, children }) => {
         user, currentPage, setCurrentPage, setIsFormOpen, setDraftTitle, selectedIdea,
         showMessaging, setShowMessaging, messagingUserId, setMessagingUserId,
         selectedProfileUserId, setSelectedProfileUserId,
-        getNotifications, markAllNotificationsRead, markNotificationRead, canModerate,
+        getNotifications, markAllNotificationsRead, markNotificationRead, canModerate, isAdmin,
         isDarkMode, toggleTheme,
     } = useAppContext();
+    // Features that have not opened yet (see src/features.jsx) stay out of the menus.
+    const { isOn } = useFeatures();
+    const mainNav = MAIN_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
+    const storeOpen = isOn('coin_store');
     const [sheet, setSheet] = useState(null); // 'create' | 'notifications'
     const [authModal, setAuthModal] = useState(null);
     const [legal, setLegal] = useState(null);
@@ -134,7 +140,7 @@ const AppShell = ({ variant, children }) => {
 
     const right = user ? (
         <>
-            <button type="button" className="ds-coins ds-only-desktop" onClick={() => nav('store')} title="Coins and plans">🪙 {Number(user.coins ?? 0).toLocaleString()}</button>
+            {storeOpen && <button type="button" className="ds-coins ds-only-desktop" onClick={() => nav('store')} title="Coins and plans">🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
             <button type="button" className="ds-create ds-only-desktop ds-no-studio-desktop" onClick={openCreate}><Plus size={16} /> Create</button>
             <button type="button" className="ds-iconbtn ds-only-desktop" onClick={openInbox} aria-label="Messages"><MessageCircle size={20} /></button>
             <button type="button" className="ds-iconbtn" onClick={() => setSheet('notifications')} aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
@@ -157,18 +163,18 @@ const AppShell = ({ variant, children }) => {
                 <aside className="ds-sidebar ds-studio-desktop" aria-label="Main">
                     <button type="button" className="ds-brand" onClick={() => nav('home')}><img src={logo} alt="" />World of Ideas</button>
                     <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} /> Create</button>
-                    {MAIN_NAV.map(({ id, label, icon, tone: t }) => (
+                    {mainNav.map(({ id, label, icon, tone: t }) => (
                         <SideItem key={id} icon={icon} label={label} tone={t} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
                     <div className="ds-side-label">You</div>
                     <SideItem icon={UserRound} label="Your space" tone="you" current={sidePage === 'you'} onClick={needUser(() => nav('you'))} />
                     <SideItem icon={MessageCircle} label="Messages" tone="inbox" onClick={openInbox} />
-                    <SideItem icon={Coins} label="Coins and plans" tone="coins" current={sidePage === 'store'} onClick={() => nav('store')} />
-                    <SideItem icon={Sprout} label="Idea Fund" tone="fund" current={sidePage === 'fund'} onClick={() => nav('fund')} />
+                    {storeOpen && <SideItem icon={Coins} label="Coins and plans" tone="coins" current={sidePage === 'store'} onClick={() => nav('store')} />}
+                    {isOn('idea_fund') && <SideItem icon={Sprout} label="Idea Fund" tone="fund" current={sidePage === 'fund'} onClick={() => nav('fund')} />}
                     {canModerate && (
                         <>
                             <div className="ds-side-label">Staff</div>
-                            <SideItem icon={Shield} label="Moderation" tone="staff" current={sidePage === 'admin'} onClick={() => nav('admin')} />
+                            <SideItem icon={Shield} label={isAdmin ? 'Founder home' : 'Moderation'} tone="staff" current={sidePage === 'admin'} onClick={() => nav('admin')} />
                         </>
                     )}
                     <div style={{ flex: 1 }} />
@@ -182,17 +188,18 @@ const AppShell = ({ variant, children }) => {
                         <img src={logo} alt="" /><span className="ds-only-desktop">World of Ideas</span>
                     </button>
                     <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label="Main">
-                        {MAIN_NAV.map(({ id, label, tone: t }) => (
+                        {mainNav.map(({ id, label, tone: t }) => (
                             <button key={id} type="button" data-tone={t} className={['leaderboard', 'opportunities', 'missions'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
                         ))}
                     </nav>
                     <div className="ds-topbar-spacer" />
-                    {user && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
+                    {user && storeOpen && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
                     {right}
                 </header>
             )}
 
             <main className="ds-shell-main">
+                {!idea && <SiteNotice />}
                 <PageBoundary resetKey={`${page}:${selectedIdea?.id || ''}`} onHome={() => nav('home')}>{children}</PageBoundary>
             </main>
 

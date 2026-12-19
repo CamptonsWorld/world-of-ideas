@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import TurnstileWidget, { isCaptchaEnabled } from './TurnstileWidget';
+import { signupsPaused } from '../SiteNotice';
 
 const AuthModal = ({ onClose, initialMode = 'login' }) => {
     const { login, register, user } = useAppContext();
@@ -52,6 +53,10 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                 }
                 if (!formData.ageBand) {
                     setError('Please tell us your age range.');
+                    return;
+                }
+                if (await signupsPaused()) {
+                    setError('New sign-ups are paused for a short while. Please try again soon.');
                     return;
                 }
                 const result = await withTimeout(register({

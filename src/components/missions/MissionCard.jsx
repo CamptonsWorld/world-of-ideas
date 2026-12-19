@@ -10,6 +10,7 @@ import { TrustBadge } from '../impact/TrustPanel';
 import { openIdeaById, levelForScore } from '../impact/api';
 import { SCAN_FLAGS } from '../roles/api';
 import MissionSponsors from '../sponsors/MissionSponsors';
+import { Gate } from '../../features';
 import {
     MISSION_KINDS, MISSION_CATEGORIES, EFFORTS, CLAIM_LABELS, REPORT_REASONS, formatReward, daysLeft, formatKm, missionLink,
     listClaims, claimMission, dropMission, submitProof, reviewClaim, cancelMission, reviewMission, reportMission,
@@ -280,7 +281,7 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
                         <div><button type="button" disabled={busy} onClick={() => run(() => cancelMission(m.id), 'Cancelled. Unused bounty coins are back in the wallet.')} style={ui.btnLink}>Cancel mission</button></div>
                     )}
                     {manage && m.status !== 'removed' && <Claims mission={m} onChanged={onChanged} />}
-                    {['open', 'full', 'done'].includes(m.status) && <MissionSponsors mission={m} manage={manage} />}
+                    {['open', 'full', 'done'].includes(m.status) && <Gate feature="sponsors_grants"><MissionSponsors mission={m} manage={manage} /></Gate>}
 
                     {['open', 'full', 'done'].includes(m.status) && (
                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>

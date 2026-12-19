@@ -6,6 +6,7 @@ import { FieldGuideLink } from '../FieldGuide';
 import { SIZE_LABELS, ui } from './ui';
 import IdeaEvents from '../volunteer/IdeaEvents';
 import IdeaRoles from '../roles/IdeaRoles';
+import { Gate } from '../../features';
 
 const PLAN_TEMPLATES = {
     local: {
@@ -608,8 +609,8 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
                 </>
             )}
 
-            <IdeaRoles idea={idea} canPost={canEdit} />
-            <IdeaEvents idea={idea} canHost={canEdit} />
+            <Gate feature="roles_marketplace"><IdeaRoles idea={idea} canPost={canEdit} /></Gate>
+            <Gate feature="volunteer_days"><IdeaEvents idea={idea} canHost={canEdit} /></Gate>
 
             {/* Crew */}
             <section style={{ ...ui.card, marginTop: '0.5rem' }}>
