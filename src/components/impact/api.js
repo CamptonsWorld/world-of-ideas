@@ -15,6 +15,9 @@ export const TRUST_LEVELS = {
     mentor: { label: 'Mentor', color: '#e17055', at: 3000, hint: 'Years of confirmed work. Helps others start.' },
 };
 export const trustLevel = (id) => TRUST_LEVELS[id] || TRUST_LEVELS.newcomer;
+// The level for a Trust score (the thresholds above, in order).
+export const levelForScore = (score = 0) => Object.entries(TRUST_LEVELS)
+    .reduce((best, [id, l]) => (Number(score) >= l.at ? id : best), 'newcomer');
 
 export const KIND_LABELS = {
     task_done: 'Task confirmed',
