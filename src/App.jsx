@@ -20,8 +20,6 @@ import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import PeoplePage from './components/PeoplePage';
 import './styles/home-layout.css';
-import ShareMockups from './share/ShareMockups';
-import { isShareMockup } from './share/shareVariants';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Inner component to access context
@@ -154,7 +152,6 @@ function AppContent() {
 
     return (
         <Layout>
-            {isShareMockup() && <ShareMockups />}
             {/* The form is a modal, so it opens from any page (the + menu, clubs, forks). */}
             {isFormOpen && (
                 <SubmissionForm
