@@ -64,6 +64,8 @@ export default async function handler(req) {
   try {
     const res = await fetch(`${origin}/index.html`, { headers: { 'x-share-fetch': '1' } });
     if (res.ok) html = await res.text();
+    // A protected preview deployment answers with its login page: not our app.
+    if (html && !html.includes('id="root"')) html = null;
   } catch { /* fall through to the minimal page */ }
 
   if (html && META_BLOCK.test(html)) {

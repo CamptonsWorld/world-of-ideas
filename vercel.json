@@ -1,32 +1,81 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/i/:id", "destination": "/api/share?kind=i&id=:id" },
-    { "source": "/u/:id", "destination": "/api/share?kind=u&id=:id" },
-    { "source": "/c/:id", "destination": "/api/share?kind=c&id=:id" },
-    { "source": "/idea/:id", "destination": "/api/share?kind=i&id=:id" },
-    { "source": "/profile/:id", "destination": "/api/share?kind=u&id=:id" },
-    { "source": "/club/:id", "destination": "/api/share?kind=c&id=:id" },
-    { "source": "/og/:kind(i|u|c)/:file", "destination": "/api/og?kind=:kind&id=:file" }
+    {
+      "source": "/i/:id",
+      "destination": "/api/share?kind=i&id=:id"
+    },
+    {
+      "source": "/u/:id",
+      "destination": "/api/share?kind=u&id=:id"
+    },
+    {
+      "source": "/c/:id",
+      "destination": "/api/share?kind=c&id=:id"
+    },
+    {
+      "source": "/idea/:id",
+      "destination": "/api/share?kind=i&id=:id"
+    },
+    {
+      "source": "/profile/:id",
+      "destination": "/api/share?kind=u&id=:id"
+    },
+    {
+      "source": "/club/:id",
+      "destination": "/api/share?kind=c&id=:id"
+    },
+    {
+      "source": "/og/:kind(i|u|c)/:file",
+      "destination": "/api/og?kind=:kind&id=:file"
+    }
   ],
   "headers": [
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/fonts/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self)" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(self)"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
       ]
     }
   ]
