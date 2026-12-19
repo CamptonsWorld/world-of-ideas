@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import RichTextEditor from './RichTextEditor';
+import { TipButton } from './coins/CoinActions';
 
 const CommentItem = ({
     comment,
@@ -11,9 +12,11 @@ const CommentItem = ({
     setReplyText,
     onVote,
     onReplySubmit,
-    onProfileClick
+    onProfileClick,
+    onDelete = null
 }) => {
-    const { getUser, allUsers } = useAppContext();
+    const { getUser, allUsers, user } = useAppContext();
+    const isOwnComment = Boolean(user?.id && comment.author_id && comment.author_id === user.id);
     const [authorProfile, setAuthorProfile] = useState(null);
 
     // [CACHE] Fetch Author Profile
@@ -153,6 +156,18 @@ const CommentItem = ({
                     >
                         <span>Reply</span>
                     </div>
+                    {!isOwnComment && comment.author_id && (
+                        <TipButton recipientId={comment.author_id} recipientName={comment.author} />
+                    )}
+                    {isOwnComment && onDelete && (
+                        <button
+                            type="button"
+                            onClick={() => onDelete(comment)}
+                            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit' }}
+                        >
+                            Delete
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -188,6 +203,7 @@ const CommentItem = ({
                             onVote={onVote}
                             onReplySubmit={onReplySubmit}
                             onProfileClick={onProfileClick}
+                            onDelete={onDelete}
                         />
                     ))}
                 </div>
@@ -197,7 +213,9 @@ const CommentItem = ({
 };
 
 const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteComment = null }) => {
-    const { user, tipUser, allUsers, voteIdeaComment } = useAppContext();
+    const { user, allUsers, voteIdeaComment, deleteIdeaComment } = useAppContext();
+    // Only idea comments can be deleted for now (discussions pass no ideaId).
+    const deleteFn = ideaId ? deleteIdeaComment : null;
     const [localComments, setLocalComments] = useState(Array.isArray(comments) ? comments : []);
     const [newComment, setNewComment] = useState('');
     const [activeReplyId, setActiveReplyId] = useState(null);
@@ -258,6 +276,22 @@ const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteC
             });
             return reconcile(prev);
         });
+    };
+
+    const removeRec = (list, targetId) => list
+        .filter((c) => c.id !== targetId)
+        .map((c) => (c.replies && c.replies.length > 0 ? { ...c, replies: removeRec(c.replies, targetId) } : c));
+
+    const handleDelete = async (comment) => {
+        if (!deleteFn) return;
+        const hasReplies = Array.isArray(comment.replies) && comment.replies.length > 0;
+        const question = hasReplies
+            ? 'Delete your comment? Its replies will be deleted too.'
+            : 'Delete your comment?';
+        if (!window.confirm(question)) return;
+        const result = await deleteFn(comment.id);
+        if (result?.success) setLocalComments((prev) => removeRec(prev, comment.id));
+        else window.alert(result?.reason || 'Could not delete the comment');
     };
 
     const handleProfileClick = (authorName) => {
@@ -351,6 +385,7 @@ const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteC
                         onVote={handleVote}
                         onReplySubmit={handleReplySubmit}
                         onProfileClick={handleProfileClick}
+                        onDelete={deleteFn ? handleDelete : null}
                     />
                 ))}
             </div>

@@ -156,7 +156,12 @@ const PeopleCard = ({ person, onClick }) => {
 
 
 
-            {/* Follow Button */}
+            {/* Follow Button (not on your own card) */}
+            {isMe ? (
+                <div style={{ padding: '0.6rem 0', fontSize: '0.85rem', color: 'var(--color-text-muted)', fontWeight: 600 }}>
+                    This is you
+                </div>
+            ) : (
             <button
                 onClick={handleFollow}
                 style={{
@@ -174,6 +179,7 @@ const PeopleCard = ({ person, onClick }) => {
             >
                 {isFollowing ? 'Following' : 'Follow'}
             </button>
+            )}
         </div>
     );
 };
