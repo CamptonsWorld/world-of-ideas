@@ -1,16 +1,8 @@
-import React from 'react';
-import Layout from './components/Layout';
+import React, { lazy, Suspense } from 'react';
 import QuickSubmit from './components/QuickSubmit';
-import SubmissionForm from './components/SubmissionForm';
-import GroupsPage from './components/GroupsPage';
-import Leaderboard from './components/Leaderboard';
-import Dashboard from './components/Dashboard';
 import Feed from './components/Feed';
-import AdminPage from './components/AdminPage';
-import QuestPrototype from './components/QuestPrototype';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
-import FieldGuide from './components/FieldGuide';
 
 import logo from './assets/logo.png';
 import ActivityFeed from './components/ActivityFeed';
@@ -18,19 +10,31 @@ import PeopleFeed from './components/PeopleFeed'; // Added
 import GuidesFeed from './components/GuidesFeed'; // Added
 import { debugError, debugInfo } from './debug/runtimeDebug';
 
-import PeoplePage from './components/PeoplePage';
 import './styles/home-layout.css';
 import './redesign/ds.css';
 import { getVariant, isRedesign, variantChosen } from './redesign/variant';
 import AppShell, { VariantSwitch } from './redesign/AppShell';
-import YouScreen from './redesign/screens/YouScreen';
-import ClubsScreen from './redesign/screens/ClubsScreen';
-import PeopleScreen from './redesign/screens/PeopleScreen';
-import LeaderboardScreen from './redesign/screens/LeaderboardScreen';
-import AdminScreen from './redesign/screens/AdminScreen';
-import StoreScreen from './redesign/screens/StoreScreen';
-import NeedsScreen from './redesign/screens/NeedsScreen';
-import FieldGuideScreen from './redesign/screens/FieldGuideScreen';
+import { PageLoading } from './redesign/PageBoundary';
+
+// Home and the shell load first; every other screen (and the old layout) loads
+// when someone opens it, so the first visit downloads far less code.
+const Layout = lazy(() => import('./components/Layout'));
+const SubmissionForm = lazy(() => import('./components/SubmissionForm'));
+const GroupsPage = lazy(() => import('./components/GroupsPage'));
+const Leaderboard = lazy(() => import('./components/Leaderboard'));
+const Dashboard = lazy(() => import('./components/Dashboard'));
+const AdminPage = lazy(() => import('./components/AdminPage'));
+const QuestPrototype = lazy(() => import('./components/QuestPrototype'));
+const FieldGuide = lazy(() => import('./components/FieldGuide'));
+const PeoplePage = lazy(() => import('./components/PeoplePage'));
+const YouScreen = lazy(() => import('./redesign/screens/YouScreen'));
+const ClubsScreen = lazy(() => import('./redesign/screens/ClubsScreen'));
+const PeopleScreen = lazy(() => import('./redesign/screens/PeopleScreen'));
+const LeaderboardScreen = lazy(() => import('./redesign/screens/LeaderboardScreen'));
+const AdminScreen = lazy(() => import('./redesign/screens/AdminScreen'));
+const StoreScreen = lazy(() => import('./redesign/screens/StoreScreen'));
+const NeedsScreen = lazy(() => import('./redesign/screens/NeedsScreen'));
+const FieldGuideScreen = lazy(() => import('./redesign/screens/FieldGuideScreen'));
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Inner component to access context
@@ -166,9 +170,11 @@ function AppContent() {
     const v2 = isRedesign(variant);
 
     return (
+        <Suspense fallback={<PageLoading />}>
         <Shell variant={variant}>
             {/* The form is a modal, so it opens from any page (the + menu, clubs, forks). */}
             {isFormOpen && (
+                <Suspense fallback={null}>
                 <SubmissionForm
                     initialTitle={draftTitle}
                     initialData={draftData}
@@ -183,6 +189,7 @@ function AppContent() {
                         }
                     }}
                 />
+                </Suspense>
             )}
             {currentPage === 'home' && (
                 <>
@@ -211,6 +218,7 @@ function AppContent() {
                     <GuidesFeed />
                 </>
             )}
+            <Suspense fallback={<PageLoading />}>
             {currentPage === 'people' && (v2 ? <PeopleScreen /> : <PeoplePage />)}
             {currentPage === 'groups' && (v2 ? <ClubsScreen /> : <GroupsPage />)}
             {currentPage === 'leaderboard' && (v2 ? <LeaderboardScreen /> : <Leaderboard />)}
@@ -222,8 +230,10 @@ function AppContent() {
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {currentPage === 'quests' && <QuestPrototype />}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
+            </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
         </Shell>
+        </Suspense>
     );
 }
 
