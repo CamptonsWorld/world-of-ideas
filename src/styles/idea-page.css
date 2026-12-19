@@ -69,51 +69,143 @@
   }
 }
 
-/* ---------- Full-screen reading ---------- */
-.idea-page .detail-top-bar,
-.idea-page .detail-nav-tabs,
-.idea-page .detail-footer-stats,
-.idea-page .detail-title-section > div {
-  max-height: 260px;
-  overflow: hidden;
-  transition: max-height 0.32s ease, opacity 0.22s ease, padding 0.32s ease, margin 0.32s ease;
+/* ---------- Full-screen reading ----------
+   The panel is the scroll container. Cover, author row and title scroll away;
+   the tabs stick to the top and the vote bar to the bottom, so tabs, icons and
+   voting stay in reach while the text gets the rest of the screen. Nothing
+   changes height while you scroll, so the page never jumps. */
+.idea-page .submission-expanded {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
-.idea-page .detail-footer-stats {
-  overflow: visible;
+.idea-page .submission-expanded > *,
+.idea-page .detail-header > * {
+  flex-shrink: 0;
 }
-.idea-page .idea-details-title {
-  transition: font-size 0.32s ease;
+.idea-page .detail-header {
+  display: contents;
 }
-
-.idea-page.is-immersed .detail-top-bar,
-.idea-page.is-immersed .detail-nav-tabs,
-.idea-page.is-immersed .detail-title-section > div {
-  max-height: 0 !important;
+.idea-page .detail-content-padding {
+  overflow: visible !important;
+  flex: 1 0 auto !important;
+  /* tall enough that switching to a short tab keeps the tabs pinned instead of jumping back up */
+  min-height: calc(100vh - 90px) !important;
+  min-height: calc(100dvh - 90px) !important;
+}
+.idea-page .idea-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg-panel, #fff);
+  transition: top 0.22s ease, box-shadow 0.22s ease;
+}
+.idea-page.is-immersed .idea-sticky {
+  top: 48px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+.idea-page .detail-nav-tabs {
+  border-bottom: 1px solid var(--color-border) !important;
+}
+.idea-minibar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0.75rem;
+  background: var(--bg-panel, #fff);
   opacity: 0;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  margin: 0 !important;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
 }
-.idea-page.is-immersed .detail-footer-stats {
-  max-height: 0 !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  border-top: none !important;
-  overflow: hidden !important;
-  opacity: 0;
+.idea-page.is-immersed .idea-minibar {
+  opacity: 1;
+  pointer-events: auto;
 }
-.idea-page.is-immersed .detail-title-section {
-  padding: 0.6rem 1.5rem !important;
-}
-.idea-page.is-immersed .idea-details-title {
-  font-size: 1.15rem !important;
+.idea-mini-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 1rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--color-text-main);
+  padding: 0 0.25rem;
 }
-.idea-page.is-immersed .idea-page-cover {
-  height: 0;
+.idea-mini-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-main);
+  cursor: pointer;
 }
+.idea-mini-btn:hover { background: var(--bg-pill); }
+.idea-mini-btn.is-on { color: var(--color-primary); }
+.idea-mini-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* the vote bar sticks to the bottom of the page instead of floating over it */
+.idea-page .detail-footer-stats {
+  position: sticky !important;
+  bottom: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  width: auto !important;
+  z-index: 40 !important;
+  background: var(--bg-panel, #fff) !important;
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.05);
+  padding-bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+.idea-page .detail-footer-stats .action-items-group {
+  flex-wrap: nowrap !important;
+}
+@media (max-width: 768px) {
+  .idea-page .detail-content-padding {
+    padding-bottom: 2rem !important;
+  }
+  .idea-page .detail-footer-stats {
+    padding: 0.45rem 0.75rem calc(0.45rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .idea-page .detail-footer-stats .action-bar-votes {
+    padding: 0.4rem 0.8rem !important;
+  }
+  .idea-page .detail-footer-stats .vote-icon-svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  .idea-page .detail-footer-stats .action-count {
+    font-size: 1.1rem !important;
+  }
+  .idea-page .detail-footer-stats .action-items-group {
+    gap: 0.15rem !important;
+  }
+  .idea-page .detail-footer-stats .action-item.coins {
+    gap: 0.4rem !important;
+  }
+}
+@media (max-width: 480px) {
+  /* Views and forks have their own places (the tab bar); the bar keeps vote, coins, comments and share. */
+  .idea-page .detail-footer-stats > div:first-child > div:last-child,
+  .idea-page .detail-footer-stats .action-item.forks {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .idea-page .idea-sticky,
+  .idea-minibar { transition: none; }
+}
+
+/* the old layout's site header steps aside while you read */
 body.reading-immersed .app-header {
   transform: translateX(-50%) translateY(-110%) !important;
 }

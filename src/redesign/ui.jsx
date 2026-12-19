@@ -41,8 +41,8 @@ export const PageHeader = ({ eyebrow, title, subtitle, actions, icon }) => (
     </header>
 );
 
-export const Section = ({ title, action, onAction, children, style, tone }) => (
-    <section className="ds-section" style={style} data-tone={tone}>
+export const Section = ({ title, action, onAction, children, style, tone, className }) => (
+    <section className={cx('ds-section', className)} style={style} data-tone={tone}>
         {(title || action) && (
             <div className="ds-section-head">
                 {title && <h2 className="ds-h2"><span className="ds-section-dot" aria-hidden="true" />{title}</h2>}
@@ -203,4 +203,22 @@ export const timeAgo = (ts) => {
 export const go = (setCurrentPage, page) => {
     setCurrentPage(page);
     window.scrollTo(0, 0);
+};
+
+// A small message at the bottom of the screen for things that went wrong
+// (a failed join, a payment that couldn't start). Replaces browser alert boxes,
+// which block the page and look broken on phones. Goes away after a few seconds.
+export const Notice = ({ text, onClose }) => {
+    React.useEffect(() => {
+        if (!text) return undefined;
+        const t = setTimeout(() => onClose?.(), 5000);
+        return () => clearTimeout(t);
+    }, [text, onClose]);
+    if (!text) return null;
+    return (
+        <div className="ds-notice" role="alert">
+            <span>{text}</span>
+            <button type="button" className="ds-iconbtn" onClick={onClose} aria-label="Dismiss">✕</button>
+        </div>
+    );
 };
