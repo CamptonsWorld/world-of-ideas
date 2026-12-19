@@ -2,7 +2,7 @@
 // with the roles you post, the ones you applied to, and the moderators' queue.
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
-import { CATEGORIES } from '../../data/categories';
+import { CATEGORIES, THEMES, categoriesInTheme } from '../../data/categories';
 import { FieldGuideLink } from '../FieldGuide';
 import { ui } from '../plan/ui';
 import RoleCard from './RoleCard';
@@ -144,7 +144,7 @@ export default function OpportunitiesPage() {
                     )}
                     <select aria-label="Cause" value={category} onChange={(e) => setCategory(e.target.value)} style={{ ...ui.input, width: 'auto' }}>
                         <option value="">All causes</option>
-                        {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
+                        {THEMES.map((t) => <optgroup key={t.id} label={t.label}>{categoriesInTheme(t.id).map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}</optgroup>)}
                     </select>
                 </div>
             )}

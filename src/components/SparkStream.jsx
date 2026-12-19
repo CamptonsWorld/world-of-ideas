@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { categoryLabel } from '../data/categories';
 
 const SparkStream = () => {
     const { ideas } = useAppContext();
@@ -21,7 +22,7 @@ const SparkStream = () => {
             (idea) => `🔱 "${idea.title}" was just forked...`,
             (idea) => `💬 Hot discussion on "${idea.title}"...`,
             (idea) => `⚡ ${idea.votes || 0} sparks on "${idea.title}"...`,
-            (idea) => `🔥 "${idea.title}" is trending in ${idea.type || 'Ideas'}...`,
+            (idea) => `🔥 "${idea.title}" is trending in ${categoryLabel(idea.type || idea.category)}...`,
             (idea) => `🛡️ Someone just red-teamed "${idea.title}"...`,
             (idea) => `🪙 New coins staked on "${idea.title}"...`,
         ];

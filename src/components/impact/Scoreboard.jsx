@@ -2,7 +2,7 @@
 // week, this month or all time, optionally for one cause.
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
-import { CATEGORIES } from '../../data/categories';
+import { CATEGORIES, THEMES, categoriesInTheme } from '../../data/categories';
 import { ui } from '../plan/ui';
 import { getScoreboard, getMyImpact } from './api';
 
@@ -93,7 +93,7 @@ export default function Scoreboard() {
                 <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Cause"
                     style={{ ...ui.input, width: 'auto', borderRadius: '999px', padding: '0.4rem 0.8rem' }}>
                     <option value="">Every cause</option>
-                    {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    {THEMES.map((t) => <optgroup key={t.id} label={t.label}>{categoriesInTheme(t.id).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</optgroup>)}
                 </select>
             </div>
 

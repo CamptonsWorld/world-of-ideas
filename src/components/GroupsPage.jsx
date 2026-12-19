@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import IdeaCard from './IdeaCard';
 import ShareSheet from '../share/ShareSheet';
+import { THEMES } from '../data/categories';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
 
@@ -16,34 +17,28 @@ const DETAIL_TABS = [
 ];
 
 const ROLE_OPTIONS = ['leader', 'moderator', 'member'];
-const CLUB_CATEGORY_FILTERS = [
-    'All',
-    'Technology',
-    'Health',
-    'Education',
-    'Environment',
-    'Business',
-    'Creative',
-    'Community'
-];
-const CLUB_CATEGORY_COLORS = {
-    All: '#636e72',
-    Technology: '#0984e3',
-    Health: '#e74c3c',
-    Education: '#6c5ce7',
-    Environment: '#00b894',
-    Business: '#f39c12',
-    Creative: '#e84393',
-    Community: '#2d3436'
-};
+// Clubs use the same themes as ideas, so "Climate & nature" means the same thing everywhere.
+const CLUB_CATEGORY_FILTERS = ['All', ...THEMES.map((t) => t.label)];
+const CLUB_CATEGORY_COLORS = { All: '#475569', ...Object.fromEntries(THEMES.map((t) => [t.label, t.color])) };
 const CLUB_CATEGORY_KEYWORDS = {
-    Technology: ['tech', 'ai', 'software', 'app', 'engineering', 'robot', 'data', 'code'],
-    Health: ['health', 'medical', 'wellness', 'fitness', 'care', 'hospital', 'therapy'],
-    Education: ['education', 'learning', 'school', 'mentor', 'teaching', 'academy'],
-    Environment: ['climate', 'ecology', 'sustain', 'green', 'nature', 'environment', 'conservation'],
-    Business: ['business', 'startup', 'finance', 'market', 'founder', 'venture', 'growth'],
-    Creative: ['art', 'music', 'design', 'film', 'creative', 'media', 'story'],
-    Community: ['community', 'social', 'civic', 'local', 'volunteer', 'public']
+    'Climate & nature': ['climate', 'ecology', 'sustain', 'green', 'nature', 'environment', 'conservation', 'solar', 'energy', 'garden'],
+    'Health & food': ['health', 'medical', 'wellness', 'fitness', 'care', 'hospital', 'therapy', 'food', 'farm', 'hunger', 'nutrition'],
+    'Cities & places': ['city', 'urban', 'housing', 'transit', 'infrastructure', 'neighborhood', 'neighbourhood', 'street'],
+    'Rights & government': ['policy', 'civic', 'government', 'rights', 'justice', 'law', 'legal', 'vote', 'democracy'],
+    'Learning & thought': ['education', 'learning', 'school', 'mentor', 'teaching', 'academy', 'philosophy', 'research'],
+    'Work & money': ['business', 'startup', 'finance', 'market', 'founder', 'venture', 'growth', 'work', 'jobs', 'economy'],
+    'Tech & science': ['tech', 'ai', 'software', 'app', 'engineering', 'robot', 'data', 'code', 'science', 'digital', 'blockchain'],
+    'Arts & culture': ['art', 'music', 'design', 'film', 'creative', 'media', 'story', 'game', 'culture'],
+    Community: ['community', 'social', 'local', 'volunteer', 'public', 'mutual aid'],
+};
+// Clubs made before the themes used these names.
+const OLD_CLUB_CATEGORIES = {
+    technology: 'Tech & science', health: 'Health & food', education: 'Learning & thought', environment: 'Climate & nature',
+    business: 'Work & money', creative: 'Arts & culture', community: 'Community',
+};
+const clubCategoryName = (name) => {
+    const key = String(name || '').trim();
+    return OLD_CLUB_CATEGORIES[key.toLowerCase()] || key;
 };
 const CLUB_EMOJI_OPTIONS = ['🏠', '🚀', '💡', '🌍', '🧠', '⚙️', '🎨', '🏥', '📚', '🌱', '🏛️', '🤝', '🎯'];
 
@@ -55,7 +50,7 @@ const inferClubCategories = (club) => {
     }
     const explicitTagMatch = String(club?.description || '').match(/\[category:([^\]]+)\]/i);
     if (explicitTagMatch?.[1]) {
-        const explicit = explicitTagMatch[1].trim();
+        const explicit = clubCategoryName(explicitTagMatch[1]);
         if (explicit) tags.unshift(explicit);
     }
     return Array.from(new Set(tags)).slice(0, 3).length > 0
@@ -342,7 +337,7 @@ const GroupsPage = ({ onBack, onCreated } = {}) => {
                     />
                 )}
                 <button onClick={() => { setIsSharingClub(false); setActiveClub(null); onBack?.(); }} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginBottom: '1rem' }}>
-                    Back to Clubs
+                    Back to clubs
                 </button>
 
                 <div className="clubs-detail-shell" style={{ borderRadius: '20px', overflow: 'hidden', border: `1px solid ${activeClub.color}66`, background: 'var(--bg-panel)' }}>
@@ -391,7 +386,7 @@ const GroupsPage = ({ onBack, onCreated } = {}) => {
                                     <div style={{ background: 'var(--bg-card)', border: '1px solid var(--color-border)', borderRadius: '14px', padding: '1rem', marginBottom: '1rem' }}>
                                         <input value={newPostTitle} onChange={e => setNewPostTitle(e.target.value)} placeholder="Discussion title" style={{ width: '100%', padding: '0.75rem', borderRadius: '10px', border: '1px solid var(--color-border)', marginBottom: '0.6rem' }} />
                                         <textarea value={newPostBody} onChange={e => setNewPostBody(e.target.value)} placeholder="Start the discussion..." style={{ width: '100%', minHeight: '90px', padding: '0.75rem', borderRadius: '10px', border: '1px solid var(--color-border)', marginBottom: '0.6rem' }} />
-                                        <button className="action-btn primary" onClick={handlePostForum} style={{ background: activeClub.color, border: 'none', color: 'white' }}>Post to Board</button>
+                                        <button className="action-btn primary" onClick={handlePostForum} style={{ background: activeClub.color, border: 'none', color: 'white' }}>Post to board</button>
                                     </div>
                                 )}
                                 {posts.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>No board posts yet.</p> : posts.map(post => (
@@ -414,7 +409,7 @@ const GroupsPage = ({ onBack, onCreated } = {}) => {
                                     <h3 style={{ margin: 0 }}>Club Ideas</h3>
                                     {member && (
                                         <button className="action-btn primary" style={{ background: activeClub.color, border: 'none', color: '#fff' }} onClick={handleCreateClubIdea}>
-                                            + Create Club Idea
+                                            + New club idea
                                         </button>
                                     )}
                                 </div>
@@ -554,7 +549,7 @@ const GroupsPage = ({ onBack, onCreated } = {}) => {
                         border: 'none'
                     }}
                 >
-                    + Create Club
+                    + New club
                 </button>
             </div>
 
@@ -637,7 +632,7 @@ const GroupsPage = ({ onBack, onCreated } = {}) => {
                             </div>
                         )}
                         <button className="action-btn primary clubhouse-create-submit" style={{ marginTop: '0.9rem', background: selectedCategoryColor, color: 'white', border: 'none' }} onClick={handleCreateClub}>
-                            {newClubEmoji} Create Club
+                            {newClubEmoji} Create club
                         </button>
                     </div>
                 </div>
