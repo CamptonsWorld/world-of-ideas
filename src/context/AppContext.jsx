@@ -5227,6 +5227,16 @@ export const AppProvider = ({ children }) => {
         return { success: true };
     };
 
+    // Re-reads coins and plan after a purchase (the Stripe webhook updates them server-side).
+    const refreshWallet = async () => {
+        const uid = user?.id;
+        if (!uid) return null;
+        const { data, error } = await supabase.from('profiles').select('coins, tier').eq('id', uid).maybeSingle();
+        if (error || !data) return null;
+        setUser((prev) => (prev?.id === uid ? { ...prev, coins: Number(data.coins) || 0, tier: data.tier } : prev));
+        return data;
+    };
+
     const banUser = async (userId, reason = null) => {
         if (!canModerate) return { success: false, reason: 'Moderator access required' };
         const { error } = await supabase.rpc('set_user_banned_status', {
@@ -5384,7 +5394,8 @@ export const AppProvider = ({ children }) => {
             isDarkMode, toggleTheme,
             banUser, unbanUser, assignUserRole, getSystemStats, backupDatabase, resetDatabase, seedDatabase,
             submitReport, getModerationReports, reviewReport, deleteIdeaModeration,
-            toggleMentorshipStatus, voteMentor
+            toggleMentorshipStatus, voteMentor,
+            refreshWallet
         }}>
             {children}
         </AppContext.Provider>
