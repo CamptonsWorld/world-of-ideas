@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
+import FeedRankingPanel from './FeedRankingPanel';
 
 const AdminPage = () => {
     const {
@@ -94,6 +95,7 @@ const AdminPage = () => {
                 <TabButton active={activeTab === 'role_requests'} onClick={() => setActiveTab('role_requests')} label="Role Requests" />
                 <TabButton active={activeTab === 'users'} onClick={() => setActiveTab('users')} label="Users" />
                 <TabButton active={activeTab === 'content'} onClick={() => setActiveTab('content')} label="Content" />
+                <TabButton active={activeTab === 'ranking'} onClick={() => setActiveTab('ranking')} label="Feed Ranking" />
             </div>
 
             {activeTab === 'dashboard' && (
@@ -197,6 +199,8 @@ const AdminPage = () => {
                     </div>
                 </div>
             )}
+
+            {activeTab === 'ranking' && <FeedRankingPanel />}
 
             {activeTab === 'content' && (
                 <div>
