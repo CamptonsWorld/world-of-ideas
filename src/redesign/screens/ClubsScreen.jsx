@@ -4,8 +4,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Users } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import GroupsPage, { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FILTERS, CLUB_CATEGORY_COLORS } from '../../components/GroupsPage';
-import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar } from '../ui';
+import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar, Notice } from '../ui';
 import { openShell } from '../AppShell';
+import ClubSpace from '../club/ClubSpace';
 
 const OPEN_KEY = 'woi_open_club_id';
 const CREATE_KEY = 'woi_open_club_create';
@@ -43,10 +44,26 @@ const ClubsScreen = () => {
     const [q, setQ] = useState('');
     const [cat, setCat] = useState('All');
     const [busy, setBusy] = useState(null);
-    // When a club is opened (or one is being created) the existing club page takes over.
-    const [hosting, setHosting] = useState(() => {
-        try { return Boolean(localStorage.getItem(OPEN_KEY) || localStorage.getItem(CREATE_KEY)); } catch { return false; }
+    // An open club shows its team space; creating a club still uses the existing form.
+    const [openId, setOpenId] = useState(() => {
+        try { return localStorage.getItem(OPEN_KEY) || null; } catch { return null; }
     });
+    const [notice, setNotice] = useState('');
+    const [proposalId] = useState(() => new URLSearchParams(window.location.search).get('proposal'));
+    const [hosting, setHosting] = useState(() => {
+        try { return Boolean(localStorage.getItem(CREATE_KEY)); } catch { return false; }
+    });
+    // A deep link (/?club=) can arrive while this screen is already showing.
+    useEffect(() => {
+        try { localStorage.removeItem(OPEN_KEY); } catch { /* private mode */ }
+        const t = setInterval(() => {
+            try {
+                const id = localStorage.getItem(OPEN_KEY);
+                if (id) { localStorage.removeItem(OPEN_KEY); setHosting(false); setOpenId(id); }
+            } catch { /* private mode */ }
+        }, 500);
+        return () => clearInterval(t);
+    }, []);
 
     const load = async (force = false) => {
         const rows = await getGroups?.(force ? { force: true } : undefined);
@@ -65,9 +82,16 @@ const ClubsScreen = () => {
     const mine = filtered.filter(isMember);
     const others = filtered.filter((c) => !isMember(c));
 
-    if (hosting) return <GroupsPage onBack={() => { setHosting(false); void load(true); window.scrollTo(0, 0); }} />;
+    if (openId) {
+        return <ClubSpace key={openId} clubId={openId} initialTab={proposalId ? 'votes' : undefined} initialProposal={proposalId}
+            onBack={() => { setOpenId(null); void load(true); window.scrollTo(0, 0); }} />;
+    }
+    if (hosting) {
+        return <GroupsPage onBack={() => { setHosting(false); void load(true); window.scrollTo(0, 0); }}
+            onCreated={(club) => { setHosting(false); setOpenId(club.id); window.scrollTo(0, 0); }} />;
+    }
 
-    const open = (club) => { try { localStorage.setItem(OPEN_KEY, String(club.id)); } catch { /* */ } setHosting(true); window.scrollTo(0, 0); };
+    const open = (club) => { setOpenId(String(club.id)); window.scrollTo(0, 0); };
     const create = () => {
         if (!user) { openShell('signup'); return; }
         try { localStorage.setItem(CREATE_KEY, '1'); } catch { /* */ }
@@ -78,7 +102,8 @@ const ClubsScreen = () => {
         setBusy(club.id);
         try {
             const res = await joinGroup(club.id, user.id);
-            if (res && res.success === false) window.alert(res.reason || 'Could not join this club');
+            if (res && res.success === false) setNotice(res.reason || 'Could not join this club. Please try again.');
+            else if (res?.requested) setNotice(res.reason);
             await load(true);
         } finally { setBusy(null); }
     };
@@ -90,7 +115,7 @@ const ClubsScreen = () => {
 
     return (
         <Page>
-            <PageHeader icon={Users} title="Clubs" subtitle="Small groups working on the same cause. Each club has boards, a wiki, live chat and its own idea lists."
+            <PageHeader icon={Users} title="Clubs" subtitle="Small teams working on the same cause. Each club has chat, a forum, shared files, rules and votes."
                 actions={<Button kind="primary" onClick={create}><Plus size={16} /> New club</Button>} />
             <div className="ds-toolbar">
                 <SearchField value={q} onChange={setQ} placeholder="Search clubs" />
@@ -115,6 +140,7 @@ const ClubsScreen = () => {
                     )}
                 </>
             )}
+            <Notice text={notice} onClose={() => setNotice('')} />
         </Page>
     );
 };

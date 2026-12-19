@@ -209,11 +209,21 @@ body[data-variant] .ds-shell-main {
 .ds-card.is-quiet { box-shadow: none; background: var(--surface-2); }
 .ds-grid { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(var(--min, 260px), 1fr)); }
 body[data-variant='studio'] .ds-grid { gap: var(--s3); }
+.ds-grid.is-fit { grid-template-columns: repeat(auto-fit, minmax(var(--min, 260px), 1fr)); }
 .ds-stack { display: flex; flex-direction: column; gap: var(--gap, var(--s3)); }
 .ds-row { display: flex; align-items: center; gap: var(--gap, var(--s3)); }
 .ds-wrap { flex-wrap: wrap; }
 .ds-two-col { display: grid; gap: var(--s5); grid-template-columns: var(--cols, minmax(0, 1fr) 320px); align-items: start; }
 @media (max-width: 960px) { .ds-two-col { grid-template-columns: 1fr; } }
+/* main column with a side column on the right; on narrow screens the side comes first */
+.ds-split { display: grid; gap: var(--s5); grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: 'main side'; align-items: start; }
+.ds-split-main { grid-area: main; min-width: 0; }
+.ds-split-side { grid-area: side; display: flex; flex-direction: column; gap: var(--s4); position: sticky; top: calc(var(--topbar-h, 64px) + var(--s4)); }
+.ds-split-side > .ds-section { margin: 0; }
+@media (max-width: 960px) {
+    .ds-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'side' 'main'; gap: var(--s4); }
+    .ds-split-side { position: static; }
+}
 
 .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid transparent; font: 600 var(--t-sm)/1 var(--f-ui); cursor: pointer; white-space: nowrap; text-decoration: none; }
 .ds-btn.is-sm { height: 30px; padding: 0 12px; font-size: var(--t-xs); }
@@ -308,13 +318,14 @@ body[data-variant='studio'] .ds-grid { gap: var(--s3); }
 @keyframes ds-up { from { transform: translateY(100%); } to { transform: none; } }
 
 /* full-page overlay (profile) */
-.ds-overlay { position: fixed; inset: 0; z-index: 980; background: var(--canvas); overflow-y: auto; padding-left: var(--shell-side); animation: ds-fade 0.15s ease; }
+/* full pages (profiles, clubs) sit beside the Studio sidebar, so the nav stays in reach */
+.ds-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: var(--shell-side); z-index: 980; background: var(--canvas); overflow-y: auto; overscroll-behavior: contain; animation: ds-fade 0.15s ease; }
 .ds-overlay-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--s2); height: 52px; padding: 0 var(--s3); background: color-mix(in srgb, var(--canvas) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 
 /* profile */
 .ds-profile-head { display: grid; grid-template-columns: auto 1fr; gap: var(--s5); align-items: center; }
 .ds-profile-name { font: 700 var(--t-2xl)/1.15 var(--f-head); margin: 0; display: flex; align-items: center; gap: 6px; }
-.ds-profile-actions { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s3); }
+.ds-profile-actions { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s3); grid-column: 2; }
 @media (max-width: 760px) {
     .ds-profile-head { grid-template-columns: auto 1fr; gap: var(--s3); align-items: start; }
     .ds-profile-name { font-size: var(--t-xl); }
@@ -420,6 +431,7 @@ body[data-variant] {
     --c-staff: #4f46e5;
     --c-volunteer: #4d7c0f;
     --c-night: #475569;
+    --c-fund: #166534;
 }
 [data-tone] {
     --hue-ink: color-mix(in srgb, var(--hue) 82%, #000);
@@ -446,6 +458,7 @@ body.dark-mode [data-tone] {
 [data-tone='staff'] { --hue: var(--c-staff); }
 [data-tone='volunteer'] { --hue: var(--c-volunteer); }
 [data-tone='night'] { --hue: var(--c-night); }
+[data-tone='fund'] { --hue: var(--c-fund); }
 /* data-tone="custom" takes --hue from an inline style (club colours) */
 
 /* page background: a wash of the section colour that fades into the canvas */
@@ -534,12 +547,12 @@ body[data-variant][data-tone] .ds-overlay {
 /* profile: a colour band behind the head */
 .ds-profile-cover { height: 132px; border-radius: var(--r-lg); margin-bottom: -56px; background: linear-gradient(120deg, var(--p1), var(--p2)); }
 .ds-profile-cover + .ds-profile-head { padding: 0 var(--s5); align-items: start; }
-.ds-profile-cover + .ds-profile-head > :nth-child(2) { padding-top: 66px; }
+.ds-profile-cover + .ds-profile-head > .ds-profile-text { padding-top: 66px; }
 .ds-profile-cover + .ds-profile-head .ds-avatar { border: 4px solid var(--surface); box-sizing: content-box; }
 @media (max-width: 760px) {
     .ds-profile-cover { height: 88px; margin-bottom: -36px; border-radius: var(--r-md); }
     .ds-profile-cover + .ds-profile-head { padding: 0 var(--s2); }
-    .ds-profile-cover + .ds-profile-head > :nth-child(2) { padding-top: 42px; }
+    .ds-profile-cover + .ds-profile-head > .ds-profile-text { padding-top: 42px; }
 }
 
 /* leaderboard podium */
@@ -564,3 +577,39 @@ body[data-variant][data-tone] .ds-overlay {
     .ds-topnav { margin-left: var(--s2); }
     .ds-topnav button { padding: 8px 10px; }
 }
+
+/* loading state for screens that load on demand */
+.ds-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 40vh; }
+.ds-spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line, rgba(0,0,0,.1)); border-top-color: var(--hue, var(--brand, #c44a35)); animation: ds-spin 0.8s linear infinite; }
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ds-spinner { animation-duration: 2.4s; } }
+
+/* ---------- room to breathe ----------
+ * The shell owns the page gutters. The old #root padding (up to 4rem on the
+ * sides and 6rem at the bottom on phones) is dropped, so phones get the full
+ * width minus a 14px gutter and desktop pages use the space beside the sidebar. */
+body[data-variant] #root { padding: 0 !important; max-width: none !important; }
+body[data-variant] { --gutter: 32px; }
+@media (max-width: 1023px) { body[data-variant] { --gutter: 24px; } }
+@media (max-width: 760px) { body[data-variant] { --gutter: 14px; } }
+body[data-variant] .ds-shell-main {
+    padding-left: calc(var(--shell-side) + var(--gutter));
+    padding-right: var(--gutter);
+}
+body[data-variant] .ds-shell-main > .ds-page { padding-left: 0; padding-right: 0; }
+@media (max-width: 760px) {
+    body[data-variant] .ds-shell-main > .ds-page { padding-top: var(--s3); padding-bottom: var(--s5); }
+}
+
+/* the tab bar slides away with the top bar while you scroll down */
+.ds-tabbar { transition: transform 0.2s ease; }
+.ds-tabbar.is-hidden { transform: translateY(100%); }
+@media (prefers-reduced-motion: reduce) { .ds-topbar, .ds-tabbar { transition: none; } }
+.ds-notice {
+    position: fixed; z-index: 1100; left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--shell-bottom) + 16px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; gap: 8px; max-width: min(520px, calc(100vw - 24px));
+    padding: 6px 6px 6px 16px; border-radius: var(--r-md); background: var(--ink); color: var(--surface);
+    font: 500 var(--t-sm)/1.4 var(--f-ui); box-shadow: var(--shadow-2); animation: ds-fade 0.15s ease;
+}
+.ds-notice .ds-iconbtn { color: var(--surface); width: 32px; height: 32px; }

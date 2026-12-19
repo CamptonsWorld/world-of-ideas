@@ -34,13 +34,9 @@ from (values
 ) as s(id, name, bio)
 where p.id = s.id;
 
--- The demo orgs are adults (the age band is private, in profile_private).
-insert into public.profile_private (user_id, age_band, age_confirmed_at)
-select id, '18+', now() from public.profiles
-where id in ('5eed0000-0000-4000-8000-0000000000f1', '5eed0000-0000-4000-8000-0000000000f2')
-on conflict (user_id) do update set age_band = '18+',
-  age_confirmed_at = coalesce(public.profile_private.age_confirmed_at, now())
-where public.profile_private.age_band is null;
+-- The demo sponsors are adults (age bands live in the private table).
+select public.woi_set_age_band(id, '18+')
+from (values ('5eed0000-0000-4000-8000-0000000000f1'::uuid), ('5eed0000-0000-4000-8000-0000000000f2'::uuid)) as v(id);
 
 -- 2. Asks: the demo cleanups and two ideas ask for support.
 insert into public.sponsor_asks (id, creator_id, mission_id, idea_id, title, what_for, amount_goal, currency, accepts, status, is_seed)

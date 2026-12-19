@@ -1,19 +1,9 @@
-import React from 'react';
-import Layout from './components/Layout';
+import React, { lazy, Suspense } from 'react';
 import QuickSubmit from './components/QuickSubmit';
-import SubmissionForm from './components/SubmissionForm';
-import GroupsPage from './components/GroupsPage';
-import Leaderboard from './components/Leaderboard';
-import Dashboard from './components/Dashboard';
 import Feed from './components/Feed';
-import AdminPage from './components/AdminPage';
-import VolunteerPage from './components/volunteer/VolunteerPage';
-import OpportunitiesPage from './components/roles/OpportunitiesPage';
-import MissionsPage from './components/missions/MissionsPage';
-import SponsorsPage from './components/sponsors/SponsorsPage';
+import { captureShareRef, useRecordShareArrival } from './components/impact/spread';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
-import FieldGuide from './components/FieldGuide';
 
 import logo from './assets/logo.png';
 import ActivityFeed from './components/ActivityFeed';
@@ -21,19 +11,38 @@ import PeopleFeed from './components/PeopleFeed'; // Added
 import GuidesFeed from './components/GuidesFeed'; // Added
 import { debugError, debugInfo } from './debug/runtimeDebug';
 
-import PeoplePage from './components/PeoplePage';
 import './styles/home-layout.css';
 import './redesign/ds.css';
 import { getVariant, isRedesign, variantChosen } from './redesign/variant';
 import AppShell, { VariantSwitch } from './redesign/AppShell';
-import YouScreen from './redesign/screens/YouScreen';
-import ClubsScreen from './redesign/screens/ClubsScreen';
-import PeopleScreen from './redesign/screens/PeopleScreen';
-import LeaderboardScreen from './redesign/screens/LeaderboardScreen';
-import AdminScreen from './redesign/screens/AdminScreen';
-import StoreScreen from './redesign/screens/StoreScreen';
-import NeedsScreen from './redesign/screens/NeedsScreen';
-import FieldGuideScreen from './redesign/screens/FieldGuideScreen';
+import { PageLoading } from './redesign/PageBoundary';
+
+// Home and the shell load first; every other screen (and the old layout) loads
+// when someone opens it, so the first visit downloads far less code.
+const Layout = lazy(() => import('./components/Layout'));
+const SubmissionForm = lazy(() => import('./components/SubmissionForm'));
+const GroupsPage = lazy(() => import('./components/GroupsPage'));
+const Leaderboard = lazy(() => import('./components/Leaderboard'));
+const Dashboard = lazy(() => import('./components/Dashboard'));
+const AdminPage = lazy(() => import('./components/AdminPage'));
+const FieldGuide = lazy(() => import('./components/FieldGuide'));
+const PeoplePage = lazy(() => import('./components/PeoplePage'));
+const YouScreen = lazy(() => import('./redesign/screens/YouScreen'));
+const ClubsScreen = lazy(() => import('./redesign/screens/ClubsScreen'));
+const PeopleScreen = lazy(() => import('./redesign/screens/PeopleScreen'));
+const LeaderboardScreen = lazy(() => import('./redesign/screens/LeaderboardScreen'));
+const AdminScreen = lazy(() => import('./redesign/screens/AdminScreen'));
+const StoreScreen = lazy(() => import('./redesign/screens/StoreScreen'));
+const NeedsScreen = lazy(() => import('./redesign/screens/NeedsScreen'));
+const FieldGuideScreen = lazy(() => import('./redesign/screens/FieldGuideScreen'));
+const VolunteerPage = lazy(() => import('./components/volunteer/VolunteerPage'));
+const OpportunitiesPage = lazy(() => import('./components/roles/OpportunitiesPage'));
+const LegalPage = lazy(() => import('./components/legal/LegalPage'));
+const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
+const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
+const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
+const CommunityRules = lazy(() => import('./safety/CommunityRules'));
+const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
@@ -41,6 +50,8 @@ import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdF
 const ITEM_LINKS = {
     event: { page: 'volunteer', key: 'woi_open_event_id', event: 'woi-open-event' },
     role: { page: 'opportunities', key: 'woi_open_role_id', event: 'woi-open-role' },
+    legal: { page: 'legal', key: 'woi_open_legal_doc', event: 'woi-open-legal' },
+    board: { page: 'leaderboard', key: 'woi_open_board', event: 'woi-open-board' },
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
@@ -51,7 +62,7 @@ function AppContent() {
     const {
         isFormOpen, setIsFormOpen, draftTitle, setDraftTitle, draftData,
         currentPage, selectedIdea, setSelectedIdea, ideas, loading, refreshIdeas, setCurrentPage,
-        selectedProfileUserId, setSelectedProfileUserId
+        selectedProfileUserId, setSelectedProfileUserId, user
     } = useAppContext();
     const [isDarkMode, setIsDarkMode] = React.useState(false);
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
@@ -67,6 +78,8 @@ function AppContent() {
     // Parse deep links like /?idea=<id>, /?profile=<id>, /idea/<id>, /profile/<id>.
     React.useEffect(() => {
         const syncFromUrl = () => {
+            // ?r=<code> on a share link: remember whose link this was (Spread points).
+            captureShareRef();
             const deepLinkedIdeaId = extractIdeaIdFromLocation();
             if (deepLinkedIdeaId) {
                 setPendingIdeaId(deepLinkedIdeaId);
@@ -74,6 +87,12 @@ function AppContent() {
             const deepLinkedProfileId = extractProfileIdFromLocation();
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
+            }
+            // /rules and /safety (links in emails and notifications).
+            const pagePath = window.location.pathname.replace(/\/+$/, '');
+            if (pagePath === '/rules' || pagePath === '/safety') {
+                setCurrentPage(pagePath.slice(1));
+                window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
             }
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
@@ -110,6 +129,9 @@ function AppContent() {
             window.removeEventListener('hashchange', syncFromUrl);
         };
     }, []);
+
+    // A share link opened before signing in is recorded once they are signed in.
+    useRecordShareArrival(user?.id);
 
     // Open idea card when deep-link id resolves in loaded ideas.
     React.useEffect(() => {
@@ -204,9 +226,11 @@ function AppContent() {
     const v2 = isRedesign(variant);
 
     return (
+        <Suspense fallback={<PageLoading />}>
         <Shell variant={variant}>
             {/* The form is a modal, so it opens from any page (the + menu, clubs, forks). */}
             {isFormOpen && (
+                <Suspense fallback={null}>
                 <SubmissionForm
                     initialTitle={draftTitle}
                     initialData={draftData}
@@ -221,6 +245,7 @@ function AppContent() {
                         }
                     }}
                 />
+                </Suspense>
             )}
             {currentPage === 'home' && (
                 <>
@@ -249,6 +274,7 @@ function AppContent() {
                     <GuidesFeed />
                 </>
             )}
+            <Suspense fallback={<PageLoading />}>
             {currentPage === 'people' && (v2 ? <PeopleScreen /> : <PeoplePage />)}
             {currentPage === 'groups' && (v2 ? <ClubsScreen /> : <GroupsPage />)}
             {currentPage === 'leaderboard' && (v2 ? <LeaderboardScreen /> : <Leaderboard />)}
@@ -260,11 +286,17 @@ function AppContent() {
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {(currentPage === 'volunteer' || currentPage === 'quests') && <VolunteerPage />}
             {currentPage === 'opportunities' && <OpportunitiesPage />}
+            {currentPage === 'legal' && <LegalPage />}
             {(currentPage === 'missions' || currentPage === 'map') && <MissionsPage />}
             {currentPage === 'sponsors' && <SponsorsPage />}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
+            {currentPage === 'rules' && <CommunityRules />}
+            {currentPage === 'safety' && <SafetyCenter />}
+            {currentPage === 'fund' && <IdeaFundPage />}
+            </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
         </Shell>
+        </Suspense>
     );
 }
 

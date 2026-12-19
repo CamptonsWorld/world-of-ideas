@@ -5,6 +5,20 @@ import { Trophy, Lightbulb } from 'lucide-react';
 import { Page, PageHeader, Tabs, List, Item, Avatar, Empty, Lead, compact } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import Scoreboard from '../../components/impact/Scoreboard';
+import SpreadBoard from '../../components/impact/SpreadBoard';
+
+// /?board=spread (from Spread notifications) opens a tab here.
+const BOARD_KEY = 'woi_open_board';
+const BOARD_ALIASES = { users: 'people', groups: 'clubs' };
+const BOARD_TABS = ['impact', 'spread', 'people', 'ideas', 'clubs'];
+const takeBoard = () => {
+    try {
+        const raw = localStorage.getItem(BOARD_KEY);
+        const tab = BOARD_ALIASES[raw] || raw;
+        return BOARD_TABS.includes(tab) ? tab : null;
+    } catch { return null; }
+};
+const clearBoard = () => { try { localStorage.removeItem(BOARD_KEY); } catch { /* private mode */ } };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -27,7 +41,14 @@ const LeaderboardScreen = () => {
     const { getLeaderboard, viewProfile, setCurrentPage } = useAppContext();
     const openIdea = useOpenIdea();
     const [data, setData] = useState(null);
-    const [tab, setTab] = useState('impact');
+    const [tab, setTab] = useState(() => takeBoard() || 'impact');
+
+    useEffect(() => {
+        clearBoard();
+        const onOpen = () => { const t = takeBoard(); clearBoard(); if (t) setTab(t); };
+        window.addEventListener('woi-open-board', onOpen);
+        return () => window.removeEventListener('woi-open-board', onOpen);
+    }, []);
 
     useEffect(() => {
         let active = true;
@@ -43,13 +64,14 @@ const LeaderboardScreen = () => {
             : data.topGroups.map((g) => ({ key: g.id, lead: <Lead tone="clubs" icon={g.badge || '🏠'} />, title: g.name, meta: `${(g.members || []).length} members`, value: compact((g.members || []).length), unit: 'members', onClick: () => { try { localStorage.setItem('woi_open_club_id', String(g.id)); } catch { /* */ } setCurrentPage('groups'); } }));
 
     return (
-        <Page style={{ maxWidth: 760 }}>
-            <PageHeader icon={Trophy} title="Leaderboard" subtitle="Who and what is moving this week." />
+        <Page style={{ maxWidth: 960 }}>
+            <PageHeader icon={Trophy} title="Leaderboard" subtitle="The people, ideas and clubs moving things forward." />
             <Tabs value={tab} onChange={setTab} style={{ marginBottom: 'var(--s4)' }} tabs={[
                 { id: 'impact', label: 'Doing good' },
+                { id: 'spread', label: 'Spreading ideas' },
                 { id: 'people', label: 'People' }, { id: 'ideas', label: 'Ideas' }, { id: 'clubs', label: 'Clubs' },
             ]} />
-            {tab === 'impact' ? <Scoreboard /> : !data ? <div className="ds-muted">Loading…</div> : rows.length === 0 ? <Empty icon="🏆" title="Nothing ranked yet" /> : (
+            {tab === 'impact' ? <Scoreboard /> : tab === 'spread' ? <SpreadBoard /> : !data ? <div className="ds-muted">Loading…</div> : rows.length === 0 ? <Empty icon="🏆" title="Nothing ranked yet" /> : (
                 <>
                     {rows.length >= 3 && <Podium rows={rows} />}
                     <List>

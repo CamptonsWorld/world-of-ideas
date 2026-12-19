@@ -4,11 +4,14 @@ import { MapPin, Compass } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import { Page, PageHeader, SearchField, Filters, Button, Chip, Empty, Avatar, toneFor } from '../ui';
 import { openShell } from '../AppShell';
+import { ConnectPanel } from '../club/PeopleConnect';
+import { OPEN_TO } from '../../team/teamApi';
 
 const PeopleScreen = () => {
     const { allUsers, user, followUser, viewProfile, refreshUsers } = useAppContext();
     const [q, setQ] = useState('');
     const [vibe, setVibe] = useState('all');
+    const [lookingFor, setLookingFor] = useState('any');
     const [busy, setBusy] = useState(null);
 
     useEffect(() => { void refreshUsers?.({ force: false, minIntervalMs: 30_000 }); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
@@ -19,11 +22,13 @@ const PeopleScreen = () => {
         return (allUsers || []).filter((u) => {
             if (!u) return false;
             if (vibe !== 'all' && u.vibe !== vibe) return false;
+            if (lookingFor !== 'any' && !(u.open_to || []).includes(lookingFor)) return false;
             if (!needle) return true;
             const hay = [u.username, u.display_name, u.handle, u.jobTitle, u.job, u.bio, u.location, ...(u.skills || []), ...(u.expertise || [])].join(' ').toLowerCase();
             return hay.includes(needle);
         }).sort((a, b) => (user && a.id === user.id ? 1 : 0) - (user && b.id === user.id ? 1 : 0) || Number(b.influence || 0) - Number(a.influence || 0));
-    }, [allUsers, q, vibe, user]);
+    }, [allUsers, q, vibe, lookingFor, user]);
+    const openToUsed = useMemo(() => OPEN_TO.filter((o) => (allUsers || []).some((u) => (u?.open_to || []).includes(o.id))), [allUsers]);
 
     const follow = async (id) => {
         if (!user) { openShell('signup'); return; }
@@ -33,11 +38,17 @@ const PeopleScreen = () => {
 
     return (
         <Page>
-            <PageHeader icon={Compass} title="People" subtitle="Builders, organisers and experts. Follow people to see their ideas, or message them to team up." />
+            <PageHeader icon={Compass} title="People" subtitle="Builders, organisers and experts. Follow people to see their ideas, or connect to team up." />
+            <ConnectPanel onOpenProfile={(id) => id && viewProfile(id)} />
             <div className="ds-toolbar"><SearchField value={q} onChange={setQ} placeholder="Search by name, skill or town" /></div>
             {vibes.length > 0 && (
                 <div style={{ marginBottom: 'var(--s5)' }}>
                     <Filters options={[{ id: 'all', label: 'Everyone' }, ...vibes.map((v) => ({ id: v, label: v }))]} value={vibe} onChange={setVibe} />
+                </div>
+            )}
+            {openToUsed.length > 0 && (
+                <div style={{ marginBottom: 'var(--s5)' }}>
+                    <Filters options={[{ id: 'any', label: 'Anyone' }, ...openToUsed]} value={lookingFor} onChange={setLookingFor} />
                 </div>
             )}
             {people.length === 0 ? <Empty icon="🧭" title="Nobody matches that yet">Try a broader skill, or clear the filter.</Empty> : (
@@ -67,7 +78,12 @@ const PeopleScreen = () => {
                                         )}
                                     </div>
                                     {p.bio && <p className="ds-club-desc" style={{ marginTop: 6, WebkitLineClamp: 2 }}>{p.bio}</p>}
-                                    {skills.length > 0 && <div className="ds-person-skills">{skills.map((s) => <Chip key={s} hue={toneFor(s)}>{s}</Chip>)}</div>}
+                                    {(skills.length > 0 || (p.open_to || []).length > 0) && (
+                                        <div className="ds-person-skills">
+                                            {(p.open_to || []).slice(0, 2).map((t) => <Chip key={t} tone="go">{OPEN_TO.find((o) => o.id === t)?.label || t}</Chip>)}
+                                            {skills.map((s) => <Chip key={s} hue={toneFor(s)}>{s}</Chip>)}
+                                        </div>
+                                    )}
                                     {!p.bio && !skills.length && p.location && <div className="ds-small" style={{ marginTop: 6 }}><MapPin size={12} /> {p.location}</div>}
                                 </div>
                             </article>
