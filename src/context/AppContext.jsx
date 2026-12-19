@@ -4,6 +4,7 @@ import { fetchRows, fetchSingle, insertRow, updateRow, deleteRows, upsertRow, ge
 import { debugError, debugInfo, debugWarn } from '../debug/runtimeDebug';
 import { buildIdeaLink } from '../utils/deepLinks';
 import { setMonitoringUser } from '../monitoring/sentry';
+import { postingBlockedMessage } from '../safety/safetyApi';
 
 const AppContext = createContext();
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
@@ -116,6 +117,8 @@ export const AppProvider = ({ children }) => {
     const [showMessaging, setShowMessaging] = useState(false);
     const [messagingUserId, setMessagingUserId] = useState(null);
     const [selectedProfileUserId, setSelectedProfileUserId] = useState(null);
+    // A banned account that signs in sees why and can appeal before it is signed out.
+    const [bannedNotice, setBannedNotice] = useState(null);
     const [selectedIdea, setSelectedIdea] = useState(null);
     const [selectedDiscussion, setSelectedDiscussion] = useState(null); // [NEW] Discussion Details View
 
@@ -157,7 +160,8 @@ export const AppProvider = ({ children }) => {
     const clearAuthDiagnostics = () => setAuthDiagnostics([]);
     const clearAuthClientState = () => {
         setUser(null);
-        setCurrentPage('home');
+        // The rules and account standing pages work signed out (links in emails land there).
+        setCurrentPage((page) => (page === 'rules' || page === 'safety' ? page : 'home'));
         setVotedIdeaIds([]);
         setDownvotedIdeaIds([]);
         setSavedIdeaIds([]);
@@ -281,6 +285,30 @@ export const AppProvider = ({ children }) => {
         return `${raw}${raw.includes('?') ? '&' : '?'}v=${encoded}`;
     };
 
+    // Keeps a banned account's session just long enough to show the ban and
+    // take an appeal (file_appeal needs the session); closing the notice signs out.
+    const handleBannedSignIn = async (profileId) => {
+        let strike = null;
+        let appeal = null;
+        try {
+            const { data } = await supabase.from('user_strikes').select('*')
+                .eq('user_id', profileId).eq('outcome', 'banned').is('revoked_at', null)
+                .order('created_at', { ascending: false }).limit(1);
+            strike = data?.[0] || null;
+            if (strike) {
+                const { data: a } = await supabase.from('appeals').select('*').eq('strike_id', strike.id).maybeSingle();
+                appeal = a || null;
+            }
+        } catch (_) { /* show the notice without details */ }
+        const canAppeal = Boolean(strike && !appeal && Date.now() - new Date(strike.created_at).getTime() < 30 * 864e5);
+        setBannedNotice({ strike, appeal, canAppeal });
+        if (!canAppeal) await supabase.auth.signOut();
+    };
+    const dismissBannedNotice = async () => {
+        setBannedNotice(null);
+        await supabase.auth.signOut();
+    };
+
     const normalizeProfile = (p) => {
         if (!p) return p;
         const sanitizeHandle = (value, fallback = 'User') => {
@@ -352,6 +380,8 @@ export const AppProvider = ({ children }) => {
             isVerified: Boolean(p.is_verified ?? p.isVerified),
             verifiedType: p.verified_type || p.verifiedType || null,
             identityStatus: p.identity_status || p.identityStatus || 'ok',
+            // Trust and safety (supabase/migrations/20261221000000_trust_and_safety.sql)
+            postingSuspendedUntil: p.posting_suspended_until || p.postingSuspendedUntil || null,
         };
     };
     const isAbortLikeSupabaseError = (error) => {
@@ -1675,7 +1705,7 @@ export const AppProvider = ({ children }) => {
                     if (profile) {
                         if (profile.is_banned) {
                             pushAuthDiagnostic('init', 'warn', 'Signed-in account is banned; forcing sign out');
-                            await supabase.auth.signOut();
+                            await handleBannedSignIn(profile.id);
                             setUser(null);
                             setCurrentPage('home');
                             return;
@@ -1778,7 +1808,7 @@ export const AppProvider = ({ children }) => {
                     if (hydratedProfile) {
                         if (hydratedProfile.is_banned) {
                             pushAuthDiagnostic('auth.state', 'warn', 'Banned account attempted sign-in');
-                            await supabase.auth.signOut();
+                            await handleBannedSignIn(hydratedProfile.id);
                             if (isStale()) return;
                             clearAuthClientState();
                             return;
@@ -1948,9 +1978,9 @@ export const AppProvider = ({ children }) => {
         } catch (e) { console.warn('Failed to load following list', e); }
 
         if (profile?.is_banned) {
-            await supabase.auth.signOut();
+            await handleBannedSignIn(profile.id);
             setUser(null);
-            return { success: false, reason: 'This account has been suspended.' };
+            return { success: false, reason: 'This account has been banned.' };
         }
 
         const finalUser = { ...profile, following };
@@ -4804,7 +4834,8 @@ export const AppProvider = ({ children }) => {
                     hasDownvoted: downvotedCommentIds.includes(c.id),
                     time: formatTime(c.created_at || new Date().toISOString()),
                     replies: [],
-                    parentId: c.parent_id ?? c.parentId ?? null
+                    parentId: c.parent_id ?? c.parentId ?? null,
+                    held_at: c.held_at || null
                 };
             });
 
@@ -4996,6 +5027,9 @@ export const AppProvider = ({ children }) => {
             );
             if (!error) {
                 rpcComment = Array.isArray(data) ? data[0] : data;
+            } else if (postingBlockedMessage(error)) {
+                alert(postingBlockedMessage(error));
+                return null;
             } else {
                 console.warn('[addIdeaComment] add_idea_comment RPC failed, trying direct insert:', error);
                 if (error?.code === 'CLIENT_TIMEOUT' || isAbortLikeSupabaseError(error)) {
@@ -5509,6 +5543,7 @@ export const AppProvider = ({ children }) => {
             voteFeasibility,
             // toggleMentorshipStatus, voteMentor, // Moved to end
             selectedProfileUserId, setSelectedProfileUserId, viewProfile,
+            bannedNotice, dismissBannedNotice,
             votedIdeaIds, downvotedIdeaIds,
             votedCommentIds, downvotedCommentIds, // [NEW] Exported state
             getIdeaComments, addIdeaComment, voteIdeaComment, applyLiveIdeaCounts,

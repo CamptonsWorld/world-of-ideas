@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
+import ReportButton from '../moderation/ReportButton';
+import { HeldLabel } from '../safety/SafetyCenter';
 
 const MessagingModal = ({ onClose, initialUserId }) => {
     const { user, allUsers, sendDirectMessage, getDirectMessages } = useAppContext();
@@ -476,6 +478,12 @@ const MessagingModal = ({ onClose, initialUserId }) => {
                                                 }}>
                                                     {msg.text}
                                                 </div>
+                                                {isMe && msg.held_at && <HeldLabel style={{ marginTop: '4px' }} />}
+                                                {!isMe && msg.id && (
+                                                    <div style={{ marginTop: '2px', marginLeft: '6px', fontSize: '0.75rem' }}>
+                                                        <ReportButton targetType="message" targetId={msg.id} authorId={msg.from} compact />
+                                                    </div>
+                                                )}
                                             </div>
                                         );
                                     })

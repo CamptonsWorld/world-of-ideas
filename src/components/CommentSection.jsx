@@ -3,6 +3,7 @@ import { useAppContext } from '../context/AppContext';
 import RichTextEditor from './RichTextEditor';
 import { TipButton } from './coins/CoinActions';
 import ReportButton from '../moderation/ReportButton';
+import { HeldLabel } from '../safety/SafetyCenter';
 
 const CommentItem = ({
     comment,
@@ -112,6 +113,7 @@ const CommentItem = ({
                 </div>
             </div>
 
+            {comment.held_at && <HeldLabel style={{ marginLeft: '34px', marginBottom: '0.3rem' }} />}
             {/* Content Body */}
             <div style={{ fontSize: '0.95rem', lineHeight: '1.5', marginBottom: '0.4rem', paddingLeft: '34px', color: 'var(--color-text-main)' }}>
                 {renderText(comment.text)}
