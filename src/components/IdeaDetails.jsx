@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { safeUrl } from '../utils/safeUrl';
+import { categoryImage } from '../utils/categoryImage';
+import '../styles/idea-page.css';
 import { useAppContext } from '../context/AppContext';
 import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
@@ -387,8 +389,20 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     const [showControls, setShowControls] = useState(true);
     const lastScrollY = React.useRef(0);
 
+    // Full-screen reading: scrolling down hides the header, tabs and vote bar,
+    // scrolling up (or reaching the top) brings them back.
+    const [immersed, setImmersed] = useState(false);
+    useEffect(() => {
+        document.body.classList.toggle('reading-immersed', immersed);
+        return () => document.body.classList.remove('reading-immersed');
+    }, [immersed]);
+
     const handleScroll = (e) => {
         const currentScrollY = e.target.scrollTop;
+        const delta = currentScrollY - lastScrollY.current;
+        if (currentScrollY < 40) setImmersed(false);
+        else if (delta > 6) setImmersed(true);
+        else if (delta < -12) setImmersed(false);
         // Disable auto-hide for better mobile UX
         // if (currentScrollY > lastScrollY.current && currentScrollY > 50) {
         //     setShowControls(false); // Hide on scroll down
@@ -695,7 +709,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     };
 
     return (
-        <div className="dimmer-overlay" onClick={onClose}>
+        <div className={`dimmer-overlay idea-page${immersed ? ' is-immersed' : ''}`} onClick={onClose}>
             {/* Mobile Close Button - Fixed Overlay - Moved outside transformed containers */}
             {/* REMOVED: Old fixed close button */}
 
@@ -717,6 +731,8 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                     boxShadow: '0 20px 60px rgba(0,0,0,0.4)',
                     position: 'relative'
                 }}>
+
+                <div className="idea-page-cover" style={{ backgroundImage: `url(${categoryImage(idea)})`, backgroundColor: typeColor }} />
 
                 {/* 1. HEADER SECTION */}
                 <div className="detail-header" style={{ background: 'transparent', borderBottom: '1px solid rgba(0,0,0,0.05)', flexShrink: 0 }}>
