@@ -5,20 +5,24 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | File | What it is |
 |---|---|
 | `supabase/migrations/20261219000000_initial_schema.sql` | The whole database: tables, counters, coin ledger, functions, security rules, storage buckets |
+| `supabase/migrations/20261220000000_plans_and_commitments.sql` | Plans, milestones, tasks, proof of done, idea stages, the Join ladder and age bands |
 | `supabase/seed.sql` | Demo people, ideas, clubs, threads and guides (the old mock data) |
+| `supabase/seed_plans.sql` | Starter plans for the solarpunk demo ideas, built from their write-ups |
 | `supabase/remove_seed.sql` | Takes the demo data out again |
 | `supabase/tests/schema.test.mjs` | Runs all of the above in a throwaway Postgres and checks it (`npm run test:db`) |
+| `supabase/tests/plans.test.mjs` | Checks plans, tasks, proofs, stages and joining (`npm run test:plans`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
 
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
-3. Paste and run `supabase/seed.sql` if you want the demo content.
-4. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
-5. Copy `.env.example` to `.env` and paste those two values in.
-6. `npm install`, then `npm run dev`.
-7. Sign up in the app, then make yourself an admin by running this in the SQL editor with your own email:
+3. Do the same with every later file in `supabase/migrations/`, oldest first.
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql` after `seed_solarpunk.sql` for starter plans).
+5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
+6. Copy `.env.example` to `.env` and paste those two values in.
+7. `npm install`, then `npm run dev`.
+8. Sign up in the app, then make yourself an admin by running this in the SQL editor with your own email:
 
    ```sql
    update public.profiles set role = 'admin'
@@ -35,6 +39,25 @@ While testing you may want **Authentication > Sign In / Providers > Email > Conf
 - Banned accounts cannot post, comment, message or spend.
 - Staff actions (`set_user_role`, `set_user_banned_status`, `admin_grant_coins`) check the caller's role inside the database.
 - Blocking someone (`user_blocks`) stops their direct messages and notifications reaching you.
+
+## Spam limits
+
+`supabase/migrations/20261219120000_launch_hardening.sql` puts the posting limits on the tables themselves, so a bot that skips the app and talks to the database directly still hits them. Every insert into a posting, chat, vote or follow table checks the `rate_limits` table first:
+
+| Bucket | Per minute | Per day |
+|---|---|---|
+| ideas, guides | 2 | 5 |
+| discussions | 2 | 10 |
+| comments (idea, discussion and guide comments together) | 6 | 30 |
+| direct messages | 10 | 200 |
+| chat messages | 20 | 1000 |
+| votes (all kinds together) | 60 | 2000 |
+| follows | 20 | 300 |
+| reports | 5 | 30 |
+
+(Plus smaller ones for wiki entries, club posts, AMA questions and so on: `select * from rate_limits`.) Admins, moderators and server-side writes are exempt. To change a limit, edit the row in the SQL editor, e.g. `update rate_limits set max_count = 50 where bucket = 'comment' and window_secs = 86400;`. A refused insert fails with error code `P0429` and a message starting `rate limit:`.
+
+The same file caps text lengths (idea titles 200 characters, comments 5,000, and so on) and limits uploads to images of 5 MB or less.
 
 ## Coins: the ledger
 
@@ -56,6 +79,16 @@ Coins are tracked like a bank does it, with a double-entry ledger.
 The app moves coins by calling `tip_user`, `stake_on_idea` and `boost_idea`. To see every coin in the system: `select * from ledger_balances;`. The sum of all entries is always zero, which is a quick health check.
 
 **Real money later:** have the payment provider's webhook (a Supabase Edge Function using the service-role key) call `credit_purchase(user_id, coins, event_id)`. Passing the provider's event id makes a repeated webhook harmless: the same payment can only be credited once.
+
+## Plans and joining
+
+Every idea can have a plan: a goal, milestones, and tasks small enough for a stranger to pick up. People take tasks with `claim_task`, hand in proof with `submit_proof`, and someone else on the crew confirms it with `review_proof`. Nobody can mark their own work done.
+
+An idea's `stage` (spark, shaped, planned, active, proven, paused) is worked out by the database from its plan, so the browser cannot set it. Planned means a goal, at least one milestone and three tasks. Active means someone other than the founder finished a task. Proven means a milestone was confirmed with evidence.
+
+Joining anything (an idea or a club) is one row in `commitments` with a level: watch, support, contribute, crew or steward. It changes only through `set_commitment`, `leave_space`, `review_commitment` and `set_member_level`. Joining a club, saving an idea and applying to a role keep writing to their old tables, and a trigger mirrors them into `commitments`.
+
+People give an age band at sign-up (13 to 17, or 18+). In-person tasks need 18+. Map points on ideas are rounded to about 1 km.
 
 ## Demo data
 

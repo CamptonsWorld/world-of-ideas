@@ -1,0 +1,293 @@
+# Offices, titles and agencies. Claimable by the real office after review.
+President
+POTUS
+FLOTUS
+SCOTUS
+Vice President
+VPOTUS
+White House
+WhiteHouse
+The White House
+First Lady
+Prime Minister
+Chancellor
+Senator
+Senate
+US Senate
+Congress
+Congressman
+Congresswoman
+House of Representatives
+Speaker of the House
+Governor
+Lieutenant Governor
+Mayor
+City Council
+Attorney General
+Secretary of State
+State Department
+Supreme Court
+Pentagon
+Department of Defense
+Department of Justice
+Department of State
+Department of Education
+Department of Energy
+Department of Labor
+Department of Homeland Security
+Department of Health
+US Treasury
+Federal Reserve
+The Fed
+FBI
+CIA
+NSA
+DHS
+DOJ
+DOD
+DOL
+HHS
+HUD
+USDA
+EPA
+FDA
+CDC
+NIH
+NASA
+NOAA
+FEMA
+IRS
+USPS
+Postal Service
+FTC
+FCC
+FEC
+FAA
+NTSB
+ATF
+DEA
+CBP
+TSA
+Secret Service
+US Army
+US Navy
+US Air Force
+Marine Corps
+Space Force
+Coast Guard
+National Guard
+Police Department
+NYPD
+LAPD
+Election Commission
+Electoral Commission
+Census Bureau
+Government
+Gov
+USA Gov
+Parliament
+House of Commons
+House of Lords
+Downing Street
+10 Downing Street
+Number 10
+Kremlin
+Elysee
+Bundestag
+European Union
+European Commission
+European Parliament
+United Nations
+UNICEF
+UNESCO
+UNHCR
+UNDP
+World Health Organization
+World Bank
+IMF
+International Monetary Fund
+WTO
+NATO
+Interpol
+Europol
+Red Cross
+Red Crescent
+ICRC
+Amnesty International
+Human Rights Watch
+Doctors Without Borders
+MSF
+Greenpeace
+WWF
+World Wildlife Fund
+Gates Foundation
+Wikipedia
+Wikimedia
+Internet Archive
+The Pope
+Pope
+Vatican
+Holy See
+Dalai Lama
+King Charles
+Royal Family
+The Royal Family
+USA
+America
+United States of America
+Great Britain
+Britain
+England
+Scotland
+Wales
+Northern Ireland
+Russia
+Syria
+Vietnam
+Laos
+Turkey
+North Korea
+South Korea
+Iran
+Bolivia
+Tanzania
+Venezuela
+Moldova
+Czech Republic
+Ivory Coast
+Cape Verde
+Brunei
+Macau
+Vatican City
+Palestine
+Kosovo
+Alabama
+Alaska
+Arizona
+Arkansas
+California
+Colorado
+Connecticut
+Delaware
+Florida
+Hawaii
+Idaho
+Illinois
+Indiana
+Iowa
+Kansas
+Kentucky
+Louisiana
+Maine
+Maryland
+Massachusetts
+Michigan
+Minnesota
+Mississippi
+Missouri
+Montana
+Nebraska
+Nevada
+New Hampshire
+New Jersey
+New Mexico
+New York
+North Carolina
+North Dakota
+Ohio
+Oklahoma
+Oregon
+Pennsylvania
+Rhode Island
+South Carolina
+South Dakota
+Tennessee
+Texas
+Utah
+Vermont
+Virginia
+Washington
+West Virginia
+Wisconsin
+Wyoming
+District of Columbia
+Washington DC
+New York City
+NYC
+Los Angeles
+Chicago
+Houston
+Phoenix
+Philadelphia
+San Antonio
+San Diego
+Dallas
+Austin
+San Francisco
+Seattle
+Denver
+Boston
+Miami
+Atlanta
+Detroit
+Portland
+Las Vegas
+Nashville
+Baltimore
+Minneapolis
+New Orleans
+London
+Paris
+Berlin
+Madrid
+Rome
+Tokyo
+Beijing
+Shanghai
+Hong Kong
+Singapore
+Seoul
+Mumbai
+Delhi
+New Delhi
+Moscow
+Kyiv
+Dubai
+Toronto
+Vancouver
+Montreal
+Sydney
+Melbourne
+Mexico City
+Sao Paulo
+Rio de Janeiro
+Buenos Aires
+Lagos
+Nairobi
+Cairo
+Istanbul
+Jerusalem
+Tel Aviv
+Amsterdam
+Brussels
+Vienna
+Stockholm
+Oslo
+Copenhagen
+Helsinki
+Dublin
+Lisbon
+Athens
+Warsaw
+Prague
+Bangkok
+Jakarta
+Manila
+Karachi
+Lahore
+Dhaka
+Tehran
+Riyadh
+Johannesburg
+Cape Town
+Social Security Administration
