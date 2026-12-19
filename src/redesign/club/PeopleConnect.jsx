@@ -2,10 +2,10 @@
 // the "open to" tags people set so others know what they're looking for.
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
-import { Section, Card, Button, Chip, Avatar, Sheet } from '../ui';
+import { Section, Card, Button, Chip, Avatar } from '../ui';
 import { openShell } from '../AppShell';
 import * as api from '../../team/teamApi';
-import { nameOf, useToast, useAction, Field } from './shared';
+import { nameOf, useToast, useAction, Field, Sheet } from './shared';
 import './team.css';
 
 const openToLabel = (id) => api.OPEN_TO.find((o) => o.id === id)?.label;
