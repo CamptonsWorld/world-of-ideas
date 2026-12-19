@@ -669,6 +669,7 @@ const Layout = ({ children }) => {
                             <MenuItem icon="🧭" label="Quests" onClick={() => { setIsMenuOpen(false); setCurrentPage('quests'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📗" label="Field Guide" onClick={() => { setIsMenuOpen(false); setCurrentPage('fieldguide'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📊" label="Leaderboard" onClick={() => { setCurrentPage('leaderboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="🌱" label="Idea Fund" onClick={() => { setCurrentPage('fund'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={<ForkIcon size={18} color="currentColor" />} label="My Forks" onClick={() => { localStorage.setItem('woi_dashboard_tab', 'forks'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
