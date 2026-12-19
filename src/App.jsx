@@ -16,6 +16,7 @@ import './redesign/ds.css';
 import { getVariant, isRedesign, variantChosen } from './redesign/variant';
 import AppShell, { VariantSwitch } from './redesign/AppShell';
 import { PageLoading } from './redesign/PageBoundary';
+import { Gate } from './features';
 
 // Home and the shell load first; every other screen (and the old layout) loads
 // when someone opens it, so the first visit downloads far less code.
@@ -281,18 +282,18 @@ function AppContent() {
             {currentPage === 'admin' && (v2 ? <AdminScreen /> : <AdminPage />)}
             {currentPage === 'dashboard' && (v2 ? <YouScreen /> : <Dashboard />)}
             {v2 && currentPage === 'you' && <YouScreen />}
-            {v2 && currentPage === 'store' && <StoreScreen />}
+            {v2 && currentPage === 'store' && <Gate page feature="coin_store"><StoreScreen /></Gate>}
             {v2 && currentPage === 'needs' && <NeedsScreen />}
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
-            {(currentPage === 'volunteer' || currentPage === 'quests') && <VolunteerPage />}
-            {currentPage === 'opportunities' && <OpportunitiesPage />}
+            {(currentPage === 'volunteer' || currentPage === 'quests') && <Gate page feature="volunteer_days"><VolunteerPage /></Gate>}
+            {currentPage === 'opportunities' && <Gate page feature="roles_marketplace"><OpportunitiesPage /></Gate>}
             {currentPage === 'legal' && <LegalPage />}
-            {(currentPage === 'missions' || currentPage === 'map') && <MissionsPage />}
-            {currentPage === 'sponsors' && <SponsorsPage />}
+            {(currentPage === 'missions' || currentPage === 'map') && <Gate page feature="missions_globe"><MissionsPage /></Gate>}
+            {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
-            {currentPage === 'fund' && <IdeaFundPage />}
+            {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
         </Shell>

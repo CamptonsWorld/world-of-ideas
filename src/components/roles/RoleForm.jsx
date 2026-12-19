@@ -5,6 +5,7 @@ import { FieldGuideLink } from '../FieldGuide';
 import { ui } from '../plan/ui';
 import { listHostableSpaces } from '../volunteer/api';
 import { DURATIONS, PAY_PERIODS, createRole, updateRole } from './api';
+import { useFeatures } from '../../features';
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'INR', 'MXN', 'BRL', 'JPY', 'ZAR', 'NGN', 'KES'];
 const label = { fontSize: '0.85rem', fontWeight: 700, display: 'grid', gap: '0.25rem' };
@@ -24,6 +25,8 @@ const initialForm = (role, preset) => (role ? {
 
 export default function RoleForm({ role = null, preset = null, onDone, onCancel }) {
     const editing = !!role;
+    // Paid roles open in a later wave (src/features.jsx); an existing paid role can still be edited.
+    const paidOpen = useFeatures().isOn('roles_paid') || role?.kind === 'paid';
     const [form, setForm] = useState(() => initialForm(role, preset));
     const [spaces, setSpaces] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -102,9 +105,11 @@ export default function RoleForm({ role = null, preset = null, onDone, onCancel 
                             <label style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', fontSize: '0.9rem' }}>
                                 <input type="radio" name="kind" checked={!paid} onChange={() => set({ kind: 'volunteer' })} /> Volunteer
                             </label>
-                            <label style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', fontSize: '0.9rem' }}>
-                                <input type="radio" name="kind" checked={paid} onChange={() => set({ kind: 'paid' })} /> Paid
-                            </label>
+                            {paidOpen ? (
+                                <label style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', fontSize: '0.9rem' }}>
+                                    <input type="radio" name="kind" checked={paid} onChange={() => set({ kind: 'paid' })} /> Paid
+                                </label>
+                            ) : <span style={{ ...ui.muted, fontSize: '0.8rem' }}>Paid roles open in a later wave</span>}
                         </div>
                     </fieldset>
                 </div>

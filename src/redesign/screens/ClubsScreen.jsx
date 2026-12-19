@@ -7,6 +7,7 @@ import GroupsPage, { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FI
 import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar, Notice } from '../ui';
 import { openShell } from '../AppShell';
 import ClubSpace from '../club/ClubSpace';
+import { useFeatures } from '../../features';
 
 const OPEN_KEY = 'woi_open_club_id';
 const CREATE_KEY = 'woi_open_club_create';
@@ -39,6 +40,7 @@ const ClubCard = ({ club, members, joined, onOpen, onJoin, busy }) => {
 
 const ClubsScreen = () => {
     const { user, allUsers, getGroups, joinGroup } = useAppContext();
+    const spaces = useFeatures().isOn('club_spaces');
     const [clubs, setClubs] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [q, setQ] = useState('');
@@ -115,7 +117,7 @@ const ClubsScreen = () => {
 
     return (
         <Page>
-            <PageHeader icon={Users} title="Clubs" subtitle="Small teams working on the same cause. Each club has chat, a forum, shared files, rules and votes."
+            <PageHeader icon={Users} title="Clubs" subtitle={spaces ? 'Small teams working on the same cause. Each club has chat, a forum, shared files, rules and votes.' : 'Small teams working on the same cause, with their own ideas, members and rules.'}
                 actions={<Button kind="primary" onClick={create}><Plus size={16} /> New club</Button>} />
             <div className="ds-toolbar">
                 <SearchField value={q} onChange={setQ} placeholder="Search clubs" />

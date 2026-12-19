@@ -27,7 +27,8 @@
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",
     "build:standalone": "vite build --mode standalone",
-    "test:rise": "node supabase/tests/rise.test.mjs"
+    "test:rise": "node supabase/tests/rise.test.mjs",
+    "test:founder-home": "node supabase/tests/founder_home.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
