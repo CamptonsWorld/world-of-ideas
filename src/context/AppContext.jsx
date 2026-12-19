@@ -4601,6 +4601,20 @@ export const AppProvider = ({ children }) => {
         return runCoinRpc('tip_user', { p_to_id: toId, p_amount: Math.floor(Number(amount)) });
     };
 
+    // Deletes one of the signed-in user's own idea comments (its replies go with it).
+    const deleteIdeaComment = async (commentId) => {
+        if (!user) return { success: false, reason: 'Must be logged in' };
+        const { data, error } = await supabase
+            .from('idea_comments')
+            .delete()
+            .eq('id', commentId)
+            .eq('user_id', user.id)
+            .select('id');
+        if (error) return { success: false, reason: error.message || 'Could not delete the comment' };
+        if (!data || data.length === 0) return { success: false, reason: 'You can only delete your own comments' };
+        return { success: true };
+    };
+
     const stakeOnIdea = async (ideaId, amount) => {
         if (!user) return { success: false, reason: 'Must be logged in' };
         if ((user.cash || 0) < amount) return { success: false, reason: 'Insufficient funds' };
@@ -5370,7 +5384,7 @@ export const AppProvider = ({ children }) => {
             getGroups, createGroup, joinGroup, getUserGroup, getGroupMembersDetailed, setGroupMemberRole,
             getNotifications, addNotification, markNotificationRead, markAllNotificationsRead,
             forkIdea, getForksOf,
-            tipUser, stakeOnIdea, boostIdea,
+            tipUser, stakeOnIdea, boostIdea, deleteIdeaComment,
             saveIdea, getSavedIdeas, savedIdeaIds,
             voteFeasibility,
             // toggleMentorshipStatus, voteMentor, // Moved to end
