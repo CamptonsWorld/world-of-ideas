@@ -53,6 +53,7 @@ const sum = (demo) => one(`select fund_summary($1) s`, [demo]).then((r) => r.s);
 // --- demo data -----------------------------------------------------------------
 ok('13 demo entries, seeded once', (await one(`select count(*)::int n from fund_entries where is_seed`)).n === 13);
 ok('4 demo grants', (await one(`select count(*)::int n from fund_grants where is_seed`)).n === 4);
+ok('demo approvals on approved and paid demo grants', (await one(`select count(*)::int n from fund_grant_decisions`)).n === 6);
 let demo = await sum(true);
 ok('demo balance adds up', demo.balance_cents === 50000 + 2500 + 10000 - 700 + 100000 + 5000 + 75000 - 120000 + 2000 - 50000 + 25000 - 1750 + 1500, String(demo.balance_cents));
 ok('demo in/out split', demo.total_in_cents - demo.total_out_cents === demo.balance_cents && demo.granted_cents === 170000);
