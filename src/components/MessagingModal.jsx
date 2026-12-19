@@ -427,7 +427,7 @@ const MessagingModal = ({ onClose, initialUserId }) => {
                                         cursor: selectedUsersForGroup.length > 0 ? 'pointer' : 'not-allowed'
                                     }}
                                 >
-                                    Start Chat {selectedUsersForGroup.length > 1 ? `(${selectedUsersForGroup.length})` : ''}
+                                    Start chat {selectedUsersForGroup.length > 1 ? `(${selectedUsersForGroup.length})` : ''}
                                 </button>
                             </div>
                         </div>
@@ -481,7 +481,7 @@ const MessagingModal = ({ onClose, initialUserId }) => {
                                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
                                             <img src={getChannelAvatar(selectedChannel)} style={{ width: '80px', height: '80px', borderRadius: '50%' }} alt="" />
                                             <h3>{getChannelName(selectedChannel)}</h3>
-                                            <button style={{ padding: '0.5rem 1rem', borderRadius: '20px', border: '1px solid var(--color-border)', background: 'transparent' }}>View Profile</button>
+                                            <button style={{ padding: '0.5rem 1rem', borderRadius: '20px', border: '1px solid var(--color-border)', background: 'transparent' }}>View profile</button>
                                         </div>
                                     </div>
                                 ) : (

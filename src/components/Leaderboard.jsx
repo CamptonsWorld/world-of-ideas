@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { categoryLabel } from '../data/categories';
 import Scoreboard from './impact/Scoreboard';
 import SpreadBoard from './impact/SpreadBoard';
 import { useFeatures } from '../features';
@@ -92,7 +93,7 @@ const Leaderboard = () => {
                         </div>
                         <div style={{ flex: 1 }}>
                             <h4 style={{ margin: 0 }}>{idea.title}</h4>
-                            <span className={`category-tag ${idea.type}`}>{idea.type}</span>
+                            <span className={`category-tag ${idea.type}`}>{categoryLabel(idea.type || idea.category)}</span>
                         </div>
                         <div style={{ textAlign: 'right' }}>
                             <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--accent-gold)' }}>⚡ {idea.votes}</div>

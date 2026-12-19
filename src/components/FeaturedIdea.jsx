@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { getCategory } from '../data/categories';
 
 const FeaturedIdea = ({ onOpen }) => {
     const { ideas, voteIdea, votedIdeaIds, downvotedIdeaIds, getFeaturedIdea, getUser } = useAppContext();
@@ -90,20 +91,9 @@ const FeaturedIdea = ({ onOpen }) => {
         return `${Math.floor(hours / 24)}d ago`;
     };
 
-    // Color mapping (simplified from IdeaCard)
-    const getTypeColor = (type) => {
-        const colors = {
-            policy: '#efaa8d',
-            invention: '#95afc0',
-            infrastructure: '#f7b731',
-            entertainment: '#a55eea',
-            default: '#d1ccc0'
-        };
-        return colors[type] || colors.default;
-    };
-
     const featuredType = (featured?.type || 'default').toLowerCase();
-    const typeColor = getTypeColor(featuredType);
+    const featuredCategory = getCategory(featured?.type || featured?.category);
+    const typeColor = featuredCategory.color;
     const imageUrl = categoryImages[featuredType] || categoryImages.default;
 
     return (
@@ -193,7 +183,7 @@ const FeaturedIdea = ({ onOpen }) => {
                                 className={`tag-badge`}
                                 style={{ background: typeColor, color: '#fff', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px' }}
                             >
-                                {featured.type}
+                                {featuredCategory.label}
                             </span>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>

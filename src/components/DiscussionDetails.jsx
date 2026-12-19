@@ -102,7 +102,7 @@ const DiscussionDetails = () => {
                         padding: '0.5rem 0'
                     }}
                 >
-                    <span style={{ fontSize: '1.2rem' }}>←</span> Back to Discussions
+                    <span style={{ fontSize: '1.2rem' }}>←</span> Back to discussions
                 </button>
 
                 {/* Main Content */}

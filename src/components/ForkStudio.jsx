@@ -153,7 +153,7 @@ const ForkStudio = ({ parentIdea, onNext, onCancel }) => {
                         boxShadow: '0 4px 15px rgba(0,0,0,0.2)'
                     }}
                 >
-                    Begin Evolution
+                    Start your fork
                 </button>
             </div>
         </div>
