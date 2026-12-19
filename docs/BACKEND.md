@@ -28,7 +28,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/tests/sponsors.test.mjs` | Checks sponsors and grants: who can pledge, asks, the team's answers, moderation, privacy and the wall totals (`npm run test:sponsors`) |
 | `supabase/seed_fund.sql` | Demo Idea Fund entries and grants, labelled Demo on the page (run after `seed_solarpunk.sql`) |
 | `supabase/tests/fund.test.mjs` | Checks the fund ledger, grants, approvals and conflict-of-interest rules (`npm run test:fund`) |
-| `supabase/migrations/20261226000000_team_spaces.sql` | Clubs as team spaces: rules, roles, join requests, channels, forum, files, votes, connections, message requests ([docs/TEAM_SPACES.md](TEAM_SPACES.md)) |
+| `supabase/migrations/20261226100000_team_spaces.sql` | Clubs as team spaces: rules, roles, join requests, channels, forum, files, votes, connections, message requests ([docs/TEAM_SPACES.md](TEAM_SPACES.md)) |
 | `supabase/seed_team_spaces.sql` | Rules, chat, forum threads, links and votes for the demo clubs (run after `seed.sql`) |
 | `supabase/tests/team_spaces.test.mjs` | Checks club team spaces, voting, connections and message requests (`npm run test:teams`) |
 | `sql/legacy/` | The old hand-run patches. History only |
@@ -152,7 +152,7 @@ Spread is a second score next to impact points, for bringing people to ideas. It
 
 ## Best ideas rise
 
-The "For You" score (`woi_idea_rank_scores`, mirrored in `src/utils/feedRanking.js`) counts confirmed work as well as votes. Everything is in `20261226000000_best_ideas_rise.sql`.
+The "For You" score (`woi_idea_rank_scores`, mirrored in `src/utils/feedRanking.js`) counts confirmed work as well as votes. Everything is in `20261225100000_best_ideas_rise.sql`.
 
 - `progress` (default 4): points per person whose work on the idea someone else confirmed in the last 30 days, up to 10 people. Work means `task_done`, `milestone_done`, `volunteer_hours` or `role_completed` impact events that were not reversed and were confirmed by someone other than the worker. The worker's account must be at least 7 days old and not banned. People are counted, not pieces of work.
 - `work_freshness` (default 1): confirmed work turns back an idea's clock. The age used for time decay moves toward the hours since the latest work by `work_freshness x min(people, 3) / 3`, so it takes 3 or more people to make an idea as fresh as its latest work.

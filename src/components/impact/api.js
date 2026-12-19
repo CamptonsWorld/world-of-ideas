@@ -1,5 +1,5 @@
 // Impact points, Trust and the scoreboard. Talks to the functions in
-// supabase/migrations/20261221000000_impact_and_trust.sql.
+// supabase/migrations/20261220200000_impact_and_trust.sql.
 import { supabase } from '../../supabaseClient';
 
 const unwrap = ({ data, error }) => {
