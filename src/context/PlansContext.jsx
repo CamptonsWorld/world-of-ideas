@@ -38,7 +38,8 @@ export function PlansProvider({ children }) {
         let active = true;
         setAgeBand(null);
         if (!userId) return undefined;
-        supabase.from('profiles').select('age_band').eq('id', userId).maybeSingle()
+        // Only the owner can read this row (supabase/migrations/20261220100000_private_age_band.sql).
+        supabase.from('profile_private').select('age_band').eq('user_id', userId).maybeSingle()
             .then(({ data }) => { if (active) setAgeBand(data?.age_band || null); });
         return () => { active = false; };
     }, [userId]);

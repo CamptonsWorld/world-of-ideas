@@ -73,13 +73,19 @@ await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values
   ('${B}', 'b@test.dev', '{"display_name":"Bo"}'),
   ('${C}', 'c@test.dev', '{"display_name":"Cy","age_band":"18+"}'),
   ('${D}', 'd@test.dev', '{"display_name":"Di","age_band":"nonsense"}');`);
-ok('age band from sign-up', (await one(`select age_band from profiles where id = $1`, [A])).age_band === '18+');
-ok('no age band when not given or invalid', (await one(`select count(*)::int n from profiles where id in ($1, $2) and age_band is null`, [B, D])).n === 2);
+ok('age band from sign-up', (await one(`select woi_age_band($1) b`, [A])).b === '18+');
+ok('no age band when not given or invalid', (await one(`select count(*)::int n from profile_private where user_id in ($1, $2)`, [B, D])).n === 0);
+await asAnon(async () => {
+  ok('visitors cannot read anyone\'s age band', !!(await fails(() => db.query(`select * from profile_private`))));
+});
+ok('profiles no longer carry the age band', (await one(`select count(*)::int n from information_schema.columns where table_name = 'profiles' and column_name like 'age%'`)).n === 0);
 
 let ideaId, t1, t2, t3, tLocal, ms1;
 await as(A, async () => {
-  await db.query(`update profiles set age_band = '13-17' where id = $1`, [A]);
-  ok('cannot change own age band directly', (await one(`select age_band from profiles where id = $1`, [A])).age_band === '18+');
+  ok('you can read your own age band', (await one(`select age_band from profile_private where user_id = $1`, [A])).age_band === '18+');
+  ok('but not anyone else\'s', (await q(`select age_band from profile_private where user_id = $1`, [C])).length === 0);
+  ok('cannot change own age band directly', !!(await fails(() => db.query(`update profile_private set age_band = '13-17' where user_id = $1`, [A]))));
+  ok('cannot call the internal age functions', !!(await fails(() => db.query(`select woi_age_band($1)`, [C]))));
 
   await db.query(`insert into ideas (title, category, author_id, lat, lng) values ('Fix the creek', 'ecology', $1, 37.774929, -122.419416)`, [A]);
   const idea = await one(`select id, stage, lat, lng from ideas where title = 'Fix the creek'`);

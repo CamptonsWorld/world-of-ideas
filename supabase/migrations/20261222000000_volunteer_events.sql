@@ -113,7 +113,7 @@ begin
     raise exception 'you can create up to 5 events a day';
   end if;
   if not coalesce(p_is_online, false) then
-    if coalesce(v_me.age_band, '') <> '18+' then raise exception 'in-person events are hosted by adults (18+)'; end if;
+    if coalesce(public.woi_age_band(auth.uid()), '') <> '18+' then raise exception 'in-person events are hosted by adults (18+)'; end if;
     if public.woi_trust_score(auth.uid()) < 50 and not public.woi_is_admin_or_moderator(auth.uid()) then
       raise exception 'hosting an in-person event needs Helper Trust (50 points). Finish a few confirmed tasks first, or host it online';
     end if;
@@ -207,7 +207,7 @@ begin
   if v_event.id is null then raise exception 'event not found'; end if;
   if v_event.status <> 'scheduled' or v_event.ends_at < now() then raise exception 'sign-up for this event has closed'; end if;
   if public.woi_is_blocked(v_event.organizer_id, auth.uid()) or public.woi_is_blocked(auth.uid(), v_event.organizer_id) then raise exception 'you can''t join this event'; end if;
-  select age_band into v_age from public.profiles where id = auth.uid();
+  v_age := public.woi_age_band(auth.uid());
   if not v_event.is_online then
     if v_age is null then raise exception 'confirm your age to sign up for in-person events'; end if;
     if v_age <> '18+' then raise exception 'in-person events are for adults (18+). Try an online one'; end if;
