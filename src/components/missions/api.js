@@ -1,5 +1,5 @@
 // Missions and globe pins. Talks to the functions in
-// supabase/migrations/20261224000000_missions_and_globe.sql.
+// supabase/migrations/20261227100000_missions_and_globe.sql.
 import { supabase } from '../../supabaseClient';
 
 const unwrap = ({ data, error }) => {
