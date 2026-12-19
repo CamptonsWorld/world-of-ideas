@@ -1,6 +1,6 @@
 # Founder inbox, report-brigade protection and the daily briefing
 
-Migration: `supabase/migrations/20261224000000_founder_inbox.sql`. Tests: `npm run test:founder`.
+Migration: `supabase/migrations/20261224100000_founder_inbox.sql`. Tests: `npm run test:founder`.
 App: Admin > **Founder Inbox** (the first tab, open by default). Code in `src/founder/`.
 
 ## Founder inbox
