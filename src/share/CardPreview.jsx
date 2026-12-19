@@ -23,7 +23,7 @@ const toReact = (node, key) => {
     return React.createElement(node.type, { key, style: domStyle }, toReact(children));
 };
 
-export default function CardPreview({ kind, data, origin, radius = 16 }) {
+export default function CardPreview({ kind, data, origin, theme = 'midnight', radius = 16, flat = false }) {
     const wrapRef = useRef(null);
     const [scale, setScale] = useState(0.4);
 
@@ -38,7 +38,7 @@ export default function CardPreview({ kind, data, origin, radius = 16 }) {
         return () => ro.disconnect();
     }, []);
 
-    const tree = buildCardTree({ kind, data, origin });
+    const tree = buildCardTree({ kind, data, origin, theme });
 
     return (
         <div
@@ -46,7 +46,7 @@ export default function CardPreview({ kind, data, origin, radius = 16 }) {
             aria-label="Preview of the card people will see"
             style={{
                 position: 'relative', width: '100%', aspectRatio: `${CARD_WIDTH} / ${CARD_HEIGHT}`,
-                borderRadius: radius, overflow: 'hidden', boxShadow: '0 12px 40px rgba(0,0,0,0.35)',
+                borderRadius: radius, overflow: 'hidden', boxShadow: flat ? 'none' : '0 12px 40px rgba(0,0,0,0.35)',
                 border: '1px solid rgba(255,255,255,0.08)', background: '#09090F',
                 fontFamily: "Inter, 'Helvetica Neue', Arial, sans-serif",
             }}

@@ -4,6 +4,8 @@ import CardPreview from './CardPreview';
 import { buildShareMeta } from './cardTemplate';
 import { composePost, SHARE_TARGETS, X_TARGET } from './shareTargets';
 import { buildShareLink } from '../utils/deepLinks';
+import ShareSheetV2 from './ShareSheetV2';
+import { getShareVariant } from './shareVariants';
 
 const X_LIMIT = 280;
 const X_LINK_LENGTH = 23; // X counts every link as 23 characters.
@@ -41,7 +43,7 @@ const XLogo = ({ size = 18 }) => (
  * Shows the exact card people will see, a post they can edit, and one tap to
  * post on X (plus copy link, the phone's own share menu and other networks).
  */
-export default function ShareSheet({ kind, id, data, isOwner = false, title, onClose, onShared, extraActions }) {
+function CurrentShareSheet({ kind, id, data, isOwner = false, title, onClose, onShared, extraActions }) {
     const url = useMemo(() => buildShareLink(kind, id), [kind, id]);
     const [text, setText] = useState(() => composePost({ kind, data, isOwner }));
     const [copied, setCopied] = useState(false);
@@ -197,4 +199,12 @@ export default function ShareSheet({ kind, id, data, isOwner = false, title, onC
 
     // Rendered on <body> so a parent with a transform or overflow cannot clip it.
     return typeof document !== 'undefined' ? createPortal(sheet, document.body) : sheet;
+}
+
+// Shows the live sheet, or one of the design mockups when ?variant=share-...
+// is in the URL (see shareVariants.js).
+export default function ShareSheet(props) {
+    const variant = getShareVariant();
+    if (variant.id === 'current') return <CurrentShareSheet {...props} />;
+    return <ShareSheetV2 variant={variant} {...props} />;
 }
