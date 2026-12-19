@@ -15,6 +15,7 @@ import MessagingModal from './MessagingModal';
 import { BannedNotice, SuspensionBanner } from '../safety/SafetyCenter';
 import logo from '../assets/logo.png';
 import { debugInfo } from '../debug/runtimeDebug';
+import { useFeatures } from '../features';
 
 const Layout = ({ children }) => {
     const {
@@ -25,6 +26,8 @@ const Layout = ({ children }) => {
         selectedIdea, ideas,
         isDarkMode, toggleTheme // Theme Control
     } = useAppContext();
+    // Features that have not opened yet (src/features.jsx) stay out of the menu.
+    const { isOn } = useFeatures();
     const [showAbout, setShowAbout] = useState(false);
     const [showPro, setShowPro] = useState(false);
     const [showBuyCoins, setShowBuyCoins] = useState(false);
@@ -269,7 +272,7 @@ const Layout = ({ children }) => {
                     {user ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
                             {/* Coin balance; opens the coin shop */}
-                            <CoinBalance onClick={() => { setShowBuyCoins(true); setIsMenuOpen(false); }} />
+                            <CoinBalance onClick={() => { if (!isOn('coin_store')) return; setShowBuyCoins(true); setIsMenuOpen(false); }} />
 
                             {/* Create Menu Button (+) */}
                             <div style={{ position: 'relative' }}>
@@ -688,13 +691,13 @@ const Layout = ({ children }) => {
                             <MenuItem icon="📜" label="My Ideas" leftMeta={`${influenceDisplay} ⚡`} badge={myIdeaCount || null} onClick={() => { localStorage.setItem('woi_dashboard_tab', 'my_ideas'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon="👥" label="Find Talent" onClick={() => { setIsMenuOpen(false); setCurrentPage('people'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="🔮" label="Clubs" onClick={() => { setIsMenuOpen(false); setCurrentPage('groups'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🌍" label="Missions map" onClick={() => { setIsMenuOpen(false); setCurrentPage('missions'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🤲" label="Sponsors & grants" onClick={() => { setIsMenuOpen(false); setCurrentPage('sponsors'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🤝" label="Volunteer" onClick={() => { setIsMenuOpen(false); setCurrentPage('volunteer'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="💼" label="Opportunities" onClick={() => { setIsMenuOpen(false); setCurrentPage('opportunities'); window.scrollTo(0, 0); }} />
+                            {isOn('missions_globe') && <MenuItem icon="🌍" label="Missions map" onClick={() => { setIsMenuOpen(false); setCurrentPage('missions'); window.scrollTo(0, 0); }} />}
+                            {isOn('sponsors_grants') && <MenuItem icon="🤲" label="Sponsors & grants" onClick={() => { setIsMenuOpen(false); setCurrentPage('sponsors'); window.scrollTo(0, 0); }} />}
+                            {isOn('volunteer_days') && <MenuItem icon="🤝" label="Volunteer" onClick={() => { setIsMenuOpen(false); setCurrentPage('volunteer'); window.scrollTo(0, 0); }} />}
+                            {isOn('roles_marketplace') && <MenuItem icon="💼" label="Opportunities" onClick={() => { setIsMenuOpen(false); setCurrentPage('opportunities'); window.scrollTo(0, 0); }} />}
                             <MenuItem icon="📗" label="Field Guide" onClick={() => { setIsMenuOpen(false); setCurrentPage('fieldguide'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📊" label="Leaderboard" onClick={() => { setCurrentPage('leaderboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🌱" label="Idea Fund" onClick={() => { setCurrentPage('fund'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
+                            {isOn('idea_fund') && <MenuItem icon="🌱" label="Idea Fund" onClick={() => { setCurrentPage('fund'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />}
                             <MenuItem icon={<ForkIcon size={18} color="currentColor" />} label="My Forks" onClick={() => { localStorage.setItem('woi_dashboard_tab', 'forks'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
