@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import ModerationQueue from '../moderation/ModerationQueue';
 import { useAppContext } from '../context/AppContext';
 
 const AdminPage = () => {
@@ -44,22 +45,6 @@ const AdminPage = () => {
         }
     }, [canModerate, activeTab]);
 
-    if (!user) {
-        return (
-            <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
-                Login required.
-            </div>
-        );
-    }
-
-    if (!canModerate) {
-        return (
-            <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
-                Admin/Moderator access required.
-            </div>
-        );
-    }
-
     const filteredUsers = useMemo(() => {
         const q = userSearch.trim().toLowerCase();
         if (!q) return [];
@@ -77,6 +62,22 @@ const AdminPage = () => {
             (i.author || '').toLowerCase().includes(q)
         );
     }, [ideas, ideaSearch]);
+
+    if (!user) {
+        return (
+            <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
+                Login required.
+            </div>
+        );
+    }
+
+    if (!canModerate) {
+        return (
+            <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
+                Admin/Moderator access required.
+            </div>
+        );
+    }
 
     return (
         <div style={{ padding: '7rem 2rem 3rem', maxWidth: '1200px', margin: '0 auto' }}>
@@ -104,25 +105,7 @@ const AdminPage = () => {
                 </div>
             )}
 
-            {activeTab === 'reports' && (
-                <div style={{ display: 'grid', gap: '0.8rem' }}>
-                    {reports.length === 0 && <div style={{ color: 'var(--color-text-muted)' }}>No reports.</div>}
-                    {reports.map(r => (
-                        <div key={r.id} style={{ padding: '1rem', border: '1px solid var(--color-border)', borderRadius: '10px', background: 'var(--bg-card)' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-                                <strong>{r.target_type}: {String(r.target_id).slice(0, 8)}...</strong>
-                                <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{r.status}</span>
-                            </div>
-                            <div style={{ marginTop: '0.4rem' }}>{r.reason}</div>
-                            {r.details && <div style={{ marginTop: '0.4rem', color: 'var(--color-text-muted)' }}>{r.details}</div>}
-                            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.8rem' }}>
-                                <button onClick={async () => { await reviewReport(r.id, 'Resolved by moderator', 'resolved'); await loadData(); }}>Resolve</button>
-                                <button onClick={async () => { await reviewReport(r.id, 'Dismissed', 'dismissed'); await loadData(); }}>Dismiss</button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
+            {activeTab === 'reports' && <ModerationQueue onChanged={loadData} />}
 
             {activeTab === 'category' && (
                 <div style={{ display: 'grid', gap: '0.8rem' }}>
