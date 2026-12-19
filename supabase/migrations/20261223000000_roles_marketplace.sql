@@ -305,7 +305,7 @@ begin
     raise exception 'you can''t apply to this role';
   end if;
   if v_role.kind = 'paid' or not v_role.is_remote then
-    select age_band into v_age from public.profiles where id = auth.uid();
+    v_age := public.woi_age_band(auth.uid());
     if v_age is null then raise exception 'confirm your age to apply for paid or in-person roles'; end if;
     if v_age <> '18+' then raise exception 'paid and in-person roles are for adults (18+). Remote volunteer roles are open to you'; end if;
   end if;
