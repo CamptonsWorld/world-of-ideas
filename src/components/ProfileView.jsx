@@ -3,6 +3,7 @@ import { useAppContext } from '../context/AppContext';
 import ShareSheet from '../share/ShareSheet';
 import { buildProfileLink } from '../utils/deepLinks';
 import IdentityPanel, { IdentityHeaderLine } from './identity/IdentityPanel';
+import TrustPanel from './impact/TrustPanel';
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
@@ -35,7 +36,7 @@ const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
 
     const [userGroup, setUserGroup] = useState(null);
     const [availableGroups, setAvailableGroups] = useState([]);
-    const [activeTab, setActiveTab] = useState('contributions'); // contributions, saved, completed, badges
+    const [activeTab, setActiveTab] = useState('trust'); // trust, contributions, saved, completed, badges
     const [isEditing, setIsEditing] = useState(Boolean(startEditing));
     const [activityData, setActivityData] = useState({ myIdeas: [], sparksGiven: [] }); // Real Data
     const [savedIdeas, setSavedIdeas] = useState([]);
@@ -875,7 +876,7 @@ const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
                     {/* Bottom Section - Social Feed / History */}
                     <div style={{ marginTop: '2rem', padding: '2rem', background: 'rgba(0,0,0,0.02)', borderRadius: '20px' }}>
                         <div style={{ display: 'flex', gap: '2rem', borderBottom: '1px solid rgba(0,0,0,0.08)', marginBottom: '1.5rem', overflowX: 'auto' }}>
-                            {['contributions', 'saved', 'completed', 'badges'].map(tab => (
+                            {['trust', 'contributions', 'saved', 'completed', 'badges'].map(tab => (
                                 <button
                                     key={tab}
                                     onClick={() => setActiveTab(tab)}
@@ -888,6 +889,10 @@ const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
 
                         {/* CONTENT AREA */}
                         <div style={{ minHeight: '200px' }}>
+                            {activeTab === 'trust' && profileUser?.id && (
+                                <TrustPanel userId={profileUser.id} suggestedSkills={[...(Array.isArray(profileUser.skills) ? profileUser.skills : []), ...(Array.isArray(profileUser.expertise) ? profileUser.expertise : [])]} />
+                            )}
+
                             {activeTab === 'contributions' && (
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
                                     {profileIdeas.length > 0 ? profileIdeas.map(idea => (
