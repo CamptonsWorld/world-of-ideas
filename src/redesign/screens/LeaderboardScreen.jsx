@@ -42,8 +42,8 @@ const LeaderboardScreen = () => {
             : data.topGroups.map((g) => ({ key: g.id, lead: <Lead tone="clubs" icon={g.badge || '🏠'} />, title: g.name, meta: `${(g.members || []).length} members`, value: compact((g.members || []).length), unit: 'members', onClick: () => { try { localStorage.setItem('woi_open_club_id', String(g.id)); } catch { /* */ } setCurrentPage('groups'); } }));
 
     return (
-        <Page style={{ maxWidth: 760 }}>
-            <PageHeader icon={Trophy} title="Leaderboard" subtitle="Who and what is moving this week." />
+        <Page style={{ maxWidth: 960 }}>
+            <PageHeader icon={Trophy} title="Leaderboard" subtitle="The people, ideas and clubs moving things forward." />
             <Tabs value={tab} onChange={setTab} style={{ marginBottom: 'var(--s4)' }} tabs={[
                 { id: 'people', label: 'People' }, { id: 'ideas', label: 'Ideas' }, { id: 'clubs', label: 'Clubs' },
             ]} />

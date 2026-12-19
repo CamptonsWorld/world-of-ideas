@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useAppContext } from '../context/AppContext';
 import IdeaCard from './IdeaCard';
-import IdeaDetails from './IdeaDetails';
+// The idea page is the biggest screen in the app; it loads the first time an idea opens.
+const IdeaDetails = lazy(() => import('./IdeaDetails'));
 import NeedsYou from './plan/NeedsYou';
 import FeaturedIdea from './FeaturedIdea';
 import { CATEGORIES } from '../data/categories';
@@ -367,11 +368,13 @@ const Feed = () => {
         const mergedIdea = liveIdea ? { ...selectedIdea, ...liveIdea } : selectedIdea;
         return (
             <div className="feed-container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem' }}>
-                <IdeaDetails
-                    idea={mergedIdea}
-                    onClose={() => setSelectedIdea(null)}
-                    initialView={initialDetailView}
-                />
+                <Suspense fallback={<div className="dimmer-overlay idea-page idea-page-loading" role="status" aria-label="Opening idea" />}>
+                    <IdeaDetails
+                        idea={mergedIdea}
+                        onClose={() => setSelectedIdea(null)}
+                        initialView={initialDetailView}
+                    />
+                </Suspense>
             </div>
         );
     }
