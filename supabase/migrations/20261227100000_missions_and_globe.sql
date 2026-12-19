@@ -231,7 +231,7 @@ begin
   if v_deadline > now() + interval '180 days' then raise exception 'missions can run for up to 180 days'; end if;
 
   if not v_remote then
-    if coalesce(v_me.age_band, '') <> '18+' then raise exception 'in-person missions are posted by adults (18+)'; end if;
+    if coalesce(public.woi_age_band(auth.uid()), '') <> '18+' then raise exception 'in-person missions are posted by adults (18+)'; end if;
     if public.woi_trust_score(auth.uid()) < 50 and not v_mod then
       raise exception 'posting an in-person mission needs Helper Trust (50 points). Finish a few confirmed tasks first, or make it remote';
     end if;
@@ -243,7 +243,7 @@ begin
     if not v_mod and not coalesce(v_me.is_verified, false) and public.woi_trust_score(auth.uid()) < 300 then
       raise exception 'posting a paid mission needs Builder Trust (300 points) or a verified identity. You can post it as a volunteer or reward mission';
     end if;
-    if coalesce(v_me.age_band, '') <> '18+' then raise exception 'paid missions are posted by adults (18+)'; end if;
+    if coalesce(public.woi_age_band(auth.uid()), '') <> '18+' then raise exception 'paid missions are posted by adults (18+)'; end if;
     if p_pay_amount is null or p_pay_amount <= 0 then raise exception 'paid missions show their pay: add an amount'; end if;
   elsif v_kind = 'reward' then
     if coalesce(p_reward_coins, 0) <= 0 then raise exception 'say how many coins each person earns'; end if;
@@ -418,7 +418,7 @@ begin
     raise exception 'you can''t take this mission';
   end if;
   if not v_m.is_remote or v_m.kind = 'paid' then
-    select age_band into v_age from public.profiles where id = auth.uid();
+    v_age := public.woi_age_band(auth.uid());
     if v_age is null then raise exception 'confirm your age to take in-person or paid missions'; end if;
     if v_age <> '18+' then raise exception 'in-person and paid missions are for adults (18+). Remote missions are open to you'; end if;
   end if;
@@ -659,7 +659,7 @@ create function public.list_missions(
                            or exists (select 1 from public.commitments c where c.space_type = 'idea' and c.space_id = m.idea_id
                                       and c.user_id = me.uid and c.level = 'steward')
                            or exists (select 1 from public.group_members gm where gm.group_id = m.group_id
-                                      and gm.user_id = me.uid and gm.role in ('leader', 'moderator')))
+                                      and gm.user_id = me.uid and gm.role in ('leader', 'co_lead', 'moderator')))
           when 'doing' then mc.id is not null and mc.status <> 'withdrawn'
           when 'review' then me.is_mod and (m.status = 'review' or exists (
                  select 1 from public.mission_claims c where c.mission_id = m.id and c.status = 'submitted'
