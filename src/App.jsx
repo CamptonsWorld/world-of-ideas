@@ -12,6 +12,7 @@ import OpportunitiesPage from './components/roles/OpportunitiesPage';
 import LegalPage from './components/legal/LegalPage';
 import { captureShareRef, useRecordShareArrival } from './components/impact/spread';
 import MissionsPage from './components/missions/MissionsPage';
+import SponsorsPage from './components/sponsors/SponsorsPage';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
 import FieldGuide from './components/FieldGuide';
@@ -39,15 +40,16 @@ import NeedsScreen from './redesign/screens/NeedsScreen';
 import FieldGuideScreen from './redesign/screens/FieldGuideScreen';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
-// Item links (/?event=<id>, /?role=<id>, /?legal=terms|privacy|ip): the page that
-// shows the item, where the id is left for it, and the window event that tells
-// an already-open page.
+// Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
+// id is left for it, and the window event that tells an already-open page.
 const ITEM_LINKS = {
     event: { page: 'volunteer', key: 'woi_open_event_id', event: 'woi-open-event' },
     role: { page: 'opportunities', key: 'woi_open_role_id', event: 'woi-open-role' },
     legal: { page: 'legal', key: 'woi_open_legal_doc', event: 'woi-open-legal' },
     board: { page: 'leaderboard', key: 'woi_open_board', event: 'woi-open-board' },
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
+    pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
+    sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
 };
 
 // Inner component to access context
@@ -93,8 +95,9 @@ function AppContent() {
                 try { localStorage.setItem('woi_open_club_id', String(deepLinkedClubId)); } catch { /* private mode */ }
                 setCurrentPage('groups');
             }
-            // Links from notifications: /?event=<id> opens the Volunteer page,
-            // /?role=<id> the Opportunities page, /?mission=<id> the Missions page and /?legal=ip the IP page.
+            // Links from notifications: /?event=<id> opens the Volunteer page and
+            // /?role=<id> the Opportunities page, /?mission=<id> the Missions page and /?pledge=<id> or
+            // /?sponsor_ask=<id> the Sponsors page, with that item open.
             for (const [param, link] of Object.entries(ITEM_LINKS)) {
                 const linkUrl = new URL(window.location.href);
                 const linkedId = linkUrl.searchParams.get(param);
@@ -276,6 +279,7 @@ function AppContent() {
             {currentPage === 'opportunities' && <OpportunitiesPage />}
             {currentPage === 'legal' && <LegalPage />}
             {(currentPage === 'missions' || currentPage === 'map') && <MissionsPage />}
+            {currentPage === 'sponsors' && <SponsorsPage />}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
