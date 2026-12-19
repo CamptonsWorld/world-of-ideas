@@ -6,6 +6,7 @@ import { Page, PageHeader, Tabs, List, Item, Avatar, Empty, Lead, compact } from
 import useOpenIdea from '../useOpenIdea';
 import Scoreboard from '../../components/impact/Scoreboard';
 import SpreadBoard from '../../components/impact/SpreadBoard';
+import { useFeatures } from '../../features';
 
 // /?board=spread (from Spread notifications) opens a tab here.
 const BOARD_KEY = 'woi_open_board';
@@ -41,7 +42,10 @@ const LeaderboardScreen = () => {
     const { getLeaderboard, viewProfile, setCurrentPage } = useAppContext();
     const openIdea = useOpenIdea();
     const [data, setData] = useState(null);
-    const [tab, setTab] = useState(() => takeBoard() || 'impact');
+    const [pickedTab, setTab] = useState(() => takeBoard() || 'impact');
+    // The Spread tab stays hidden until its wave opens (src/features.jsx).
+    const spreadOn = useFeatures().isOn('spread_score');
+    const tab = pickedTab === 'spread' && !spreadOn ? 'impact' : pickedTab;
 
     useEffect(() => {
         clearBoard();
@@ -68,7 +72,7 @@ const LeaderboardScreen = () => {
             <PageHeader icon={Trophy} title="Leaderboard" subtitle="The people, ideas and clubs moving things forward." />
             <Tabs value={tab} onChange={setTab} style={{ marginBottom: 'var(--s4)' }} tabs={[
                 { id: 'impact', label: 'Doing good' },
-                { id: 'spread', label: 'Spreading ideas' },
+                ...(spreadOn ? [{ id: 'spread', label: 'Spreading ideas' }] : []),
                 { id: 'people', label: 'People' }, { id: 'ideas', label: 'Ideas' }, { id: 'clubs', label: 'Clubs' },
             ]} />
             {tab === 'impact' ? <Scoreboard /> : tab === 'spread' ? <SpreadBoard /> : !data ? <div className="ds-muted">Loading…</div> : rows.length === 0 ? <Empty icon="🏆" title="Nothing ranked yet" /> : (
