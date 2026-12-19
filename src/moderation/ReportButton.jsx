@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppContext } from '../context/AppContext';
-import { REPORT_REASONS, REPORT_DETAILS_MAX, isReportableId, submitContentReport } from './moderationApi';
+import { REASON_NOTES, REPORT_REASONS, REPORT_DETAILS_MAX, isReportableId, submitContentReport } from './moderationApi';
 
 const NOUNS = {
     idea: 'idea',
@@ -11,6 +11,10 @@ const NOUNS = {
     guide: 'guide',
     guide_comment: 'comment',
     group: 'club',
+    group_post: 'club post',
+    group_chat_message: 'message',
+    chat_message: 'message',
+    message: 'message',
 };
 
 const FlagIcon = ({ size = 14 }) => (
@@ -147,6 +151,9 @@ const ReportDialog = ({ targetType, targetId, noun, signedIn, onClose }) => {
                                 );
                             })}
                         </div>
+                        {REASON_NOTES[reason] && (
+                            <p style={{ margin: '-0.3rem 0 0.8rem', fontSize: '0.85rem', padding: '0.5rem 0.7rem', borderRadius: '10px', background: 'rgba(253,203,110,0.2)' }}>{REASON_NOTES[reason]}</p>
+                        )}
                         <label style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.35rem', color: 'var(--color-text-muted)' }} htmlFor="woi-report-details">
                             Anything a moderator should know? (optional)
                         </label>
