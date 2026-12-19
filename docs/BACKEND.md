@@ -28,6 +28,9 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/tests/sponsors.test.mjs` | Checks sponsors and grants: who can pledge, asks, the team's answers, moderation, privacy and the wall totals (`npm run test:sponsors`) |
 | `supabase/seed_fund.sql` | Demo Idea Fund entries and grants, labelled Demo on the page (run after `seed_solarpunk.sql`) |
 | `supabase/tests/fund.test.mjs` | Checks the fund ledger, grants, approvals and conflict-of-interest rules (`npm run test:fund`) |
+| `supabase/migrations/20261226000000_team_spaces.sql` | Clubs as team spaces: rules, roles, join requests, channels, forum, files, votes, connections, message requests ([docs/TEAM_SPACES.md](TEAM_SPACES.md)) |
+| `supabase/seed_team_spaces.sql` | Rules, chat, forum threads, links and votes for the demo clubs (run after `seed.sql`) |
+| `supabase/tests/team_spaces.test.mjs` | Checks club team spaces, voting, connections and message requests (`npm run test:teams`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
@@ -35,7 +38,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql`, `seed_spread.sql`, `seed_missions.sql` then `seed_sponsors.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses, Spread, missions and sponsors).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql`, `seed_spread.sql`, `seed_missions.sql`, `seed_sponsors.sql`, `seed_fund.sql` and `seed_team_spaces.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses, Spread, missions, sponsors, the Idea Fund and the demo clubs' team spaces).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
