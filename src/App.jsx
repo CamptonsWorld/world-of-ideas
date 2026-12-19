@@ -19,6 +19,8 @@ import GuidesFeed from './components/GuidesFeed'; // Added
 import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import PeoplePage from './components/PeoplePage';
+import CommunityRules from './safety/CommunityRules';
+import SafetyCenter from './safety/SafetyCenter';
 import './styles/home-layout.css';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
@@ -49,6 +51,12 @@ function AppContent() {
             const deepLinkedProfileId = extractProfileIdFromLocation();
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
+            }
+            // /rules and /safety (links in emails and notifications).
+            const pagePath = window.location.pathname.replace(/\/+$/, '');
+            if (pagePath === '/rules' || pagePath === '/safety') {
+                setCurrentPage(pagePath.slice(1));
+                window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
             }
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
@@ -204,6 +212,8 @@ function AppContent() {
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {currentPage === 'quests' && <QuestPrototype />}
             {currentPage === 'fieldguide' && <FieldGuide />}
+            {currentPage === 'rules' && <CommunityRules />}
+            {currentPage === 'safety' && <SafetyCenter />}
         </Layout>
     );
 }
