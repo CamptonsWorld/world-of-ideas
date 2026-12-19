@@ -6,6 +6,8 @@ import IdeaCard from './IdeaCard';
 import { CATEGORIES as categories } from '../data/categories';
 import RichTextEditor from './RichTextEditor';
 import ShareSheet from '../share/ShareSheet';
+import { LicenseBadge, LicensePicker } from './legal/License';
+import { DEFAULT_LICENSE } from './legal/api';
 
 const FORM_DRAFT_KEY = 'woi_submission_form_draft_v1';
 const SUCCESS_STEP_INDEX = 6;
@@ -28,6 +30,9 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
         && (seedData.isForked === true || seedData.parentIdeaId || seedData.id)
     );
     const forkParentIdea = isForkSeed ? seedData : null;
+    // A fork keeps a closed or ShareAlike original's license (the database enforces it).
+    const parentLicense = forkParentIdea?.license ?? null;
+    const forkLicenseLocked = isForkSeed && !['cc-by-4.0', 'cc0-1.0'].includes(parentLicense);
 
     const [activePaths, setActivePaths] = useState(
         () => (Array.isArray(seedActivePaths) && seedActivePaths.length > 0 ? seedActivePaths : ['invention'])
@@ -75,7 +80,8 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
             team: true,
             resources: true
         },
-        mutationNote: seedData?.mutationNote || ''
+        mutationNote: seedData?.mutationNote || '',
+        license: isForkSeed ? parentLicense : (seedData?.license || DEFAULT_LICENSE)
     });
 
     // Slides Configuration
@@ -380,7 +386,8 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                 forkedFrom: formData.isForked && forkParentIdea ? (forkParentIdea.title || 'Unknown Idea') : null,
                 evolutionType: formData.isForked ? formData.evolutionType : null,
                 mutationNote: formData.isForked ? formData.mutationNote : null,
-                inheritanceMap: formData.isForked ? formData.inheritanceMap : null
+                inheritanceMap: formData.isForked ? formData.inheritanceMap : null,
+                license: formData.license || null
             };
 
             const submitResult = await submitIdea(newIdea);
@@ -1470,6 +1477,16 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                                 <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Resources Req.</div>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <div style={{ marginTop: '1.25rem', padding: '1.25rem 1.5rem', background: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--color-border)' }}>
+                                        {forkLicenseLocked ? (
+                                            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--color-text-main)' }}>
+                                                License: forks keep the original idea&rsquo;s license <LicenseBadge license={parentLicense} />
+                                            </p>
+                                        ) : (
+                                            <LicensePicker value={formData.license} onChange={(license) => setFormData((prev) => ({ ...prev, license }))} />
+                                        )}
                                     </div>
 
                                     {/* Removed Personal Contribution as requested */}

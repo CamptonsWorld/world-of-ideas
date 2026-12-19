@@ -4,19 +4,23 @@
 //
 // Each article: id, chapter, title, summary, sections [{ heading, text?, list? }],
 // and a short check [{ q, options, answer }] (answer = index into options).
+// Chapters 4 to 9 live in fieldGuideMore.js.
+
+import { MORE_ARTICLES } from './fieldGuideMore';
 
 export const FIELD_GUIDE_CHAPTERS = [
     { id: 1, title: 'How World of Ideas works', ready: true },
     { id: 2, title: 'Staying safe online', ready: true },
     { id: 3, title: 'Meeting in person', ready: true },
-    { id: 4, title: 'Working together', ready: false },
-    { id: 5, title: 'Civic action', ready: false },
-    { id: 6, title: 'Money and resources', ready: false },
-    { id: 7, title: 'Community rules and moderation', ready: false },
-    { id: 8, title: 'For young people and parents', ready: false },
+    { id: 4, title: 'Working together', ready: true },
+    { id: 5, title: 'Civic action', ready: true },
+    { id: 6, title: 'Money and resources', ready: true },
+    { id: 7, title: 'Community rules and moderation', ready: true },
+    { id: 8, title: 'For young people and parents', ready: true },
+    { id: 9, title: 'Ideas, credit and licenses', ready: true },
 ];
 
-export const FIELD_GUIDE_ARTICLES = [
+const CORE_ARTICLES = [
     // ── Chapter 1 ────────────────────────────────────────────────────────────
     {
         id: 'how-it-works',
@@ -93,7 +97,7 @@ export const FIELD_GUIDE_ARTICLES = [
     {
         id: 'coins-and-reputation',
         chapter: 1,
-        title: 'Coins, votes and reputation',
+        title: 'Coins, votes, points and Trust',
         summary: 'What the numbers on your profile mean, and what they don\u2019t.',
         sections: [
             {
@@ -105,13 +109,24 @@ export const FIELD_GUIDE_ARTICLES = [
                 text: 'Influence comes from votes on what you post. It shows that people like your ideas. It does not show that you follow through.',
             },
             {
-                heading: 'Trust is coming',
-                text: 'A Trust score earned only from work that other people confirmed is coming next. Coins will never buy Trust.',
+                heading: 'Impact points',
+                text: 'Impact points come only from good work that someone else confirmed. They are what the "Doing good" scoreboard counts.',
+                list: [
+                    'A task confirmed done: 10 for about an hour, 30 for about a day, 100 for about a week.',
+                    'A milestone confirmed: 50 for everyone who finished a task on it.',
+                    'Checking someone else\u2019s work: 2, up to 20 a day.',
+                    'From one person, confirmations after the third in a month count half, so friends can\u2019t farm points for each other.',
+                    'Points can\u2019t be bought, sent or turned into coins. Moderators can take back points earned with fake proof.',
+                ],
+            },
+            {
+                heading: 'Trust',
+                text: 'Trust is your impact points from the last 12 months, plus older points at half weight. It answers the question a stranger actually has: does this person follow through? Levels go Newcomer, Helper (50), Builder (300), Pillar (1,000) and Mentor (3,000). Your profile shows the evidence behind every point, and people who worked with you can vouch for your skills.',
             },
         ],
         check: [
-            { q: 'Can coins be exchanged for real money?', options: ['Yes, anytime', 'No, not today', 'Only with a moderator'], answer: 1 },
-            { q: 'Someone offers to sell you coins for a gift card. What is it?', options: ['A good deal', 'A scam to report', 'An official offer'], answer: 1 },
+            { q: 'Can coins be exchanged for real money?', options: ['Yes, anytime', 'No, they can\u2019t be cashed out', 'Only with a moderator'], answer: 1 },
+            { q: 'What earns impact points?', options: ['Votes on your ideas', 'Work someone else confirmed', 'Buying coins'], answer: 1 },
             { q: 'What does Influence measure?', options: ['How reliable you are', 'How much people like your posts', 'How many coins you have'], answer: 1 },
         ],
     },
@@ -308,5 +323,7 @@ export const FIELD_GUIDE_ARTICLES = [
         ],
     },
 ];
+
+export const FIELD_GUIDE_ARTICLES = [...CORE_ARTICLES, ...MORE_ARTICLES];
 
 export const getFieldGuideArticle = (id) => FIELD_GUIDE_ARTICLES.find((a) => a.id === id) || null;

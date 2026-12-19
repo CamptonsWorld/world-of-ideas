@@ -12,6 +12,7 @@ import ForkIcon from './icons/ForkIcon';
 import BuyCoinsModal from './BuyCoinsModal';
 import CheckoutNotice from '../payments/CheckoutNotice';
 import MessagingModal from './MessagingModal';
+import { BannedNotice, SuspensionBanner } from '../safety/SafetyCenter';
 import logo from '../assets/logo.png';
 import { debugInfo } from '../debug/runtimeDebug';
 
@@ -37,7 +38,6 @@ const Layout = ({ children }) => {
     const [notifications, setNotifications] = useState([]);
 
     // New Page States
-    const [showRules, setShowRules] = useState(false);
     const [showPolicy, setShowPolicy] = useState(false);
     const [showAnalytics, setShowAnalytics] = useState(false);
 
@@ -133,6 +133,27 @@ const Layout = ({ children }) => {
 
     const unreadCount = (Array.isArray(notifications) ? notifications : []).filter(n => !n.read).length;
     const safeNotifications = Array.isArray(notifications) ? notifications : [];
+    // In-app pages open in place; outside links (help lines) open in a new tab.
+    const IN_APP_PAGES = { '/safety': 'safety', '/rules': 'rules', '/admin': 'admin' };
+    const openNotificationLink = (link) => {
+        if (!link) return;
+        if (IN_APP_PAGES[link]) {
+            setShowNotifications(false);
+            setCurrentPage(IN_APP_PAGES[link]);
+            window.scrollTo(0, 0);
+            return;
+        }
+        let url;
+        try { url = new URL(link, window.location.origin); } catch { return; }
+        if (url.origin === window.location.origin) {
+            // Idea, profile and club links: let App.jsx open them without a reload.
+            setShowNotifications(false);
+            window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+        } else if (url.protocol === 'https:') {
+            window.open(url.href, '_blank', 'noopener,noreferrer');
+        }
+    };
 
     const loadQuickClubs = async () => {
         if (!user?.id || !getGroups) {
@@ -499,7 +520,7 @@ const Layout = ({ children }) => {
                                                 <div key={n.id} onClick={() => {
                                                     markNotificationRead(n.id);
                                                     setNotifications(prev => prev.map(item => item.id === n.id ? { ...item, read: true } : item));
-                                                    // Optional: Navigate if it has a link logic
+                                                    openNotificationLink(n.link);
                                                 }} style={{
                                                     padding: '0.8rem 1rem',
                                                     borderBottom: '1px solid #f8f9fa',
@@ -555,8 +576,10 @@ const Layout = ({ children }) => {
                 </div>
             </header>
             <main className="main-content" style={{ paddingTop: '80px' }}>
+                <SuspensionBanner />
                 {children}
             </main>
+            <BannedNotice />
 
             {selectedProfileUserId && (
                 <ProfileView targetUserId={selectedProfileUserId} onClose={() => setSelectedProfileUserId(null)} />
@@ -570,8 +593,7 @@ const Layout = ({ children }) => {
                 <ProModal onClose={() => setShowPro(false)} />
             )}
 
-            {showRules && <LegalModal type="rules" onClose={() => setShowRules(false)} />}
-            {showPolicy && <LegalModal type="policy" onClose={() => setShowPolicy(false)} />}
+            {showPolicy && <LegalModal onClose={() => setShowPolicy(false)} />}
             {showAnalytics && <AnalyticsDashboard onClose={() => setShowAnalytics(false)} />}
 
             {authModal && (
@@ -666,9 +688,13 @@ const Layout = ({ children }) => {
                             <MenuItem icon="📜" label="My Ideas" leftMeta={`${influenceDisplay} ⚡`} badge={myIdeaCount || null} onClick={() => { localStorage.setItem('woi_dashboard_tab', 'my_ideas'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon="👥" label="Find Talent" onClick={() => { setIsMenuOpen(false); setCurrentPage('people'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="🔮" label="Clubs" onClick={() => { setIsMenuOpen(false); setCurrentPage('groups'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🧭" label="Quests" onClick={() => { setIsMenuOpen(false); setCurrentPage('quests'); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="🌍" label="Missions map" onClick={() => { setIsMenuOpen(false); setCurrentPage('missions'); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="🤲" label="Sponsors & grants" onClick={() => { setIsMenuOpen(false); setCurrentPage('sponsors'); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="🤝" label="Volunteer" onClick={() => { setIsMenuOpen(false); setCurrentPage('volunteer'); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="💼" label="Opportunities" onClick={() => { setIsMenuOpen(false); setCurrentPage('opportunities'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📗" label="Field Guide" onClick={() => { setIsMenuOpen(false); setCurrentPage('fieldguide'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📊" label="Leaderboard" onClick={() => { setCurrentPage('leaderboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="🌱" label="Idea Fund" onClick={() => { setCurrentPage('fund'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={<ForkIcon size={18} color="currentColor" />} label="My Forks" onClick={() => { localStorage.setItem('woi_dashboard_tab', 'forks'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -678,8 +704,9 @@ const Layout = ({ children }) => {
                             } label="Submit Idea" onClick={() => { setIsMenuOpen(false); setDraftTitle(''); setIsFormOpen(true); }} />
 
                             <MenuDivider label="Platform" />
-                            <MenuItem icon="📜" label="Rules" onClick={() => { setShowRules(true); setIsMenuOpen(false); }} />
-                            <MenuItem icon="⚖️" label="Privacy Policy" onClick={() => { setShowPolicy(true); setIsMenuOpen(false); }} />
+                            <MenuItem icon="📜" label="Community Rules" onClick={() => { setIsMenuOpen(false); setCurrentPage('rules'); window.scrollTo(0, 0); }} />
+                            {user && <MenuItem icon="🛡️" label="Account Standing" onClick={() => { setIsMenuOpen(false); setCurrentPage('safety'); window.scrollTo(0, 0); }} />}
+                            <MenuItem icon="⚖️" label="Terms, Privacy & IP" onClick={() => { setIsMenuOpen(false); setCurrentPage('legal'); window.scrollTo(0, 0); }} />
                         </div>
 
                         {/* Footer */}

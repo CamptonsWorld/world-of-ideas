@@ -61,7 +61,7 @@ It is a React app on a Supabase (Postgres) backend, hosted on Vercel. The databa
 - Members are 13 and over. Age band (13 to 17, or 18+) is private and gates in-person and paid features.
 - Terms, Privacy Policy, an IP and copyright policy with a claim process, and a Field Guide on safety, money red flags and working with strangers.
 
-Some of these features are still on their way from open pull requests into `main`. The [Changelog of features](docs/FEATURES.md) lists what each one does and where it lives in the code.
+[docs/FEATURES.md](docs/FEATURES.md) lists what each feature does and where it lives in the code.
 
 ## Tech stack
 
@@ -121,6 +121,10 @@ All of them are in `.env.example` with notes. Only the first two are required.
 | [docs/FEATURES.md](docs/FEATURES.md) | You want to know what a feature does and where its code is |
 | [docs/DEPLOYING.md](docs/DEPLOYING.md) | You're putting the site on Vercel |
 | [docs/PAYMENTS.md](docs/PAYMENTS.md) | You're turning on Stripe |
+| [docs/SAFETY.md](docs/SAFETY.md) | You moderate, or change safety checks, strikes or appeals |
+| [docs/IDEA_FUND.md](docs/IDEA_FUND.md) | You run the Idea Fund ledger or grants |
+| [docs/TEAM_SPACES.md](docs/TEAM_SPACES.md) | You work on clubs: chat, forum, files, roles and votes |
+| [docs/FOUNDER.md](docs/FOUNDER.md) | You use the founder inbox and daily briefing |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | You want to send a change |
 | [SECURITY.md](SECURITY.md) | You found a security problem |
 

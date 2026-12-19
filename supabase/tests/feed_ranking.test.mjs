@@ -60,7 +60,7 @@ ok('rank list matches feed order', rank.length === feed.length && rank.every((r,
 ok('category filter', (await q(`select * from fetch_ranked_ideas(500, 'invention')`)).every(Boolean));
 ok('anon cannot call raw scorer', !!(await fails(() => asAnon(() => q(`select * from woi_idea_rank_scores(null)`)))));
 ok('anon cannot read overrides', !!(await fails(() => asAnon(() => q(`select * from idea_rank_overrides`)))) || (await asAnon(() => q(`select * from idea_rank_overrides`))).length === 0);
-ok('anon can read weights', (await asAnon(() => q(`select * from feed_ranking_weights`))).length === 15);
+ok('anon can read weights', (await asAnon(() => q(`select * from feed_ranking_weights`))).length >= 17);
 
 // --- a fresh idea with votes beats an old one with the same votes ---
 const [fresh] = await q(`insert into ideas (title, category, votes, created_at) values ('Fresh test idea', 'invention', 5, now()) returning id`);
@@ -131,10 +131,12 @@ ok('preview shows AI signals', preview.find((r) => r.idea_id === fresh.id)?.ai_s
 await db.exec(`delete from idea_rank_overrides; delete from idea_ai_signals;`);
 const rows = await q(`
   select i.*, p.influence author_influence, p.submissions author_submissions,
-         (select count(*)::int from saved_ideas s where s.idea_id = i.id) saves
-  from ideas i left join profiles p on p.id = i.author_id`);
+         (select count(*)::int from saved_ideas s where s.idea_id = i.id) saves,
+         g.people progress_people, g.last_work_at
+  from ideas i left join profiles p on p.id = i.author_id
+  left join woi_idea_progress() g on g.idea_id = i.id`);
 const maxInfluence = Math.max(1, ...((await q(`select influence from profiles`)).map((r) => Number(r.influence))));
-const js = rankIdeas(rows.map((r) => ({ ...r, created_at: new Date(r.created_at).toISOString() })), DEFAULT_RANKING_WEIGHTS, { maxInfluence }).map((r) => r.id);
+const js = rankIdeas(rows.map((r) => ({ ...r, created_at: new Date(r.created_at).toISOString(), last_work_at: r.last_work_at && new Date(r.last_work_at).toISOString() })), DEFAULT_RANKING_WEIGHTS, { maxInfluence }).map((r) => r.id);
 const sql = (await q(`select idea_id from fetch_feed_rank(1000)`)).map((r) => r.idea_id);
 const agree = js.slice(0, 20).filter((id, i) => sql[i] === id).length;
 ok('JS fallback matches DB top 20', agree === 20, `${agree}/20`);

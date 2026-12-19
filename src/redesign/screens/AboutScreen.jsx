@@ -19,7 +19,7 @@ const initialTab = () => {
         const fromUrl = new URLSearchParams(window.location.search).get('tab');
         if (fromUrl) return validTab(fromUrl);
         const saved = localStorage.getItem(INFO_TAB_KEY);
-        if (saved) { localStorage.removeItem(INFO_TAB_KEY); return validTab(saved); }
+        if (saved) return validTab(saved);
     } catch { /* private mode */ }
     return 'about';
 };
@@ -189,6 +189,7 @@ const AboutScreen = () => {
 
     // Other parts of the app can ask for a tab while the page is open.
     useEffect(() => {
+        try { localStorage.removeItem(INFO_TAB_KEY); } catch { /* private mode */ }
         const onOpen = () => {
             try { const t = localStorage.getItem(INFO_TAB_KEY); localStorage.removeItem(INFO_TAB_KEY); if (t) setTab(validTab(t)); } catch { /* private mode */ }
         };

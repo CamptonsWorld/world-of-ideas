@@ -1,6 +1,6 @@
 # Features and where they live
 
-A map of what World of Ideas does and which files hold each part. Database files are in `supabase/migrations/`; tests run with `npm run test:<name>`. Some features below are still arriving through open pull requests; if a file isn't in your checkout yet, that's why.
+A map of what World of Ideas does and which files hold each part. Database files are in `supabase/migrations/`; tests run with `npm run test:<name>`. Database file names are shortened to `..._name.sql`.
 
 ## Ideas
 
@@ -27,10 +27,10 @@ A map of what World of Ideas does and which files hold each part. Database files
 | Feature | What it does | Code |
 |---|---|---|
 | Volunteer days | Events with sign-ups, check-in up to 14 days later, organizer kit. In person = public place, 18+, exact address only for people with a spot | `..._volunteer_events.sql`, `test:events` |
-| Roles | Volunteer and paid roles. Scam checks hold suspicious posts for moderators. Paid roles are agreed off-site | `..._roles_marketplace.sql` |
+| Roles | Volunteer and paid roles. Scam checks hold suspicious posts for moderators. Paid roles are agreed off-site | `src/components/roles/`, `..._roles_marketplace.sql`, `test:roles` |
 | Missions and globe | Small real-world jobs on a 3D globe with volunteer days and local ideas. Pins rounded to about 1 km | `src/components/missions/`, `..._missions_and_globe.sql`, `test:missions` |
-| Sponsors and grants | Organizations pledge help in public; pledges go offered, accepted, delivered, fulfilled | `..._sponsors_and_grants.sql`, `test:sponsors` |
-| Clubs | Team spaces with chat, forum, files, roles, rules and votes (one member, one vote) | `src/redesign/club/`, `..._team_spaces.sql`, `test:teams` |
+| Sponsors and grants | Organizations pledge help in public; pledges go offered, accepted, delivered, fulfilled | `src/components/sponsors/`, `..._sponsors_and_grants.sql`, `test:sponsors` |
+| Clubs | Team spaces with chat, forum, files, roles, rules and votes (one member, one vote) | `src/redesign/club/`, `..._team_spaces.sql`, `test:teams`, `docs/TEAM_SPACES.md` |
 
 ## Reputation
 
@@ -41,7 +41,7 @@ A map of what World of Ideas does and which files hold each part. Database files
 | Spread | People you brought who then took part, and upvoted comments | No |
 | Coins | Welcome bonus, tips, purchases | Yes, but they have no cash value |
 
-Code: `..._impact_trust.sql`, `..._spread_score.sql`, `src/redesign/screens/LeaderboardScreen.jsx`, `test:impact`, `test:spread`.
+Code: `..._impact_and_trust.sql`, `..._spread_score.sql`, `src/redesign/screens/LeaderboardScreen.jsx`, `test:impact`, `test:spread`.
 
 ## Money
 
@@ -58,9 +58,10 @@ Code: `..._impact_trust.sql`, `..._spread_score.sql`, `src/redesign/screens/Lead
 | Spam limits | Per-minute and per-day caps on every kind of post, in the database | `..._launch_hardening.sql` |
 | Bot check | Cloudflare Turnstile on sign-up and log-in | `src/components/TurnstileWidget.jsx` |
 | Names | Unique handles, protected names, verified badges, impersonation reports | `supabase/identity/`, `..._identity_safety.sql`, `test:identity` |
-| Reports and moderation | Report button, moderation queue, safety checks that flag or hold (never remove), strikes, appeals to a different moderator | `..._trust_and_safety.sql`, `test:safety`, `docs/SAFETY.md` |
+| Reports and moderation | Report button, moderation queue, safety checks that flag or hold (never remove), strikes, appeals to a different moderator. Community Rules at `/rules`, your standing at `/safety` | `src/safety/`, `..._moderation_queue.sql`, `..._trust_and_safety.sql`, `test:safety`, `docs/SAFETY.md` |
+| Founder inbox | One place for staff to see reports, appeals, claims and a daily briefing; report-brigade protection | `..._founder_inbox.sql`, `test:founder`, `docs/FOUNDER.md` |
 | Age | 13+. Age band is private and gates in-person and paid features | `..._private_age_band.sql` |
-| Legal | Terms, Privacy Policy, IP policy and copyright claims | `src/data/legal.js` |
+| Legal | Terms, Privacy Policy, IP policy and copyright claims (`/?legal=terms\|privacy\|ip`) | `src/data/legal.js`, `src/components/legal/` |
 | Field Guide | How the site works, staying safe, money red flags, licenses, working with strangers | `src/data/fieldGuide*.js` |
 
 ## Site information

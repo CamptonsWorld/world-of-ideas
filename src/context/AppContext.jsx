@@ -3,6 +3,8 @@ import { supabase } from '../supabaseClient';
 import { fetchRows, fetchSingle, insertRow, updateRow, deleteRows, upsertRow, getLastSupabaseError } from './supabaseHelpers';
 import { debugError, debugInfo, debugWarn } from '../debug/runtimeDebug';
 import { buildIdeaLink } from '../utils/deepLinks';
+import { setMonitoringUser } from '../monitoring/sentry';
+import { postingBlockedMessage } from '../safety/safetyApi';
 
 const AppContext = createContext();
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
@@ -81,6 +83,8 @@ const IDEA_SUBMIT_DEDUPE_MS = 20 * 1000;
 
 export const AppProvider = ({ children }) => {
     const [user, setUser] = useState(null);
+    // Error reports carry the account id (never the email) so one person's problem can be traced.
+    useEffect(() => { setMonitoringUser(user); }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
     const [authDiagnostics, setAuthDiagnostics] = useState([]);
 
     // [CACHE] Warm start ideas
@@ -105,7 +109,11 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    const [currentPage, setCurrentPage] = useState('home');
+    // /?page=fund (the public Idea Fund) and /?page=about open directly; neither needs sign-in.
+    const [currentPage, setCurrentPage] = useState(() => {
+        const asked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;
+        return ['fund', 'about'].includes(asked) ? asked : 'home';
+    });
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [draftTitle, setDraftTitle] = useState('');
     const [draftData, setDraftData] = useState(null);
@@ -113,6 +121,8 @@ export const AppProvider = ({ children }) => {
     const [showMessaging, setShowMessaging] = useState(false);
     const [messagingUserId, setMessagingUserId] = useState(null);
     const [selectedProfileUserId, setSelectedProfileUserId] = useState(null);
+    // A banned account that signs in sees why and can appeal before it is signed out.
+    const [bannedNotice, setBannedNotice] = useState(null);
     const [selectedIdea, setSelectedIdea] = useState(null);
     const [selectedDiscussion, setSelectedDiscussion] = useState(null); // [NEW] Discussion Details View
 
@@ -152,11 +162,10 @@ export const AppProvider = ({ children }) => {
     const canModerate = isAdmin || isModerator;
     const pushAuthDiagnostic = (..._args) => { };
     const clearAuthDiagnostics = () => setAuthDiagnostics([]);
-    // keepPage: on first load with no session there is nothing to leave, so a
-    // link like /?page=about keeps the page it asked for.
-    const clearAuthClientState = ({ keepPage = false } = {}) => {
+    const clearAuthClientState = () => {
         setUser(null);
-        if (!keepPage) setCurrentPage('home');
+        // Public pages stay open when signed out (rules and account standing links in emails land there).
+        setCurrentPage((page) => (page === 'rules' || page === 'safety' || page === 'fund' || page === 'about' || page === 'legal' ? page : 'home'));
         setVotedIdeaIds([]);
         setDownvotedIdeaIds([]);
         setSavedIdeaIds([]);
@@ -280,6 +289,30 @@ export const AppProvider = ({ children }) => {
         return `${raw}${raw.includes('?') ? '&' : '?'}v=${encoded}`;
     };
 
+    // Keeps a banned account's session just long enough to show the ban and
+    // take an appeal (file_appeal needs the session); closing the notice signs out.
+    const handleBannedSignIn = async (profileId) => {
+        let strike = null;
+        let appeal = null;
+        try {
+            const { data } = await supabase.from('user_strikes').select('*')
+                .eq('user_id', profileId).eq('outcome', 'banned').is('revoked_at', null)
+                .order('created_at', { ascending: false }).limit(1);
+            strike = data?.[0] || null;
+            if (strike) {
+                const { data: a } = await supabase.from('appeals').select('*').eq('strike_id', strike.id).maybeSingle();
+                appeal = a || null;
+            }
+        } catch (_) { /* show the notice without details */ }
+        const canAppeal = Boolean(strike && !appeal && Date.now() - new Date(strike.created_at).getTime() < 30 * 864e5);
+        setBannedNotice({ strike, appeal, canAppeal });
+        if (!canAppeal) await supabase.auth.signOut();
+    };
+    const dismissBannedNotice = async () => {
+        setBannedNotice(null);
+        await supabase.auth.signOut();
+    };
+
     const normalizeProfile = (p) => {
         if (!p) return p;
         const sanitizeHandle = (value, fallback = 'User') => {
@@ -351,6 +384,8 @@ export const AppProvider = ({ children }) => {
             isVerified: Boolean(p.is_verified ?? p.isVerified),
             verifiedType: p.verified_type || p.verifiedType || null,
             identityStatus: p.identity_status || p.identityStatus || 'ok',
+            // Trust and safety (supabase/migrations/20261221000000_trust_and_safety.sql)
+            postingSuspendedUntil: p.posting_suspended_until || p.postingSuspendedUntil || null,
         };
     };
     const isAbortLikeSupabaseError = (error) => {
@@ -1674,7 +1709,7 @@ export const AppProvider = ({ children }) => {
                     if (profile) {
                         if (profile.is_banned) {
                             pushAuthDiagnostic('init', 'warn', 'Signed-in account is banned; forcing sign out');
-                            await supabase.auth.signOut();
+                            await handleBannedSignIn(profile.id);
                             setUser(null);
                             setCurrentPage('home');
                             return;
@@ -1710,7 +1745,7 @@ export const AppProvider = ({ children }) => {
                     }
                 } else {
                     pushAuthDiagnostic('init', 'info', 'No active session found - Clearing any stale cache');
-                    clearAuthClientState({ keepPage: true });
+                    clearAuthClientState();
                 }
 
                 // Parallel fetch with individual timeouts - Increased to 15s
@@ -1777,7 +1812,7 @@ export const AppProvider = ({ children }) => {
                     if (hydratedProfile) {
                         if (hydratedProfile.is_banned) {
                             pushAuthDiagnostic('auth.state', 'warn', 'Banned account attempted sign-in');
-                            await supabase.auth.signOut();
+                            await handleBannedSignIn(hydratedProfile.id);
                             if (isStale()) return;
                             clearAuthClientState();
                             return;
@@ -1947,9 +1982,9 @@ export const AppProvider = ({ children }) => {
         } catch (e) { console.warn('Failed to load following list', e); }
 
         if (profile?.is_banned) {
-            await supabase.auth.signOut();
+            await handleBannedSignIn(profile.id);
             setUser(null);
-            return { success: false, reason: 'This account has been suspended.' };
+            return { success: false, reason: 'This account has been banned.' };
         }
 
         const finalUser = { ...profile, following };
@@ -2522,12 +2557,18 @@ export const AppProvider = ({ children }) => {
         const result = Object.values(threads).map(thread => {
             const otherUser = allUsers.find(u => u.id === thread.otherId) || { id: thread.otherId, username: 'Unknown User', avatar: null };
             const lastMsg = thread.messages[thread.messages.length - 1];
+            // A first message from someone you haven't connected with waits in Requests
+            // until you reply or accept (see messages.is_request).
+            const isRequest = thread.messages.some((m) => m.is_request && m.to_id === user.id)
+                && !thread.messages.some((m) => m.from_id === user.id);
 
             return {
                 channelId: thread.channelId,
                 participants: [user, otherUser],
                 messages: thread.messages,
                 lastMessage: lastMsg,
+                isRequest,
+                requestDeclined: isRequest && thread.messages.every((m) => m.read),
                 isGroup: false, // Initial support for 1-on-1 only
                 unreadCount: 0 // TODO: Track read status
             };
@@ -2614,7 +2655,7 @@ export const AppProvider = ({ children }) => {
         const location = rest.location && typeof rest.location === 'object' ? rest.location : null;
         const titleImage = rest.titleImage || rest.title_image || null;
         const parentId = rest.parentIdeaId || rest.forkedFrom || rest.forked_from || null;
-        const { title: _t, description: _d, body: _b, tags: _g, ...extraIdeaData } = rest;
+        const { title: _t, description: _d, body: _b, tags: _g, license: ideaLicense, ...extraIdeaData } = rest;
         Object.assign(variantMinimal, {
             idea_data: extraIdeaData,
             roles_needed: Array.isArray(rest.peopleNeeded) ? rest.peopleNeeded : [],
@@ -2624,6 +2665,7 @@ export const AppProvider = ({ children }) => {
             city: location?.city || null,
             lat: Number.isFinite(Number(location?.lat)) && location?.lat != null ? Number(location.lat) : null,
             lng: Number.isFinite(Number(location?.lng)) && location?.lng != null ? Number(location.lng) : null,
+            ...(ideaLicense ? { license: ideaLicense } : {}),
             ...(parentId && !isLocalTemporaryId(parentId) ? { forked_from: parentId } : {})
         });
 
@@ -4327,11 +4369,15 @@ export const AppProvider = ({ children }) => {
         const existing = await fetchRows('group_members', { group_id: groupId, user_id: userId });
         if (existing.length > 0) return { success: true };
 
-        const { error } = await supabase
-            .from('group_members')
-            .insert({ group_id: groupId, user_id: userId, role: 'member' });
+        // Joins open clubs (or with an invite); for request-only clubs it files a
+        // request the leads approve. See supabase/migrations/*_team_spaces.sql.
+        const { data: joinStatus, error } = await supabase
+            .rpc('request_to_join_club', { p_group_id: groupId, p_message: '' });
 
-        if (error) return { success: false, reason: error.message };
+        if (error) return { success: false, reason: String(error.message || '').replace(/^ERROR:\s*/i, '') };
+        if (joinStatus === 'requested') {
+            return { success: true, requested: true, reason: 'Request sent. A club lead will review it.' };
+        }
 
         // Refresh User to update local state
         await refreshUsers();
@@ -4577,6 +4623,7 @@ export const AppProvider = ({ children }) => {
             votes: 0,
             status: 'open',
             forked_from: ideaId,
+            license: original.license ?? null,
             roles_needed: Array.isArray(original.peopleNeeded) ? original.peopleNeeded : [],
             resources_needed: Array.isArray(original.resourcesNeeded) ? original.resourcesNeeded : [],
             markdown_body: original.body || original.markdown_body || null,
@@ -4705,6 +4752,31 @@ export const AppProvider = ({ children }) => {
     };
 
     // ─── Idea Comments ──────────────────────────────────────────
+    // Fresh counts for one idea, from the live updates on the idea page
+    // (src/realtime/useIdeaLive.js). Patches the feed list and the open idea.
+    const applyLiveIdeaCounts = (ideaId, counts = {}) => {
+        if (!ideaId || !counts) return;
+        const num = (v) => (v === null || v === undefined || v === '' ? NaN : Number(v));
+        const patch = (row) => {
+            if (!row || row.id !== ideaId) return row;
+            const next = { ...row };
+            const votes = num(counts.votes);
+            const commentsCount = num(counts.comment_count);
+            const shares = num(counts.shares);
+            const views = num(counts.view_count);
+            if (Number.isFinite(votes)) { next.votes = votes; next.vote_count = votes; }
+            if (Number.isFinite(commentsCount)) { next.commentCount = commentsCount; next.comment_count = commentsCount; }
+            if (Number.isFinite(shares)) next.shares = shares;
+            if (Number.isFinite(views)) {
+                const v = Math.max(Number(row.views ?? row.view_count ?? 0), views);
+                next.views = v; next.view_count = v;
+            }
+            return next;
+        };
+        setIdeas((prev) => (Array.isArray(prev) && prev.some((i) => i?.id === ideaId) ? prev.map(patch) : prev));
+        setSelectedIdea((prev) => patch(prev));
+    };
+
     const getIdeaComments = async (ideaId, options = {}) => {
         if (!ideaId) return [];
         if (isLocalTemporaryId(ideaId)) return [];
@@ -4778,7 +4850,8 @@ export const AppProvider = ({ children }) => {
                     hasDownvoted: downvotedCommentIds.includes(c.id),
                     time: formatTime(c.created_at || new Date().toISOString()),
                     replies: [],
-                    parentId: c.parent_id ?? c.parentId ?? null
+                    parentId: c.parent_id ?? c.parentId ?? null,
+                    held_at: c.held_at || null
                 };
             });
 
@@ -4970,6 +5043,9 @@ export const AppProvider = ({ children }) => {
             );
             if (!error) {
                 rpcComment = Array.isArray(data) ? data[0] : data;
+            } else if (postingBlockedMessage(error)) {
+                alert(postingBlockedMessage(error));
+                return null;
             } else {
                 console.warn('[addIdeaComment] add_idea_comment RPC failed, trying direct insert:', error);
                 if (error?.code === 'CLIENT_TIMEOUT' || isAbortLikeSupabaseError(error)) {
@@ -5483,9 +5559,10 @@ export const AppProvider = ({ children }) => {
             voteFeasibility,
             // toggleMentorshipStatus, voteMentor, // Moved to end
             selectedProfileUserId, setSelectedProfileUserId, viewProfile,
+            bannedNotice, dismissBannedNotice,
             votedIdeaIds, downvotedIdeaIds,
             votedCommentIds, downvotedCommentIds, // [NEW] Exported state
-            getIdeaComments, addIdeaComment, voteIdeaComment,
+            getIdeaComments, addIdeaComment, voteIdeaComment, applyLiveIdeaCounts,
             guides, voteGuide, addGuide, getGuideComments, addGuideComment, votedGuideIds,
             developerMode, toggleDeveloperMode: () => setDeveloperMode(prev => !prev),
             requestCategory, getCategoryRequests, approveCategoryRequest, rejectCategoryRequest,
