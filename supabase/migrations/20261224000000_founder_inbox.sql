@@ -513,14 +513,14 @@ begin
   return public.run_daily_briefing();
 end $$;
 
--- Every day at 12:00 UTC where pg_cron is available (Supabase has it). Change
+-- Every day at 14:00 UTC (7:00 AM in Phoenix) where pg_cron is available (Supabase has it). Change
 -- the time with: select cron.alter_job((select jobid from cron.job where jobname = 'woi-daily-briefing'), schedule => '30 13 * * *');
 do $$
 begin
   if exists (select 1 from pg_available_extensions where name = 'pg_cron') then
     create extension if not exists pg_cron;
     perform cron.unschedule(jobid) from cron.job where jobname = 'woi-daily-briefing';
-    perform cron.schedule('woi-daily-briefing', '0 12 * * *', 'select public.run_daily_briefing()');
+    perform cron.schedule('woi-daily-briefing', '0 14 * * *', 'select public.run_daily_briefing()');
   end if;
 exception when others then
   raise notice 'daily briefing not scheduled (%). Enable pg_cron in Supabase and run this block again.', sqlerrm;
