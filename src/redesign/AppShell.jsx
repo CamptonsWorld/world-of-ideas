@@ -3,7 +3,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useState } from 'react';
-import { Home, Users, Plus, MessageCircle, Bell, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked } from 'lucide-react';
+import { Home, Users, Plus, MessageCircle, Bell, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Briefcase } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
 import { LegalModal } from '../components/LegalModal';
@@ -17,6 +17,7 @@ import logo from '../assets/logo.png';
 const MAIN_NAV = [
     { id: 'home', label: 'Home', icon: Home, tone: 'ideas' },
     { id: 'needs', label: 'Needs you', icon: HeartHandshake, tone: 'needs' },
+    { id: 'opportunities', label: 'Opportunities', icon: Briefcase, tone: 'people' },
     { id: 'groups', label: 'Clubs', icon: Users, tone: 'clubs' },
     { id: 'people', label: 'People', icon: Compass, tone: 'people' },
     { id: 'fieldguide', label: 'Field Guide', icon: BookOpen, tone: 'guide' },
@@ -164,7 +165,7 @@ const AppShell = ({ variant, children }) => {
                     </button>
                     <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label="Main">
                         {MAIN_NAV.map(({ id, label, tone: t }) => (
-                            <button key={id} type="button" data-tone={t} className={id === 'leaderboard' ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
+                            <button key={id} type="button" data-tone={t} className={id === 'leaderboard' || id === 'opportunities' ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
                         ))}
                     </nav>
                     <div className="ds-topbar-spacer" />
