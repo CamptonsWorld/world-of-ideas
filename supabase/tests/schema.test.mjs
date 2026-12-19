@@ -41,6 +41,11 @@ await db.exec(`
 `);
 
 const migrations = fs.readdirSync(`${dir}/migrations`).filter(f => f.endsWith('.sql')).sort();
+// Supabase records each migration by the number before the first "_" and
+// refuses two files with the same number, so every file needs its own.
+const versions = migrations.map(f => f.split('_')[0]);
+const clashes = [...new Set(versions.filter((v, i) => versions.indexOf(v) !== i))];
+ok('every migration has its own version number', clashes.length === 0, clashes.length ? `clashing: ${clashes.join(', ')}` : '');
 for (const f of migrations) await db.exec(fs.readFileSync(`${dir}/migrations/${f}`, 'utf8'));
 console.log(`migrations applied: ${migrations.join(', ')}`);
 await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
