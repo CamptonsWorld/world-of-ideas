@@ -25,7 +25,7 @@ from (values
 on conflict (id) do nothing;
 
 update public.profiles p set
-  is_seed = true, age_band = '18+', age_confirmed_at = coalesce(age_confirmed_at, now()),
+  is_seed = true,
   is_verified = true, verified_type = 'organization', verified_name = s.name, verified_at = coalesce(verified_at, now()),
   bio = s.bio
 from (values
@@ -33,6 +33,10 @@ from (values
   ('5eed0000-0000-4000-8000-0000000000f2'::uuid, 'Greenline Community Fund (demo)', 'A demo sponsor: a community foundation that gives small grants to local projects.')
 ) as s(id, name, bio)
 where p.id = s.id;
+
+-- The demo sponsors are adults (age bands live in the private table).
+select public.woi_set_age_band(id, '18+')
+from (values ('5eed0000-0000-4000-8000-0000000000f1'::uuid), ('5eed0000-0000-4000-8000-0000000000f2'::uuid)) as v(id);
 
 -- 2. Asks: the demo cleanups and two ideas ask for support.
 insert into public.sponsor_asks (id, creator_id, mission_id, idea_id, title, what_for, amount_goal, currency, accepts, status, is_seed)
