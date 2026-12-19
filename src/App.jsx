@@ -11,6 +11,7 @@ import VolunteerPage from './components/volunteer/VolunteerPage';
 import OpportunitiesPage from './components/roles/OpportunitiesPage';
 import LegalPage from './components/legal/LegalPage';
 import { captureShareRef, useRecordShareArrival } from './components/impact/spread';
+import MissionsPage from './components/missions/MissionsPage';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
 import FieldGuide from './components/FieldGuide';
@@ -46,6 +47,7 @@ const ITEM_LINKS = {
     role: { page: 'opportunities', key: 'woi_open_role_id', event: 'woi-open-role' },
     legal: { page: 'legal', key: 'woi_open_legal_doc', event: 'woi-open-legal' },
     board: { page: 'leaderboard', key: 'woi_open_board', event: 'woi-open-board' },
+    mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
 };
 
 // Inner component to access context
@@ -92,7 +94,7 @@ function AppContent() {
                 setCurrentPage('groups');
             }
             // Links from notifications: /?event=<id> opens the Volunteer page,
-            // /?role=<id> the Opportunities page and /?legal=ip the IP page.
+            // /?role=<id> the Opportunities page, /?mission=<id> the Missions page and /?legal=ip the IP page.
             for (const [param, link] of Object.entries(ITEM_LINKS)) {
                 const linkUrl = new URL(window.location.href);
                 const linkedId = linkUrl.searchParams.get(param);
@@ -273,6 +275,7 @@ function AppContent() {
             {(currentPage === 'volunteer' || currentPage === 'quests') && <VolunteerPage />}
             {currentPage === 'opportunities' && <OpportunitiesPage />}
             {currentPage === 'legal' && <LegalPage />}
+            {(currentPage === 'missions' || currentPage === 'map') && <MissionsPage />}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}

@@ -13,6 +13,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/seed_roles.sql` | Demo roles from each demo idea's "people needed", three paid roles, and applications at every stage |
 | `supabase/seed_licenses.sql` | Licenses on most demo ideas (a few are left with none) |
 | `supabase/seed_spread.sql` | Demo Spread points between the demo people, so the "Spreading ideas" board isn't empty |
+| `supabase/seed_missions.sql` | Demo missions in the demo ideas' cities (beach and lakefront cleanups, planting, mapping), remote missions, bounties in escrow, and claims at every stage. Also places demo events on the globe |
 | `supabase/remove_seed.sql` | Takes the demo data out again |
 | `supabase/tests/schema.test.mjs` | Runs all of the above in a throwaway Postgres and checks it (`npm run test:db`) |
 | `supabase/tests/plans.test.mjs` | Checks plans, tasks, proofs, stages and joining (`npm run test:plans`) |
@@ -21,6 +22,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/tests/roles.test.mjs` | Checks the roles marketplace: posting rules, scam checks, moderation, applying and completing (`npm run test:roles`) |
 | `supabase/tests/licenses.test.mjs` | Checks idea licenses and the copyright claim process (`npm run test:licenses`) |
 | `supabase/tests/spread.test.mjs` | Checks Spread: share links, new members, comment upvotes, caps and privacy (`npm run test:spread`) |
+| `supabase/tests/missions.test.mjs` | Checks missions and globe pins: posting rules, bounty escrow, claiming, proof and review, reports, upkeep (`npm run test:missions`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
@@ -28,7 +30,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql` then `seed_spread.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses and Spread).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql`, `seed_spread.sql` then `seed_missions.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses, Spread and missions).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
@@ -156,3 +158,16 @@ Everything from `seed.sql` is flagged `is_seed = true`. Demo ideas, threads and 
 ## Changing the database
 
 Add a new dated file next to the first migration (for example `supabase/migrations/20270105120000_add_bookmarks.sql`) instead of editing the first one, run it in the SQL editor, and add a check to the test. Run `npm run test:db` before committing.
+
+## Missions and the globe
+
+A mission (`missions`) is one concrete thing to go and do, like a beach cleanup or mapping the bus stops on one route. Anyone signed in can post one with `create_mission`; posting it for an idea or a club needs its stewards or leaders. People take a mission with `claim_mission` (or `drop_mission`), send proof with `submit_mission_proof` (an https link, a note, or both), and the poster decides with `review_mission_claim`: approve, ask for changes (back to the doer with a note) or reject. Nobody confirms their own work.
+
+There are three kinds. **Volunteer** missions pay impact points by effort (hour 10, day 30, week 100). **Reward** missions pay a coin bounty: the coins for every slot leave the poster's wallet when it's posted and wait in the mission's ledger account (`mission:<id>`, kind `escrow`); each approved doer is paid from it, and whatever isn't needed goes back to the poster when the mission ends. **Paid** missions show real pay, which moves off the site; they follow the paid-roles rules (Builder Trust or a verified identity, first one reviewed) and pay no points.
+
+In-person missions are posted and taken by adults, and posting one needs Helper Trust (50), the same bar as hosting an in-person event. Remote volunteer and reward missions are open to 13+. Every post and edit goes through `woi_role_scan` and waits for a moderator when flagged. `report_mission` files a report; three reporters whose accounts are older than three days pause it. Moderators approve or remove with `review_mission`. Five posts a day, five missions in progress and ten new claims a day per person.
+
+`globe_pins` returns everything for the 3D globe in one call: ideas with a place, upcoming in-person events and open in-person missions. Event and mission pins are rounded to two decimal places (about 1 km) and never carry an address. Organizers place an event with `set_event_location`; events without one take their idea's spot when they're in the same city.
+
+`woi_mission_housekeeping` expires missions past their deadline, lets go of claims with no proof and returns unused bounty coins. The migration schedules it hourly with pg_cron when the extension is enabled (Supabase: Database > Extensions > pg_cron, then re-run the `do` block at the end of the missions migration); staff can also run it with `run_mission_housekeeping`. Proofs left waiting more than 7 days show up in the moderators' list (`list_missions('review')`).
+
