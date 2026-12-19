@@ -10,7 +10,7 @@ Coins are not part of this. Coins stay site credit: never paid out, never turned
 |---|---|
 | Tables, rules, functions | `supabase/migrations/20261226000000_idea_fund.sql` |
 | Demo figures (labelled "Demo") | `supabase/seed_fund.sql`, removed by `supabase/remove_seed.sql` |
-| Tests (68 checks) | `supabase/tests/fund.test.mjs`, `npm run test:fund` |
+| Tests (69 checks) | `supabase/tests/fund.test.mjs`, `npm run test:fund` |
 | Page | `src/fund/IdeaFundPage.jsx`, `src/fund/idea-fund.css`, `src/fund/fundApi.js` |
 
 ## Rules the database enforces
