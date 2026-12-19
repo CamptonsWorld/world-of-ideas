@@ -1,0 +1,158 @@
+// The 3D globe: ideas, upcoming in-person events and open missions as pins.
+// Loaded on demand (React.lazy) so three.js stays out of the main bundle.
+// Pins are built with textContent only: titles come from users.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Globe from 'react-globe.gl';
+import earthDay from '../../assets/earth-day.jpg'; // NASA Blue Marble, via the three-globe examples
+import { PIN_COLORS, MISSION_KINDS, MISSION_CATEGORIES } from './api';
+
+const TYPE_LABEL = { idea: 'Idea', event: 'Volunteer day', mission: 'Mission' };
+
+// Groups pins closer than `deg` degrees. Zoomed in, the threshold shrinks so
+// a city's pins separate.
+function cluster(pins, deg) {
+    const out = [];
+    for (const p of pins) {
+        const near = out.find((c) => Math.abs(c.lat - p.lat) < deg && Math.abs(c.lng - p.lng) < deg);
+        if (near) near.items.push(p);
+        else out.push({ lat: p.lat, lng: p.lng, items: [p] });
+    }
+    return out;
+}
+
+const colorFor = (p) => (p.pin_type === 'mission' ? (MISSION_KINDS[p.kind]?.color || PIN_COLORS.mission) : PIN_COLORS[p.pin_type]);
+
+function el(tag, style, text) {
+    const node = document.createElement(tag);
+    if (style) node.style.cssText = style;
+    if (text != null) node.textContent = text;
+    return node;
+}
+
+function buildPin(c, { onSelect, onZoomTo, onHover }) {
+    const root = el('div', 'transform: translate(-50%, -100%); cursor: pointer; pointer-events: auto; position: relative;');
+    root.setAttribute('role', 'button');
+    root.tabIndex = 0;
+    if (c.items.length > 1) {
+        const types = new Set(c.items.map((p) => p.pin_type));
+        const color = types.size === 1 ? colorFor(c.items[0]) : '#2d3436';
+        const bubble = el('div', `display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+            background:${color};border:2px solid #fff;color:#fff;font:800 13px system-ui,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.35);
+            transform: translateY(16px);`, String(c.items.length));
+        root.appendChild(bubble);
+        root.setAttribute('aria-label', `${c.items.length} pins here. Zoom in`);
+        root.onclick = () => onZoomTo(c);
+        root.onkeydown = (e) => { if (e.key === 'Enter') onZoomTo(c); };
+    } else {
+        const p = c.items[0];
+        const color = colorFor(p);
+        root.innerHTML = `<svg width="26" height="36" viewBox="0 0 24 34" aria-hidden="true" style="display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 22 12 22s12-13 12-22C24 5.37 18.63 0 12 0z" fill="${color}"/>
+            <circle cx="12" cy="12" r="5" fill="white"/></svg>`;
+        const tip = el('div', `position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:230px;background:#fff;color:#2d3436;
+            border-radius:12px;border-top:4px solid ${color};padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.3);
+            font:13px system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .15s;text-align:left;z-index:5;`);
+        const kicker = p.pin_type === 'mission'
+            ? `${MISSION_CATEGORIES[p.category]?.emoji || '✨'} ${MISSION_KINDS[p.kind]?.label || ''} mission`
+            : TYPE_LABEL[p.pin_type];
+        tip.appendChild(el('div', `font-size:11px;font-weight:800;text-transform:uppercase;color:${color};letter-spacing:.04em;`, kicker));
+        tip.appendChild(el('div', 'font-weight:800;font-size:14px;line-height:1.25;margin:2px 0 4px;', p.title));
+        const bits = [p.city, p.reward, p.spots_left != null && p.pin_type !== 'idea' ? `${p.spots_left} spots left` : null,
+            p.starts_at ? new Date(p.starts_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null].filter(Boolean);
+        if (bits.length) tip.appendChild(el('div', 'color:#636e72;font-size:12px;', bits.join(' · ')));
+        root.appendChild(tip);
+        root.setAttribute('aria-label', `${kicker}: ${p.title}`);
+        root.onmouseenter = () => { tip.style.opacity = '1'; root.style.zIndex = '10'; onHover(true); };
+        root.onmouseleave = () => { tip.style.opacity = '0'; root.style.zIndex = ''; onHover(false); };
+        root.onclick = () => onSelect(p);
+        root.onkeydown = (e) => { if (e.key === 'Enter') onSelect(p); };
+    }
+    return root;
+}
+
+export default function MissionGlobe({ pins, onSelect, focus, height = 560 }) {
+    const globeRef = useRef();
+    const boxRef = useRef();
+    const [width, setWidth] = useState(800);
+    const [altitude, setAltitude] = useState(2.2);
+    const altRef = useRef(2.2);
+    const [picked, setPicked] = useState(null); // a cluster too tight to split: list its pins
+
+    useEffect(() => {
+        const measure = () => { if (boxRef.current) setWidth(boxRef.current.clientWidth); };
+        measure();
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+        if (ro && boxRef.current) ro.observe(boxRef.current);
+        else window.addEventListener('resize', measure);
+        return () => { if (ro) ro.disconnect(); else window.removeEventListener('resize', measure); };
+    }, []);
+
+    useEffect(() => {
+        const g = globeRef.current;
+        if (!g) return;
+        const controls = g.controls();
+        controls.autoRotate = !focus;
+        controls.autoRotateSpeed = 0.35;
+        if (focus) g.pointOfView({ lat: focus.lat, lng: focus.lng, altitude: focus.altitude ?? 0.2 }, 1500);
+        setPicked(null);
+    }, [focus]);
+
+    // Cluster less as you zoom in (altitude 2.5 = whole Earth, 0.2 = a city).
+    // About 60 px on screen at any zoom.
+    const bucket = Math.max(0.05, Math.round(altitude * 3 * 20) / 20);
+    const points = useMemo(() => cluster(pins, bucket), [pins, bucket]);
+
+    const handlers = useMemo(() => ({
+        onSelect,
+        // Zoom into a cluster; once zoomed all the way in, list what's there.
+        onZoomTo: (c) => {
+            if (altRef.current <= 0.26) { setPicked(c); return; }
+            globeRef.current?.pointOfView({ lat: c.lat, lng: c.lng, altitude: Math.max(0.2, altRef.current / 3) }, 900);
+        },
+        onHover: (on) => { const g = globeRef.current; if (g) g.controls().autoRotate = !on && !focus; },
+    }), [onSelect, focus]);
+
+    return (
+        <div ref={boxRef} style={{ width: '100%', height, borderRadius: 20, overflow: 'hidden', background: 'radial-gradient(circle at 50% 40%, #0b1a33, #020409 70%)', position: 'relative' }}>
+            <Globe
+                ref={globeRef}
+                width={width}
+                height={height}
+                backgroundColor="rgba(0,0,0,0)"
+                globeImageUrl={earthDay}
+                atmosphereColor="#87CEEB"
+                atmosphereAltitude={0.15}
+                htmlElementsData={points}
+                htmlLat="lat"
+                htmlLng="lng"
+                htmlAltitude={() => 0.005}
+                htmlElement={(c) => buildPin(c, handlers)}
+                onGlobeClick={() => setPicked(null)}
+                onZoom={(pov) => {
+                    altRef.current = pov?.altitude ?? 2.2;
+                    const a = Math.round(altRef.current * 20) / 20;
+                    setAltitude((prev) => (prev === a ? prev : a));
+                }}
+            />
+            {picked && (
+                <div role="dialog" aria-label="Pins here" style={{ position: 'absolute', right: 12, top: 12, width: 260, maxHeight: height - 24, overflowY: 'auto',
+                    background: '#fff', color: '#2d3436', borderRadius: 12, boxShadow: '0 12px 30px rgba(0,0,0,.35)', padding: '0.6rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                        <strong style={{ fontSize: 13 }}>{picked.items.length} here</strong>
+                        <button type="button" onClick={() => setPicked(null)} aria-label="Close" style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}>×</button>
+                    </div>
+                    {picked.items.map((p) => (
+                        <button key={`${p.pin_type}-${p.id}`} type="button" onClick={() => { setPicked(null); onSelect(p); }}
+                            style={{ display: 'block', width: '100%', textAlign: 'left', border: 'none', borderLeft: `4px solid ${colorFor(p)}`, background: '#f8f9fa',
+                                borderRadius: 8, padding: '6px 8px', marginBottom: 6, cursor: 'pointer', fontFamily: 'inherit' }}>
+                            <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: '#636e72' }}>
+                                {p.pin_type === 'mission' ? `${MISSION_KINDS[p.kind]?.label || ''} mission` : TYPE_LABEL[p.pin_type]}{p.reward ? ` · ${p.reward}` : ''}
+                            </div>
+                            <div style={{ fontSize: 13, fontWeight: 700 }}>{p.title}</div>
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
