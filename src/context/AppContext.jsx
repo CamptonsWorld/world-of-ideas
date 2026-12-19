@@ -2753,6 +2753,9 @@ export const AppProvider = ({ children }) => {
                         return next;
                     });
                     setNewlyCreatedIdeaId(normalizedRecovered.id);
+                    // The author is usually looking at the temporary copy; swap in the
+                    // saved one so its link, votes and comments use the real id.
+                    setSelectedIdea((prev) => (prev?.id === tempId ? normalizedRecovered : prev));
                     clearPendingCache();
                     return;
                 }
@@ -2776,6 +2779,9 @@ export const AppProvider = ({ children }) => {
                         return next;
                     });
                     setNewlyCreatedIdeaId(normalizedRecovered.id);
+                    // The author is usually looking at the temporary copy; swap in the
+                    // saved one so its link, votes and comments use the real id.
+                    setSelectedIdea((prev) => (prev?.id === tempId ? normalizedRecovered : prev));
                     clearPendingCache();
                     return;
                 }

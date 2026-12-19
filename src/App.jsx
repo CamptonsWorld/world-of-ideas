@@ -135,6 +135,23 @@ function AppContent() {
 
     return (
         <Layout>
+            {/* The form is a modal, so it opens from any page (the + menu, clubs, forks). */}
+            {isFormOpen && (
+                <SubmissionForm
+                    initialTitle={draftTitle}
+                    initialData={draftData}
+                    onClose={(submittedIdea) => {
+                        // Prevent immediate reopen from ghost clicks after modal unmount.
+                        formReopenBlockedUntilRef.current = Date.now() + 700;
+                        setIsFormOpen(false);
+                        // If an idea was passed, navigate to it (ideas open from the home feed)
+                        if (submittedIdea && submittedIdea.id) {
+                            if (currentPage !== 'home') setCurrentPage('home');
+                            setSelectedIdea(submittedIdea);
+                        }
+                    }}
+                />
+            )}
             {currentPage === 'home' && (
                 <>
                     {/* Hide Hero/QuickSubmit when viewing an idea to prevent ghost clicks and glitches */}
@@ -151,21 +168,6 @@ function AppContent() {
                             {/* Activity Feed */}
                             <ActivityFeed />
 
-                            {isFormOpen && (
-                                <SubmissionForm
-                                    initialTitle={draftTitle}
-                                    initialData={draftData}
-                                    onClose={(submittedIdea) => {
-                                        // Prevent immediate reopen from ghost clicks after modal unmount.
-                                        formReopenBlockedUntilRef.current = Date.now() + 700;
-                                        setIsFormOpen(false);
-                                        // If an idea was passed, navigate to it
-                                        if (submittedIdea && submittedIdea.id) {
-                                            setSelectedIdea(submittedIdea);
-                                        }
-                                    }}
-                                />
-                            )}
                         </>
                     )}
                     <Feed />
