@@ -344,6 +344,11 @@ export const AppProvider = ({ children }) => {
             location: p.location || '',
             links: normalizedLinks,
             submissions: Number(p.submissions ?? 0) || 0,
+            // Identity (supabase/migrations/20261219140000_identity_safety.sql)
+            handle: p.handle || '',
+            isVerified: Boolean(p.is_verified ?? p.isVerified),
+            verifiedType: p.verified_type || p.verifiedType || null,
+            identityStatus: p.identity_status || p.identityStatus || 'ok',
         };
     };
     const isAbortLikeSupabaseError = (error) => {
