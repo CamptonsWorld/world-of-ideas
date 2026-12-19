@@ -685,7 +685,7 @@ const Layout = ({ children }) => {
 
                             <MenuDivider label="Platform" />
                             <MenuItem icon="📜" label="Rules" onClick={() => { setShowRules(true); setIsMenuOpen(false); }} />
-                            <MenuItem icon="⚖️" label="Privacy Policy" onClick={() => { setShowPolicy(true); setIsMenuOpen(false); }} />
+                            <MenuItem icon="⚖️" label="Terms, Privacy & IP" onClick={() => { setIsMenuOpen(false); setCurrentPage('legal'); window.scrollTo(0, 0); }} />
                         </div>
 
                         {/* Footer */}

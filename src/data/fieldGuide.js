@@ -4,19 +4,23 @@
 //
 // Each article: id, chapter, title, summary, sections [{ heading, text?, list? }],
 // and a short check [{ q, options, answer }] (answer = index into options).
+// Chapters 4 to 9 live in fieldGuideMore.js.
+
+import { MORE_ARTICLES } from './fieldGuideMore';
 
 export const FIELD_GUIDE_CHAPTERS = [
     { id: 1, title: 'How World of Ideas works', ready: true },
     { id: 2, title: 'Staying safe online', ready: true },
     { id: 3, title: 'Meeting in person', ready: true },
-    { id: 4, title: 'Working together', ready: false },
-    { id: 5, title: 'Civic action', ready: false },
-    { id: 6, title: 'Money and resources', ready: false },
-    { id: 7, title: 'Community rules and moderation', ready: false },
-    { id: 8, title: 'For young people and parents', ready: false },
+    { id: 4, title: 'Working together', ready: true },
+    { id: 5, title: 'Civic action', ready: true },
+    { id: 6, title: 'Money and resources', ready: true },
+    { id: 7, title: 'Community rules and moderation', ready: true },
+    { id: 8, title: 'For young people and parents', ready: true },
+    { id: 9, title: 'Ideas, credit and licenses', ready: true },
 ];
 
-export const FIELD_GUIDE_ARTICLES = [
+const CORE_ARTICLES = [
     // ── Chapter 1 ────────────────────────────────────────────────────────────
     {
         id: 'how-it-works',
@@ -319,5 +323,7 @@ export const FIELD_GUIDE_ARTICLES = [
         ],
     },
 ];
+
+export const FIELD_GUIDE_ARTICLES = [...CORE_ARTICLES, ...MORE_ARTICLES];
 
 export const getFieldGuideArticle = (id) => FIELD_GUIDE_ARTICLES.find((a) => a.id === id) || null;
