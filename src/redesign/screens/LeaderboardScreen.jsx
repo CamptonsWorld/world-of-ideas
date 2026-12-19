@@ -1,6 +1,7 @@
 // Leaderboard: a podium for the top three, a plain ranked list for the rest.
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
+import { categoryLabel } from '../../data/categories';
 import { Trophy, Lightbulb } from 'lucide-react';
 import { Page, PageHeader, Tabs, List, Item, Avatar, Empty, Lead, compact } from '../ui';
 import useOpenIdea from '../useOpenIdea';
@@ -38,7 +39,7 @@ const LeaderboardScreen = () => {
     const rows = !data ? [] : tab === 'people'
         ? data.topUsers.map((u) => ({ key: u.id, lead: <Avatar src={u.avatar} name={u.username} size={40} />, title: u.username, meta: u.vibe || u.location || '', value: compact(u.influence), unit: 'influence', onClick: () => viewProfile(u.id) }))
         : tab === 'ideas'
-            ? data.topIdeas.map((i) => ({ key: i.id, lead: <Lead tone="ideas" icon={Lightbulb} />, title: i.title, meta: i.category || i.type || '', value: compact(i.votes), unit: 'votes', onClick: () => openIdea(i.id) }))
+            ? data.topIdeas.map((i) => ({ key: i.id, lead: <Lead tone="ideas" icon={Lightbulb} />, title: i.title, meta: (i.category || i.type) ? categoryLabel(i.category || i.type) : '', value: compact(i.votes), unit: 'votes', onClick: () => openIdea(i.id) }))
             : data.topGroups.map((g) => ({ key: g.id, lead: <Lead tone="clubs" icon={g.badge || '🏠'} />, title: g.name, meta: `${(g.members || []).length} members`, value: compact((g.members || []).length), unit: 'members', onClick: () => { try { localStorage.setItem('woi_open_club_id', String(g.id)); } catch { /* */ } setCurrentPage('groups'); } }));
 
     return (

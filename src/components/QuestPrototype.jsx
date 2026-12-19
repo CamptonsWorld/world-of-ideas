@@ -135,7 +135,7 @@ const QuestPrototype = () => {
                             cursor: 'pointer'
                         }}
                     >
-                        + Propose Additional Date
+                        + Suggest another date
                     </button>
 
                     {Array.isArray(selectedQuest?.altDates) && selectedQuest.altDates.length > 0 && (

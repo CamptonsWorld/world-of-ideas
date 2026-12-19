@@ -209,3 +209,21 @@
 body.reading-immersed .app-header {
   transform: translateX(-50%) translateY(-110%) !important;
 }
+
+/* Category chip: theme colour text on a light tint of it, so it reads on every category */
+.idea-category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cat);
+  background: color-mix(in srgb, var(--cat) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cat) 28%, transparent);
+}
+body.dark-mode .idea-category-chip,
+[data-theme='dark'] .idea-category-chip {
+  color: color-mix(in srgb, var(--cat) 45%, white);
+}

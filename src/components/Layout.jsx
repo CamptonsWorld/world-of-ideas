@@ -362,7 +362,7 @@ const Layout = ({ children }) => {
                                             }}
                                             style={{ width: '100%', padding: '0.55rem 0.7rem', textAlign: 'left', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'var(--bg-card)', cursor: 'pointer', fontWeight: 'bold' }}
                                         >
-                                            + Create Club
+                                            + New club
                                         </button>
                                         <div style={{ margin: '0.5rem 0 0.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: 'bold' }}>Joined Clubs</div>
                                         {quickClubs.length === 0 ? (
@@ -548,8 +548,8 @@ const Layout = ({ children }) => {
                     ) : (
                         <div className="auth-buttons" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                             {/* PRO Button Removed */}
-                            <button onClick={() => setAuthModal('login')} className="tab-btn header-btn" style={{ padding: '0.4rem 0.6rem', fontSize: '0.8rem', background: 'transparent' }}>Log In</button>
-                            <button onClick={() => setAuthModal('signup')} className="tab-btn header-btn" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: '20px', fontWeight: 'bold' }}>Sign Up</button>
+                            <button onClick={() => setAuthModal('login')} className="tab-btn header-btn" style={{ padding: '0.4rem 0.6rem', fontSize: '0.8rem', background: 'transparent' }}>Log in</button>
+                            <button onClick={() => setAuthModal('signup')} className="tab-btn header-btn" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: '20px', fontWeight: 'bold' }}>Sign up</button>
                         </div>
                     )}
                 </div>
@@ -689,7 +689,7 @@ const Layout = ({ children }) => {
                                     onClick={() => { logout(); setIsMenuOpen(false); }}
                                     style={{ width: '100%', padding: '0.6rem', background: 'transparent', color: '#d63031', border: '1px solid #d63031', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}
                                 >
-                                    🚪 Log Out
+                                    Log out
                                 </button>
                             )}
                         </div>
