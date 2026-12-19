@@ -10,11 +10,13 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/seed_plans.sql` | Starter plans for the solarpunk demo ideas, built from their write-ups |
 | `supabase/seed_impact.sql` | Demo progress: finished tasks, a reached milestone, impact points and skill vouches between the demo people |
 | `supabase/seed_events.sql` | Demo volunteer events: upcoming days in the demo ideas' cities, online sessions, sign-ups and two finished events |
+| `supabase/seed_roles.sql` | Demo roles from each demo idea's "people needed", three paid roles, and applications at every stage |
 | `supabase/remove_seed.sql` | Takes the demo data out again |
 | `supabase/tests/schema.test.mjs` | Runs all of the above in a throwaway Postgres and checks it (`npm run test:db`) |
 | `supabase/tests/plans.test.mjs` | Checks plans, tasks, proofs, stages and joining (`npm run test:plans`) |
 | `supabase/tests/impact.test.mjs` | Checks impact points, Trust, vouches and the scoreboard (`npm run test:impact`) |
 | `supabase/tests/events.test.mjs` | Checks volunteer events, sign-ups, the waitlist, check-in and points (`npm run test:events`) |
+| `supabase/tests/roles.test.mjs` | Checks the roles marketplace: posting rules, scam checks, moderation, applying and completing (`npm run test:roles`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
@@ -22,7 +24,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql` then `seed_events.sql` after `seed_solarpunk.sql` for starter plans, demo progress and demo events).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql` then `seed_roles.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events and roles).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
@@ -107,6 +109,14 @@ An event (`volunteer_events`) belongs to an idea or a club. Its stewards, or the
 Safety rules live in the functions, not the app. In-person events meet at a named public place, are for adults (18+), and need Helper Trust (50) to host. Online events are open to 13+. The exact address, meeting link and "how to find us" note sit in `volunteer_event_private`, which only the organizer, people with a spot and moderators can read (`get_event_private`). Blocked people can't sign up for each other's events.
 
 From the start of the event until 14 days after it, the organizer checks people in with `check_in_volunteer` (10 impact points an hour, up to 8 hours, under the usual pair rule) or marks them as no-shows. `complete_event` closes it and pays the organizer 20 points when at least 3 people were checked in. `list_events` reads upcoming, mine or past events, or one event by id, with counts and the caller's own status.
+
+## Roles marketplace
+
+A role (`roles`) belongs to an idea or a club and is volunteer or paid. Its stewards, or the club's leaders, post it with `create_role`. People apply with `apply_to_role`; the team shortlists, accepts or declines with `decide_application`. Accepted people join the idea's crew (or the club), and the role is marked filled once every opening is taken. `complete_role_work` confirms the work: finishing a volunteer role pays 50 impact points, a paid role pays money, not points.
+
+The checks are in the functions. Paid roles must show their pay and need Builder Trust (300) or a verified identity to post, and a poster's first paid role waits for a moderator. Every post and edit goes through `woi_role_scan`, which flags asking applicants for money, gift cards or crypto, moving to WhatsApp, Telegram or a phone number, asking for ID or bank details, and pay that is too good to be true. A flagged post waits for a moderator instead of going live. `report_role` files a report, and three reporters pause an open role. Moderators approve or remove with `review_role` (removing needs a note to the poster, and closes the reports). Paid and in-person roles are for adults; remote volunteer roles are open to 13+. Money never moves through the site.
+
+`list_roles` reads the open marketplace (filters: volunteer or paid, skill, cause, remote or city, search), roles your teams post, roles you applied to, the moderators' queue, or one role by id. `list_role_applications` shows the team its applicants with their Trust and vouched skills.
 
 ## Demo data
 
