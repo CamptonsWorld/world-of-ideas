@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { BoostButton } from './coins/CoinActions';
 import { CATEGORIES } from '../data/categories';
-import { buildIdeaLink } from '../utils/deepLinks';
+import ShareSheet from '../share/ShareSheet';
 import ForkIcon from './icons/ForkIcon';
 
 const formatTime = (timestamp) => {
@@ -17,7 +18,8 @@ const formatTime = (timestamp) => {
 };
 
 const IdeaCard = ({ idea, rank, onOpen }) => {
-    const { voteIdea, boostIdea, allUsers, votedIdeaIds, downvotedIdeaIds, incrementIdeaShares, getUser } = useAppContext();
+    const { voteIdea, allUsers, votedIdeaIds, downvotedIdeaIds, incrementIdeaShares, getUser, user } = useAppContext();
+    const [isSharing, setIsSharing] = useState(false);
     const isVoted = votedIdeaIds ? votedIdeaIds.includes(idea.id) : false;
     const isUpvoted = votedIdeaIds.includes(idea.id);
     const isDownvoted = downvotedIdeaIds && downvotedIdeaIds.includes(idea.id);
@@ -88,17 +90,8 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
     // Using a more transparent overlay on top of the base panel color
     const bgGradient = `linear-gradient(135deg, var(--bg-panel) 0%, ${typeColor}25 100%)`;
 
-    const handleBoost = async (e) => {
-        e.stopPropagation();
-        const result = await boostIdea(idea.id);
-        if (result.success) {
-            alert(`Boosted "${idea.title}"`);
-        } else {
-            alert(`Boost failed: ${result.reason}`);
-        }
-    };
-
     return (
+        <>
         <div
             className="idea-card"
             onClick={() => onOpen && onOpen(idea)}
@@ -119,7 +112,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
             }}
         >
             {/* Content Wrapper with Padding */}
-            <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <div className="idea-card-inner" style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                 {/* 1. New Header Layout: Tag | Avatars | Time */}
                 <div className="idea-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
@@ -202,7 +195,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                 </div>
 
                 {/* Placeholder Image filling the void */}
-                <div style={{
+                <div className="idea-card-media" style={{
                     width: '100%',
                     height: '140px',
                     borderRadius: '12px',
@@ -358,6 +351,10 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
 
                 {/* Bottom right: Comments, Forks, Share (far right) */}
                 <div className="action-items-group" style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', flexWrap: 'nowrap' }}>
+                    {/* Boost for coins (compact rocket) */}
+                    <div className="action-item boost" style={{ display: 'flex', alignItems: 'center', padding: '4px 6px', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
+                        <BoostButton ideaId={idea.id} compact />
+                    </div>
 
                     {/* Comments - Outline Bubble */}
                     <div
@@ -389,11 +386,9 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                     {/* Share - Outline Curve Arrow (Forward) with Count */}
                     <div
                         className="action-item share"
-                        onClick={async (e) => {
+                        onClick={(e) => {
                             e.stopPropagation();
-                            await incrementIdeaShares(idea.id);
-                            const url = buildIdeaLink(idea.id);
-                            navigator.clipboard.writeText(url).then(() => alert('Link copied!')).catch(() => alert('Failed to copy'));
+                            setIsSharing(true);
                         }}
                         style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(255,255,255,0.1)', padding: '4px 6px', borderRadius: '16px', cursor: 'pointer' }}
                     >
@@ -410,6 +405,18 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                 </div>
             </div>
         </div >
+        {isSharing && (
+            <ShareSheet
+                kind="idea"
+                id={idea.id}
+                data={{ ...idea, author: authorProfile?.username || idea.author, authorAvatar: authorProfile?.avatar || idea.authorAvatar }}
+                isOwner={Boolean(user?.id && user.id === idea.author_id)}
+                title="Share this idea"
+                onShared={() => incrementIdeaShares?.(idea.id)}
+                onClose={() => setIsSharing(false)}
+            />
+        )}
+        </>
     );
 };
 

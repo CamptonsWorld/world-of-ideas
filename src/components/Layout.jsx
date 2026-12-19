@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import ProfileView from './ProfileView';
 import AuthModal from './AuthModal';
+import { CoinBalance } from './coins/CoinActions';
 import AboutModal from './AboutModal';
 import { LegalModal } from './LegalModal';
 import AnalyticsDashboard from './AnalyticsDashboard';
@@ -9,6 +10,7 @@ import ProModal from './ProModal';
 import ForkIcon from './icons/ForkIcon';
 
 import BuyCoinsModal from './BuyCoinsModal';
+import CheckoutNotice from '../payments/CheckoutNotice';
 import MessagingModal from './MessagingModal';
 import logo from '../assets/logo.png';
 import { debugInfo } from '../debug/runtimeDebug';
@@ -245,18 +247,8 @@ const Layout = ({ children }) => {
 
                     {user ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
-                            {/* Influence/Coins - HIDDEN FOR SIMPLIFICATION */}
-                            {/* <div
-                                onClick={() => {
-                                    setShowBuyCoins(true);
-                                    setIsMenuOpen(false);
-                                }}
-                                className="influence-container"
-                                title="Buy Coins"
-                            >
-                                <span style={{ fontSize: '0.75rem', color: '#e58e26' }}>🪙</span>
-                                <span style={{ fontWeight: '600', fontSize: '0.85rem', color: 'var(--color-text-main)', lineHeight: 1 }}>{user.cash ?? user.coins ?? user.influence ?? 0}</span>
-                            </div> */}
+                            {/* Coin balance; opens the coin shop */}
+                            <CoinBalance onClick={() => { setShowBuyCoins(true); setIsMenuOpen(false); }} />
 
                             {/* Create Menu Button (+) */}
                             <div style={{ position: 'relative' }}>
@@ -675,6 +667,7 @@ const Layout = ({ children }) => {
                             <MenuItem icon="👥" label="Find Talent" onClick={() => { setIsMenuOpen(false); setCurrentPage('people'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="🔮" label="Clubs" onClick={() => { setIsMenuOpen(false); setCurrentPage('groups'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="🧭" label="Quests" onClick={() => { setIsMenuOpen(false); setCurrentPage('quests'); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="📗" label="Field Guide" onClick={() => { setIsMenuOpen(false); setCurrentPage('fieldguide'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📊" label="Leaderboard" onClick={() => { setCurrentPage('leaderboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={<ForkIcon size={18} color="currentColor" />} label="My Forks" onClick={() => { localStorage.setItem('woi_dashboard_tab', 'forks'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={
@@ -710,6 +703,7 @@ const Layout = ({ children }) => {
             `}</style>
             {showPro && <ProModal onClose={() => setShowPro(false)} />}
             {showBuyCoins && <BuyCoinsModal onClose={() => setShowBuyCoins(false)} />}
+            <CheckoutNotice />
             {showMessaging && (
                 <MessagingModal
                     onClose={() => { setShowMessaging(false); setMessagingUserId(null); }}

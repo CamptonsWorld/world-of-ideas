@@ -9,6 +9,8 @@ import Feed from './components/Feed';
 import AdminPage from './components/AdminPage';
 import QuestPrototype from './components/QuestPrototype';
 import { AppProvider, useAppContext } from './context/AppContext';
+import { PlansProvider } from './context/PlansContext';
+import FieldGuide from './components/FieldGuide';
 
 import logo from './assets/logo.png';
 import ActivityFeed from './components/ActivityFeed';
@@ -17,7 +19,8 @@ import GuidesFeed from './components/GuidesFeed'; // Added
 import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import PeoplePage from './components/PeoplePage';
-import { extractIdeaIdFromLocation, extractProfileIdFromLocation } from './utils/deepLinks';
+import './styles/home-layout.css';
+import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Inner component to access context
 function AppContent() {
@@ -46,6 +49,20 @@ function AppContent() {
             const deepLinkedProfileId = extractProfileIdFromLocation();
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
+            }
+            const deepLinkedClubId = extractClubIdFromLocation();
+            if (deepLinkedClubId) {
+                // GroupsPage opens this club once its list has loaded.
+                try { localStorage.setItem('woi_open_club_id', String(deepLinkedClubId)); } catch { /* private mode */ }
+                setCurrentPage('groups');
+            }
+            // Share links arrive as /i/<id>, /u/<id> or /c/<id>. Once the id is
+            // read, move back to "/" (keeping utm_* and other params) so closing
+            // the item and reloading does not reopen it.
+            if (isSharePath()) {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('club');
+                window.history.replaceState({}, '', `/${url.search}${url.hash}`);
             }
         };
         syncFromUrl();
@@ -158,10 +175,12 @@ function AppContent() {
                     {!selectedIdea && (
                         <>
                             {/* Header / Hero */}
-                            <div className="hero-section">
-                                <img src={logo} alt="World of Ideas Logo" style={{ width: '180px', height: 'auto', marginBottom: '-1rem', position: 'relative', zIndex: 2 }} />
-                                <h1 className="hero-title" style={{ position: 'relative', zIndex: 1 }}>World of Ideas.</h1>
-                                <p className="subtitle" style={{ marginTop: '1.9rem', lineHeight: 1.4 }}>Submit your idea. Change the world.</p>
+                            <div className="hero-section home-hero">
+                                <div className="home-brand">
+                                    <img src={logo} alt="World of Ideas Logo" className="home-brand-logo" />
+                                    <h1 className="hero-title home-brand-title">World of Ideas.</h1>
+                                    <p className="subtitle home-brand-sub">Submit your idea. Change the world.</p>
+                                </div>
                                 {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
                             </div>
 
@@ -184,6 +203,7 @@ function AppContent() {
             {currentPage === 'dashboard' && <Dashboard />}
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {currentPage === 'quests' && <QuestPrototype />}
+            {currentPage === 'fieldguide' && <FieldGuide />}
         </Layout>
     );
 }
@@ -229,7 +249,9 @@ function App() {
     return (
         <ErrorBoundary>
             <AppProvider>
-                <AppContent />
+                <PlansProvider>
+                    <AppContent />
+                </PlansProvider>
             </AppProvider>
         </ErrorBoundary>
     );

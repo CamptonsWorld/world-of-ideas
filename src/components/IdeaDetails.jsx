@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { safeUrl } from '../utils/safeUrl';
 import { useAppContext } from '../context/AppContext';
 import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
+import ShareSheet from '../share/ShareSheet';
 import CommentSection from './CommentSection';
 import ReportButton from '../moderation/ReportButton';
 import { useIdeaLive, fetchIdeaCounts } from '../realtime/useIdeaLive';
 import RichTextEditor from './RichTextEditor';
 import ForkIcon from './icons/ForkIcon';
+import PlanPanel from './plan/PlanPanel';
+import JoinButton from './plan/JoinButton';
+import StageBadge from './plan/StageBadge';
+import { BoostButton, TipButton } from './coins/CoinActions';
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -285,7 +291,10 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
         return () => { document.body.style.overflow = ''; };
     }, []);
 
-    const [activeView, setActiveView] = useState(initialView); // 'details', 'discussion', 'contribute', 'forks', 'wiki'
+    const [activeView, setActiveView] = useState(initialView); // 'details', 'plan', 'discussion', 'contribute', 'forks', 'wiki'
+    const [planVersion, setPlanVersion] = useState(0); // bumps when the plan or someone's commitment changes
+    const [liveStage, setLiveStage] = useState(null);
+    useEffect(() => { setLiveStage(null); }, [idea?.id]);
 
     // Sync if prop changes
     useEffect(() => {
@@ -326,6 +335,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     const [wikiSelectedEntryId, setWikiSelectedEntryId] = useState(null);
     const [wikiUploadingMedia, setWikiUploadingMedia] = useState(false);
     const [isSharing, setIsSharing] = useState(false); // Added Sharing State
+    const [isMakingImage, setIsMakingImage] = useState(false);
     const voteCount = Number(idea?.votes ?? idea?.vote_count ?? 0);
 
     // Modal States
@@ -459,6 +469,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                 }
                 return;
             }
+            if (activeView === 'plan') return; // PlanPanel loads its own data
 
             setViewDataLoading(true);
             setViewDataError('');
@@ -853,13 +864,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             <span className={`card-type type-${idea.type}`} style={{ fontSize: '0.7rem', padding: '4px 8px', borderRadius: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center' }}>
                                 {idea.type}
                             </span>
-                            <span style={{ padding: '4px 8px', borderRadius: '6px', background: voteCount >= 210 ? '#eafaf1' : '#fff8e6', color: voteCount >= 210 ? '#27ae60' : '#b8860b', fontWeight: '600', fontSize: '0.7rem', border: `1px solid ${voteCount >= 210 ? '#d5f5e3' : '#ffe4a0'}`, display: 'inline-flex', alignItems: 'center' }}>
-                                {voteCount >= 210 ? '✓ Validated' : 'Concept Phase'}
-                            </span>
+                            <StageBadge stage={liveStage || idea.stage} />
                         </div>
                         <h1 className="idea-details-title" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontFamily: "'Playfair Display', Georgia, serif", fontWeight: '700', margin: '0', lineHeight: '1.1', color: 'var(--color-text-main)' }}>
                             {idea.title}
                         </h1>
+                        <div style={{ marginTop: '0.8rem' }}>
+                            <JoinButton spaceType="idea" spaceId={idea.id} refreshKey={planVersion} onChange={() => setPlanVersion((v) => v + 1)} />
+                        </div>
                     </div>
 
                     {/* Navigation Tabs - Minimal Top-Border Style with SVG Icons */}
@@ -880,6 +892,11 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 id: 'details',
                                 label: 'Details',
                                 icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            },
+                            {
+                                id: 'plan',
+                                label: 'Plan',
+                                icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
                             },
                             {
                                 id: 'discussion',
@@ -1023,6 +1040,16 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 );
                             })()}
                         </div>
+                    )}
+
+                    {/* PLAN VIEW: goal, milestones, tasks, proof and crew */}
+                    {activeView === 'plan' && (
+                        <PlanPanel
+                            idea={idea}
+                            refreshKey={planVersion}
+                            onChanged={() => setPlanVersion((v) => v + 1)}
+                            onStageChange={setLiveStage}
+                        />
                     )}
 
                     {/* DISCUSSION VIEW (Forum + Chat + Resources) */}
@@ -1965,8 +1992,8 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                         {status === 'answered' ? 'Answered' : 'Unresolved'}
                                                     </div>
                                                 )}
-                                                {entry.url && (
-                                                    <a href={entry.url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginBottom: '0.4rem', color: 'var(--color-primary)', fontSize: '0.9rem' }}>
+                                                {safeUrl(entry.url) && (
+                                                    <a href={safeUrl(entry.url)} target="_blank" rel="noopener noreferrer nofollow ugc" style={{ display: 'inline-block', marginBottom: '0.4rem', color: 'var(--color-primary)', fontSize: '0.9rem' }}>
                                                         {entryType === 'resource' || entryType === 'links' || entryType === 'link' ? 'Visit Link' : entry.url}
                                                     </a>
                                                 )}
@@ -2373,6 +2400,12 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                     {/* Bottom right: Comments, Forks, Share (far right) */}
                     {/* Bottom right: Comments, Forks, Share (far right) */}
                     <div className="action-items-group" style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', flexWrap: 'wrap' }}>
+
+                        {/* Coins: boost the idea, or tip its author */}
+                        <div className="action-item coins" style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '4px 6px', fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--color-text-muted)' }}>
+                            <BoostButton ideaId={idea.id} />
+                            <TipButton recipientId={idea.author_id} recipientName={idea.author} />
+                        </div>
 
                         {/* Comments - Outline Bubble */}
                         <div
@@ -2834,7 +2867,27 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                 )}
 
                 {isSharing && (
-                    <ShareCard idea={idea} rank="1" onShare={() => incrementIdeaShares(idea.id)} onClose={() => setIsSharing(false)} />
+                    <ShareSheet
+                        kind="idea"
+                        id={idea.id}
+                        data={idea}
+                        isOwner={Boolean(user?.id && user.id === idea.author_id)}
+                        title="Share this idea"
+                        onShared={() => incrementIdeaShares(idea.id)}
+                        onClose={() => setIsSharing(false)}
+                        extraActions={(
+                            <button
+                                type="button"
+                                onClick={() => { setIsSharing(false); setIsMakingImage(true); }}
+                                style={{ width: '100%', padding: '0.75rem', borderRadius: '14px', border: '1px dashed var(--color-border)', background: 'transparent', color: 'var(--color-text-main)', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                                Make an image for Instagram or Stories
+                            </button>
+                        )}
+                    />
+                )}
+                {isMakingImage && (
+                    <ShareCard idea={idea} rank="1" onShare={() => incrementIdeaShares(idea.id)} onClose={() => setIsMakingImage(false)} />
                 )}
 
                 {/* Evolution Studio Modal */}

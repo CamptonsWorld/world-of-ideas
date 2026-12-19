@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COIN_PACK_IDS, PLAN_IDS, startCheckout } from '../payments/checkout';
 
 const ProModal = ({ onClose }) => {
     const [selectedCoinPackage, setSelectedCoinPackage] = useState(null);
@@ -66,13 +67,21 @@ const ProModal = ({ onClose }) => {
         { amount: 2000, price: '$24.99', bonus: 500 }
     ];
 
-    const handleSubscribe = (tierName) => {
-        alert(`🎉 Thank you for choosing ${tierName}! This is a demo - no actual payment processed.`);
+    const [checkoutBusy, setCheckoutBusy] = useState(null);
+    const goToCheckout = async (itemId) => {
+        if (checkoutBusy) return;
+        setCheckoutBusy(itemId);
+        const result = await startCheckout(itemId);
+        if (!result.ok) {
+            setCheckoutBusy(null);
+            alert(result.reason);
+        }
+        // on success the browser is already leaving for Stripe
     };
 
-    const handleBuyCoins = (pkg) => {
-        alert(`🪙 Purchased ${pkg.amount + pkg.bonus} coins for ${pkg.price}! (Demo mode)`);
-    };
+    const handleSubscribe = (tierName) => goToCheckout(PLAN_IDS[tierName]);
+
+    const handleBuyCoins = (pkg) => goToCheckout(COIN_PACK_IDS[pkg.amount]);
 
     return (
         <div className="dimmer-overlay" onClick={onClose} style={{

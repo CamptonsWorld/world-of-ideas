@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
+import TurnstileWidget, { isCaptchaEnabled } from './TurnstileWidget';
 
 const AuthModal = ({ onClose, initialMode = 'login' }) => {
     const { login, register, user } = useAppContext();
@@ -8,9 +9,13 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         displayName: '',
         email: '',
         password: '',
+        ageBand: '',
         rememberMe: true
     });
     const [error, setError] = useState('');
+    const [captchaToken, setCaptchaToken] = useState(null);
+    const captchaRef = useRef(null);
+    const captchaRequired = isCaptchaEnabled();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const withTimeout = (promise, timeoutMs = 20000) => {
@@ -27,20 +32,34 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         e.preventDefault();
         if (isSubmitting) return;
         setError('');
+        if (captchaRequired && !captchaToken) {
+            setError('Checking you are human… give it a second, then try again.');
+            return;
+        }
 
         setIsSubmitting(true);
         try {
             if (mode === 'login') {
-                const result = await withTimeout(login(formData.email, formData.password, { rememberMe: formData.rememberMe }));
+                const result = await withTimeout(login(formData.email, formData.password, { rememberMe: formData.rememberMe, captchaToken }));
                 if (result.success) onClose();
                 else {
                     setError(result.reason || 'Login failed');
                 }
             } else {
+                if (formData.ageBand === 'under13') {
+                    setError('World of Ideas is for people 13 and older. Thanks for your interest, and come back when you can!');
+                    return;
+                }
+                if (!formData.ageBand) {
+                    setError('Please tell us your age range.');
+                    return;
+                }
                 const result = await withTimeout(register({
                     email: formData.email,
                     password: formData.password,
-                    displayName: formData.displayName
+                    displayName: formData.displayName,
+                    captchaToken,
+                    ageBand: formData.ageBand
                 }));
                 if (result.success) {
                     onClose();
@@ -65,6 +84,8 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         } catch (err) {
             setError(err.message || 'An unexpected error occurred');
         } finally {
+            // A Turnstile token is single-use, so fetch a fresh one for the next try.
+            if (captchaRequired) captchaRef.current?.reset();
             setIsSubmitting(false);
         }
     };
@@ -145,6 +166,27 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                             style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px', border: '1px solid var(--color-border)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit', background: 'var(--bg-app)', color: 'var(--color-text-main)' }}
                         />
                     </div>
+                    {mode === 'signup' && (
+                        <div>
+                            <label htmlFor="auth-age-band" style={{ display: 'block', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--color-text-muted)' }}>How old are you?</label>
+                            <select
+                                id="auth-age-band"
+                                name="ageBand"
+                                required
+                                value={formData.ageBand}
+                                onChange={(e) => setFormData({ ...formData, ageBand: e.target.value })}
+                                style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px', border: '1px solid var(--color-border)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit', background: 'var(--bg-app)', color: 'var(--color-text-main)' }}
+                            >
+                                <option value="">Choose one</option>
+                                <option value="18+">18 or older</option>
+                                <option value="13-17">13 to 17</option>
+                                <option value="under13">Under 13</option>
+                            </select>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
+                                We only keep the range, never your birthday. In-person tasks are for adults.
+                            </div>
+                        </div>
+                    )}
                     {mode === 'login' && (
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem', color: 'var(--color-text-muted)', userSelect: 'none' }}>
                             <input
@@ -157,6 +199,14 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                     )}
 
 
+
+                    <TurnstileWidget
+                        key={mode}
+                        ref={captchaRef}
+                        action={mode}
+                        onToken={setCaptchaToken}
+                        onError={setError}
+                    />
 
                     {error && <div style={{ color: 'var(--color-primary)', fontSize: '0.9rem', fontWeight: '600' }}>{error}</div>}
 

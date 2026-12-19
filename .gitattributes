@@ -1,0 +1,4 @@
+# SQL files carry seed text inside them, and the seed scripts match on
+# plain newlines, so keep them LF on every machine (Windows included).
+*.sql text eol=lf
+*.mjs text eol=lf
