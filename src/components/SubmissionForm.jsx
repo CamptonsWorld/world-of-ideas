@@ -6,6 +6,7 @@ import IdeaCard from './IdeaCard';
 import { CATEGORIES as categories } from '../data/categories';
 import RichTextEditor from './RichTextEditor';
 import ShareSheet from '../share/ShareSheet';
+import { getFlowVariant } from '../mockups/variants';
 
 const FORM_DRAFT_KEY = 'woi_submission_form_draft_v1';
 const SUCCESS_STEP_INDEX = 6;
@@ -32,8 +33,10 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
     const [activePaths, setActivePaths] = useState(
         () => (Array.isArray(seedActivePaths) && seedActivePaths.length > 0 ? seedActivePaths : ['invention'])
     ); // Array for multiple categories
+    // Mockups: ?flow=short skips the intro, ?flow=preview shows a live card.
+    const flowVariant = getFlowVariant();
     const [currentStep, setCurrentStep] = useState(
-        () => (Number.isInteger(seedStep) ? Math.max(0, Math.min(seedStep, SUCCESS_STEP_INDEX - 1)) : 0)
+        () => (Number.isInteger(seedStep) ? Math.max(0, Math.min(seedStep, SUCCESS_STEP_INDEX - 1)) : (flowVariant === 'short' || flowVariant === 'preview' ? 1 : 0))
     );
     const [isSaving, setIsSaving] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -485,7 +488,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
     return (
         <div className="dimmer-overlay" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(5px)', zIndex: 1000, position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}>
             <div
-                className="submission-modal glass-panel"
+                className={`submission-modal glass-panel mk-flow-${flowVariant}`}
                 onClick={e => e.stopPropagation()}
                 style={{
                     maxWidth: '900px',
@@ -510,7 +513,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                             <div>
                                 <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--color-secondary)', textTransform: 'uppercase', letterSpacing: '1.2px', marginBottom: '0.2rem' }}>
-                                    Step {currentStep + 1} / {totalSteps}
+                                    {flowVariant === 'short' || flowVariant === 'preview' ? `Step ${currentStep} / ${totalSteps - 1}` : `Step ${currentStep + 1} / ${totalSteps}`}
                                 </div>
                                 <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-text-main)', letterSpacing: '-0.5px' }}>
                                     {currentStepObj.title}
@@ -541,7 +544,8 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                 )}
 
                 {/* Main Content Area - Scrollable */}
-                <div style={{ flex: 1, overflowY: 'auto', padding: '0' }}>
+                <div className="mk-form-body" style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+                <div className="mk-form-scroll" style={{ flex: 1, overflowY: 'auto', padding: '0' }}>
 
                     {/* SUCCESS STEP (Idea Card View) */}
                     {currentStep === SUCCESS_STEP_INDEX && submittedIdea ? (
@@ -1476,6 +1480,33 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
 
                         </form>
                     )}
+                </div>
+                {flowVariant === 'preview' && currentStep < SUCCESS_STEP_INDEX && (
+                    <aside className="mk-form-preview">
+                        <div className="mk-form-preview-label">Live preview</div>
+                        <div style={{ pointerEvents: 'none' }}>
+                            <IdeaCard idea={{
+                                id: 'preview',
+                                title: formData.title || 'Your idea title',
+                                subtitle: formData.subtitle,
+                                body: formData.body || formData.subtitle || 'A sentence or two about the problem and your plan shows up here.',
+                                description: formData.subtitle,
+                                type: activePaths[0] || 'invention',
+                                author: user?.username || 'You',
+                                author_id: user?.id,
+                                authorAvatar: user?.avatar,
+                                titleImage: imagePreview || formData.titleImage || undefined,
+                                timestamp: Date.now(),
+                                votes: 0,
+                                views: 0,
+                                commentCount: 0,
+                                forks: 0,
+                                shares: 0,
+                            }} />
+                        </div>
+                        <p className="mk-form-preview-note">This is how it will look in the feed.</p>
+                    </aside>
+                )}
                 </div>
 
                 {/* Footer Navigation Buttons - HIDE on Success Step */}

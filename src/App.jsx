@@ -19,6 +19,10 @@ import GuidesFeed from './components/GuidesFeed'; // Added
 import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import PeoplePage from './components/PeoplePage';
+import VariantSwitcher from './mockups/VariantSwitcher';
+import QuickComposer from './mockups/QuickComposer';
+import { getCardVariant, getPostVariant, getFlowVariant, getReadVariant } from './mockups/variants';
+import './mockups/mockups.css';
 import './styles/home-layout.css';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
@@ -33,6 +37,17 @@ function AppContent() {
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
     const formReopenBlockedUntilRef = React.useRef(0);
+    // Mockups: ?card= ?post= ?flow= ?read= (see src/mockups/variants.js).
+    const flowVariant = getFlowVariant();
+    const [quickDone, setQuickDone] = React.useState(false);
+    React.useEffect(() => {
+        document.body.dataset.card = getCardVariant();
+        document.body.dataset.post = getPostVariant();
+        document.body.dataset.read = getReadVariant();
+    }, []);
+    React.useEffect(() => {
+        if (!isFormOpen) setQuickDone(false);
+    }, [isFormOpen]);
 
     React.useEffect(() => {
         debugInfo('app-content', 'AppContent mounted');
@@ -153,7 +168,17 @@ function AppContent() {
     return (
         <Layout>
             {/* The form is a modal, so it opens from any page (the + menu, clubs, forks). */}
-            {isFormOpen && (
+            {isFormOpen && flowVariant === 'quick' && !quickDone && (
+                <QuickComposer
+                    initialTitle={draftTitle}
+                    onClose={() => {
+                        formReopenBlockedUntilRef.current = Date.now() + 700;
+                        setIsFormOpen(false);
+                    }}
+                    onOpenFullForm={() => setQuickDone(true)}
+                />
+            )}
+            {isFormOpen && (flowVariant !== 'quick' || quickDone) && (
                 <SubmissionForm
                     initialTitle={draftTitle}
                     initialData={draftData}
@@ -204,6 +229,7 @@ function AppContent() {
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {currentPage === 'quests' && <QuestPrototype />}
             {currentPage === 'fieldguide' && <FieldGuide />}
+            <VariantSwitcher />
         </Layout>
     );
 }

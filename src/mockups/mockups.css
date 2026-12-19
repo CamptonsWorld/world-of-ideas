@@ -1,0 +1,579 @@
+/* =========================================================
+   Mockups for the idea card (?card=), the idea post page
+   (?post=), the create flow (?flow=) and full-screen reading
+   (?read=focus). Every rule is scoped to a body[data-*]
+   value or an mk-* class, so the live design is untouched.
+   ========================================================= */
+
+/* ---------- Switcher ---------- */
+.mk-switcher {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 100000;
+  max-width: min(620px, calc(100vw - 24px));
+  max-height: 70vh;
+  overflow-y: auto;
+  background: rgba(20, 20, 28, 0.93);
+  color: #fff;
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  font-family: var(--font-main);
+}
+.mk-switcher-toggle {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 2px 4px;
+}
+.mk-switcher-group {
+  margin-top: 6px;
+}
+.mk-switcher-label {
+  opacity: 0.65;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+  padding: 0 4px 3px;
+}
+.mk-switcher-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mk-switcher-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 3px 9px;
+  cursor: pointer;
+  font: inherit;
+}
+.mk-switcher-btn.active {
+  background: #ff6b6b;
+  border-color: #ff6b6b;
+  font-weight: 700;
+}
+.mk-switcher-blurb {
+  opacity: 0.8;
+  padding: 3px 4px 0;
+}
+@media (max-width: 600px) {
+  .mk-switcher {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    max-width: none;
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   IDEA CARD
+   ========================================================= */
+body[data-card="text"] .idea-card-body,
+body[data-card="cover"] .idea-card-body,
+body[data-card="row"] .idea-card-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* A · Text-first */
+body[data-card="text"] .feed-list .idea-card-media {
+  display: none !important;
+}
+body[data-card="text"] .feed-list .idea-card-body {
+  -webkit-line-clamp: 3;
+}
+body[data-card="text"] .feed-list .idea-card-title {
+  font-size: 1.3rem !important;
+}
+
+/* B · Cover photo */
+body[data-card="cover"] .feed-list .idea-card-media {
+  order: -1;
+  width: calc(100% + 2.2rem) !important;
+  margin: -1.1rem -1.1rem 0.9rem !important;
+  height: 160px !important;
+  border-radius: 0 !important;
+}
+body[data-card="cover"] .feed-list .idea-card-media img {
+  opacity: 1 !important;
+}
+body[data-card="cover"] .feed-list .idea-card-body {
+  -webkit-line-clamp: 2;
+}
+
+/* C · List rows */
+body[data-card="row"] .feed-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+body[data-card="row"] .feed-list .idea-card {
+  min-width: 0 !important;
+}
+body[data-card="row"] .feed-list .idea-card-inner {
+  display: grid !important;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: 1rem;
+  align-content: start;
+}
+body[data-card="row"] .feed-list .idea-card-inner > * {
+  grid-column: 2;
+}
+body[data-card="row"] .feed-list .idea-card-media {
+  grid-column: 1 !important;
+  grid-row: 1 / span 3;
+  height: auto !important;
+  min-height: 120px;
+  margin: 0 !important;
+  align-self: stretch;
+  position: relative;
+}
+body[data-card="row"] .feed-list .idea-card-media img {
+  position: absolute;
+  inset: 0;
+}
+body[data-card="row"] .feed-list .idea-card-body {
+  -webkit-line-clamp: 2;
+}
+body[data-card="row"] .feed-list .idea-card-title {
+  font-size: 1.15rem !important;
+}
+@media (max-width: 1000px) {
+  body[data-card="row"] .feed-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (max-width: 600px) {
+  body[data-card="row"] .feed-list .idea-card-inner {
+    grid-template-columns: 88px minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+  body[data-card="row"] .feed-list .idea-card-media {
+    min-height: 88px;
+    height: 88px !important;
+  }
+  body[data-card="row"] .feed-list .idea-card-header > div > span:not(.tag-badge),
+  body[data-card="row"] .feed-list .idea-card-header > div > div {
+    display: none !important;
+  }
+  body[data-card="row"] .feed-list .idea-card-body {
+    display: none !important;
+  }
+}
+
+/* Phone tweaks shared by the card mockups */
+@media (max-width: 600px) {
+  body[data-card="text"] .feed-list,
+  body[data-card="cover"] .feed-list {
+    gap: 0.75rem !important;
+  }
+}
+
+/* =========================================================
+   POST PAGE
+   ========================================================= */
+
+/* A · Side panel */
+.mk-post-side .submission-expanded {
+  max-width: 1240px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.mk-post-side .detail-header {
+  grid-column: 1;
+  grid-row: 1;
+}
+.mk-post-side .detail-content-padding {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0 !important;
+}
+.mk-post-side .detail-footer-stats {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 1.25rem !important;
+  padding: 4.5rem 1.25rem 1.5rem !important;
+  border-top: none !important;
+  border-left: 1px solid var(--color-border);
+  transform: none !important;
+}
+.mk-post-side .detail-footer-stats::before {
+  content: 'Support this idea';
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.mk-post-side .detail-footer-stats > div {
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+}
+.mk-post-side .detail-footer-stats .action-items-group {
+  flex-direction: column;
+  align-items: flex-start !important;
+  gap: 0.6rem !important;
+}
+@media (max-width: 900px) {
+  .mk-post-side .detail-footer-stats::before {
+    display: none;
+  }
+  .mk-post-side .submission-expanded {
+    display: flex !important;
+  }
+  .mk-post-side .detail-footer-stats {
+    flex-direction: row !important;
+    padding: 0.4rem 1rem !important;
+    border-left: none;
+    border-top: 1px solid var(--color-border) !important;
+  }
+  .mk-post-side .detail-footer-stats .action-items-group {
+    flex-direction: row;
+  }
+}
+
+/* B · Full page */
+.mk-post-page {
+  background: var(--bg-main, #ebe5cf) !important;
+  backdrop-filter: none !important;
+}
+.mk-post-page .submission-expanded {
+  max-width: 1100px !important;
+  width: 100% !important;
+  height: 100vh !important;
+  margin: 0 auto !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 0 1px var(--color-border) !important;
+}
+.mk-post-cover {
+  height: 200px;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  transition: height 0.3s ease;
+}
+.mk-post-page .idea-details-title {
+  font-size: clamp(1.8rem, 5vw, 2.8rem) !important;
+}
+.mk-post-page .detail-content-padding {
+  padding: 2rem 2rem 4rem !important;
+}
+@media (max-width: 600px) {
+  .mk-post-cover {
+    height: 130px;
+  }
+}
+
+/* C · Drawer */
+.mk-post-drawer {
+  background: rgba(20, 20, 30, 0.28) !important;
+  backdrop-filter: none !important;
+}
+.mk-post-drawer .submission-expanded {
+  position: fixed !important;
+  top: 0;
+  right: 0;
+  width: min(720px, 94vw) !important;
+  max-width: none !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  border-radius: 22px 0 0 22px !important;
+  animation: mkDrawerIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mk-post-drawer .detail-content-padding {
+  padding: 1.5rem 1.75rem 4rem !important;
+}
+.mk-post-drawer .idea-body {
+  font-size: 1.05rem !important;
+}
+@keyframes mkDrawerIn {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@media (max-width: 600px) {
+  .mk-post-drawer .submission-expanded {
+    width: 100vw !important;
+    border-radius: 0 !important;
+  }
+}
+
+/* Phone pass for every post layout: less padding, smaller title */
+@media (max-width: 600px) {
+  body:not([data-post="current"]) .detail-content-padding {
+    padding: 1.25rem 1.1rem 3rem !important;
+  }
+  body:not([data-post="current"]) .idea-body {
+    font-size: 1rem !important;
+  }
+  body:not([data-post="current"]) .detail-nav-tabs {
+    gap: 1rem !important;
+  }
+}
+
+/* =========================================================
+   FULL-SCREEN READING (?read=focus)
+   Scrolling down an idea hides the chrome; scrolling up
+   brings it back.
+   ========================================================= */
+body[data-read="focus"] .detail-top-bar,
+body[data-read="focus"] .detail-nav-tabs,
+body[data-read="focus"] .detail-footer-stats,
+body[data-read="focus"] .detail-title-section > div {
+  max-height: 260px;
+  overflow: hidden;
+  transition: max-height 0.32s ease, opacity 0.22s ease, padding 0.32s ease, margin 0.32s ease;
+}
+body[data-read="focus"] .detail-footer-stats {
+  overflow: visible;
+}
+body[data-read="focus"] .idea-details-title {
+  transition: font-size 0.32s ease;
+}
+body[data-read="focus"] .submission-expanded {
+  transition: height 0.32s ease, margin 0.32s ease, border-radius 0.32s ease, max-width 0.32s ease;
+}
+
+.mk-immersed .detail-top-bar,
+.mk-immersed .detail-nav-tabs,
+.mk-immersed .detail-title-section > div {
+  max-height: 0 !important;
+  opacity: 0;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+}
+.mk-immersed .detail-footer-stats {
+  max-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-top: none !important;
+  overflow: hidden !important;
+  opacity: 0;
+}
+.mk-immersed .detail-title-section {
+  padding: 0.6rem 1.5rem !important;
+}
+.mk-immersed .idea-details-title {
+  font-size: 1.15rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk-immersed .mk-post-cover {
+  height: 0;
+}
+/* The pop-up grows to fill the screen while reading */
+.mk-post-current.mk-immersed .submission-expanded,
+.mk-post-side.mk-immersed .submission-expanded {
+  height: 100vh !important;
+  margin: 0 auto !important;
+  border-radius: 0 !important;
+}
+.mk-post-side.mk-immersed .detail-footer-stats {
+  max-height: none !important;
+  opacity: 1;
+  padding: 1.5rem 1.25rem !important;
+}
+body.mk-reading-immersed .app-header {
+  transform: translateX(-50%) translateY(-110%) !important;
+}
+body.mk-reading-immersed .mk-switcher {
+  opacity: 0.25;
+}
+
+/* =========================================================
+   CREATE FLOW
+   ========================================================= */
+
+/* C · Live preview */
+.mk-flow-preview.submission-modal {
+  max-width: 1240px !important;
+}
+.mk-form-preview {
+  flex: 0 0 340px;
+  border-left: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+.mk-form-preview-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
+}
+.mk-form-preview .idea-card {
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+.mk-form-preview-note {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 0.75rem;
+}
+@media (max-width: 900px) {
+  .mk-form-preview {
+    display: none;
+  }
+}
+
+/* B · Quick post */
+.mk-quick-overlay {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  z-index: 1000 !important;
+  background: rgba(20, 20, 30, 0.45) !important;
+  backdrop-filter: blur(4px) !important;
+}
+.mk-quick {
+  width: min(620px, 94vw);
+  background: var(--bg-panel);
+  border-radius: 22px;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+  padding: 1.25rem 1.5rem 1.25rem;
+  font-family: 'Quicksand', sans-serif;
+  color: var(--color-text-main);
+  animation: mkDrawerIn 0.25s ease;
+}
+.mk-quick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.mk-quick-title {
+  font-family: var(--font-title);
+  color: var(--color-title);
+  font-size: 1.8rem;
+}
+.mk-quick-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--bg-pill);
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--color-text-main);
+}
+.mk-quick-input,
+.mk-quick-text {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--bg-surface, #fff);
+  color: var(--color-text-main);
+  font-family: inherit;
+  padding: 0.8rem 1rem;
+  outline: none;
+}
+.mk-quick-input {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+.mk-quick-text {
+  font-size: 1rem;
+  resize: vertical;
+}
+.mk-quick-input:focus,
+.mk-quick-text:focus {
+  border-color: var(--color-secondary);
+}
+.mk-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.8rem 0 1rem;
+}
+.mk-quick-chip {
+  border: 1px solid var(--color-border);
+  background: var(--bg-pill);
+  color: var(--color-text-main);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.mk-quick-chip.active {
+  color: #fff;
+}
+.mk-quick-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.mk-quick-more {
+  background: none;
+  border: none;
+  color: var(--color-secondary);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.4rem 0;
+}
+.mk-quick-post {
+  border: none;
+  border-radius: 999px;
+  background: var(--color-secondary);
+  color: #fff;
+  font-weight: 800;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+}
+.mk-quick-more:disabled,
+.mk-quick-post:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .mk-quick-overlay {
+    align-items: flex-end;
+    padding-top: 0;
+  }
+  .mk-quick {
+    width: 100vw;
+    border-radius: 22px 22px 0 0;
+    padding: 1rem 1rem 1.25rem;
+  }
+  .mk-quick-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .mk-quick-post {
+    width: 100%;
+  }
+  .mk-quick-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .mk-quick-chip {
+    flex: 0 0 auto;
+  }
+}
