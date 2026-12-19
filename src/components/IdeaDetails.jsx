@@ -248,7 +248,9 @@ const FeatureChat = ({ ideaId }) => {
                             <div style={{ maxWidth: '70%', padding: '0.6rem 1rem', borderRadius: '12px', borderBottomLeftRadius: isMe ? '12px' : '2px', borderBottomRightRadius: isMe ? '2px' : '12px', background: isMe ? '#0984e3' : '#f1f2f6', color: isMe ? 'white' : 'var(--color-text-main)', fontSize: '0.9rem', lineHeight: '1.4' }}>
                                 {!isMe && <div style={{ fontSize: '0.7rem', fontWeight: 'bold', marginBottom: '0.2rem', color: 'rgba(0,0,0,0.5)' }}>{msg.author}</div>}
                                 {msg.text}
+                                {isMe && msg.held_at && <div style={{ fontSize: '0.7rem', marginTop: '0.2rem', opacity: 0.85 }}>Only you and moderators can see this while it's reviewed.</div>}
                             </div>
+                            {!isMe && <ReportButton targetType="chat_message" targetId={msg.id} authorId={msg.user_id} compact style={{ marginBottom: '4px' }} />}
                         </div>
                     );
                 })}
