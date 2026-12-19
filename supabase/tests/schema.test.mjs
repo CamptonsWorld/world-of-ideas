@@ -40,10 +40,9 @@ await db.exec(`
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 `);
 
-for (const f of fs.readdirSync(`${dir}/migrations`).filter((f) => f.endsWith('.sql')).sort()) {
-  await db.exec(fs.readFileSync(`${dir}/migrations/${f}`, 'utf8'));
-}
-console.log('migrations applied');
+const migrations = fs.readdirSync(`${dir}/migrations`).filter(f => f.endsWith('.sql')).sort();
+for (const f of migrations) await db.exec(fs.readFileSync(`${dir}/migrations/${f}`, 'utf8'));
+console.log(`migrations applied: ${migrations.join(', ')}`);
 await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${dir}/seed_solarpunk.sql`, 'utf8'));
