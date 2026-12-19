@@ -1730,8 +1730,11 @@ export const AppProvider = ({ children }) => {
         };
         init();
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            async (event, session) => {
+        // Supabase runs this callback while it holds its auth lock, and every
+        // query waits for that lock. Awaiting a query in here deadlocked until the
+        // soft timeout fired and left the user on the bare fallback profile (no
+        // bio, role or coins). Defer the work so the lock is released first.
+        const handleAuthStateChange = async (event, session) => {
                 const transitionId = Date.now() + Math.random();
                 authTransitionSeqRef.current = transitionId;
                 const isStale = () => authTransitionSeqRef.current !== transitionId;
@@ -1789,8 +1792,10 @@ export const AppProvider = ({ children }) => {
                     try { sessionStorage.removeItem(EPHEMERAL_SESSION_KEY); } catch (_) { }
                     clearAuthClientState();
                 }
-            }
-        );
+        };
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            setTimeout(() => { handleAuthStateChange(event, session); }, 0);
+        });
         return () => {
             debugInfo('app-context', 'AppProvider unmounted');
             subscription.unsubscribe();
@@ -2591,6 +2596,23 @@ export const AppProvider = ({ children }) => {
             status: 'open',
             votes: 0
         };
+        // Everything else the form collected. If a column is missing in an older
+        // database the insert loop below drops it and retries.
+        const location = rest.location && typeof rest.location === 'object' ? rest.location : null;
+        const titleImage = rest.titleImage || rest.title_image || null;
+        const parentId = rest.parentIdeaId || rest.forkedFrom || rest.forked_from || null;
+        const { title: _t, description: _d, body: _b, tags: _g, ...extraIdeaData } = rest;
+        Object.assign(variantMinimal, {
+            idea_data: extraIdeaData,
+            roles_needed: Array.isArray(rest.peopleNeeded) ? rest.peopleNeeded : [],
+            resources_needed: Array.isArray(rest.resourcesNeeded) ? rest.resourcesNeeded : [],
+            title_image: titleImage,
+            thumbnail_url: rest.thumbnail || titleImage,
+            city: location?.city || null,
+            lat: Number.isFinite(Number(location?.lat)) && location?.lat != null ? Number(location.lat) : null,
+            lng: Number.isFinite(Number(location?.lng)) && location?.lng != null ? Number(location.lng) : null,
+            ...(parentId && !isLocalTemporaryId(parentId) ? { forked_from: parentId } : {})
+        });
 
         // Simple mode: always display immediately, then reconcile with DB in background.
         // This prevents long submit hangs from blocking the core UX.
@@ -2641,7 +2663,7 @@ export const AppProvider = ({ children }) => {
                 try {
                     const { data: rows } = await supabase
                         .from('ideas')
-                        .select('id,title,description,category,tags,author_id,author_name,author_avatar,votes,status,forked_from,lat,lng,city,title_image,thumbnail_url,comment_count,view_count,shares,created_at')
+                        .select('*')
                         .eq('author_id', user.id)
                         .eq('title', variantMinimal.title)
                         .order('created_at', { ascending: false })
@@ -2731,6 +2753,9 @@ export const AppProvider = ({ children }) => {
                         return next;
                     });
                     setNewlyCreatedIdeaId(normalizedRecovered.id);
+                    // The author is usually looking at the temporary copy; swap in the
+                    // saved one so its link, votes and comments use the real id.
+                    setSelectedIdea((prev) => (prev?.id === tempId ? normalizedRecovered : prev));
                     clearPendingCache();
                     return;
                 }
@@ -2754,6 +2779,9 @@ export const AppProvider = ({ children }) => {
                         return next;
                     });
                     setNewlyCreatedIdeaId(normalizedRecovered.id);
+                    // The author is usually looking at the temporary copy; swap in the
+                    // saved one so its link, votes and comments use the real id.
+                    setSelectedIdea((prev) => (prev?.id === tempId ? normalizedRecovered : prev));
                     clearPendingCache();
                     return;
                 }
@@ -4552,58 +4580,42 @@ export const AppProvider = ({ children }) => {
     };
 
     // ─── Economy ────────────────────────────────────────────────
+    // Coins only move inside the database (see the coin ledger in supabase/migrations).
+    // The browser asks; Postgres checks the balance and records both sides of the transfer.
+    const runCoinRpc = async (fn, args) => {
+        if (!user) return { success: false, reason: 'Must be logged in' };
+        const { data, error } = await supabase.rpc(fn, args);
+        if (error) {
+            const insufficient = /insufficient/i.test(error.message || '');
+            return { success: false, reason: insufficient ? 'Insufficient coins' : (error.message || 'Something went wrong'), debug: error };
+        }
+        const newBalance = Number(data ?? 0);
+        const updated = normalizeProfile({ ...user, coins: newBalance, cash: newBalance });
+        setUser(updated);
+        return { success: true, newBalance, user: updated };
+    };
+
     const tipUser = async (toId, amount) => {
         if (!user) return { success: false, reason: 'Must be logged in' };
         if ((user.cash || 0) < amount) return { success: false, reason: 'Insufficient coins' };
-        // Deduct from sender
-        const updated = await updateRow('profiles', user.id, { coins: (user.cash || 0) - amount });
-        // Add to receiver
-        const target = await fetchProfile(toId);
-        if (target) {
-            await updateRow('profiles', toId, { coins: (target.coins || target.cash || 0) + amount });
-            addNotification({
-                user_id: toId,
-                type: 'tip',
-                message: `${getAuthorLabel(user)} tipped you ${amount} coins!`,
-                link: `/profile/${user.id}`
-            });
-        }
-        if (updated) setUser(normalizeProfile(updated));
-        return { success: true, newBalance: (user.cash || 0) - amount };
+        return runCoinRpc('tip_user', { p_to_id: toId, p_amount: Math.floor(Number(amount)) });
     };
 
     const stakeOnIdea = async (ideaId, amount) => {
         if (!user) return { success: false, reason: 'Must be logged in' };
         if ((user.cash || 0) < amount) return { success: false, reason: 'Insufficient funds' };
-        await insertRow('stakes', { user_id: user.id, idea_id: ideaId, amount });
-
-        const idea = ideas.find(i => i.id === ideaId);
-        if (idea && idea.author_id !== user.id) {
-            addNotification({
-                user_id: idea.author_id,
-                type: 'stake',
-                message: `${getAuthorLabel(user)} staked $${amount} on your idea "${idea.title}"!`,
-                link: buildIdeaLink(ideaId)
-            });
-        }
-        const updated = await updateRow('profiles', user.id, { coins: (user.cash || 0) - amount });
-        if (updated) setUser(normalizeProfile(updated));
-        await refreshIdeas();
-        return { success: true, newBalance: (user.cash || 0) - amount };
+        const result = await runCoinRpc('stake_on_idea', { p_idea_id: ideaId, p_amount: Math.floor(Number(amount)) });
+        if (result.success) await refreshIdeas();
+        return result;
     };
 
     const boostIdea = async (ideaId) => {
         if (!user) return { success: false, reason: 'Must be logged in' };
         const boostCost = 5;
         if ((user.cash || 0) < boostCost) return { success: false, reason: 'Insufficient coins' };
-        const currentIdea = await fetchSingle('ideas', { id: ideaId });
-        const boosters = Array.isArray(currentIdea?.boosters) ? currentIdea.boosters : [];
-        const nextBoosters = boosters.includes(user.id) ? boosters : [...boosters, user.id];
-        await updateRow('ideas', ideaId, { boosters: nextBoosters });
-        const updated = await updateRow('profiles', user.id, { coins: (user.cash || 0) - boostCost });
-        if (updated) setUser(normalizeProfile(updated));
-        await refreshIdeas();
-        return { success: true, user: updated };
+        const result = await runCoinRpc('boost_idea', { p_idea_id: ideaId });
+        if (result.success) await refreshIdeas();
+        return result;
     };
 
     const saveIdea = async (ideaId) => {
