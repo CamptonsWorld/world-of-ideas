@@ -4,7 +4,9 @@ import { ImageResponse } from '@vercel/og';
 import { KINDS, fetchRow, isValidId, siteOrigin } from './_lib/share.js';
 import { buildCardTree, CARD_FONTS, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
 
-export const config = { runtime: 'edge' };
+// Node.js runtime, not edge: @vercel/og's image engine (resvg + yoga wasm) is
+// about 1.3 MB, over the 1 MB edge-function limit on Vercel's Hobby plan.
+export const config = { runtime: 'nodejs' };
 
 async function loadFonts(origin) {
   const out = [];
@@ -18,7 +20,7 @@ async function loadFonts(origin) {
   return out;
 }
 
-export default async function handler(req) {
+export async function GET(req) {
   const url = new URL(req.url);
   const kind = url.searchParams.get('kind');
   const id = (url.searchParams.get('id') || '').replace(/\.png$/i, '');
