@@ -5,6 +5,7 @@ import { levelInfo, usePlans } from '../../context/PlansContext';
 import { FieldGuideLink } from '../FieldGuide';
 import { SIZE_LABELS, ui } from './ui';
 import IdeaEvents from '../volunteer/IdeaEvents';
+import IdeaRoles from '../roles/IdeaRoles';
 
 const PLAN_TEMPLATES = {
     local: {
@@ -607,6 +608,7 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
                 </>
             )}
 
+            <IdeaRoles idea={idea} canPost={canEdit} />
             <IdeaEvents idea={idea} canHost={canEdit} />
 
             {/* Crew */}
