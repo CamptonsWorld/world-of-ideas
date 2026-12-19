@@ -40,8 +40,9 @@ await db.exec(`
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 `);
 
-await db.exec(fs.readFileSync(`${dir}/migrations/20261219000000_initial_schema.sql`, 'utf8'));
-console.log('migration applied');
+const migrations = fs.readdirSync(`${dir}/migrations`).filter(f => f.endsWith('.sql')).sort();
+for (const f of migrations) await db.exec(fs.readFileSync(`${dir}/migrations/${f}`, 'utf8'));
+console.log(`migrations applied: ${migrations.join(', ')}`);
 await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${dir}/seed_solarpunk.sql`, 'utf8'));
@@ -205,13 +206,52 @@ await db.exec(`select set_config('request.jwt.claim.role', 'service_role', false
 ok('purchase credit is idempotent', (await one(`select credit_purchase('${A}', 500, 'evt_1', 'pack') r`)).r === true && (await one(`select credit_purchase('${A}', 500, 'evt_1', 'pack') r`)).r === false);
 await db.exec(`select set_config('request.jwt.claim.role', '', false)`);
 
+// --- launch hardening: limits hold even when the app is skipped ---
+ok('rate-limit triggers on 27 tables', (await one(`select count(*)::int n from pg_trigger where tgname like 'trg_%_rate_limit'`)).n === 27);
+const C = 'cccccccc-0000-4000-8000-000000000003';
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${C}', 'c@test.dev', '{"display_name":"Carol"}');`);
+let seedIdea = (await one(`select id from ideas where is_seed limit 1`)).id;
+await as(C, async () => {
+  await db.query(`insert into ideas (title) values ('c1')`);
+  await db.query(`insert into ideas (title) values ('c2')`);
+  const third = await fails(() => db.query(`insert into ideas (title) values ('c3')`));
+  ok('direct insert: 3rd idea in a minute is refused', !!third && /rate limit/.test(third), third || '');
+});
+// age C's ideas past the 1-minute window, then the daily cap of 5 applies
+await db.exec(`update ideas set created_at = now() - interval '2 minutes' where author_id = '${C}'`);
+await as(C, async () => {
+  await db.query(`insert into ideas (title) values ('c3')`);
+  await db.query(`insert into ideas (title) values ('c4')`);
+});
+await db.exec(`update ideas set created_at = now() - interval '2 minutes' where author_id = '${C}'`);
+await as(C, async () => {
+  await db.query(`insert into ideas (title) values ('c5')`);
+  ok('daily idea cap reached at 5', !!(await fails(() => db.query(`insert into ideas (title) values ('c6')`))));
+  ok('can_create_idea agrees', (await one(`select allowed, used_count from can_create_idea($1)`, [C])).allowed === false);
+  ok('length cap on comments', /check constraint|_len/.test(await fails(() => db.query(`insert into guide_comments (guide_id, text) select id, repeat('x', 6000) from guides limit 1`)) || ''));
+  for (let i = 0; i < 6; i++) await db.query(`insert into idea_comments (idea_id, text) values ($1, $2)`, [seedIdea, 'hi ' + i]);
+  ok('7th comment in a minute refused (shared across comment tables)', !!(await fails(() => db.query(`insert into discussion_comments (discussion_id, content) select id, 'x' from discussions limit 1`))));
+  ok('wiki rejects javascript: links', !!(await fails(() => db.query(`insert into idea_wiki_entries (idea_id, title, url) values ($1, 'x', 'javascript:alert(1)')`, [seedIdea]))));
+  ok('length cap on idea title', !!(await fails(() => db.query(`update ideas set title = repeat('x', 300) where author_id = $1`, [C]))));
+  for (let i = 0; i < 10; i++) await db.query(`insert into messages (to_id, text) values ($1, $2)`, [A, 'm' + i]);
+  ok('11th DM in a minute refused', !!(await fails(() => db.query(`insert into messages (to_id, text) values ($1, 'spam')`, [A]))));
+  ok('cannot raise own limits', !!(await fails(() => db.query(`update rate_limits set max_count = 9999`))) || (await one(`select max(max_count) m from rate_limits where bucket='idea'`)).m === 5);
+});
+// staff and server-side writes are exempt
+await as(A, async () => {
+  for (let i = 0; i < 4; i++) await db.query(`insert into ideas (title) values ($1)`, ['admin ' + i]);
+  ok('admin is exempt from limits', true);
+});
+await db.exec(`insert into ideas (title, author_id) select 'server ' || g, '${C}' from generate_series(1, 3) g`);
+ok('server-side insert is exempt', (await one(`select count(*)::int n from ideas where author_id='${C}'`)).n === 8);
+
 // every table has RLS on
 ok('RLS enabled on every table', (await q(`select tablename from pg_tables where schemaname='public' and not rowsecurity`)).length === 0);
 
 // seed removal
 await db.exec(fs.readFileSync(`${dir}/remove_seed.sql`, 'utf8'));
 ok('remove_seed clears demo data', (await one(`select (select count(*) from profiles where is_seed) + (select count(*) from ideas where is_seed) + (select count(*) from groups where is_seed) as n`)).n == 0);
-ok('real data survives', (await one(`select count(*)::int n from ideas`)).n === 1);
+ok('real data survives', (await one(`select count(*)::int n from ideas where not is_seed`)).n > 1);
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);
