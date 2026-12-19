@@ -797,6 +797,30 @@ create trigger trg_group_files_before
 before insert on public.group_files
 for each row execute function public.woi_group_files_before();
 
+-- From the browser a file's name, folder, description and sharing can change;
+-- what it points at, where it lives and who added it cannot.
+create function public.woi_group_files_update_guard()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user in ('authenticated', 'anon') then
+    new.id := old.id;
+    new.group_id := old.group_id;
+    new.kind := old.kind;
+    new.storage_path := old.storage_path;
+    new.url := old.url;
+    new.mime_type := old.mime_type;
+    new.size_bytes := old.size_bytes;
+    new.uploaded_by := old.uploaded_by;
+    new.is_seed := old.is_seed;
+    new.created_at := old.created_at;
+  end if;
+  return new;
+end $$;
+
+create trigger trg_group_files_update_guard
+before update on public.group_files
+for each row execute function public.woi_group_files_update_guard();
+
 alter table public.group_files enable row level security;
 create policy group_files_select on public.group_files for select
   using (public.is_group_member(group_id, auth.uid())
