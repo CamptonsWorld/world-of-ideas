@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/i/:id", "destination": "/index.html" },
+    { "source": "/u/:id", "destination": "/index.html" },
+    { "source": "/c/:id", "destination": "/index.html" },
+    { "source": "/idea/:id", "destination": "/index.html" },
+    { "source": "/profile/:id", "destination": "/index.html" },
+    { "source": "/club/:id", "destination": "/index.html" }
+  ]
+}
