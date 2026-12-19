@@ -122,3 +122,5 @@
   .fi-wait { margin-left: 0; }
 }
 .fi-hint-red { color: var(--fi-red); font-weight: 600; }
+.fi-title-sm { font-size: 1.15rem; }
+.fi-inline-stats { margin: 0; font-size: 0.9rem; }

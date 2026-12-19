@@ -14,6 +14,7 @@ import FilesTab from './FilesTab';
 import VotesTab from './VotesTab';
 import MembersTab from './MembersTab';
 import RulesTab from './RulesTab';
+import { useFeatures } from '../../features';
 import './team.css';
 
 const TABS = [
@@ -26,6 +27,8 @@ const TABS = [
     { id: 'rules', label: 'Rules' },
 ];
 const TAB_KEY = 'woi_club_tab';
+// Chat, forum, files and votes are the club_spaces wave (src/features.jsx).
+const SPACE_TABS = ['chat', 'forum', 'files', 'votes'];
 
 const JoinSheet = ({ club, rules, onClose, onJoin, busy }) => {
     const [message, setMessage] = useState('');
@@ -50,13 +53,14 @@ const JoinSheet = ({ club, rules, onClose, onJoin, busy }) => {
                         placeholder="Why you'd like to join, or what you can help with" />
                 </label>
             )}
-            {!rules.length && !asks && <p className="ds-muted">You'll be able to chat, post, share files and vote.</p>}
+            {!rules.length && !asks && <p className="ds-muted">You&apos;ll be able to post ideas with the club and team up with its members.</p>}
         </Sheet>
     );
 };
 
 const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
     const { user, viewProfile, setMessagingUserId, setShowMessaging } = useAppContext();
+    const spaces = useFeatures().isOn('club_spaces');
     const [toast, toastNode] = useToast();
     const [run, busy] = useAction(toast);
     const [club, setClub] = useState(null);
@@ -96,7 +100,8 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
         openProfile: (id) => viewProfile?.(id),
         message: (id) => { setMessagingUserId?.(id); setShowMessaging?.(true); },
         goTab: setTab,
-    }), [club, members, rules, user, me, role, reload, toast, run, busy, viewProfile, setMessagingUserId, setShowMessaging]);
+        spaces,
+    }), [club, members, rules, user, me, role, reload, toast, run, busy, viewProfile, setMessagingUserId, setShowMessaging, spaces]);
 
     if (missing) {
         return <Page><button type="button" className="ts-back" onClick={onBack}><ArrowLeft size={16} /> Clubs</button>
@@ -130,7 +135,9 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
         else joinButton = <Button kind="go" onClick={startJoin}>{club.join_policy === 'request' ? 'Ask to join' : 'Join club'}</Button>;
     }
 
-    const Tab = { home: HomeTab, chat: ChatTab, forum: ForumTab, files: FilesTab, votes: VotesTab, members: MembersTab, rules: RulesTab }[tab] || HomeTab;
+    const shownTab = !spaces && SPACE_TABS.includes(tab) ? 'home' : tab;
+    const tabs = spaces ? TABS : TABS.filter((t) => !SPACE_TABS.includes(t.id));
+    const Tab = { home: HomeTab, chat: ChatTab, forum: ForumTab, files: FilesTab, votes: VotesTab, members: MembersTab, rules: RulesTab }[shownTab] || HomeTab;
 
     return (
         <Page>
@@ -152,8 +159,8 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
                 <Button size="sm" onClick={() => setSharing(true)}><Share2 size={14} /> Invite</Button>
                 {me && me.role !== 'leader' && <Button size="sm" kind="ghost" onClick={leave} aria-label="Leave club"><LogOut size={14} /></Button>}
             </div>
-            <Tabs tabs={TABS} value={tab} onChange={setTab} style={{ marginBottom: 'var(--s5)' }} />
-            <Tab ctx={ctx} initialProposal={tab === 'votes' ? initialProposal : undefined} />
+            <Tabs tabs={tabs} value={shownTab} onChange={setTab} style={{ marginBottom: 'var(--s5)' }} />
+            <Tab ctx={ctx} initialProposal={shownTab === 'votes' ? initialProposal : undefined} />
             {joining && <JoinSheet club={club} rules={rules} busy={busy} onClose={() => setJoining(false)} onJoin={join} />}
             {sharing && (
                 <ShareSheet kind="club" id={club.id} title="Invite people to this club"
