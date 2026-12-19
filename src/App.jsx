@@ -23,6 +23,17 @@ import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import PeoplePage from './components/PeoplePage';
 import './styles/home-layout.css';
+import './redesign/ds.css';
+import { getVariant, isRedesign, variantChosen } from './redesign/variant';
+import AppShell, { VariantSwitch } from './redesign/AppShell';
+import YouScreen from './redesign/screens/YouScreen';
+import ClubsScreen from './redesign/screens/ClubsScreen';
+import PeopleScreen from './redesign/screens/PeopleScreen';
+import LeaderboardScreen from './redesign/screens/LeaderboardScreen';
+import AdminScreen from './redesign/screens/AdminScreen';
+import StoreScreen from './redesign/screens/StoreScreen';
+import NeedsScreen from './redesign/screens/NeedsScreen';
+import FieldGuideScreen from './redesign/screens/FieldGuideScreen';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
@@ -188,8 +199,12 @@ function AppContent() {
         }
     }, [selectedIdea]);
 
+    const variant = getVariant();
+    const Shell = isRedesign(variant) ? AppShell : Layout;
+    const v2 = isRedesign(variant);
+
     return (
-        <Layout>
+        <Shell variant={variant}>
             {/* The form is a modal, so it opens from any page (the + menu, clubs, forks). */}
             {isFormOpen && (
                 <SubmissionForm
@@ -234,18 +249,22 @@ function AppContent() {
                     <GuidesFeed />
                 </>
             )}
-            {currentPage === 'people' && <PeoplePage />}
-            {currentPage === 'groups' && <GroupsPage />}
-            {currentPage === 'leaderboard' && <Leaderboard />}
-            {currentPage === 'admin' && <AdminPage />}
-            {currentPage === 'dashboard' && <Dashboard />}
+            {currentPage === 'people' && (v2 ? <PeopleScreen /> : <PeoplePage />)}
+            {currentPage === 'groups' && (v2 ? <ClubsScreen /> : <GroupsPage />)}
+            {currentPage === 'leaderboard' && (v2 ? <LeaderboardScreen /> : <Leaderboard />)}
+            {currentPage === 'admin' && (v2 ? <AdminScreen /> : <AdminPage />)}
+            {currentPage === 'dashboard' && (v2 ? <YouScreen /> : <Dashboard />)}
+            {v2 && currentPage === 'you' && <YouScreen />}
+            {v2 && currentPage === 'store' && <StoreScreen />}
+            {v2 && currentPage === 'needs' && <NeedsScreen />}
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {(currentPage === 'volunteer' || currentPage === 'quests') && <VolunteerPage />}
             {currentPage === 'opportunities' && <OpportunitiesPage />}
             {(currentPage === 'missions' || currentPage === 'map') && <MissionsPage />}
             {currentPage === 'sponsors' && <SponsorsPage />}
-            {currentPage === 'fieldguide' && <FieldGuide />}
-        </Layout>
+            {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
+            {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
+        </Shell>
     );
 }
 
