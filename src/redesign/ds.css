@@ -614,6 +614,23 @@ body[data-variant] .ds-shell-main > .ds-page { padding-left: 0; padding-right: 0
 }
 .ds-notice .ds-iconbtn { color: var(--surface); width: 32px; height: 32px; }
 
+/* ---------- buttons, everywhere: one focus ring, one disabled look, comfortable taps ---------- */
+body[data-variant] button { font-family: inherit; }
+body[data-variant] button:focus-visible,
+body[data-variant] [role='button']:focus-visible,
+body[data-variant] a:focus-visible {
+    outline: 2px solid var(--hue, var(--brand));
+    outline-offset: 2px;
+}
+body[data-variant] button:disabled { cursor: not-allowed; }
+.ds-btn:disabled { opacity: 0.5; }
+.ds-btn:not(:disabled):active { transform: translateY(1px); }
+@media (pointer: coarse) {
+    .ds-btn { min-height: 40px; }
+    .ds-btn.is-sm { min-height: 36px; }
+    .ds-iconbtn { min-width: 40px; min-height: 40px; }
+}
+
 /* Feature switches (src/features.jsx): "opening soon" and the staff preview note. */
 .ds-opening-soon { max-width: 560px; margin: var(--s6) auto; background: var(--surface, #fff); border: 1px solid var(--line, #e7e2da); border-radius: 16px; }
 .ds-opening-soon .ds-h3 { margin: 0 0 var(--s2); }

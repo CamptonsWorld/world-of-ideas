@@ -85,7 +85,7 @@ const WorldMap = ({ projects = [], onViewProject }) => {
                                             border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold'
                                         }}
                                     >
-                                        View Project
+                                        View project
                                     </button>
                                 </div>
                             )}

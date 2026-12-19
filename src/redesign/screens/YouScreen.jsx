@@ -2,6 +2,7 @@
 // live in the slide-out menu. Replaces the My Activity page.
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
+import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
 import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
@@ -17,7 +18,7 @@ export const IdeaRow = ({ idea, onOpen }) => (
             ? <span className="ds-item-lead"><img src={idea.title_image || idea.titleImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} /></span>
             : <Lead tone="ideas" icon={Lightbulb} />}
         title={idea.title}
-        meta={[idea.type || idea.category, `▲ ${compact(idea.votes)}`, `${compact(idea.commentCount ?? idea.comment_count ?? 0)} comments`, timeAgo(idea.created_at || idea.timestamp)].filter(Boolean).join(' · ')}
+        meta={[(idea.type || idea.category) && categoryLabel(idea.type || idea.category), `▲ ${compact(idea.votes)}`, `${compact(idea.commentCount ?? idea.comment_count ?? 0)} comments`, timeAgo(idea.created_at || idea.timestamp)].filter(Boolean).join(' · ')}
         onClick={() => onOpen(idea)}
     />
 );

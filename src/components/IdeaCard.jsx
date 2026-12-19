@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { BoostButton } from './coins/CoinActions';
-import { CATEGORIES } from '../data/categories';
+import { getCategory } from '../data/categories';
 import ShareSheet from '../share/ShareSheet';
 import ForkIcon from './icons/ForkIcon';
 import StageBadge from './plan/StageBadge';
@@ -55,21 +55,9 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
     const isForked = idea.isForked || idea.forkParentId;
 
     // Color mapping for categories - Prefer source of truth
-    const getTypeColor = (type) => {
-        const category = CATEGORIES.find(c => c.id === type);
-        if (category) return category.color;
-
-        const colors = {
-            policy: '#efaa8d', // Muted Orange
-            invention: '#95afc0', // Cool Blue/Grey
-            infrastructure: '#f7b731', // Yellow
-            entertainment: '#a55eea', // Purple
-            default: '#d1ccc0' // Grey
-        };
-        return colors[type] || colors.default;
-    };
-
-    const typeColor = getTypeColor(idea.type);
+    // Category colour comes from its theme, so it is the same everywhere and readable on white.
+    const category = getCategory(idea.type || idea.category);
+    const typeColor = category.color;
 
     // Collaborators
     const collaborators = Array.isArray(idea.collaborators) ? idea.collaborators : [];
@@ -147,7 +135,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                             className={`tag-badge`}
                             style={{ background: typeColor, color: '#fff', padding: '0.3rem 0.8rem', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px' }}
                         >
-                            {idea.type}
+                            {category.label}
                         </span>
 
                         {/* Collaborator Cluster */}
@@ -248,7 +236,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                             const type = (idea.type || 'default').toLowerCase();
                             return IMAGES[type] || IMAGES.default;
                         })()}
-                        alt={idea.type}
+                        alt=""
                         style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9 }}
                     />
                 </div>
