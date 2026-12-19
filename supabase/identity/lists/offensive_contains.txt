@@ -1,0 +1,25 @@
+# Blocked anywhere inside a name, even joined to other words (fuckthis, xxnazixx).
+# Kept short on purpose: words that are almost never part of an innocent word.
+fuck
+fucker
+motherfucker
+shit
+nigger
+nigga
+faggot
+whore
+bitch
+porn
+hitler
+kkk
+jizz
+cumshot
+blowjob
+handjob
+pedophile
+childporn
+nazi
+retard
+twat
+wanker
+dildo

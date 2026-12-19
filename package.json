@@ -9,7 +9,9 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test:db": "node supabase/tests/schema.test.mjs",
-    "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs"
+    "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
+    "build:protected-names": "node scripts/build-protected-names.mjs",
+    "test:identity": "node supabase/tests/identity.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.95.3",

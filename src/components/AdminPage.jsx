@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
+import IdentityAdminTab, { RevokeBadgeButton } from './identity/IdentityAdminTab';
 
 const AdminPage = () => {
     const {
@@ -65,6 +66,7 @@ const AdminPage = () => {
         if (!q) return [];
         return allUsers.filter(u =>
             (u.username || '').toLowerCase().includes(q) ||
+            (u.handle || '').toLowerCase().includes(q.replace(/^@/, '')) ||
             (u.email || '').toLowerCase().includes(q)
         );
     }, [allUsers, userSearch]);
@@ -88,6 +90,7 @@ const AdminPage = () => {
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
                 <TabButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} label="Dashboard" />
                 <TabButton active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} label="Reports" />
+                <TabButton active={activeTab === 'identity'} onClick={() => setActiveTab('identity')} label="Identity & Verification" />
                 <TabButton active={activeTab === 'category'} onClick={() => setActiveTab('category')} label="Category Submissions" />
                 <TabButton active={activeTab === 'feedback'} onClick={() => setActiveTab('feedback')} label="Feedback Inbox" />
                 <TabButton active={activeTab === 'ban_reviews'} onClick={() => setActiveTab('ban_reviews')} label="Ban Reviews" />
@@ -157,7 +160,7 @@ const AdminPage = () => {
                     <input
                         value={userSearch}
                         onChange={(e) => setUserSearch(e.target.value)}
-                        placeholder="Search users by username/email"
+                        placeholder="Search users by name, @handle or email"
                         style={{ width: '100%', maxWidth: '520px', padding: '0.7rem', marginBottom: '1rem', borderRadius: '8px', border: '1px solid var(--color-border)' }}
                     />
                     <div style={{ display: 'grid', gap: '0.8rem' }}>
@@ -165,8 +168,9 @@ const AdminPage = () => {
                             <div key={u.id} style={{ padding: '1rem', border: '1px solid var(--color-border)', borderRadius: '10px', background: 'var(--bg-card)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap' }}>
                                     <div>
-                                        <strong>{u.username}</strong>
-                                        <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>{u.email || 'No email'} | role: {u.role || 'user'}</div>
+                                        <strong>{u.username}</strong>{u.isVerified ? ' ✔' : ''}
+                                        <span style={{ color: 'var(--color-text-muted)', marginLeft: '0.4rem' }}>{u.handle ? `@${u.handle}` : ''}</span>
+                                        <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>{u.email || 'No email'} | role: {u.role || 'user'} | id: {u.id}</div>
                                     </div>
                                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                                         {isAdmin && (
@@ -183,6 +187,9 @@ const AdminPage = () => {
                                                 <option value="admin">admin</option>
                                             </select>
                                         )}
+                                        {isAdmin && u.isVerified && (
+                                            <RevokeBadgeButton userId={u.id} onDone={(res) => { if (!res.success) alert(res.reason); }} />
+                                        )}
                                         <button onClick={async () => {
                                             const isBanned = !!u.is_banned;
                                             const res = isBanned ? await unbanUser(u.id) : await banUser(u.id, 'Manual moderation action');
@@ -197,6 +204,8 @@ const AdminPage = () => {
                     </div>
                 </div>
             )}
+
+            {activeTab === 'identity' && <IdentityAdminTab isAdmin={isAdmin} />}
 
             {activeTab === 'content' && (
                 <div>

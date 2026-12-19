@@ -1,0 +1,438 @@
+# Big brands, platforms and organisations beyond the S&P 500 list.
+Google
+YouTube
+Gmail
+Android
+Microsoft
+Xbox
+LinkedIn
+GitHub
+Bing
+Apple
+iPhone
+iPad
+iCloud
+App Store
+Meta
+Facebook
+Instagram
+WhatsApp
+Oculus
+Twitter
+X Corp
+Amazon
+AWS
+Prime Video
+Kindle
+Twitch
+Netflix
+Disney
+Disney Plus
+Pixar
+Marvel
+Star Wars
+Lucasfilm
+ESPN
+ABC News
+CBS
+CBS News
+NBC
+NBC News
+MSNBC
+CNN
+Fox News
+BBC
+BBC News
+Reuters
+Associated Press
+AP News
+New York Times
+NYTimes
+Washington Post
+Wall Street Journal
+WSJ
+Bloomberg
+Financial Times
+The Guardian
+The Economist
+Forbes
+Business Insider
+Axios
+Politico
+NPR
+PBS
+Al Jazeera
+Vox
+BuzzFeed
+HuffPost
+TechCrunch
+The Verge
+Wired
+National Geographic
+Spotify
+SoundCloud
+Apple Music
+TikTok
+ByteDance
+Snapchat
+Pinterest
+Reddit
+Discord
+Telegram
+Dropbox
+Figma
+Canva
+Shopify
+Stripe
+PayPal
+Venmo
+Cash App
+Coinbase
+Binance
+Robinhood
+Ethereum
+Bitcoin
+Solana
+OpenAI
+ChatGPT
+Anthropic
+DeepMind
+Hugging Face
+Nvidia
+Tesla
+SpaceX
+Starlink
+Neuralink
+The Boring Company
+xAI
+Grok
+Bluesky
+Mastodon
+Substack
+Patreon
+Kickstarter
+Indiegogo
+GoFundMe
+Wikipedia
+Quora
+Yahoo
+AOL
+Mozilla
+Firefox
+DuckDuckGo
+Samsung
+Sony
+PlayStation
+Nintendo
+Sega
+Epic Games
+Fortnite
+Roblox
+Minecraft
+Riot Games
+Blizzard
+Activision
+Electronic Arts
+EA Sports
+Ubisoft
+Rockstar Games
+Toyota
+Honda
+Nissan
+Hyundai
+Kia
+Ford
+General Motors
+GM
+Chevrolet
+Chevy
+Cadillac
+Jeep
+Dodge
+Chrysler
+Stellantis
+BMW
+Mercedes-Benz
+Audi
+Volkswagen
+VW
+Porsche
+Ferrari
+Lamborghini
+Bugatti
+Rolls-Royce
+Bentley
+Jaguar
+Land Rover
+Volvo
+Rivian
+BYD
+Uber
+Lyft
+Airbnb
+DoorDash
+Instacart
+Grubhub
+Walmart
+Target
+Costco
+Kroger
+Walgreens
+CVS
+Home Depot
+Lowes
+IKEA
+Best Buy
+eBay
+Etsy
+Alibaba
+AliExpress
+Temu
+Shein
+H&M
+Uniqlo
+Old Navy
+Nike
+Adidas
+Reebok
+Under Armour
+New Balance
+Patagonia
+The North Face
+Levis
+Gucci
+Prada
+Chanel
+Louis Vuitton
+Dior
+Versace
+Balenciaga
+Burberry
+Rolex
+Cartier
+Coca-Cola
+Coke
+Pepsi
+Sprite
+Fanta
+Red Bull
+Monster Energy
+Starbucks
+Dunkin
+McDonalds
+Burger King
+Wendys
+Taco Bell
+KFC
+Chipotle
+Dominos
+Pizza Hut
+Papa Johns
+Chick-fil-A
+Popeyes
+Five Guys
+Shake Shack
+In-N-Out
+Krispy Kreme
+Nestle
+Unilever
+Procter and Gamble
+P&G
+Johnson and Johnson
+Colgate
+Kelloggs
+General Mills
+Kraft Heinz
+Heinz
+Hershey
+Mondelez
+Oreo
+Visa
+Mastercard
+American Express
+Amex
+JPMorgan
+JP Morgan
+Bank of America
+Wells Fargo
+Citibank
+Citi
+Goldman Sachs
+Morgan Stanley
+Charles Schwab
+BlackRock
+HSBC
+Barclays
+Santander
+UBS
+Credit Suisse
+Deutsche Bank
+Allianz
+AXA
+Geico
+State Farm
+Allstate
+Liberty Mutual
+AT&T
+Verizon
+T-Mobile
+Comcast
+Xfinity
+Vodafone
+Huawei
+Xiaomi
+Lenovo
+Dell
+HP
+Intel
+AMD
+Qualcomm
+Broadcom
+Cisco
+Oracle
+IBM
+Salesforce
+Adobe
+SAP
+Atlassian
+Asana
+Trello
+Airtable
+Zapier
+HubSpot
+Mailchimp
+Squarespace
+Wix
+WordPress
+Automattic
+GoDaddy
+Cloudflare
+Akamai
+Vercel
+Netlify
+Supabase
+Firebase
+Heroku
+DigitalOcean
+MongoDB
+Docker
+Kubernetes
+Linux
+Ubuntu
+Red Hat
+Boeing
+Airbus
+Lockheed Martin
+Raytheon
+Northrop Grumman
+Delta Air Lines
+American Airlines
+United Airlines
+JetBlue
+Emirates
+Qatar Airways
+Lufthansa
+British Airways
+Air France
+FedEx
+UPS
+DHL
+Marriott
+Hilton
+Hyatt
+Expedia
+Booking.com
+Tripadvisor
+Yelp
+Glassdoor
+Upwork
+Fiverr
+Duolingo
+Coursera
+Khan Academy
+edX
+Udemy
+Harvard
+MIT
+Stanford
+Yale
+Princeton
+Oxford
+Cambridge
+Columbia University
+UC Berkeley
+Berkeley
+Caltech
+TEDx
+Nobel Prize
+Olympics
+FIFA
+UEFA
+NFL
+NBA
+WNBA
+MLB
+NHL
+MLS
+NCAA
+UFC
+WWE
+Formula 1
+F1
+NASCAR
+PGA Tour
+Premier League
+Real Madrid
+FC Barcelona
+Manchester United
+Manchester City
+Liverpool FC
+Chelsea FC
+Juventus
+Bayern Munich
+PSG
+Inter Miami
+Dallas Cowboys
+New England Patriots
+Kansas City Chiefs
+Los Angeles Lakers
+Golden State Warriors
+Chicago Bulls
+New York Yankees
+Boston Red Sox
+Los Angeles Dodgers
+Warner Bros
+HBO
+Paramount
+NBCUniversal
+Sony Pictures
+Lionsgate
+A24
+Hulu
+Roku
+Audible
+Goodreads
+Penguin Random House
+HarperCollins
+Scholastic
+Lego
+Mattel
+Barbie
+Hasbro
+Pokemon
+Hello Kitty
+Sanrio
+Crayola
+Claude AI
+Google Gemini
+Mistral AI
+Perplexity AI
+Hermes Paris
+Tiffany and Co
+Lucid Motors
+Arsenal FC
+TED Talks
+Slack HQ
+Zoom Video
+Time Magazine
+Mojang Studios
