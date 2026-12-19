@@ -71,6 +71,7 @@ const notes = async (uid, like) => Number((await one(`select count(*) n from not
   const b = await as(ADMIN, () => one(`select founder_ai_budget() b`));
   ok('AI starts switched off with a $75 cap', b.b.enabled === false && b.b.cap_cents === 7500, JSON.stringify(b.b));
   ok('every job starts on Claude Opus 5.5', Object.values(b.b.models).every((m) => m === 'claude-opus-5-5'));
+  ok('grant checks start off until the Idea Fund wave', b.b.jobs.fund_check === false && b.b.jobs.post_review === true);
   ok('members cannot read the AI budget', !!(await as(MEMBER, () => fails(() => q(`select founder_ai_budget()`)))));
   ok('members cannot change AI settings', !!(await as(MEMBER, () => fails(() => q(`select set_ai_settings('{"enabled":true}')`)))));
   ok('an unknown model is refused', !!(await as(ADMIN, () => fails(() => q(`select set_ai_settings('{"models":{"ask":"gpt-4"}}')`)))));
@@ -130,6 +131,9 @@ await as(REPORTER, () => q(`insert into reports (reporter_id, target_type, targe
   ok('and staff are told right away', (await notes(MOD, '%child-safety check%')) === 1 && (await notes(ADMIN, '%child-safety check%')) === 1);
   await asServer(() => q(`select founder_ai_record_review('idea_comment', $1, 'h1b', 'claude-opus-5-5', $2)`,
     [c1, JSON.stringify({ verdict: 'hold', category: 'spam', confidence: 0.95, reason: 'Selling followers, again' })]));
+  const sC1 = await one(`select payload from ai_suggestions where target_id = $1`, [c1]);
+  ok('a suggestion carries the excerpt, the author and the idea to open',
+    /cheap followers/.test(sC1.payload.excerpt) && sC1.payload.author === 'N' && sC1.payload.idea_id === idea, JSON.stringify(sC1.payload));
   ok('a second read refreshes the pending suggestion instead of adding one',
     Number((await one(`select count(*) n from ai_suggestions where target_id = $1`, [c1])).n) === 1);
 }

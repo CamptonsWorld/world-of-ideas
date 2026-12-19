@@ -52,7 +52,8 @@ create table public.ai_settings (
   -- 'single': post review uses models.post_review for every post.
   -- 'haiku_first': Claude Haiku 5.5 first, models.post_review re-checks unsure ones.
   post_review_mode   text not null default 'single' check (post_review_mode in ('single', 'haiku_first')),
-  jobs               jsonb not null default '{"post_review":true,"ask":true,"summary":true,"feed_review":true,"fund_check":true}'::jsonb,
+  -- Fund checks start off: money and legal work waits for the Idea Fund wave.
+  jobs               jsonb not null default '{"post_review":true,"ask":true,"summary":true,"feed_review":true,"fund_check":false}'::jsonb,
   cap_notified_month date,
   updated_by         uuid references public.profiles(id) on delete set null,
   updated_at         timestamptz not null default now()
@@ -440,6 +441,9 @@ declare
   v_noun text;
   v_held boolean;
   v_id uuid;
+  v_preview text;
+  v_author text;
+  v_idea text;
   t record;
 begin
   if auth.role() <> 'service_role' then raise exception 'forbidden: server only'; end if;
@@ -475,13 +479,22 @@ begin
     if not v_held then return null; end if;
   end if;
 
+  -- What the moderator needs to decide without hunting: a short excerpt, who
+  -- wrote it, and the idea to open for an idea or idea comment.
+  select rt.preview, rt.author_name into v_preview, v_author from public.woi_report_target(p_target_type, p_target_id) rt;
+  v_idea := case p_target_type
+              when 'idea' then p_target_id
+              when 'idea_comment' then (select c.idea_id::text from public.idea_comments c where c.id::text = p_target_id)
+            end;
+
   v_id := public.founder_ai_suggest('post_review', p_target_type, p_target_id,
     case v_verdict
       when 'remove' then format('Remove this %s?', v_noun)
       when 'hold' then format('Hold this %s for review?', v_noun)
       when 'release' then format('Put this %s back up?', v_noun)
       else format('Child-safety check needed on a %s', v_noun) end,
-    v_reason, jsonb_build_object('action', v_verdict, 'category', v_cat, 'summary', left(p_result->>'summary', 300)),
+    v_reason, jsonb_build_object('action', v_verdict, 'category', v_cat, 'summary', left(p_result->>'summary', 300),
+                                 'excerpt', left(v_preview, 400), 'author', v_author, 'idea_id', v_idea),
     v_conf, p_model);
 
   if v_verdict = 'escalate' then
@@ -1154,6 +1167,10 @@ returns void language plpgsql security definer set search_path = public as $$
 declare v_url text; v_secret text;
 begin
   if to_regclass('vault.decrypted_secrets') is null or to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
+    return;
+  end if;
+  -- Grant checks wait until the Idea Fund wave is open to everyone.
+  if p_job = 'fund_check' and not exists (select 1 from public.feature_flags where key = 'idea_fund' and state = 'on') then
     return;
   end if;
   execute 'select decrypted_secret from vault.decrypted_secrets where name = $1' into v_url using 'founder_ai_url';
