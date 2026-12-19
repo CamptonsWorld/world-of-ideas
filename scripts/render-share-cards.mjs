@@ -6,7 +6,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { buildCardTree, CARD_FONTS, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
+import { buildCardTree, CARD_FONTS, CARD_THEMES, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
 
 const require = createRequire(import.meta.url);
 const fonts = CARD_FONTS.map(({ name, weight, style, file }) => ({ name, weight, style, data: readFileSync(require.resolve(file)) }));
@@ -40,11 +40,15 @@ const samples = {
 };
 
 mkdirSync(new URL('../share-card-previews/', import.meta.url), { recursive: true });
-for (const [name, input] of Object.entries(samples)) {
-    const svg = await satori(buildCardTree({ ...input, origin }), { width: CARD_WIDTH, height: CARD_HEIGHT, fonts });
-    const png = new Resvg(svg, { fitTo: { mode: 'width', value: CARD_WIDTH } }).render().asPng();
-    writeFileSync(new URL(`../share-card-previews/${name}.png`, import.meta.url), png);
-    console.log(`share-card-previews/${name}.png`);
+for (const theme of CARD_THEMES) {
+    for (const [name, input] of Object.entries(samples)) {
+        if (theme !== 'midnight' && name === 'site') continue;
+        const svg = await satori(buildCardTree({ ...input, origin, theme }), { width: CARD_WIDTH, height: CARD_HEIGHT, fonts });
+        const png = new Resvg(svg, { fitTo: { mode: 'width', value: CARD_WIDTH } }).render().asPng();
+        const file = theme === 'midnight' ? name : `${theme}-${name}`;
+        writeFileSync(new URL(`../share-card-previews/${file}.png`, import.meta.url), png);
+        console.log(`share-card-previews/${file}.png`);
+    }
 }
 
 // The site-wide card used by index.html when a link is not an idea, profile or

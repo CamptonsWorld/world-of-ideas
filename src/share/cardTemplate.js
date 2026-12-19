@@ -374,15 +374,180 @@ const fallbackCard = (host) => frame(DEFAULT_ACCENT, [
     ]),
 ]);
 
+// ---------------------------------------------------------------------------
+// Alternative themes (design pass, Dec 2026). Same data, calmer layouts.
+// 'paper': light, airy, matches the app's cream background.
+// 'bold': one solid accent color, a huge title and almost nothing else.
+// Both show one stat instead of three, so the card reads at phone size.
+// ---------------------------------------------------------------------------
+
+// The fields every theme needs, pulled from an idea, profile or club row.
+const facts = (kind, data) => {
+    if (kind === 'idea') {
+        const votes = data.votes ?? 0;
+        return {
+            accent: CATEGORY_COLORS[String(data.category || data.type || '').toLowerCase()] || DEFAULT_ACCENT,
+            eyebrow: categoryLabel(data.category || data.type),
+            title: clip(data.title || 'Untitled idea', 100),
+            blurb: clip(data.description || data.solution || data.body || data.markdown_body || '', 140),
+            image: safeImage(data.title_image || data.titleImage || data.thumbnail_url || data.thumbnail),
+            person: clip(data.author_name || data.author || '', 28),
+            personAvatar: data.author_avatar || data.authorAvatar,
+            stat: [votes, Number(votes) === 1 ? 'spark' : 'sparks'],
+            badge: null,
+        };
+    }
+    if (kind === 'profile') {
+        const name = clip(data.display_name || data.username || 'Someone', 36);
+        const followers = data.followers_count ?? data.followersCount ?? 0;
+        return {
+            accent: accentFor(data.border_color || data.borderColor),
+            eyebrow: clip([data.job, data.location].filter(Boolean).join('  \u00B7  ') || 'Creator', 48),
+            title: name,
+            blurb: clip(data.bio || 'Sharing ideas that could change the world.', 120),
+            image: null,
+            person: '',
+            personAvatar: data.avatar_url || data.avatar,
+            stat: [followers, Number(followers) === 1 ? 'follower' : 'followers'],
+            badge: 'avatar',
+        };
+    }
+    const members = data.member_count ?? data.memberCount ?? (Array.isArray(data.members) ? data.members.length : 0);
+    return {
+        accent: accentFor(data.color),
+        eyebrow: clip(data.category || 'Club', 24),
+        title: clip(data.name || 'A new club', 56),
+        blurb: clip(data.description || 'A club for people building ideas together.', 120),
+        image: safeImage(data.banner_url),
+        person: '',
+        personAvatar: null,
+        stat: [members, Number(members) === 1 ? 'member' : 'members'],
+        badge: 'initials',
+    };
+};
+
+const paperCard = (kind, data) => {
+    const f = facts(kind, data);
+    const ink = '#18181B';
+    const muted = '#52525B';
+    const bg = '#FBFAF7';
+    const withImage = Boolean(f.image) && kind === 'idea';
+    const textWidth = withImage ? CARD_WIDTH - PAD_X * 2 - 48 - 380 : CARD_WIDTH - PAD_X * 2;
+    const titleText = f.title;
+    const size = kind === 'idea' ? titleSize(titleText, !withImage) : (titleText.length > 22 ? 64 : 80);
+
+    const lead = f.badge === 'avatar'
+        ? [avatar(f.personAvatar, f.title, 120, f.accent)]
+        : f.badge === 'initials'
+            ? [el('div', {
+                display: 'flex', alignItems: 'center', justifyContent: 'center', width: 96, height: 96, borderRadius: 26,
+                backgroundColor: f.accent, color: '#FFFFFF', fontSize: 42, fontWeight: 800,
+            }, initials(f.title))]
+            : [];
+
+    const textCol = el('div', {
+        display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: textWidth, height: CARD_HEIGHT - PAD_Y * 2,
+    }, [
+        el('div', { display: 'flex', alignItems: 'center', gap: 12 }, [
+            el('div', { display: 'flex', width: 14, height: 14, borderRadius: 999, backgroundColor: f.accent }, []),
+            el('div', { display: 'flex', fontSize: 24, fontWeight: 800, color: ink, letterSpacing: -0.3 }, SITE_NAME),
+        ]),
+        el('div', { display: 'flex', flexDirection: 'column', gap: 18 }, [
+            ...lead,
+            el('div', { display: 'flex', fontSize: 22, fontWeight: 800, color: f.accent, letterSpacing: 1.5, textTransform: 'uppercase' }, f.eyebrow),
+            textBlock(titleText, { fontSize: size, fontWeight: 800, lineHeight: 1.05, letterSpacing: -1.5, color: ink }, kind === 'idea' ? 3 : 2),
+            ...(f.blurb && kind !== 'idea' ? [textBlock(f.blurb, { fontSize: 26, fontWeight: 500, lineHeight: 1.4, color: muted }, 2)] : []),
+        ]),
+        el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+            f.person
+                ? el('div', { display: 'flex', alignItems: 'center', gap: 12 }, [
+                    avatar(f.personAvatar, f.person, 44, f.accent),
+                    el('div', { display: 'flex', fontSize: 22, fontWeight: 800, color: ink, whiteSpace: 'nowrap' }, f.person),
+                ])
+                : el('div', { display: 'flex' }, []),
+            el('div', { display: 'flex', alignItems: 'baseline', gap: 8 }, [
+                el('div', { display: 'flex', fontSize: 30, fontWeight: 800, color: ink }, compact(f.stat[0])),
+                el('div', { display: 'flex', fontSize: 21, fontWeight: 500, color: muted }, f.stat[1]),
+            ]),
+        ]),
+    ]);
+
+    return el('div', {
+        position: 'relative', display: 'flex', width: CARD_WIDTH, height: CARD_HEIGHT,
+        backgroundColor: bg, fontFamily: 'Inter', color: ink, overflow: 'hidden',
+    }, [
+        el('div', {
+            position: 'absolute', top: 0, left: 0, width: CARD_WIDTH, height: CARD_HEIGHT, display: 'flex',
+            backgroundImage: `radial-gradient(circle at 100% 0%, ${f.accent}33 0%, ${f.accent}00 45%)`,
+        }, []),
+        el('div', { position: 'relative', display: 'flex', ...PADDED, gap: 48, alignItems: 'center' }, [
+            textCol,
+            ...(withImage ? [el('img', {
+                width: 380, height: CARD_HEIGHT - PAD_Y * 2, objectFit: 'cover', borderRadius: 28,
+                boxShadow: '0 24px 60px rgba(24,24,27,0.18)',
+            }, undefined, { src: f.image, width: 380, height: CARD_HEIGHT - PAD_Y * 2 })] : []),
+        ]),
+    ]);
+};
+
+const boldCard = (kind, data) => {
+    const f = facts(kind, data);
+    const titleText = f.title;
+    const size = titleText.length <= 24 ? 96 : titleText.length <= 48 ? 80 : 64;
+
+    const lead = f.badge === 'avatar'
+        ? [avatar(f.personAvatar, f.title, 132, '#FFFFFF')]
+        : [];
+
+    return el('div', {
+        position: 'relative', display: 'flex', width: CARD_WIDTH, height: CARD_HEIGHT,
+        backgroundColor: f.accent, fontFamily: 'Inter', color: '#FFFFFF', overflow: 'hidden',
+    }, [
+        el('div', {
+            position: 'absolute', top: 0, left: 0, width: CARD_WIDTH, height: CARD_HEIGHT, display: 'flex',
+            backgroundImage: 'linear-gradient(160deg, rgba(255,255,255,0.18) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.35) 100%)',
+        }, []),
+        el('div', {
+            position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', ...PADDED,
+        }, [
+            el('div', { display: 'flex', fontSize: 24, fontWeight: 800, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.8)' }, f.eyebrow),
+            el('div', { display: 'flex', alignItems: 'center', gap: 40 }, [
+                ...lead,
+                textBlock(titleText, {
+                    fontSize: size, fontWeight: 800, lineHeight: 1.0, letterSpacing: -2.5, color: '#FFFFFF',
+                    width: lead.length ? CARD_WIDTH - PAD_X * 2 - 172 : CARD_WIDTH - PAD_X * 2,
+                }, 3),
+            ]),
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                el('div', { display: 'flex', alignItems: 'center', gap: 12 }, [
+                    el('div', { display: 'flex', width: 16, height: 16, borderRadius: 999, backgroundColor: '#FFFFFF' }, []),
+                    el('div', { display: 'flex', fontSize: 26, fontWeight: 800 }, SITE_NAME),
+                    ...(f.person ? [el('div', { display: 'flex', fontSize: 24, fontWeight: 500, color: 'rgba(255,255,255,0.75)' }, `\u00B7  by ${f.person}`)] : []),
+                ]),
+                el('div', { display: 'flex', alignItems: 'baseline', gap: 8 }, [
+                    el('div', { display: 'flex', fontSize: 32, fontWeight: 800 }, compact(f.stat[0])),
+                    el('div', { display: 'flex', fontSize: 22, fontWeight: 500, color: 'rgba(255,255,255,0.8)' }, f.stat[1]),
+                ]),
+            ]),
+        ]),
+    ]);
+};
+
+export const CARD_THEMES = ['midnight', 'paper', 'bold'];
+
 /**
  * Build the satori element tree for a share card.
- * @param {{ kind: 'idea'|'profile'|'club'|'site', data?: object, origin?: string }} input
+ * @param {{ kind: 'idea'|'profile'|'club'|'site', data?: object, origin?: string, theme?: string }} input
  *   data is the raw Supabase row (ideas, profiles or groups); the app's
  *   camelCase objects work too. origin is the site URL, shown under the logo.
+ *   theme is 'midnight' (default), 'paper' or 'bold'.
  */
-export function buildCardTree({ kind, data, origin } = {}) {
+export function buildCardTree({ kind, data, origin, theme = 'midnight' } = {}) {
     const host = hostOf(origin);
     if (!data) return fallbackCard(host);
+    const known = kind === 'idea' || kind === 'profile' || kind === 'club';
+    if (known && theme === 'paper') return paperCard(kind, data);
+    if (known && theme === 'bold') return boldCard(kind, data);
     if (kind === 'idea') return ideaCard(data, host);
     if (kind === 'profile') return profileCard(data, host);
     if (kind === 'club') return clubCard(data, host);
