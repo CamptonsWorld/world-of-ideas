@@ -6,11 +6,14 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 |---|---|
 | `supabase/migrations/20261219000000_initial_schema.sql` | The whole database: tables, counters, coin ledger, functions, security rules, storage buckets |
 | `supabase/migrations/20261220000000_plans_and_commitments.sql` | Plans, milestones, tasks, proof of done, idea stages, the Join ladder and age bands |
+| `supabase/migrations/20261226000000_idea_fund.sql` | The public Idea Fund: dollar ledger, grant requests, council approvals (see `docs/IDEA_FUND.md`) |
 | `supabase/seed.sql` | Demo people, ideas, clubs, threads and guides (the old mock data) |
 | `supabase/seed_plans.sql` | Starter plans for the solarpunk demo ideas, built from their write-ups |
+| `supabase/seed_fund.sql` | Demo Idea Fund entries and grants, labelled Demo on the page (run after `seed_solarpunk.sql`) |
 | `supabase/remove_seed.sql` | Takes the demo data out again |
 | `supabase/tests/schema.test.mjs` | Runs all of the above in a throwaway Postgres and checks it (`npm run test:db`) |
 | `supabase/tests/plans.test.mjs` | Checks plans, tasks, proofs, stages and joining (`npm run test:plans`) |
+| `supabase/tests/fund.test.mjs` | Checks the fund ledger, grants, approvals and conflict-of-interest rules (`npm run test:fund`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
