@@ -9,6 +9,7 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test:db": "node supabase/tests/schema.test.mjs",
+    "test:ranking": "node supabase/tests/feed_ranking.test.mjs",
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:standalone": "vite build --mode standalone"
