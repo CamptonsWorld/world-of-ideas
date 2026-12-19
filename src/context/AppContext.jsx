@@ -5304,6 +5304,77 @@ export const AppProvider = ({ children }) => {
         return { success: true };
     };
 
+    // ─── Feed ranking ───────────────────────────────────────────
+    // Ranked order for the "For You" feed, from public.fetch_feed_rank.
+    // Returns an array of { idea_id, rank, pinned }, or null when the database
+    // ranking is unavailable (the feed then ranks in the browser).
+    const fetchFeedRank = async (limit = 500) => {
+        try {
+            const { data, error } = await supabase.rpc('fetch_feed_rank', { p_limit: limit });
+            if (error || !Array.isArray(data)) return null;
+            return data;
+        } catch {
+            return null;
+        }
+    };
+
+    const getFeedRankingWeights = async () => {
+        const { data, error } = await supabase
+            .from('feed_ranking_weights')
+            .select('*')
+            .order('sort_order', { ascending: true });
+        if (error) return [];
+        return data || [];
+    };
+
+    const rankingRpc = async (fn, args, needs = 'staff') => {
+        const allowed = needs === 'admin' ? isAdmin : canModerate;
+        if (!allowed) return { success: false, reason: needs === 'admin' ? 'Admin access required' : 'Moderator access required' };
+        const { data, error } = await supabase.rpc(fn, args);
+        if (error) return { success: false, reason: error.message, debug: error };
+        return { success: true, data };
+    };
+
+    const setFeedRankingWeight = (key, value) =>
+        rankingRpc('set_feed_ranking_weight', { p_key: key, p_value: Number(value) }, 'admin');
+
+    const resetFeedRankingWeights = () => rankingRpc('reset_feed_ranking_weights', {}, 'admin');
+
+    const getFeedRankingPreview = async (limit = 60) => {
+        const res = await rankingRpc('admin_feed_ranking_preview', { p_limit: limit, p_include_hidden: true });
+        return res.success && Array.isArray(res.data) ? res.data : [];
+    };
+
+    // fields: { pinned, pinUntil, boost, hidden, note }; leave one out to keep it.
+    const setIdeaRankOverride = (ideaId, fields = {}) => rankingRpc('set_idea_rank_override', {
+        p_idea_id: ideaId,
+        p_pinned: fields.pinned ?? null,
+        p_pin_until: fields.pinUntil ?? null,
+        p_boost: fields.boost ?? null,
+        p_hidden: fields.hidden ?? null,
+        p_note: fields.note ?? null
+    });
+
+    const clearIdeaRankOverride = (ideaId) => rankingRpc('clear_idea_rank_override', { p_idea_id: ideaId });
+
+    const getRankingReviewQueue = async (status = 'pending') => {
+        if (!canModerate) return [];
+        const { data, error } = await supabase
+            .from('ranking_review_queue')
+            .select('*, idea:ideas(id, title, author_name, category, description)')
+            .eq('status', status)
+            .order('created_at', { ascending: false })
+            .limit(200);
+        if (error) {
+            console.warn('[getRankingReviewQueue] Failed:', error);
+            return [];
+        }
+        return data || [];
+    };
+
+    const decideRankingReview = (id, approve, note = null) =>
+        rankingRpc('decide_ranking_review', { p_id: id, p_approve: !!approve, p_note: note });
+
     const getSystemStats = async () => {
         if (!canModerate) return { users: 0, ideas: 0, pendingReports: 0 };
         const [usersCount, ideasCount, reportsCount] = await Promise.all([
@@ -5384,6 +5455,9 @@ export const AppProvider = ({ children }) => {
             isDarkMode, toggleTheme,
             banUser, unbanUser, assignUserRole, getSystemStats, backupDatabase, resetDatabase, seedDatabase,
             submitReport, getModerationReports, reviewReport, deleteIdeaModeration,
+            fetchFeedRank, getFeedRankingWeights, setFeedRankingWeight, resetFeedRankingWeights,
+            getFeedRankingPreview, setIdeaRankOverride, clearIdeaRankOverride,
+            getRankingReviewQueue, decideRankingReview,
             toggleMentorshipStatus, voteMentor
         }}>
             {children}
