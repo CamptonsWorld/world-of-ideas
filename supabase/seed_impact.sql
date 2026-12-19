@@ -9,6 +9,12 @@
 -- Safe to run more than once. It only touches demo ideas and demo people, so
 -- remove_seed.sql removes it all with them.
 
+-- 0. The demo people have been around since before their first demo work, so
+--    rules that wait for an account to be a week old (feed progress, Spread)
+--    treat them like any other member.
+update public.profiles set created_at = now() - interval '90 days'
+where is_seed and created_at > now() - interval '90 days';
+
 -- 1. Pick about 30 starter tasks and give each to a demo person who isn't the
 --    idea's founder.
 with demo as (

@@ -20,7 +20,8 @@
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",
-    "build:standalone": "vite build --mode standalone"
+    "build:standalone": "vite build --mode standalone",
+    "test:rise": "node supabase/tests/rise.test.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",

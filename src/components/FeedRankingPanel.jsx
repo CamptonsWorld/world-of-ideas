@@ -124,8 +124,9 @@ const FeedRankingPanel = () => {
             {section === 'weights' && (
                 <div style={{ display: 'grid', gap: '1rem' }}>
                     <div style={{ ...card, ...muted }}>
-                        Score = (base + engagement + AI quality + completeness + reputation + new voice)
+                        Score = (base + engagement + AI quality + completeness + reputation + new voice + real progress)
                         ÷ (age in hours + offset)<sup>gravity</sup> × staff boost × spam factor × diversity.
+                        Confirmed work turns an idea's age back toward its latest work, all the way once 3 or more people are doing it.
                         {!isAdmin && ' Only admins can change weights.'}
                     </div>
                     {groups.map(([group, rows]) => (
@@ -223,6 +224,10 @@ const FeedRankingPanel = () => {
                                         <span>Completeness: {fmt(r.completeness_pts)}</span>
                                         <span>Reputation: {fmt(r.reputation_pts)}</span>
                                         <span>New voice: {fmt(r.new_author_pts)}</span>
+                                        {r.progress_pts !== undefined && (
+                                            <span>Real progress: {fmt(r.progress_pts)} ({r.progress_people || 0} {Number(r.progress_people) === 1 ? 'person' : 'people'})</span>
+                                        )}
+                                        {r.last_work_hours != null && <span>Last confirmed work: {fmt(r.last_work_hours, 0)}h ago</span>}
                                         <span>Time decay: {fmt(r.time_decay, 5)}</span>
                                         <span>Staff boost: x{fmt(r.boost, 2)}</span>
                                         <span>Spam factor: x{fmt(r.spam_mult, 2)}</span>
