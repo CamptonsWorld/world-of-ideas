@@ -1,0 +1,213 @@
+// Applies the migration and seed to an in-process Postgres (PGlite) and checks
+// that the app's queries work and the security rules hold.
+//   npm run test:db
+import { PGlite } from '@electric-sql/pglite';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs';
+process.on('uncaughtException', (e) => { console.log('ERROR:', e.message, e.where || '', e.detail || '', e.position ? 'pos ' + e.position : ''); process.exit(2); });
+process.on('unhandledRejection', (e) => { console.log('ERROR:', e.message, e.where || '', e.detail || '', e.position ? 'pos ' + e.position : ''); process.exit(2); });
+
+const dir = process.argv[2] || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const db = new PGlite();
+let failed = 0;
+const ok = (name, cond, extra = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name} ${extra}`); if (!cond) failed++; };
+const as = async (uid, fn) => {
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false); select set_config('request.jwt.claim.role', 'authenticated', false);`);
+  try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); select set_config('request.jwt.claim.role', '', false);`); }
+};
+const asAnon = async (fn) => {
+  await db.exec(`set role anon;`);
+  try { return await fn(); } finally { await db.exec(`reset role;`); }
+};
+const fails = async (fn) => { try { await fn(); return false; } catch (e) { return e.message; } };
+
+// --- minimal stand-in for Supabase's auth schema ---
+await db.exec(`
+  create role anon nologin; create role authenticated nologin; create role service_role nologin;
+  create schema auth;
+  create table auth.users (
+    instance_id uuid, id uuid primary key, aud text, role text, email text, encrypted_password text,
+    email_confirmed_at timestamptz, raw_app_meta_data jsonb, raw_user_meta_data jsonb,
+    created_at timestamptz, updated_at timestamptz,
+    confirmation_token text, recovery_token text, email_change_token_new text, email_change text);
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), 'anon') $$;
+  grant usage on schema auth to anon, authenticated, service_role;
+  -- mimic Supabase default privileges (everything granted to the API roles)
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+`);
+
+await db.exec(fs.readFileSync(`${dir}/migrations/20261219000000_initial_schema.sql`, 'utf8'));
+console.log('migration applied');
+await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
+await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
+console.log('seed applied twice');
+
+const q = async (sql, params) => (await db.query(sql, params)).rows;
+const one = async (sql, params) => (await q(sql, params))[0];
+
+ok('seed: 4 profiles', (await one(`select count(*)::int n from profiles where is_seed`)).n === 4);
+ok('seed: 26 ideas', (await one(`select count(*)::int n from ideas where is_seed`)).n === 26);
+ok('seed: welcome bonus 100 each', (await q(`select coins from profiles`)).every(r => Number(r.coins) === 100));
+ok('seed: comment_count maintained', (await one(`select comment_count n from ideas where title='Micro-Modular Solar Grids'`)).n === 2);
+ok('seed: follower counts', (await one(`select followers_count n from profiles where display_name='NovaScout'`)).n === 2);
+ok('seed: club leaders are members', (await one(`select count(*)::int n from group_members where role='leader'`)).n === 3);
+ok('ledger balances to zero', Number((await one(`select coalesce(sum(amount),0) s from ledger_entries`)).s) === 0);
+
+// two real users sign up
+const A = 'aaaaaaaa-0000-4000-8000-000000000001', B = 'bbbbbbbb-0000-4000-8000-000000000002';
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${A}', 'a@test.dev', '{"display_name":"Alice"}'), ('${B}', 'b@test.dev', '{}');`);
+ok('signup creates profile with name', (await one(`select display_name d from profiles where id='${A}'`)).d === 'Alice');
+ok('signup fallback name', (await one(`select display_name d from profiles where id='${B}'`)).d.startsWith('user_'));
+
+// anon reads
+await asAnon(async () => {
+  ok('anon can read feed', (await q(`select * from fetch_ideas_feed(120)`)).length === 26);
+  ok('anon search works', (await q(`select title from search_ideas('solar')`)).length >= 2);
+  ok('anon trending works', (await q(`select title from fetch_trending_ideas(5)`)).length === 5);
+  ok('anon cannot insert idea', !!(await fails(() => db.query(`insert into ideas (title) values ('x')`))));
+  ok('anon cannot read messages', !!(await fails(() => db.query(`select * from messages`))));
+  ok('anon cannot read ledger', !!(await fails(() => db.query(`select * from ledger_entries`))));
+  ok('anon cannot tip', !!(await fails(() => db.query(`select tip_user('${A}', 5)`))));
+});
+
+let ideaId;
+await as(A, async () => {
+  // the exact payload the app sends
+  await db.query(`insert into ideas (title, description, category, tags, author_id, author_name, author_avatar, markdown_body, status, votes)
+                  values ('Alice idea', 'd', 'invention', '{invention}', $1, 'Alice', null, 'body', 'open', 999)`, [A]);
+  const row = await one(`select id, votes, author_id from ideas where title='Alice idea'`);
+  ideaId = row.id;
+  ok('idea insert ok, votes forced to 0', row.votes === 0 && row.author_id === A);
+  ok('cannot insert idea as someone else', !!(await fails(() => db.query(`insert into ideas (title, author_id) values ('x', $1)`, [B]))));
+
+  await db.query(`update profiles set coins = 999999, role = 'admin', influence = 5000, bio = 'hi' where id = $1`, [A]);
+  const p = await one(`select coins, role, influence, bio from profiles where id=$1`, [A]);
+  ok('self-update keeps coins/role/influence, saves bio', Number(p.coins) === 100 && p.role === 'user' && p.influence === 0 && p.bio === 'hi');
+  await db.query(`update profiles set bio = 'hacked' where id = $1`, [B]);
+  ok("cannot edit another profile", (await one(`select bio from profiles where id=$1`, [B])).bio !== 'hacked');
+
+  ok('rpc setup_profile', (await one(`select (setup_profile('Alice2', 'Alice2', null)).display_name d`)).d === 'Alice2');
+  ok('can_create_idea', (await one(`select * from can_create_idea($1)`, [A])).allowed === true);
+  ok('can_create_idea for someone else rejected', !!(await fails(() => db.query(`select * from can_create_idea($1)`, [B]))));
+});
+
+await as(B, async () => {
+  const v1 = await one(`select * from set_idea_vote($1, $2, 1)`, [ideaId, B]);
+  ok('vote up', v1.net_votes === 1 && v1.my_vote === 1);
+  const v2 = await one(`select * from set_idea_vote($1, $2, 1)`, [ideaId, B]);
+  ok('vote toggles off', v2.net_votes === 0 && v2.my_vote === 0);
+  const seedIdea = (await one(`select id, votes from ideas where title='Open-Source Earthship Blueprints'`));
+  const v3 = await one(`select * from set_idea_vote($1, $2, 1)`, [seedIdea.id, B]);
+  ok('vote on demo idea keeps base count', v3.net_votes === seedIdea.votes + 1, `(${seedIdea.votes} -> ${v3.net_votes})`);
+  ok('vote as someone else rejected', !!(await fails(() => db.query(`select * from set_idea_vote($1, $2, 1)`, [ideaId, A]))));
+
+  const c = await one(`select * from add_idea_comment($1, 'nice', null)`, [ideaId]);
+  ok('add_idea_comment', c.text === 'nice' && c.user_id === B);
+  await db.query(`insert into idea_comments (idea_id, text, author, user_id, author_avatar, parent_id, votes) values ($1, 'second', 'B', $2, null, null, 0)`, [ideaId, B]);
+  ok('comment_count = 2', (await one(`select comment_count n from ideas where id=$1`, [ideaId])).n === 2);
+  await db.query(`update ideas set comment_count = 500, title = 'stolen' where id = $1`, [ideaId]);
+  const i = await one(`select comment_count n, title from ideas where id=$1`, [ideaId]);
+  ok('non-owner cannot edit idea', i.n === 2 && i.title === 'Alice idea');
+
+  // coins
+  ok('tip 30', Number((await one(`select tip_user($1, 30) b`, [A])).b) === 70);
+  ok('boost costs 5', Number((await one(`select boost_idea($1) b`, [ideaId])).b) === 65);
+  ok('stake 20', Number((await one(`select stake_on_idea($1, 20) b`, [ideaId])).b) === 45);
+  ok('overspend rejected', /insufficient/.test(await fails(() => db.query(`select tip_user($1, 46)`, [A]))));
+  ok('negative tip rejected', !!(await fails(() => db.query(`select tip_user($1, -5)`, [A]))));
+  ok('self tip rejected', !!(await fails(() => db.query(`select tip_user($1, 5)`, [B]))));
+  ok('direct ledger insert rejected', !!(await fails(() => db.query(`insert into ledger_entries (txn_id, account_id, amount, kind) values (gen_random_uuid(), 'user:${B}', 1000, 'grant')`))));
+  ok('direct woi_transfer rejected', !!(await fails(() => db.query(`select woi_transfer('system:mint', 'user:${B}', 1000, 'grant')`))));
+  ok('admin_grant_coins rejected for normal user', !!(await fails(() => db.query(`select admin_grant_coins($1, 1000, 'x')`, [B]))));
+  ok('sees only own ledger rows', (await q(`select distinct account_id from ledger_entries`)).every(r => r.account_id === `user:${B}`));
+  ok('set_user_role rejected', !!(await fails(() => db.query(`select set_user_role($1, 'admin')`, [B]))));
+
+  // social
+  await db.query(`insert into follows (follower_id, following_id) values ($1, $2)`, [B, A]);
+  await db.query(`insert into messages (from_id, to_id, text, read) values ($1, $2, 'hello', false)`, [B, A]);
+  await db.query(`insert into notifications (user_id, type, message, link, read) values ($1, 'info', 'yo', null, false)`, [A]);
+  await db.query(`insert into discussions (title, body, category, author, "authorAvatar", votes) values ('Thread', 'b', 'general', 'B', null, 0)`);
+  const d = await one(`select id, author_id from discussions where title='Thread'`);
+  ok('discussion author defaults to me', d.author_id === B);
+  await db.query(`insert into discussion_comments (discussion_id, user_id, content, parent_id, votes) values ($1, $2, 'c', null, 0)`, [d.id, B]);
+  ok('discussion comments counted', (await one(`select comments n from discussions where id=$1`, [d.id])).n === 1);
+  await db.query(`insert into groups (name, description, banner_url, color, badge, leader_id) values ('Club', null, null, '#fff', '🏠', $1)`, [B]);
+  const g = await one(`select id from groups where name='Club'`);
+  await db.query(`insert into group_members (group_id, user_id, role) values ($1, $2, 'leader') on conflict (group_id, user_id) do update set role = excluded.role`, [g.id, B]);
+  ok('club created with leader', (await one(`select role from group_members where group_id=$1 and user_id=$2`, [g.id, B])).role === 'leader');
+  await db.query(`insert into guides (title, category, snippet, content, author_id, author_name, votes) values ('G', 'Invention', 's', 'c', $1, 'B', 0)`, [B]);
+  const gd = await one(`select id from guides where title='G'`);
+  await db.query(`insert into guide_votes (guide_id, user_id, direction) values ($1, $2, 1) on conflict (guide_id, user_id) do update set direction = excluded.direction`, [gd.id, B]);
+  ok('guide vote counted', (await one(`select votes n from guides where id=$1`, [gd.id])).n === 1);
+  await db.query(`insert into feasibility_votes (idea_id, user_id, score) values ($1, $2, 80)`, [ideaId, B]);
+  ok('feasibility averaged', (await one(`select feasibility f from ideas where id=$1`, [ideaId])).f === 80);
+  await db.query(`insert into reports (reporter_id, target_type, target_id, reason, details, status) values ($1, 'idea', $2, 'spam', null, 'open')`, [B, ideaId]);
+  await db.query(`insert into saved_ideas (idea_id, user_id) values ($1, $2)`, [ideaId, B]);
+  await db.query(`insert into user_action_events (user_id, action_type, metadata) values ($1, 'create_idea', '{}')`, [B]);
+  await db.query(`insert into ama_questions (idea_id, question) values ($1, '{"text":"why"}')`, [ideaId]);
+  await db.query(`insert into resources (idea_id, status, name, type, pledged_by, pledger_name, quantity, estimated_value) values ($1, 'pending', 'Drill', 'other', $2, 'B', 1, 0)`, [ideaId, B]);
+  await db.query(`insert into applications (idea_id, status, applicant_id, role_name, message) values ($1, 'pending', $2, 'Dev', '')`, [ideaId, B]);
+  await db.query(`insert into idea_wiki_entries (idea_id, user_id, title, entry_type, url, content) values ($1, $2, 'T', 'resource', null, '')`, [ideaId, B]);
+  await db.query(`insert into red_team_analyses (idea_id, votes, analysis) values ($1, 0, '{"content":"x"}')`, [ideaId]);
+  await db.query(`insert into chat_messages (idea_id, text, author, "authorAvatar") values ($1, 'hi', 'B', null)`, [ideaId]);
+  await db.query(`insert into category_requests (name, requested_by, status) values ('robots', 'B', 'pending')`);
+  await db.query(`insert into guide_comments (guide_id, text, author, author_avatar) values ($1, 'gc', 'B', null)`, [gd.id]);
+  ok('all app insert shapes accepted', true);
+  ok('share increments once per hour', (await one(`select * from increment_idea_shares_limited($1, $2)`, [ideaId, B])).incremented === true
+     && (await one(`select * from increment_idea_shares_limited($1, $2)`, [ideaId, B])).incremented === false);
+  ok('cannot self-join as leader of another club', !!(await fails(() => db.query(`insert into group_members (group_id, user_id, role) select id, $1, 'leader' from groups where name='Technomancers'`, [B]))));
+  ok('cannot read reports of others / own visible', (await q(`select * from reports`)).length === 1);
+});
+
+await as(A, async () => {
+  ok('A balance after tip', Number((await one(`select coins from profiles where id=$1`, [A])).coins) === 130);
+  ok('A got message + notifications', (await q(`select * from messages`)).length === 1 && (await q(`select * from notifications`)).length >= 3);
+  ok('A cannot see B reports', (await q(`select * from reports`)).length === 0);
+  ok('A followers_count', (await one(`select followers_count n from profiles where id=$1`, [A])).n === 1);
+  ok('activity log has B spark hidden? (public)', (await q(`select * from activity_log`)).length >= 1);
+  // owner answers AMA, updates application
+  await db.query(`update ama_questions set answer = 'because' where idea_id = $1`, [ideaId]);
+  ok('idea owner can answer AMA', (await one(`select answer from ama_questions where idea_id=$1`, [ideaId])).answer === 'because');
+  // block B, then B cannot message
+  await db.query(`insert into user_blocks (blocked_id) values ($1)`, [B]);
+});
+await as(B, async () => {
+  ok('blocked user cannot DM', !!(await fails(() => db.query(`insert into messages (to_id, text) values ($1, 'again')`, [A]))));
+});
+
+// staff
+await db.exec(`update profiles set role = 'admin' where id = '${A}'`);
+await as(A, async () => {
+  ok('admin sees reports', (await q(`select * from reports`)).length === 1);
+  await db.query(`select set_user_banned_status($1, true, 'spam')`, [B]);
+  ok('admin grant', Number((await one(`select admin_grant_coins($1, 50, 'gift') b`, [A])).b) === 180);
+  await db.query(`select set_user_role($1, 'moderator')`, [B]);
+});
+await as(B, async () => {
+  ok('banned user cannot post idea', !!(await fails(() => db.query(`insert into ideas (title) values ('banned post')`))));
+  ok('banned user cannot comment via rpc', !!(await fails(() => db.query(`select add_idea_comment($1, 'x', null)`, [ideaId]))));
+});
+
+// ledger integrity
+ok('ledger still balances', Number((await one(`select coalesce(sum(amount),0) s from ledger_entries`)).s) === 0);
+ok('cached coins match ledger', (await q(`select p.coins, b.balance from profiles p join ledger_balances b on b.profile_id = p.id`)).every(r => Number(r.coins) === Number(r.balance)));
+ok('ledger is append-only', !!(await fails(() => db.query(`update ledger_entries set amount = 1 where id = 1`))) && !!(await fails(() => db.query(`delete from ledger_entries`))));
+ok('unbalanced txn rejected', !!(await fails(() => db.exec(`insert into ledger_entries (txn_id, account_id, amount, kind) values (gen_random_uuid(), 'system:mint', 5, 'grant')`))));
+await db.exec(`select set_config('request.jwt.claim.role', 'service_role', false)`);
+ok('purchase credit is idempotent', (await one(`select credit_purchase('${A}', 500, 'evt_1', 'pack') r`)).r === true && (await one(`select credit_purchase('${A}', 500, 'evt_1', 'pack') r`)).r === false);
+await db.exec(`select set_config('request.jwt.claim.role', '', false)`);
+
+// every table has RLS on
+ok('RLS enabled on every table', (await q(`select tablename from pg_tables where schemaname='public' and not rowsecurity`)).length === 0);
+
+// seed removal
+await db.exec(fs.readFileSync(`${dir}/remove_seed.sql`, 'utf8'));
+ok('remove_seed clears demo data', (await one(`select (select count(*) from profiles where is_seed) + (select count(*) from ideas where is_seed) + (select count(*) from groups where is_seed) as n`)).n == 0);
+ok('real data survives', (await one(`select count(*)::int n from ideas`)).n === 1);
+
+console.log(failed ? `\n${failed} FAILED` : '\nall passed');
+process.exit(failed ? 1 : 0);
