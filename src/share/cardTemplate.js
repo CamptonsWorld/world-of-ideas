@@ -65,10 +65,16 @@ const el = (type, style, children, extra = {}) => ({
 const isHex = (value) => /^#[0-9a-f]{6}$/i.test(String(value || ''));
 const accentFor = (value) => (isHex(value) ? value : DEFAULT_ACCENT);
 
+// Removes HTML tags and Markdown syntax, but keeps ordinary punctuation such
+// as hyphens, brackets and exclamation marks.
 const stripMarkup = (value) => String(value || '')
     .replace(/<[^>]*>/g, ' ')
-    .replace(/[#*_`>~[\]()!|-]{1,}/g, ' ')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')        // images
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')       // links keep their text
+    .replace(/^[ \t]{0,3}(#{1,6}|>|[-*+])[ \t]+/gm, '') // headings, quotes, bullets
+    .replace(/\*\*|__|~~|`|\*/g, '')                // emphasis and code marks
     .replace(/\s+/g, ' ')
     .trim();
 
