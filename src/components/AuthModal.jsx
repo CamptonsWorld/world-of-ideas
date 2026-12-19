@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
+import TurnstileWidget, { isCaptchaEnabled } from './TurnstileWidget';
 
 const AuthModal = ({ onClose, initialMode = 'login' }) => {
     const { login, register, user } = useAppContext();
@@ -11,6 +12,9 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         rememberMe: true
     });
     const [error, setError] = useState('');
+    const [captchaToken, setCaptchaToken] = useState(null);
+    const captchaRef = useRef(null);
+    const captchaRequired = isCaptchaEnabled();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const withTimeout = (promise, timeoutMs = 20000) => {
@@ -27,11 +31,15 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         e.preventDefault();
         if (isSubmitting) return;
         setError('');
+        if (captchaRequired && !captchaToken) {
+            setError('Checking you are human… give it a second, then try again.');
+            return;
+        }
 
         setIsSubmitting(true);
         try {
             if (mode === 'login') {
-                const result = await withTimeout(login(formData.email, formData.password, { rememberMe: formData.rememberMe }));
+                const result = await withTimeout(login(formData.email, formData.password, { rememberMe: formData.rememberMe, captchaToken }));
                 if (result.success) onClose();
                 else {
                     setError(result.reason || 'Login failed');
@@ -40,7 +48,8 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                 const result = await withTimeout(register({
                     email: formData.email,
                     password: formData.password,
-                    displayName: formData.displayName
+                    displayName: formData.displayName,
+                    captchaToken
                 }));
                 if (result.success) {
                     onClose();
@@ -65,6 +74,8 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         } catch (err) {
             setError(err.message || 'An unexpected error occurred');
         } finally {
+            // A Turnstile token is single-use, so fetch a fresh one for the next try.
+            if (captchaRequired) captchaRef.current?.reset();
             setIsSubmitting(false);
         }
     };
@@ -157,6 +168,14 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                     )}
 
 
+
+                    <TurnstileWidget
+                        key={mode}
+                        ref={captchaRef}
+                        action={mode}
+                        onToken={setCaptchaToken}
+                        onError={setError}
+                    />
 
                     {error && <div style={{ color: 'var(--color-primary)', fontSize: '0.9rem', fontWeight: '600' }}>{error}</div>}
 
