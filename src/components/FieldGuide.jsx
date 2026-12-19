@@ -65,6 +65,11 @@ export const FieldGuideArticle = ({ article, onRead }) => (
         </div>
         <h2 style={{ margin: '0.25rem 0 0.5rem 0', fontSize: '1.7rem', fontFamily: "'Playfair Display', Georgia, serif" }}>{article.title}</h2>
         <p style={{ margin: '0 0 1.5rem 0', fontSize: '1.05rem', color: 'var(--color-text-muted)' }}>{article.summary}</p>
+        {article.review && (
+            <p role="note" style={{ margin: '0 0 1.5rem 0', padding: '0.75rem 1rem', borderRadius: '12px', background: 'var(--bg-surface)', border: '1px dashed var(--color-border)', fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+                General information, not legal advice. Laws differ by country and change over time; for your own situation, ask a qualified person.
+            </p>
+        )}
         {article.sections.map((s) => (
             <section key={s.heading} style={{ marginBottom: '1.25rem' }}>
                 <h3 style={{ margin: '0 0 0.4rem 0', fontSize: '1.1rem' }}>{s.heading}</h3>
@@ -72,6 +77,15 @@ export const FieldGuideArticle = ({ article, onRead }) => (
                 {s.list && (
                     <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
                         {s.list.map((item) => <li key={item} style={{ marginBottom: '0.3rem' }}>{item}</li>)}
+                    </ul>
+                )}
+                {s.links && (
+                    <ul style={{ margin: '0.5rem 0 0 0', paddingLeft: '1.2rem' }}>
+                        {s.links.map((l) => (
+                            <li key={l.url} style={{ marginBottom: '0.3rem' }}>
+                                <a href={l.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-secondary)', fontWeight: 600 }}>{l.label}{' \u2197'}</a>
+                            </li>
+                        ))}
                     </ul>
                 )}
             </section>

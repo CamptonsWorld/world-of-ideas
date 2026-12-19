@@ -9,6 +9,7 @@ import Feed from './components/Feed';
 import AdminPage from './components/AdminPage';
 import VolunteerPage from './components/volunteer/VolunteerPage';
 import OpportunitiesPage from './components/roles/OpportunitiesPage';
+import LegalPage from './components/legal/LegalPage';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
 import FieldGuide from './components/FieldGuide';
@@ -36,11 +37,13 @@ import NeedsScreen from './redesign/screens/NeedsScreen';
 import FieldGuideScreen from './redesign/screens/FieldGuideScreen';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
-// Item links (/?event=<id>, /?role=<id>): the page that shows the item, where the
-// id is left for it, and the window event that tells an already-open page.
+// Item links (/?event=<id>, /?role=<id>, /?legal=terms|privacy|ip): the page that
+// shows the item, where the id is left for it, and the window event that tells
+// an already-open page.
 const ITEM_LINKS = {
     event: { page: 'volunteer', key: 'woi_open_event_id', event: 'woi-open-event' },
     role: { page: 'opportunities', key: 'woi_open_role_id', event: 'woi-open-role' },
+    legal: { page: 'legal', key: 'woi_open_legal_doc', event: 'woi-open-legal' },
 };
 
 // Inner component to access context
@@ -84,8 +87,8 @@ function AppContent() {
                 try { localStorage.setItem('woi_open_club_id', String(deepLinkedClubId)); } catch { /* private mode */ }
                 setCurrentPage('groups');
             }
-            // Links from notifications: /?event=<id> opens the Volunteer page and
-            // /?role=<id> the Opportunities page, with that item open.
+            // Links from notifications: /?event=<id> opens the Volunteer page,
+            // /?role=<id> the Opportunities page and /?legal=ip the IP page.
             for (const [param, link] of Object.entries(ITEM_LINKS)) {
                 const linkUrl = new URL(window.location.href);
                 const linkedId = linkUrl.searchParams.get(param);
@@ -262,6 +265,7 @@ function AppContent() {
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {(currentPage === 'volunteer' || currentPage === 'quests') && <VolunteerPage />}
             {currentPage === 'opportunities' && <OpportunitiesPage />}
+            {currentPage === 'legal' && <LegalPage />}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}

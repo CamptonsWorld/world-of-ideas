@@ -2645,7 +2645,7 @@ export const AppProvider = ({ children }) => {
         const location = rest.location && typeof rest.location === 'object' ? rest.location : null;
         const titleImage = rest.titleImage || rest.title_image || null;
         const parentId = rest.parentIdeaId || rest.forkedFrom || rest.forked_from || null;
-        const { title: _t, description: _d, body: _b, tags: _g, ...extraIdeaData } = rest;
+        const { title: _t, description: _d, body: _b, tags: _g, license: ideaLicense, ...extraIdeaData } = rest;
         Object.assign(variantMinimal, {
             idea_data: extraIdeaData,
             roles_needed: Array.isArray(rest.peopleNeeded) ? rest.peopleNeeded : [],
@@ -2655,6 +2655,7 @@ export const AppProvider = ({ children }) => {
             city: location?.city || null,
             lat: Number.isFinite(Number(location?.lat)) && location?.lat != null ? Number(location.lat) : null,
             lng: Number.isFinite(Number(location?.lng)) && location?.lng != null ? Number(location.lng) : null,
+            ...(ideaLicense ? { license: ideaLicense } : {}),
             ...(parentId && !isLocalTemporaryId(parentId) ? { forked_from: parentId } : {})
         });
 
@@ -4608,6 +4609,7 @@ export const AppProvider = ({ children }) => {
             votes: 0,
             status: 'open',
             forked_from: ideaId,
+            license: original.license ?? null,
             roles_needed: Array.isArray(original.peopleNeeded) ? original.peopleNeeded : [],
             resources_needed: Array.isArray(original.resourcesNeeded) ? original.resourcesNeeded : [],
             markdown_body: original.body || original.markdown_body || null,
