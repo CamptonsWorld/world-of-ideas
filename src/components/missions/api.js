@@ -16,19 +16,27 @@ export const MISSION_KINDS = {
     paid: { label: 'Paid', color: '#6c5ce7', blurb: 'Real pay, settled directly with the poster. Never pay to take part.' },
 };
 
+// Mission types. `site` is the matching idea category on the rest of the site
+// (src/data/categories.js), whose color the type borrows.
 export const MISSION_CATEGORIES = {
-    cleanup: { label: 'Cleanup', emoji: '🧹' },
-    planting: { label: 'Planting', emoji: '🌱' },
-    food: { label: 'Food', emoji: '🥕' },
-    repair: { label: 'Repair', emoji: '🔧' },
-    build: { label: 'Build', emoji: '🔨' },
-    teach: { label: 'Teach', emoji: '📚' },
-    care: { label: 'Care', emoji: '🤝' },
-    outreach: { label: 'Outreach', emoji: '📣' },
-    research: { label: 'Research and mapping', emoji: '🔎' },
-    design: { label: 'Design', emoji: '🎨' },
-    translate: { label: 'Translate', emoji: '🌐' },
-    other: { label: 'Other', emoji: '✨' },
+    cleanup: { label: 'Cleanup', emoji: '🧹', site: 'ecology' },
+    planting: { label: 'Planting and gardens', emoji: '🌱', site: 'ecology' },
+    water: { label: 'Water', emoji: '💧', site: 'sustainability' },
+    wildlife: { label: 'Wildlife and habitat', emoji: '🐦', site: 'ecology' },
+    food: { label: 'Food', emoji: '🥕', site: 'food' },
+    repair: { label: 'Repair and reuse', emoji: '🔧', site: 'sustainability' },
+    build: { label: 'Build', emoji: '🔨', site: 'infrastructure' },
+    energy: { label: 'Energy', emoji: '⚡', site: 'energy' },
+    teach: { label: 'Teach', emoji: '📚', site: 'education' },
+    care: { label: 'Care and company', emoji: '🤝', site: 'community' },
+    health: { label: 'Health', emoji: '🩺', site: 'health' },
+    animals: { label: 'Animals', emoji: '🐾', site: 'philanthropy' },
+    civic: { label: 'Civic', emoji: '🏛️', site: 'policy' },
+    outreach: { label: 'Outreach', emoji: '📣', site: 'community' },
+    research: { label: 'Research and mapping', emoji: '🔎', site: 'urban' },
+    design: { label: 'Design', emoji: '🎨', site: 'arts' },
+    translate: { label: 'Translate', emoji: '🌐', site: 'global' },
+    other: { label: 'Other', emoji: '✨', site: 'wildcards' },
 };
 
 export const EFFORTS = { hour: 'About an hour', day: 'About a day', week: 'About a week' };
@@ -47,7 +55,7 @@ export const REPORT_REASONS = [
     'Offensive',
 ];
 
-export const PIN_COLORS = { idea: '#0984e3', event: '#e17055', mission: '#00b894' };
+export const PIN_COLORS = { idea: '#0984e3', event: '#e17055', mission: '#00b894', done: '#27ae60' };
 
 export const globePins = async (types = null) =>
     unwrap(await supabase.rpc('globe_pins', { p_types: types && types.length ? types : null, p_limit: 1200 })) || [];
@@ -106,3 +114,16 @@ export const daysLeft = (deadline) => {
 };
 
 export const OPEN_MISSION_KEY = 'woi_open_mission_id';
+
+// Kilometres between two points (haversine). For "near me" sorting only.
+export const distanceKm = (a, b) => {
+    if (!a || !b || a.lat == null || b.lat == null) return null;
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLng = (b.lng - a.lng) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(h));
+};
+export const formatKm = (km) => (km == null ? '' : km < 1 ? 'under 1 km away' : `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString()} km away`);
+
+export const missionLink = (id) => `${window.location.origin}/?mission=${id}`;
