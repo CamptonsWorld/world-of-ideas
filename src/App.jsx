@@ -11,6 +11,7 @@ import QuestPrototype from './components/QuestPrototype';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
 import FieldGuide from './components/FieldGuide';
+import IdeaFundPage from './fund/IdeaFundPage';
 
 import logo from './assets/logo.png';
 import ActivityFeed from './components/ActivityFeed';
@@ -204,6 +205,7 @@ function AppContent() {
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
             {currentPage === 'quests' && <QuestPrototype />}
             {currentPage === 'fieldguide' && <FieldGuide />}
+            {currentPage === 'fund' && <IdeaFundPage />}
         </Layout>
     );
 }
