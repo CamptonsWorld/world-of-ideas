@@ -9,10 +9,12 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/seed.sql` | Demo people, ideas, clubs, threads and guides (the old mock data) |
 | `supabase/seed_plans.sql` | Starter plans for the solarpunk demo ideas, built from their write-ups |
 | `supabase/seed_impact.sql` | Demo progress: finished tasks, a reached milestone, impact points and skill vouches between the demo people |
+| `supabase/seed_events.sql` | Demo volunteer events: upcoming days in the demo ideas' cities, online sessions, sign-ups and two finished events |
 | `supabase/remove_seed.sql` | Takes the demo data out again |
 | `supabase/tests/schema.test.mjs` | Runs all of the above in a throwaway Postgres and checks it (`npm run test:db`) |
 | `supabase/tests/plans.test.mjs` | Checks plans, tasks, proofs, stages and joining (`npm run test:plans`) |
 | `supabase/tests/impact.test.mjs` | Checks impact points, Trust, vouches and the scoreboard (`npm run test:impact`) |
+| `supabase/tests/events.test.mjs` | Checks volunteer events, sign-ups, the waitlist, check-in and points (`npm run test:events`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
@@ -20,7 +22,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql` then `seed_impact.sql` after `seed_solarpunk.sql` for starter plans and demo progress).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql` then `seed_events.sql` after `seed_solarpunk.sql` for starter plans, demo progress and demo events).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
@@ -97,6 +99,14 @@ People give an age band at sign-up (13 to 17, or 18+). In-person tasks need 18+.
 People earn impact points only for good work someone else confirmed. When a proof is confirmed, a trigger on `proofs` writes rows to `impact_events`: 10, 30 or 100 for an hour, day or week task, 50 to everyone on a confirmed milestone, and 2 to the reviewer (up to 20 a day). From one confirmer, points to the same person halve after the third confirmation in 30 days. `profiles.impact_points` caches the all-time total and only the definer functions can change it.
 
 Trust (`woi_trust_score`) is the last 12 months of points plus older points at half weight. Levels: Newcomer, Helper (50), Builder (300), Pillar (1,000), Mentor (3,000). `get_trust` returns everything a profile's Trust tab shows, `get_scoreboard` ranks people, clubs or cities for a week, a month or all time, and moderators take points back with `reverse_impact`, which needs a reason and tells the person. Teammates vouch for skills with `vouch_skill`, which only works for people who worked on the same idea.
+
+## Volunteer events
+
+An event (`volunteer_events`) belongs to an idea or a club. Its stewards, or the club's leaders, host it with `create_event`; `list_hostable_spaces` gives the form the ideas and clubs someone can pick. People sign up with `sign_up_event` and get a spot or join the waitlist; `cancel_signup` hands a freed spot to the first person waiting and tells them. The organizer is told about each new sign-up, and everyone with a spot is told when the time or place changes (`update_event`) or the event is cancelled (`cancel_event`).
+
+Safety rules live in the functions, not the app. In-person events meet at a named public place, are for adults (18+), and need Helper Trust (50) to host. Online events are open to 13+. The exact address, meeting link and "how to find us" note sit in `volunteer_event_private`, which only the organizer, people with a spot and moderators can read (`get_event_private`). Blocked people can't sign up for each other's events.
+
+From the start of the event until 14 days after it, the organizer checks people in with `check_in_volunteer` (10 impact points an hour, up to 8 hours, under the usual pair rule) or marks them as no-shows. `complete_event` closes it and pays the organizer 20 points when at least 3 people were checked in. `list_events` reads upcoming, mine or past events, or one event by id, with counts and the caller's own status.
 
 ## Demo data
 
