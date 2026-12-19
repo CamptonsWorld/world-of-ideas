@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { getCategory, THEMES, categoriesInTheme } from '../data/categories';
+import CategoryRequest from './CategoryRequest';
+import { openShell } from '../redesign/AppShell';
+import '../styles/categories.css';
 import { useAppContext } from '../context/AppContext';
 import { getLastSupabaseError } from '../context/supabaseHelpers';
 import { supabase } from '../supabaseClient';
@@ -80,13 +84,13 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
 
     // Slides Configuration
     const steps = [
-        { id: 'intro', title: 'Start Here' },
-        { id: 'category', title: 'Choose Category' },
-        { id: 'details', title: 'Idea Structure' },
-        { id: 'team', title: 'Team Assembly' },
-        { id: 'resources', title: 'Resource Allocation' },
-        { id: 'review', title: 'Manifest Review' },
-        { id: 'success', title: 'Launch Successful' }
+        { id: 'intro', title: 'Start here' },
+        { id: 'category', title: 'Pick a topic' },
+        { id: 'details', title: 'Describe your idea' },
+        { id: 'team', title: 'Who do you need?' },
+        { id: 'resources', title: 'What do you need?' },
+        { id: 'review', title: 'Check and post' },
+        { id: 'success', title: 'Posted' }
     ];
     const totalSteps = steps.length - 1; // Exclude success step from count for UI logic
 
@@ -145,7 +149,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
     ];
 
     // Use the first selected category for theming defaults
-    const currentCategory = categories.find(c => c.id === activePaths[0]) || categories[0];
+    const currentCategory = getCategory(activePaths[0]);
 
     const safeClose = (payload = null) => {
         if (closeOnceRef.current) return;
@@ -177,6 +181,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                 setFormData(prev => ({ ...prev, ...parsed.formData }));
             }
             if (Array.isArray(parsed.activePaths) && parsed.activePaths.length > 0) {
+                categoryTouchedRef.current = true;
                 setActivePaths(parsed.activePaths);
             }
             if (Number.isInteger(parsed.currentStep) && parsed.currentStep >= 0) {
@@ -460,6 +465,8 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
     // 'invention' is only a placeholder until the author picks something, so the
     // first pick replaces it instead of making Invention the idea's main category.
     const categoryTouchedRef = useRef(Array.isArray(seedActivePaths) && seedActivePaths.length > 0);
+    // Invention is only a stand-in, so the topic step shows nothing picked until the author chooses.
+    const shownPaths = categoryTouchedRef.current ? activePaths : [];
     const handleCategorySelect = (catId) => {
         const firstPick = !categoryTouchedRef.current;
         categoryTouchedRef.current = true;
@@ -526,18 +533,18 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                     safeClose();
                                 }}
                                 style={{
-                                    width: '40px', height: '40px', borderRadius: '50%', background: '#f1f2f6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', color: 'var(--color-text-muted)', transition: 'all 0.2s'
+                                    width: '40px', height: '40px', borderRadius: '50%', background: 'var(--bg-pill)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', color: 'var(--color-text-muted)', transition: 'all 0.2s'
                                 }}
-                                onMouseEnter={(e) => { e.currentTarget.style.background = '#e1e2e6'; e.currentTarget.style.color = 'var(--color-danger)'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.background = '#f1f2f6'; e.currentTarget.style.color = 'var(--color-text-muted)'; }}
+                                onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--color-text-main)'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-text-muted)'; }}
                             >
                                 &times;
                             </button>
                         </div>
 
                         {/* Styled Progress Bar (Blue) */}
-                        <div style={{ height: '8px', width: '100%', background: '#edf2f7', borderRadius: '4px', overflow: 'hidden' }}>
-                            <div style={{ height: '100%', width: `${progressPerc}%`, background: '#0984e3', borderRadius: '4px', transition: 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }} />
+                        <div style={{ height: '6px', width: '100%', background: 'var(--bg-pill)', borderRadius: '4px', overflow: 'hidden' }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progressPerc)} aria-label="Progress">
+                            <div style={{ height: '100%', width: `${progressPerc}%`, background: 'var(--color-secondary)', borderRadius: '4px', transition: 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }} />
                         </div>
                     </div>
                 )}
@@ -584,7 +591,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                     onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
                                     onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
                                 >
-                                    👁️ View My Idea
+                                    View my idea
                                 </button>
 
                                 {/* Share Idea Button */}
@@ -608,7 +615,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                     onMouseEnter={e => { e.currentTarget.style.background = 'var(--color-primary)'; e.currentTarget.style.color = 'white'; }}
                                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--color-primary)'; }}
                                 >
-                                    🔗 Share Idea
+                                    Share idea
                                 </button>
                                 {isSharingSubmitted && (
                                     <ShareSheet
@@ -630,7 +637,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                         padding: '1rem 2rem',
                                         borderRadius: '50px',
                                         border: 'none',
-                                        background: '#f1f2f6',
+                                        background: 'var(--bg-pill)',
                                         color: 'var(--color-text-muted)',
                                         fontSize: '1rem',
                                         fontWeight: '600',
@@ -640,7 +647,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                     onMouseEnter={e => e.currentTarget.style.background = '#e1e2e6'}
                                     onMouseLeave={e => e.currentTarget.style.background = '#f1f2f6'}
                                 >
-                                    ← Back to Feed
+                                    Back to ideas
                                 </button>
                             </div>
                         </div>
@@ -665,7 +672,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                             right: '-1rem',
                                             width: '40px', height: '40px',
                                             borderRadius: '50%',
-                                            background: '#f1f2f6',
+                                            background: 'var(--bg-pill)',
                                             border: 'none',
                                             cursor: 'pointer',
                                             display: 'flex',
@@ -676,8 +683,8 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                             transition: 'all 0.2s',
                                             zIndex: 10
                                         }}
-                                        onMouseEnter={(e) => { e.currentTarget.style.background = '#e1e2e6'; e.currentTarget.style.color = 'var(--color-danger)'; }}
-                                        onMouseLeave={(e) => { e.currentTarget.style.background = '#f1f2f6'; e.currentTarget.style.color = 'var(--color-text-muted)'; }}
+                                        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--color-text-main)'; }}
+                                        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-text-muted)'; }}
                                     >
                                         &times;
                                     </button>
@@ -773,7 +780,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                                 onClick={() => setCurrentStep(1)}
                                                 style={{ marginTop: '2rem', padding: '1rem 3rem', borderRadius: '50px', background: 'var(--color-primary)', color: 'white', border: 'none', fontSize: '1.2rem', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 5px 15px rgba(9, 132, 227, 0.3)' }}
                                             >
-                                                Start Evolution &rarr;
+                                                Start your fork &rarr;
                                             </button>
 
                                         </div>
@@ -841,100 +848,46 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                 </div>
                             )}
 
-                            {/* STEP 1: Category Selection (Multiple) */}
+                            {/* STEP 1: Topic. Grouped by theme so the list reads in seconds. */}
                             {currentStep === 1 && (
-                                <div>
-                                    <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                                        <h3 style={{ margin: '0 0 0.5rem 0' }}>Select Categories</h3>
-                                        <p style={{ color: 'var(--color-text-muted)' }}>Choose one or more areas that this idea impacts.</p>
-                                        <input
-                                            type="text"
-                                            name="category_search"
-                                            placeholder="Search categories..."
-                                            value={categorySearch}
-                                            onChange={(e) => setCategorySearch(e.target.value)}
-                                            style={{
-                                                marginTop: '1rem',
-                                                padding: '0.8rem 1.5rem',
-                                                borderRadius: '50px',
-                                                border: '1px solid var(--color-border)',
-                                                width: '100%',
-                                                maxWidth: '400px',
-                                                fontSize: '1rem',
-                                                boxShadow: '0 2px 5px rgba(0,0,0,0.05)',
-                                                outline: 'none'
-                                            }}
-                                        />
-                                    </div>
-                                    <div className="category-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.8rem', marginTop: '1rem' }}>
-                                        {categories.filter(c => c.label.toLowerCase().includes(categorySearch.toLowerCase())).map(cat => {
-                                            const isSelected = activePaths.includes(cat.id);
-                                            return (
-                                                <button
-                                                    key={cat.id}
-                                                    type="button"
-                                                    onClick={() => handleCategorySelect(cat.id)}
-                                                    style={{
-                                                        padding: '0.8rem', // Reduced padding
-                                                        border: isSelected ? `2px solid ${cat.color}` : '1px solid rgba(0,0,0,0.1)',
-                                                        borderRadius: '12px',
-                                                        cursor: 'pointer',
-                                                        background: isSelected ? 'var(--color-bg-light)' : 'white',
-                                                        color: 'var(--color-text-main)',
-                                                        boxShadow: isSelected ? `0 4px 10px ${cat.color}33` : 'none',
-                                                        display: 'flex',
-                                                        alignItems: 'center', // Horizontal alignment
-                                                        gap: '0.8rem',
-                                                        transition: 'all 0.2s ease',
-                                                        textAlign: 'left',
-                                                        transform: isSelected ? 'translateY(-2px)' : 'none',
-                                                        opacity: (activePaths.length > 0 && !isSelected) ? 0.6 : 1
-                                                    }}
-                                                >
-                                                    <div style={{
-                                                        fontSize: '1.5rem', // Smaller icon
-                                                        background: isSelected ? cat.color : '#f8f9fa',
-                                                        width: '40px', height: '40px', // Smaller circle
-                                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                        borderRadius: '50%',
-                                                        transition: 'background 0.2s',
-                                                        color: isSelected ? 'white' : 'inherit',
-                                                        flexShrink: 0
-                                                    }}>
-                                                        {cat.icon}
-                                                    </div>
-                                                    <span style={{ fontWeight: '700', fontSize: '0.9rem', color: isSelected ? cat.color : 'inherit', lineHeight: 1.2 }}>{cat.label}</span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-
-                                    {/* Request Category Button */}
-                                    <div style={{ marginTop: '2rem', textAlign: 'center' }}>
-                                        <p style={{ color: 'var(--color-text-muted)', marginBottom: '0.5rem' }}>Don't see your category?</p>
-                                        <button
-                                            type="button"
-                                            onClick={async () => {
-                                                const cat = prompt("Which category would you like to request?");
-                                                if (cat && cat.trim()) {
-                                                    const result = await requestCategory(cat.trim());
-                                                    if (result.success) {
-                                                        alert("Request submitted successfully! Admins will review it.");
-                                                    } else {
-                                                        alert("Error: " + result.reason);
-                                                    }
-                                                }
-                                            }}
-                                            style={{
-                                                background: 'transparent', border: '1px solid var(--color-border)',
-                                                padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer',
-                                                color: 'var(--color-text-muted)', fontSize: '0.9rem', fontWeight: 'bold'
-                                            }}
-                                            onMouseEnter={e => { e.target.style.borderColor = 'var(--color-primary)'; e.target.style.color = 'var(--color-primary)' }}
-                                            onMouseLeave={e => { e.target.style.borderColor = 'var(--color-border)'; e.target.style.color = 'var(--color-text-muted)' }}
-                                        >
-                                            + Request New Category
-                                        </button>
+                                <div className="topic-step">
+                                    <p className="topic-intro">Pick the topic this idea fits best. You can add a second one if it spans two.</p>
+                                    <input
+                                        type="search"
+                                        name="category_search"
+                                        className="topic-search"
+                                        placeholder="Search topics"
+                                        aria-label="Search topics"
+                                        value={categorySearch}
+                                        onChange={(e) => setCategorySearch(e.target.value)}
+                                    />
+                                    {THEMES.map(theme => {
+                                        const q = categorySearch.trim().toLowerCase();
+                                        const items = categoriesInTheme(theme.id).filter(c => !q || c.label.toLowerCase().includes(q) || theme.label.toLowerCase().includes(q));
+                                        if (!items.length) return null;
+                                        return (
+                                            <div key={theme.id} className="topic-group">
+                                                <div className="topic-theme" style={{ color: theme.color }}>{theme.label}</div>
+                                                <div className="cat-chips topic-chips">
+                                                    {items.map(cat => (
+                                                        <button
+                                                            key={cat.id}
+                                                            type="button"
+                                                            className="cat-chip"
+                                                            style={{ '--cat': cat.color }}
+                                                            aria-pressed={shownPaths.includes(cat.id)}
+                                                            onClick={() => handleCategorySelect(cat.id)}
+                                                        >
+                                                            <span aria-hidden="true">{cat.icon}</span>{cat.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                    <div className="topic-request">
+                                        <span>Not here?</span>
+                                        <CategoryRequest />
                                     </div>
                                 </div>
                             )}
@@ -953,8 +906,9 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                         border: '1px solid var(--color-border)',
                                         background: 'var(--bg-panel)'
                                     }}>
-                                        {activePaths.map(pathId => {
-                                            const cat = categories.find(c => c.id === pathId);
+                                        {shownPaths.length === 0 && <span style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>No topic yet</span>}
+                                        {shownPaths.map(pathId => {
+                                            const cat = getCategory(pathId);
                                             return (
                                                 <div key={pathId} style={{
                                                     background: cat.color,
@@ -969,7 +923,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                                 </div>
                                             );
                                         })}
-                                        <button type="button" onClick={() => setCurrentStep(1)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', textDecoration: 'underline', fontSize: '0.9rem' }}>Change</button>
+                                        <button type="button" onClick={() => setCurrentStep(1)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', textDecoration: 'underline', fontSize: '0.9rem' }}>{shownPaths.length ? 'Change' : 'Pick one'}</button>
                                     </div>
 
                                     {/* Overview bubble */}
@@ -1205,7 +1159,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                             onClick={addCustomRole}
                                             style={{
                                                 padding: '1rem 1.5rem',
-                                                background: 'var(--color-primary)',
+                                                background: 'var(--color-secondary)',
                                                 color: 'white',
                                                 border: 'none',
                                                 borderRadius: '12px',
@@ -1448,7 +1402,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                 <div style={{ maxWidth: '800px', margin: '0 auto' }}>
                                     <div style={{ padding: '2rem', background: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--color-border)', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
                                         <div style={{ borderBottom: '1px solid var(--color-border)', paddingBottom: '1.5rem', marginBottom: '1.5rem' }}>
-                                            <div style={{ textTransform: 'uppercase', color: 'var(--color-text-muted)', fontSize: '0.8rem', fontWeight: 'bold' }}>Review Project Manifest</div>
+                                            <div style={{ textTransform: 'uppercase', color: 'var(--color-text-muted)', fontSize: '0.8rem', fontWeight: 'bold' }}>Check it over</div>
                                             <h2 style={{ fontSize: '2.2rem', margin: '0.5rem 0 1rem 0', color: 'var(--color-text-main)' }}>{formData.title || '(Untitled Idea)'}</h2>
                                             <div style={{ display: 'inline-block', padding: '0.4rem 1rem', background: currentCategory.color, color: 'white', borderRadius: '50px', fontWeight: 'bold', fontSize: '0.9rem' }}>
                                                 {currentCategory.label}
@@ -1457,17 +1411,17 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
 
                                         <div>
                                             <h4 style={{ color: 'var(--color-text-muted)', textTransform: 'uppercase', fontSize: '0.8rem', marginBottom: '0.5rem' }}>Idea Description</h4>
-                                            <p style={{ lineHeight: '1.6', color: 'var(--color-text-main)' }}>{formData.body || 'No description provided.'}</p>
+                                            <p style={{ lineHeight: '1.6', color: 'var(--color-text-main)' }}>{formData.body || 'No description yet. You can add one now or after posting.'}</p>
                                         </div>
 
                                         <div style={{ background: 'var(--bg-surface)', borderRadius: '12px', padding: '1.5rem', display: 'flex', gap: '2rem' }}>
                                             <div>
                                                 <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--color-primary)' }}>{formData.peopleNeeded.length}</div>
-                                                <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Roles Needed</div>
+                                                <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Roles needed</div>
                                             </div>
                                             <div>
                                                 <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--color-secondary)' }}>{formData.resourcesNeeded.length}</div>
-                                                <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Resources Req.</div>
+                                                <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Resources needed</div>
                                             </div>
                                         </div>
                                     </div>
@@ -1513,7 +1467,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                                 style={{
-                                    padding: '1rem 3rem',
+                                    padding: '1rem 2.5rem', whiteSpace: 'nowrap',
                                     borderRadius: '50px',
                                     border: 'none',
                                     background: 'var(--color-secondary)',
@@ -1528,38 +1482,37 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
                                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
                             >
-                                {isSubmitting ? 'Launching...' : '🚀 Launch Idea'}
+                                {isSubmitting ? 'Posting…' : 'Post idea'}
                             </button>
                         ) : (
                             <button
                                 type="button"
                                 onClick={() => {
                                     if (currentStep === 0 && !user) {
-                                        // Need to Sign Up
-                                        alert("Please sign up to continue.");
-                                        // Ideally trigger auth modal here
+                                        // Sign up first, in place, instead of a pop-up alert.
+                                        openShell('signup');
                                     } else {
                                         setCurrentStep(prev => Math.min(totalSteps, prev + 1));
                                     }
                                 }}
-                                disabled={currentStep === 1 && activePaths.length === 0} // Step 1 is now category
+                                disabled={currentStep === 1 && shownPaths.length === 0} // a topic has to be picked
                                 style={{
-                                    padding: '1rem 3rem',
+                                    padding: '1rem 2.5rem', whiteSpace: 'nowrap',
                                     borderRadius: '50px',
                                     border: 'none',
-                                    background: (currentStep === 1 && activePaths.length === 0) ? 'var(--color-border)' : 'var(--color-secondary)',
-                                    color: 'white',
+                                    background: (currentStep === 1 && shownPaths.length === 0) ? 'var(--bg-pill)' : 'var(--color-secondary)',
+                                    color: (currentStep === 1 && shownPaths.length === 0) ? 'var(--color-text-muted)' : 'white',
                                     fontWeight: 'bold',
                                     fontSize: '1rem',
-                                    cursor: (currentStep === 1 && activePaths.length === 0) ? 'not-allowed' : 'pointer',
-                                    opacity: (currentStep === 1 && activePaths.length === 0) ? 0.5 : 1,
-                                    boxShadow: '0 8px 20px rgba(0,0,0,0.2)',
+                                    cursor: (currentStep === 1 && shownPaths.length === 0) ? 'not-allowed' : 'pointer',
+                                    opacity: 1,
+                                    boxShadow: (currentStep === 1 && shownPaths.length === 0) ? 'none' : '0 8px 20px rgba(0,0,0,0.2)',
                                     transition: 'transform 0.2s'
                                 }}
                                 onMouseEnter={e => !(currentStep === 0) && (e.currentTarget.style.transform = 'translateY(-2px)')}
                                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
                             >
-                                Continue
+                                {currentStep === 1 && shownPaths.length === 0 ? 'Pick a topic' : 'Continue'}
                             </button>
                         )}
                     </div>

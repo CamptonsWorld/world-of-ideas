@@ -5,14 +5,16 @@ import IdeaCard from './IdeaCard';
 const IdeaDetails = lazy(() => import('./IdeaDetails'));
 import NeedsYou from './plan/NeedsYou';
 import FeaturedIdea from './FeaturedIdea';
-import { CATEGORIES } from '../data/categories';
+import { CATEGORIES, THEMES, getCategory } from '../data/categories';
+import '../styles/categories.css';
+import CategoryRequest from './CategoryRequest';
 import { rankIdeas } from '../utils/feedRanking';
 
 import { debugInfo } from '../debug/runtimeDebug';
 // Stories moved to messaging only
 
 
-const GROUPS = ['All', 'Society', 'Creative', 'Business', 'Tech', 'Lifestyle'];
+const GROUPS = ['All', ...THEMES.map(t => t.label)];
 
 const FeedTabIcon = ({ type }) => {
     if (type === 'hot') {
@@ -56,6 +58,7 @@ const Feed = () => {
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'groups', or categoryID
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
+    const isCategoryTab = CATEGORIES.some(c => c.id === activeTab);
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
     const [searchQuery, setSearchQuery] = useState(''); // Search functionality
     const [showFakeLoading, setShowFakeLoading] = useState(false); // UI transition state
@@ -222,7 +225,8 @@ const Feed = () => {
                     idea.impact,
                     idea.body,
                     idea.author,
-                    idea.type
+                    idea.type,
+                    getCategory(idea.type || idea.category).label
                 ].filter(Boolean).map(f => f.toLowerCase());
 
                 return searchFields.some(field => field.includes(query));
@@ -292,13 +296,14 @@ const Feed = () => {
 
         // 'Discover' Logic: Show everything else, sorted by newest
         if (activeTab === 'discover') {
+            if (activeGroup !== 'All') filtered = filtered.filter(i => getCategory(i.type || i.category).group === activeGroup);
             return filtered.sort((a, b) => b.timestamp - a.timestamp);
         }
 
         if (activeTab === 'groups') return []; // Handled separately
 
         // Filter by Category
-        filtered = filtered.filter(i => i.type === activeTab);
+        filtered = filtered.filter(i => getCategory(i.type || i.category).id === activeTab);
         return filtered.sort((a, b) => b.votes - a.votes);
     };
 
@@ -457,9 +462,9 @@ const Feed = () => {
                     </button>
                 )}
                 <button
-                    className={`tab-btn feed-primary-tab ${activeTab === 'discover' ? 'active' : ''}`}
+                    className={`tab-btn feed-primary-tab ${activeTab === 'discover' || isCategoryTab ? 'active' : ''}`}
                     onClick={() => setActiveTab('discover')}
-                    style={activeTab === 'discover' ? {
+                    style={activeTab === 'discover' || isCategoryTab ? {
                         boxShadow: '0 4px 12px rgba(108, 92, 231, 0.3)',
                         transform: 'translateY(-2px)'
                     } : {}}
@@ -500,92 +505,38 @@ const Feed = () => {
                 <div className="feed-toolbar-search">{searchBox}</div>
             </div>
 
-            {/* EXPLORE NAVIGATION (Themes + Tags) - Visible on For You & Discover */}
-            {showCategories && (
-                <div className="feed-explore" style={{ marginBottom: activeTab === 'discover' ? '2rem' : 0 }}>
-
-                    {/* Top Row: Themes */}
-                    {activeTab === 'discover' && (
-                        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-                            {GROUPS.map(group => (
-                                <button
-                                    key={group}
-                                    onClick={() => setActiveGroup(group)}
-                                    style={{
-                                        background: activeGroup === group ? 'var(--color-text-main)' : 'transparent',
-                                        color: activeGroup === group ? 'white' : 'var(--color-text-muted)',
-                                        border: 'none',
-                                        padding: '0.5rem 1rem',
-                                        borderRadius: '20px',
-                                        cursor: 'pointer',
-                                        fontWeight: 'bold',
-                                        fontSize: '0.9rem',
-                                        transition: 'all 0.2s'
-                                    }}
-                                >
-                                    {group}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Bottom Row: Category Cloud (Wrapped) */}
-                    {activeTab === 'discover' && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.8rem', padding: '0 1rem' }}>
-                            {filteredCategories.map(cat => (
-                                <button
-                                    key={cat.id}
-                                    onClick={() => setActiveTab(cat.id)}
-                                    style={{
-                                        padding: '0.6rem 1.2rem',
-                                        background: activeTab === cat.id ? cat.color : 'white',
-                                        color: activeTab === cat.id ? 'white' : 'var(--color-text-main)',
-                                        border: activeTab === cat.id ? 'none' : '1px solid rgba(0,0,0,0.1)',
-                                        borderRadius: '30px',
-                                        cursor: 'pointer',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '0.5rem',
-                                        boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
-                                        transition: 'transform 0.2s, background 0.2s',
-                                        flexGrow: 1, // Make them fill space nicely
-                                        maxWidth: '48%', // Roughly 2 per row on mobile
-                                        justifyContent: 'center'
-                                    }}
-                                >
-                                    <span>{cat.icon}</span>
-                                    <span style={{ fontWeight: '600', fontSize: '0.9rem' }}>{cat.label}</span>
-                                </button>
-                            ))}
-                            {/* NEW: Category Request Button */}
+            {/* EXPLORE: themes, then the categories in the chosen theme. Stays open while a category is picked. */}
+            {showCategories && (activeTab === 'discover' || isCategoryTab) && (
+                <div className="feed-explore cat-explore">
+                    <div className="cat-themes" role="group" aria-label="Themes">
+                        {GROUPS.map(group => (
                             <button
-                                onClick={async () => {
-                                    const name = prompt("Which category would you like to request?");
-                                    if (!name || !name.trim()) return;
-                                    const result = await requestCategory(name.trim());
-                                    if (result?.success) alert("Category request submitted.");
-                                    else alert(`Could not submit request: ${result?.reason || 'Unknown error'}`);
-                                }}
-                                style={{
-                                    padding: '0.6rem 1.2rem',
-                                    background: 'transparent',
-                                    color: 'var(--color-text-muted)',
-                                    border: '1px dashed var(--color-border)',
-                                    borderRadius: '30px',
-                                    cursor: 'pointer',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '0.5rem',
-                                    flexGrow: 1,
-                                    maxWidth: '48%',
-                                    justifyContent: 'center',
-                                    fontWeight: 'bold',
-                                    fontSize: '0.9rem'
-                                }}
+                                key={group}
+                                type="button"
+                                className="cat-theme"
+                                aria-pressed={activeGroup === group}
+                                onClick={() => { setActiveGroup(group); if (isCategoryTab) setActiveTab('discover'); }}
                             >
-                                <span>+</span> Request
+                                {group === 'All' ? 'All themes' : group}
                             </button>
-                        </div>
+                        ))}
+                    </div>
+                    {(activeGroup !== 'All' || isCategoryTab) && (
+                    <div className="cat-chips" role="group" aria-label="Categories">
+                        {filteredCategories.map(cat => (
+                            <button
+                                key={cat.id}
+                                type="button"
+                                className="cat-chip"
+                                style={{ '--cat': cat.color }}
+                                aria-pressed={activeTab === cat.id}
+                                onClick={() => setActiveTab(activeTab === cat.id ? 'discover' : cat.id)}
+                            >
+                                <span aria-hidden="true">{cat.icon}</span>{cat.label}
+                            </button>
+                        ))}
+                        <CategoryRequest />
+                    </div>
                     )}
                 </div>
             )}
@@ -608,7 +559,7 @@ const Feed = () => {
                                 onClick={() => setCurrentPage('groups')}
                                 style={{ border: 'none', borderRadius: '999px', padding: '0.8rem 1.2rem', fontWeight: 'bold', cursor: 'pointer', background: 'var(--color-primary)', color: 'white' }}
                             >
-                                Open Clubs
+                                Open clubs
                             </button>
                         </div>
                     ) : isLoading ? (
@@ -643,7 +594,7 @@ const Feed = () => {
                                     }}
                                     style={{ background: 'var(--color-secondary)', color: 'white', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '20px', fontWeight: 'bold', cursor: 'pointer' }}
                                 >
-                                    + New Thread
+                                    + New thread
                                 </button>
                             </div>
 
@@ -739,7 +690,7 @@ const Feed = () => {
                                         }}
                                         className="card-hover"
                                     >
-                                        Load More Ideas
+                                        Load more ideas
                                     </button>
                                 </div>
                             )}
@@ -761,7 +712,8 @@ const DiscussionCard = ({ thread, voteDiscussion, votedDiscussionIds, downvotedD
 
     const isUpvoted = votedDiscussionIds.includes(thread.id);
     const isDownvoted = downvotedDiscussionIds.includes(thread.id);
-    const typeColor = CATEGORIES.find(c => c.id === thread.category)?.color || '#636e72';
+    const threadCategory = getCategory(thread.category);
+    const typeColor = threadCategory.color;
 
     // [CACHE] Fetch Author Profile
     useEffect(() => {
@@ -824,7 +776,7 @@ const DiscussionCard = ({ thread, voteDiscussion, votedDiscussionIds, downvotedD
                     color: typeColor,
                     padding: '4px 8px', borderRadius: '4px'
                 }}>
-                    {thread.category || 'General'}
+                    {thread.category ? threadCategory.label : 'General'}
                 </span>
             </div>
 

@@ -138,7 +138,7 @@ const GuideDetails = ({ guide, onClose }) => {
                                     />
                                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
                                         <button type="submit" disabled={!newComment.trim()} style={{ padding: '0.6rem 1.2rem', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: '20px', fontWeight: 'bold', cursor: 'pointer', opacity: !newComment.trim() ? 0.6 : 1 }}>
-                                            Post Comment
+                                            Post comment
                                         </button>
                                     </div>
                                 </div>
