@@ -1,5 +1,5 @@
 // "Best ideas rise": who built an idea and what it builds on. Talks to the
-// functions in supabase/migrations/20261226000000_best_ideas_rise.sql.
+// functions in supabase/migrations/20261225100000_best_ideas_rise.sql.
 import { supabase } from '../../supabaseClient';
 
 const unwrap = ({ data, error }) => {

@@ -1,5 +1,5 @@
 // Feed ranking in the browser. Mirrors public.woi_idea_rank_scores in
-// supabase/migrations/20261226000000_best_ideas_rise.sql (first written in
+// supabase/migrations/20261225100000_best_ideas_rise.sql (first written in
 // 20261219200000_feed_ranking.sql) so the "For You" feed keeps the same order
 // when the database ranking can't be reached (offline, mock data, or an older
 // database). Keep the two in step.
