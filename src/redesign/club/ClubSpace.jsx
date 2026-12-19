@@ -3,10 +3,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Share2, LogOut } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import ShareSheet from '../../share/ShareSheet';
-import { Page, Tabs, Button, Chip, Sheet, Empty } from '../ui';
+import { Page, Tabs, Button, Chip, Empty } from '../ui';
 import { openShell } from '../AppShell';
 import * as api from '../../team/teamApi';
-import { useToast, useAction } from './shared';
+import { useToast, useAction, Sheet } from './shared';
 import HomeTab from './HomeTab';
 import ChatTab from './ChatTab';
 import ForumTab from './ForumTab';
@@ -135,7 +135,7 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
     return (
         <Page>
             <button type="button" className="ts-back" onClick={onBack}><ArrowLeft size={16} /> Clubs</button>
-            <div className="ts-cover" style={{ background: cover ? `center/cover url("${cover}")` : `linear-gradient(135deg, ${color}, ${color}99)` }}>
+            <div className="ts-cover" style={{ background: `${cover ? `center/cover url("${cover}"), ` : ''}linear-gradient(135deg, ${color}, ${color}99)` }}>
                 <span className="ts-cover-emoji" aria-hidden="true">{club.badge || '🏠'}</span>
                 <div>
                     <h1>{club.name}</h1>

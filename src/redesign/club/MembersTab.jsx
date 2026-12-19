@@ -2,9 +2,9 @@
 // per-member actions (role, title, mute, remove, hand over).
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, X, MessageCircle } from 'lucide-react';
-import { Card, Button, Chip, Section, Sheet, Avatar, Empty, timeAgo } from '../ui';
+import { Card, Button, Chip, Section, Avatar, Empty, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
-import { nameOf, RoleChip, Field } from './shared';
+import { nameOf, RoleChip, Field, Sheet } from './shared';
 
 const MemberSheet = ({ ctx, member, onClose }) => {
     const { club, role: myRole, run, busy, reload, user } = ctx;

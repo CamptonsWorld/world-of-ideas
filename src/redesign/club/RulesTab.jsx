@@ -1,9 +1,9 @@
 // Rules, charter and club settings. In member-run clubs these change by vote.
 import React, { useState } from 'react';
 import { Pencil, Trash2, Plus } from 'lucide-react';
-import { Card, Button, Section, Sheet, Empty } from '../ui';
+import { Card, Button, Section, Empty } from '../ui';
 import * as api from '../../team/teamApi';
-import { Field } from './shared';
+import { Field, Sheet } from './shared';
 
 const RuleSheet = ({ rule, onClose, onSave, busy }) => {
     const [title, setTitle] = useState(rule?.title || '');

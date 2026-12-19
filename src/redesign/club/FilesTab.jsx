@@ -1,9 +1,9 @@
 // Club files: uploads and links, grouped by folder.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FileText, Link2, Upload, Trash2, ShieldAlert, Globe, Lock } from 'lucide-react';
-import { Card, Button, Chip, Empty, Item, List, Sheet, timeAgo } from '../ui';
+import { Card, Button, Chip, Empty, Item, List, Lead, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
-import { nameOf, RemoveSheet, Field } from './shared';
+import { nameOf, RemoveSheet, Field, Sheet } from './shared';
 
 const host = (u) => { try { return new URL(u).hostname; } catch { return 'Link'; } };
 const size = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : b >= 1024 ? `${Math.round(b / 1024)} KB` : `${b} B`);
@@ -93,7 +93,7 @@ const FilesTab = ({ ctx }) => {
                         <List>
                             {rows.map((f) => (
                                 <Item key={f.id}
-                                    lead={<span className="ds-item-lead">{f.kind === 'link' ? <Link2 size={18} /> : <FileText size={18} />}</span>}
+                                    lead={<Lead tone="guide" icon={f.kind === 'link' ? Link2 : FileText} />}
                                     title={f.name}
                                     meta={[f.kind === 'link' ? host(f.url) : `${api.FILE_TYPES[f.mime_type] || 'File'} · ${size(f.size_bytes)}`,
                                         nameOf(f.uploader), timeAgo(f.created_at), f.description].filter(Boolean).join(' · ')}

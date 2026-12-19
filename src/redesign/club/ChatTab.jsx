@@ -2,9 +2,9 @@
 // New messages are fetched every few seconds while the tab is open.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Send, Trash2, ShieldAlert, Plus, Megaphone } from 'lucide-react';
-import { Card, Button, Empty, Avatar, Sheet } from '../ui';
+import { Card, Button, Empty, Avatar } from '../ui';
 import * as api from '../../team/teamApi';
-import { nameOf, RemoveSheet, Field } from './shared';
+import { nameOf, RemoveSheet, Field, Sheet } from './shared';
 
 const POLL_MS = 5000;
 
