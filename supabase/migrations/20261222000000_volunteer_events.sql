@@ -73,7 +73,7 @@ returns boolean language sql stable security definer set search_path = public as
     (p_idea_id is not null and public.woi_can_edit_plan(p_idea_id, p_user_id))
     or (p_group_id is not null and exists (
           select 1 from public.group_members gm
-          where gm.group_id = p_group_id and gm.user_id = p_user_id and gm.role in ('leader', 'moderator')))
+          where gm.group_id = p_group_id and gm.user_id = p_user_id and gm.role in ('leader', 'co_lead', 'moderator')))
     or public.woi_is_admin_or_moderator(p_user_id)
   );
 $$;
@@ -408,7 +408,7 @@ language sql stable security definer set search_path = public as $$
         and c.user_id = auth.uid() and c.level = 'steward'))
     union all
     select 'club'::text, g.id, g.name, null::text from public.groups g
-    join public.group_members gm on gm.group_id = g.id and gm.user_id = auth.uid() and gm.role in ('leader', 'moderator')
+    join public.group_members gm on gm.group_id = g.id and gm.user_id = auth.uid() and gm.role in ('leader', 'co_lead', 'moderator')
   ) s order by 1 desc, 3
   limit 200;
 $$;

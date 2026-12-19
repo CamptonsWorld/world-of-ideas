@@ -103,7 +103,7 @@ await as(E, async () => {
   ok('cannot write sign-ups directly', !!(await fails(() => db.query(`insert into event_signups (event_id, user_id, status) values ($1, $2, 'attended')`, [ev.id, E]))));
 });
 const club = (await one(`select id from groups where is_public and is_seed limit 1`)).id;
-await db.exec(`insert into group_members (group_id, user_id, role) values ('${club}', '${D}', 'leader') on conflict (group_id, user_id) do update set role = 'leader'`);
+await db.exec(`insert into group_members (group_id, user_id, role) values ('${club}', '${D}', 'co_lead') on conflict (group_id, user_id) do update set role = 'co_lead'`);
 await as(D, async () => {
   const c = await one(`select * from create_event(null, $1, 'Club call', '', 'outreach', now() + interval '1 day', now() + interval '25 hours', true, null, null, 30, '', '')`, [club]);
   ok('club leaders host club events', c.group_id === club);
