@@ -4,6 +4,7 @@ import { useAppContext } from '../../context/AppContext';
 import { Trophy, Lightbulb } from 'lucide-react';
 import { Page, PageHeader, Tabs, List, Item, Avatar, Empty, Lead, compact } from '../ui';
 import useOpenIdea from '../useOpenIdea';
+import Scoreboard from '../../components/impact/Scoreboard';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -26,7 +27,7 @@ const LeaderboardScreen = () => {
     const { getLeaderboard, viewProfile, setCurrentPage } = useAppContext();
     const openIdea = useOpenIdea();
     const [data, setData] = useState(null);
-    const [tab, setTab] = useState('people');
+    const [tab, setTab] = useState('impact');
 
     useEffect(() => {
         let active = true;
@@ -45,9 +46,10 @@ const LeaderboardScreen = () => {
         <Page style={{ maxWidth: 760 }}>
             <PageHeader icon={Trophy} title="Leaderboard" subtitle="Who and what is moving this week." />
             <Tabs value={tab} onChange={setTab} style={{ marginBottom: 'var(--s4)' }} tabs={[
+                { id: 'impact', label: 'Doing good' },
                 { id: 'people', label: 'People' }, { id: 'ideas', label: 'Ideas' }, { id: 'clubs', label: 'Clubs' },
             ]} />
-            {!data ? <div className="ds-muted">Loading…</div> : rows.length === 0 ? <Empty icon="🏆" title="Nothing ranked yet" /> : (
+            {tab === 'impact' ? <Scoreboard /> : !data ? <div className="ds-muted">Loading…</div> : rows.length === 0 ? <Empty icon="🏆" title="Nothing ranked yet" /> : (
                 <>
                     {rows.length >= 3 && <Podium rows={rows} />}
                     <List>
