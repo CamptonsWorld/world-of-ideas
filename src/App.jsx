@@ -7,7 +7,7 @@ import Leaderboard from './components/Leaderboard';
 import Dashboard from './components/Dashboard';
 import Feed from './components/Feed';
 import AdminPage from './components/AdminPage';
-import QuestPrototype from './components/QuestPrototype';
+import VolunteerPage from './components/volunteer/VolunteerPage';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
 import FieldGuide from './components/FieldGuide';
@@ -32,6 +32,7 @@ function AppContent() {
     const [isDarkMode, setIsDarkMode] = React.useState(false);
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
+    const [pendingEventOpen, setPendingEventOpen] = React.useState(false);
     const formReopenBlockedUntilRef = React.useRef(0);
 
     React.useEffect(() => {
@@ -59,6 +60,15 @@ function AppContent() {
             // Share links arrive as /i/<id>, /u/<id> or /c/<id>. Once the id is
             // read, move back to "/" (keeping utm_* and other params) so closing
             // the item and reloading does not reopen it.
+            // Event links from notifications: /?event=<id> opens it on the Volunteer page.
+            const eventUrl = new URL(window.location.href);
+            const deepLinkedEventId = eventUrl.searchParams.get('event');
+            if (deepLinkedEventId) {
+                try { localStorage.setItem('woi_open_event_id', deepLinkedEventId); } catch { /* private mode */ }
+                eventUrl.searchParams.delete('event');
+                window.history.replaceState({}, '', `${eventUrl.pathname}${eventUrl.search}${eventUrl.hash}`);
+                setPendingEventOpen(true);
+            }
             if (isSharePath()) {
                 const url = new URL(window.location.href);
                 url.searchParams.delete('club');
@@ -89,6 +99,17 @@ function AppContent() {
             refreshIdeas?.();
         }
     }, [pendingIdeaId, ideas, loading, refreshIdeas, setSelectedIdea, setCurrentPage]);
+
+    // Open the Volunteer page for an event link once start-up (which resets the page) is done.
+    React.useEffect(() => {
+        if (!pendingEventOpen || loading) return;
+        setSelectedIdea(null);
+        setSelectedProfileUserId(null);
+        setCurrentPage('volunteer');
+        setPendingEventOpen(false);
+        // Tells an already-open Volunteer page; a new one reads the id itself.
+        setTimeout(() => window.dispatchEvent(new Event('woi-open-event')), 0);
+    }, [pendingEventOpen, loading, setCurrentPage, setSelectedIdea, setSelectedProfileUserId]);
 
     React.useEffect(() => {
         if (!pendingProfileId) return;
@@ -202,7 +223,7 @@ function AppContent() {
             {currentPage === 'admin' && <AdminPage />}
             {currentPage === 'dashboard' && <Dashboard />}
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
-            {currentPage === 'quests' && <QuestPrototype />}
+            {(currentPage === 'volunteer' || currentPage === 'quests') && <VolunteerPage />}
             {currentPage === 'fieldguide' && <FieldGuide />}
         </Layout>
     );
