@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Users } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import GroupsPage, { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FILTERS, CLUB_CATEGORY_COLORS } from '../../components/GroupsPage';
-import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar } from '../ui';
+import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar, Notice } from '../ui';
 import { openShell } from '../AppShell';
 import ClubSpace from '../club/ClubSpace';
 
@@ -48,6 +48,7 @@ const ClubsScreen = () => {
     const [openId, setOpenId] = useState(() => {
         try { return localStorage.getItem(OPEN_KEY) || null; } catch { return null; }
     });
+    const [notice, setNotice] = useState('');
     const [proposalId] = useState(() => new URLSearchParams(window.location.search).get('proposal'));
     const [hosting, setHosting] = useState(() => {
         try { return Boolean(localStorage.getItem(CREATE_KEY)); } catch { return false; }
@@ -101,8 +102,8 @@ const ClubsScreen = () => {
         setBusy(club.id);
         try {
             const res = await joinGroup(club.id, user.id);
-            if (res && res.success === false) window.alert(res.reason || 'Could not join this club');
-            else if (res?.requested) window.alert(res.reason);
+            if (res && res.success === false) setNotice(res.reason || 'Could not join this club. Please try again.');
+            else if (res?.requested) setNotice(res.reason);
             await load(true);
         } finally { setBusy(null); }
     };
@@ -139,6 +140,7 @@ const ClubsScreen = () => {
                     )}
                 </>
             )}
+            <Notice text={notice} onClose={() => setNotice('')} />
         </Page>
     );
 };
