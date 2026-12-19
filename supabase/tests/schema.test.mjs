@@ -44,13 +44,17 @@ await db.exec(fs.readFileSync(`${dir}/migrations/20261219000000_initial_schema.s
 console.log('migration applied');
 await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
-console.log('seed applied twice');
+await db.exec(fs.readFileSync(`${dir}/seed_solarpunk.sql`, 'utf8'));
+await db.exec(fs.readFileSync(`${dir}/seed_solarpunk.sql`, 'utf8'));
+console.log('seeds applied twice');
 
 const q = async (sql, params) => (await db.query(sql, params)).rows;
 const one = async (sql, params) => (await q(sql, params))[0];
 
 ok('seed: 4 profiles', (await one(`select count(*)::int n from profiles where is_seed`)).n === 4);
-ok('seed: 26 ideas', (await one(`select count(*)::int n from ideas where is_seed`)).n === 26);
+ok('seed: 26 demo + 36 solarpunk ideas', (await one(`select count(*)::int n from ideas where is_seed`)).n === 62);
+ok('solarpunk: roles and body saved', (await one(`select jsonb_array_length(roles_needed) r, length(markdown_body) b, votes v from ideas where title='Zero Hunger Grid'`)).r === 4);
+ok('solarpunk: found by search', (await q(`select * from search_ideas('hunger')`)).some(r => r.title === 'Zero Hunger Grid'));
 ok('seed: welcome bonus 100 each', (await q(`select coins from profiles`)).every(r => Number(r.coins) === 100));
 ok('seed: comment_count maintained', (await one(`select comment_count n from ideas where title='Micro-Modular Solar Grids'`)).n === 2);
 ok('seed: follower counts', (await one(`select followers_count n from profiles where display_name='NovaScout'`)).n === 2);
@@ -65,7 +69,7 @@ ok('signup fallback name', (await one(`select display_name d from profiles where
 
 // anon reads
 await asAnon(async () => {
-  ok('anon can read feed', (await q(`select * from fetch_ideas_feed(120)`)).length === 26);
+  ok('anon can read feed', (await q(`select * from fetch_ideas_feed(120)`)).length === 62);
   ok('anon search works', (await q(`select title from search_ideas('solar')`)).length >= 2);
   ok('anon trending works', (await q(`select title from fetch_trending_ideas(5)`)).length === 5);
   ok('anon cannot insert idea', !!(await fails(() => db.query(`insert into ideas (title) values ('x')`))));
