@@ -10,6 +10,7 @@ import AdminPage from './components/AdminPage';
 import VolunteerPage from './components/volunteer/VolunteerPage';
 import OpportunitiesPage from './components/roles/OpportunitiesPage';
 import LegalPage from './components/legal/LegalPage';
+import { captureShareRef, useRecordShareArrival } from './components/impact/spread';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
 import FieldGuide from './components/FieldGuide';
@@ -31,6 +32,7 @@ const ITEM_LINKS = {
     event: { page: 'volunteer', key: 'woi_open_event_id', event: 'woi-open-event' },
     role: { page: 'opportunities', key: 'woi_open_role_id', event: 'woi-open-role' },
     legal: { page: 'legal', key: 'woi_open_legal_doc', event: 'woi-open-legal' },
+    board: { page: 'leaderboard', key: 'woi_open_board', event: 'woi-open-board' },
 };
 
 // Inner component to access context
@@ -38,7 +40,7 @@ function AppContent() {
     const {
         isFormOpen, setIsFormOpen, draftTitle, setDraftTitle, draftData,
         currentPage, selectedIdea, setSelectedIdea, ideas, loading, refreshIdeas, setCurrentPage,
-        selectedProfileUserId, setSelectedProfileUserId
+        selectedProfileUserId, setSelectedProfileUserId, user
     } = useAppContext();
     const [isDarkMode, setIsDarkMode] = React.useState(false);
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
@@ -54,6 +56,8 @@ function AppContent() {
     // Parse deep links like /?idea=<id>, /?profile=<id>, /idea/<id>, /profile/<id>.
     React.useEffect(() => {
         const syncFromUrl = () => {
+            // ?r=<code> on a share link: remember whose link this was (Spread points).
+            captureShareRef();
             const deepLinkedIdeaId = extractIdeaIdFromLocation();
             if (deepLinkedIdeaId) {
                 setPendingIdeaId(deepLinkedIdeaId);
@@ -96,6 +100,9 @@ function AppContent() {
             window.removeEventListener('hashchange', syncFromUrl);
         };
     }, []);
+
+    // A share link opened before signing in is recorded once they are signed in.
+    useRecordShareArrival(user?.id);
 
     // Open idea card when deep-link id resolves in loaded ideas.
     React.useEffect(() => {
