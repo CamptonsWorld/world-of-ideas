@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ShareSheet from './ShareSheet';
-import { SHARE_VARIANTS, getShareVariant, setShareVariant } from './shareVariants';
+import { SHARE_VARIANTS, CARD_LOOKS, getShareVariant, setShareVariant, getCardLook, setCardLook } from './shareVariants';
 import { useAppContext } from '../context/AppContext';
 
 // Picker for the share sheet mockups, shown only with ?variant=share-... in
@@ -27,6 +27,7 @@ const TITLES = { idea: 'Share this idea', profile: 'Share your profile', club: '
 export default function ShareMockups() {
     const { ideas } = useAppContext();
     const variant = getShareVariant();
+    const look = getCardLook();
     const initial = new URLSearchParams(window.location.search).get('sheet') || 'idea';
     const [open, setOpen] = useState(['idea', 'profile', 'club', 'posted'].includes(initial) ? initial : 'idea');
 
@@ -61,6 +62,22 @@ export default function ShareMockups() {
                         ))}
                     </div>
                     <div className="ws-mock-blurb">{variant.blurb}</div>
+                    {variant.id === 'share-calm' && (
+                        <>
+                            <div className="ws-mock-row">
+                                <span className="ws-mock-label">Card colors</span>
+                                {CARD_LOOKS.colorways.map((c) => (
+                                    <button key={c.id} type="button" className={look.colorway === c.id ? 'on' : ''} onClick={() => setCardLook('card', c.id)}>{c.label}</button>
+                                ))}
+                            </div>
+                            <div className="ws-mock-row">
+                                <span className="ws-mock-label">Type</span>
+                                {CARD_LOOKS.types.map((t) => (
+                                    <button key={t.id} type="button" className={look.type === t.id ? 'on' : ''} onClick={() => setCardLook('type', t.id)}>{t.label}</button>
+                                ))}
+                            </div>
+                        </>
+                    )}
                     <div className="ws-mock-row">
                         {['idea', 'profile', 'club', 'posted'].map((k) => (
                             <button key={k} type="button" onClick={() => setOpen(k)}>Open {k === 'posted' ? 'after posting' : k}</button>
