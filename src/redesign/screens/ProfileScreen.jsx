@@ -9,6 +9,7 @@ import IdentityPanel, { IdentityHeaderLine } from '../../components/identity/Ide
 import { Page, Tabs, List, Empty, Avatar, Button, Chip, Card, Lead, toneFor, pairFor, compact } from '../ui';
 import { IdeaRow } from './YouScreen';
 import useOpenIdea from '../useOpenIdea';
+import { ConnectButton, OpenToCard } from '../club/PeopleConnect';
 
 const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? (Array.isArray(u?.[key]) ? u[key].length : 0)) || 0;
 
@@ -96,6 +97,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                                     onClick={async () => { setFollowBusy(true); try { await followUser(profile.id); } finally { setFollowBusy(false); } }}>
                                     {following ? 'Following' : 'Follow'}
                                 </Button>
+                                <ConnectButton personId={profile.id} person={profile} />
                                 <Button kind="secondary" disabled={!user} onClick={() => { onClose(); openMessenger?.(profile.id); }}>Message</Button>
                             </>
                         )}
@@ -131,6 +133,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                             : <Card quiet><Empty icon="🏅" title="No badges yet">Badges come from finishing work, mentoring and leading projects.</Empty></Card>)}
                     </div>
                     <aside className="ds-stack">
+                        <OpenToCard profile={profile} isSelf={isSelf} />
                         <Card>
                             <h3 className="ds-h3" style={{ marginBottom: 10 }}>Skills</h3>
                             {skills.length ? <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>{skills.map((s) => <Chip key={s} hue={toneFor(s)}>{s}</Chip>)}</div>

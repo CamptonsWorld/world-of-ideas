@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
+import { answerMessageRequest } from '../team/teamApi';
 
 const MessagingModal = ({ onClose, initialUserId }) => {
     const { user, allUsers, sendDirectMessage, getDirectMessages } = useAppContext();
@@ -12,6 +13,7 @@ const MessagingModal = ({ onClose, initialUserId }) => {
     const [selectedUsersForGroup, setSelectedUsersForGroup] = useState([]);
     const [groupNameInput, setGroupNameInput] = useState('');
     const [loadingChats, setLoadingChats] = useState(false);
+    const [showRequests, setShowRequests] = useState(false);
     const scrollRef = useRef(null);
 
     const loadChats = useCallback(async () => {
@@ -306,6 +308,14 @@ const MessagingModal = ({ onClose, initialUserId }) => {
 
                     {/* Filter Tabs Removed */}
 
+                    {/* Message requests: first messages from people you haven't connected with */}
+                    {chats.some((c) => c.isRequest && !c.requestDeclined) && (
+                        <button type="button" onClick={() => setShowRequests((v) => !v)}
+                            style={{ margin: '0.5rem 1rem 0', padding: '0.55rem 0.8rem', borderRadius: '10px', border: '1px solid var(--color-border)', background: showRequests ? 'var(--bg-pill)' : 'transparent', cursor: 'pointer', textAlign: 'left', font: 'inherit', color: 'inherit' }}>
+                            {showRequests ? '← Back to messages' : `Message requests (${chats.filter((c) => c.isRequest && !c.requestDeclined).length})`}
+                        </button>
+                    )}
+
                     {/* Chat List */}
                     <div style={{ flex: 1, overflowY: 'auto' }}>
                         {loadingChats ? (
@@ -317,7 +327,7 @@ const MessagingModal = ({ onClose, initialUserId }) => {
                                 No conversations yet. Start a new chat!
                             </div>
                         ) : (
-                            chats.map(chat => (
+                            chats.filter((c) => (showRequests ? c.isRequest && !c.requestDeclined : !c.isRequest)).map(chat => (
                                 <div
                                     key={chat.channelId}
                                     onClick={() => { setSelectedChannel(chat); setIsNewChatView(false); }}
@@ -443,6 +453,26 @@ const MessagingModal = ({ onClose, initialUserId }) => {
                                     <span onClick={onClose} style={{ cursor: 'pointer', fontSize: '1.5rem', lineHeight: 1 }}>&times;</span>
                                 </div>
                             </div>
+
+                            {selectedChannel.isRequest && !selectedChannel.requestDeclined && (
+                                <div style={{ padding: '0.8rem 1.5rem', borderBottom: '1px solid var(--color-border)', background: 'var(--bg-pill)', display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                                    <span style={{ flex: 1, minWidth: '12rem', fontSize: '0.9rem' }}>
+                                        {getChannelName(selectedChannel)} isn't connected with you yet. Accept to chat; decline and they won't be told.
+                                    </span>
+                                    {['Accept', 'Decline'].map((label) => (
+                                        <button key={label} type="button"
+                                            onClick={async () => {
+                                                const other = selectedChannel.participants.find((p) => p.id !== user.id);
+                                                try { await answerMessageRequest(other.id, label === 'Accept'); } catch (e) { alert(e.message); return; }
+                                                const refreshed = await loadChats();
+                                                setSelectedChannel(label === 'Accept' ? (refreshed.find((c) => c.channelId === selectedChannel.channelId) || null) : null);
+                                            }}
+                                            style={{ padding: '0.4rem 0.9rem', borderRadius: '999px', border: '1px solid var(--color-border)', cursor: 'pointer', background: label === 'Accept' ? 'var(--color-primary)' : 'transparent', color: label === 'Accept' ? '#fff' : 'inherit', font: 'inherit' }}>
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
 
                             {/* Messages */}
                             <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
