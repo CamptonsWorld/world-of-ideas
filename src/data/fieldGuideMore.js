@@ -491,15 +491,25 @@ export const MORE_ARTICLES = [
         id: 'credit-and-copying',
         chapter: 9,
         title: 'Credit, forks and copying',
-        summary: 'Give credit generously, and what to do if someone copied you.',
+        summary: 'Give credit generously, how the best ideas rise, and what to do if someone copied you.',
         review: true,
         sections: [
             {
                 heading: 'Giving credit',
                 list: [
-                    'Forks keep a link to the idea they came from, so the credit trail is automatic on the site.',
+                    'Forks keep a link to the idea they came from, so the credit trail is automatic on the site. A fork’s page lists every idea it builds on, with each author and license.',
+                    'Every idea page has a “Built by” list: everyone whose work on it someone else confirmed.',
                     'Reusing something outside the site? Give the title, the author, a link to the source, and the license, and say what you changed.',
                     'Use images only if you made them, have permission, or the license allows it.',
+                ],
+            },
+            {
+                heading: 'How the best ideas rise',
+                list: [
+                    'Votes, comments, shares and saves all help an idea climb the For You feed, and newer ideas get a head start.',
+                    'Confirmed work counts for more: each person whose task, milestone, volunteer shift or role on an idea was confirmed by someone else in the last 30 days lifts it.',
+                    'Work also keeps an idea fresh. Once 3 or more people are doing confirmed work, the feed treats the idea as being as new as its latest work.',
+                    'People count, not pieces of work, and accounts under a week old don’t count yet, so a couple of friends can’t push an idea up on their own.',
                 ],
             },
             {
@@ -516,6 +526,7 @@ export const MORE_ARTICLES = [
             { q: 'Someone forked your idea here. Credit is…', options: ['Lost', 'Kept by the fork\u2019s link to your idea'], answer: 1 },
             { q: 'First step when someone copies you?', options: ['A friendly message', 'A public pile-on'], answer: 0 },
             { q: 'What happens after a claim?', options: ['The post is deleted at once', 'The author can respond and a moderator reviews both sides'], answer: 1 },
+            { q: 'What lifts an idea most in the feed?', options: ['Posting it many times', 'Different people doing confirmed work on it'], answer: 1 },
         ],
     },
 ];
