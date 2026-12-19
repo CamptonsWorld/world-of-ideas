@@ -1,7 +1,8 @@
 // Feed ranking in the browser. Mirrors public.woi_idea_rank_scores in
-// supabase/migrations/20261219200000_feed_ranking.sql so the "For You" feed
-// keeps the same order when the database ranking can't be reached (offline,
-// mock data, or an older database). Keep the two in step.
+// supabase/migrations/20261225100000_best_ideas_rise.sql (first written in
+// 20261219200000_feed_ranking.sql) so the "For You" feed keeps the same order
+// when the database ranking can't be reached (offline, mock data, or an older
+// database). Keep the two in step.
 
 export const DEFAULT_RANKING_WEIGHTS = Object.freeze({
     base: 1,
@@ -14,6 +15,8 @@ export const DEFAULT_RANKING_WEIGHTS = Object.freeze({
     completeness: 10,
     reputation: 5,
     new_author: 3,
+    progress: 4,
+    work_freshness: 1,
     gravity: 1.5,
     age_offset_hours: 2,
     spam_penalty: 0.9,
@@ -50,7 +53,9 @@ const createdMs = (idea) => {
 };
 
 // Rows: idea objects. Optional extras per idea: saves, author_influence,
-// author_submissions, ai_quality, ai_spam_risk, boost, pinned, hidden.
+// author_submissions, ai_quality, ai_spam_risk, boost, pinned, hidden,
+// progress_people (different people with confirmed work in the last 30 days)
+// and last_work_at (when the latest of that work was confirmed).
 // Returns the visible ideas in feed order, each with { id, score, pinned, idea }.
 export function rankIdeas(rows, weights = DEFAULT_RANKING_WEIGHTS, { now = Date.now(), maxInfluence } = {}) {
     const w = { ...DEFAULT_RANKING_WEIGHTS, ...(weights || {}) };
@@ -66,11 +71,19 @@ export function rankIdeas(rows, weights = DEFAULT_RANKING_WEIGHTS, { now = Date.
         const reputation = (Math.log(1 + Math.max(0, num(i.author_influence))) / Math.log(1 + topInfluence)) * w.reputation;
         const hasAuthor = i.author_submissions !== undefined && i.author_submissions !== null;
         const newAuthor = hasAuthor && num(i.author_submissions) <= 3 ? w.new_author : 0;
+        const people = Math.min(10, Math.max(0, Math.floor(num(i.progress_people))));
+        const progress = people * w.progress;
         const ageHours = Math.max(0, (now - createdMs(i)) / 3600000);
-        const decay = 1 / Math.pow(Math.max(ageHours + w.age_offset_hours, 0.1), w.gravity);
+        // Confirmed work turns back the clock, further when more people do it.
+        const lastWork = i.last_work_at ? Date.parse(i.last_work_at) : NaN;
+        const workHours = Number.isFinite(lastWork) ? Math.max(0, (now - lastWork) / 3600000) : null;
+        const decayAge = workHours === null
+            ? ageHours
+            : ageHours - w.work_freshness * (Math.min(people, 3) / 3) * Math.max(ageHours - workHours, 0);
+        const decay = 1 / Math.pow(Math.max(decayAge + w.age_offset_hours, 0.1), w.gravity);
         const boost = i.boost === undefined || i.boost === null ? 1 : num(i.boost, 1);
         const spam = 1 - num(i.ai_spam_risk) * w.spam_penalty;
-        const pre = (w.base + engagement + quality + completeness + reputation + newAuthor) * decay * boost * spam;
+        const pre = (w.base + engagement + quality + completeness + reputation + newAuthor + progress) * decay * boost * spam;
         return {
             id: i.id,
             idea: i,

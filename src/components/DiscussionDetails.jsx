@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import CommentSection from './CommentSection';
+import ReportButton from '../moderation/ReportButton';
 
 const DiscussionDetails = () => {
     const {
@@ -160,6 +161,12 @@ const DiscussionDetails = () => {
                                 }}
                             >▼</button>
                         </div>
+                        <ReportButton
+                            targetType="discussion"
+                            targetId={selectedDiscussion.id}
+                            authorId={selectedDiscussion.author_id}
+                            style={{ marginLeft: 'auto', fontSize: '0.85rem', fontWeight: 600 }}
+                        />
                     </div>
 
                 </div>
@@ -172,6 +179,7 @@ const DiscussionDetails = () => {
                     <CommentSection
                         comments={comments}
                         voteComment={voteDiscussionComment}
+                        reportType="discussion_comment"
                         // Wrapper to handle submit with parentId logic if needed, 
                         // but CommentSection expects onAddComment/onAddReply
                         onAddComment={(text) => handleAddComment(text)}

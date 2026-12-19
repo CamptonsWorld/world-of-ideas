@@ -4,6 +4,8 @@ import { BoostButton } from './coins/CoinActions';
 import { getCategory } from '../data/categories';
 import ShareSheet from '../share/ShareSheet';
 import ForkIcon from './icons/ForkIcon';
+import StageBadge from './plan/StageBadge';
+import { licenseInfo } from './legal/api';
 
 const formatTime = (timestamp) => {
     if (!timestamp) return '2h ago';
@@ -43,6 +45,11 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
     const userTier = authorProfile?.tier || 'free';
     const isPro = userTier === 'pro';
     const isVisionary = userTier === 'visionary';
+
+    // Signs of an idea worth joining: confirmed work (Active / Proven) and an open license.
+    const showStage = idea.stage === 'active' || idea.stage === 'proven';
+    const license = idea.license ? licenseInfo(idea.license) : null;
+    const openLicense = license?.open ? license : null;
 
     // Fork detection (mock logic for now, using a property or random determination if missing)
     const isForked = idea.isForked || idea.forkParentId;
@@ -176,6 +183,20 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                 <h3 className="idea-card-title" style={{ margin: '0 0 0.8rem 0', fontSize: '1.4rem', lineHeight: '1.25', fontWeight: '900', color: 'var(--color-text-main)' }}>
                     {idea.title}
                 </h3>
+
+                {(showStage || openLicense) && (
+                    <div className="idea-card-badges" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center', margin: '-0.3rem 0 0.8rem' }}>
+                        {showStage && <StageBadge stage={idea.stage} size="sm" />}
+                        {openLicense && (
+                            <span
+                                title={`${openLicense.name}: ${openLicense.blurb}`}
+                                style={{ padding: '2px 7px', borderRadius: '6px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.4px', color: 'var(--color-secondary)', background: 'rgba(0,184,148,0.12)', border: '1px solid rgba(0,184,148,0.3)' }}
+                            >
+                                OPEN · {openLicense.short}
+                            </span>
+                        )}
+                    </div>
+                )}
 
                 {/* 3. Description Body - Softer */}
                 <div className="idea-card-body" style={{ fontSize: '0.95rem', color: 'var(--color-text-muted)', marginBottom: '1rem', lineHeight: '1.6', minHeight: '3rem' }}>

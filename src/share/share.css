@@ -1,0 +1,81 @@
+/* Share sheet. Bottom sheet on phones, centered
+   dialog from 720px up. Uses the app's theme variables so dark mode works. */
+
+.ws-backdrop {
+  position: fixed; inset: 0; z-index: 1100;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(8, 8, 14, 0.55);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: ws-fade 0.16s ease-out;
+}
+.ws-sheet {
+  width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+  box-sizing: border-box; padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
+  background: var(--bg-panel, #fff); color: var(--color-text-main, #18181b);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+  animation: ws-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex; flex-direction: column; gap: 14px;
+}
+@media (min-width: 720px) {
+  .ws-backdrop { align-items: center; }
+  .ws-sheet { border-radius: 22px; padding: 18px 22px 22px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35); }
+  .ws-grabber { display: none; }
+}
+@keyframes ws-fade { from { opacity: 0; } }
+@keyframes ws-rise { from { transform: translateY(24px); opacity: 0.6; } }
+
+.ws-grabber { width: 36px; height: 4px; border-radius: 2px; margin: 2px auto 0; background: var(--color-border, #ddd); }
+.ws-head { display: flex; align-items: center; justify-content: space-between; }
+.ws-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
+.ws-close {
+  width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--bg-pill, #f1f1f4); color: var(--color-text-main, #18181b);
+}
+
+.ws-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 16px; border-radius: 14px; cursor: pointer;
+  font: inherit; font-weight: 800; font-size: 0.95rem;
+  border: 1px solid var(--color-border, #e4e4e7);
+  background: var(--bg-pill, #f4f4f5); color: var(--color-text-main, #18181b);
+}
+.ws-btn:active { transform: scale(0.98); }
+.ws-btn-x { background: #000; color: #fff; border-color: #000; }
+.ws-primary { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+
+/* Post text: one quiet line until someone wants to edit it */
+.ws-post-peek {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 10px 12px; border-radius: 12px; cursor: pointer; font: inherit;
+  border: 1px dashed var(--color-border, #e4e4e7); background: transparent; color: var(--color-text-muted, #71717a);
+}
+.ws-post-peek-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.88rem; }
+.ws-post-peek-edit { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 800; color: var(--color-text-main, #18181b); white-space: nowrap; }
+.ws-post textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--color-border, #e4e4e7); background: transparent; color: inherit;
+  font: inherit; font-size: 0.92rem; line-height: 1.45;
+}
+.ws-count { text-align: right; font-size: 0.75rem; font-weight: 700; color: var(--color-text-muted, #71717a); margin-top: 4px; }
+.ws-count.over { color: #e5484d; }
+
+/* Round icon buttons */
+.ws-round {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto;
+  background: none; border: none; padding: 0; cursor: pointer; font: inherit; color: inherit;
+}
+.ws-round:disabled { opacity: 0.6; cursor: default; }
+.ws-round-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.ws-round:active .ws-round-icon { transform: scale(0.94); }
+.ws-round-label { font-size: 0.72rem; font-weight: 700; color: var(--color-text-muted, #71717a); white-space: nowrap; }
+
+/* One scrolling row of share targets */
+.ws-icons {
+  display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 4px; margin: 0 -2px;
+  scrollbar-width: none; justify-content: space-between;
+}
+.ws-icons::-webkit-scrollbar { display: none; }
+
+.ws-extra button { font: inherit; }

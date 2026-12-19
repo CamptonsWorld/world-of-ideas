@@ -4,19 +4,23 @@
 //
 // Each article: id, chapter, title, summary, sections [{ heading, text?, list? }],
 // and a short check [{ q, options, answer }] (answer = index into options).
+// Chapters 4 to 9 live in fieldGuideMore.js.
+
+import { MORE_ARTICLES } from './fieldGuideMore';
 
 export const FIELD_GUIDE_CHAPTERS = [
     { id: 1, title: 'How World of Ideas works', ready: true },
     { id: 2, title: 'Staying safe online', ready: true },
     { id: 3, title: 'Meeting in person', ready: true },
-    { id: 4, title: 'Working together', ready: false },
-    { id: 5, title: 'Civic action', ready: false },
-    { id: 6, title: 'Money and resources', ready: false },
-    { id: 7, title: 'Community rules and moderation', ready: false },
-    { id: 8, title: 'For young people and parents', ready: false },
+    { id: 4, title: 'Working together', ready: true },
+    { id: 5, title: 'Civic action', ready: true },
+    { id: 6, title: 'Money and resources', ready: true },
+    { id: 7, title: 'Community rules and moderation', ready: true },
+    { id: 8, title: 'For young people and parents', ready: true },
+    { id: 9, title: 'Ideas, credit and licenses', ready: true },
 ];
 
-export const FIELD_GUIDE_ARTICLES = [
+const CORE_ARTICLES = [
     // ── Chapter 1 ────────────────────────────────────────────────────────────
     {
         id: 'how-it-works',
@@ -93,7 +97,7 @@ export const FIELD_GUIDE_ARTICLES = [
     {
         id: 'coins-and-reputation',
         chapter: 1,
-        title: 'Coins, votes and reputation',
+        title: 'Coins, votes, points and Trust',
         summary: 'What the numbers on your profile mean, and what they don\u2019t.',
         sections: [
             {
@@ -105,13 +109,24 @@ export const FIELD_GUIDE_ARTICLES = [
                 text: 'Influence comes from votes on what you post. It shows that people like your ideas. It does not show that you follow through.',
             },
             {
-                heading: 'Trust is coming',
-                text: 'A Trust score earned only from work that other people confirmed is coming next. Coins will never buy Trust.',
+                heading: 'Impact points',
+                text: 'Impact points come only from good work that someone else confirmed. They are what the "Doing good" scoreboard counts.',
+                list: [
+                    'A task confirmed done: 10 for about an hour, 30 for about a day, 100 for about a week.',
+                    'A milestone confirmed: 50 for everyone who finished a task on it.',
+                    'Checking someone else\u2019s work: 2, up to 20 a day.',
+                    'From one person, confirmations after the third in a month count half, so friends can\u2019t farm points for each other.',
+                    'Points can\u2019t be bought, sent or turned into coins. Moderators can take back points earned with fake proof.',
+                ],
+            },
+            {
+                heading: 'Trust',
+                text: 'Trust is your impact points from the last 12 months, plus older points at half weight. It answers the question a stranger actually has: does this person follow through? Levels go Newcomer, Helper (50), Builder (300), Pillar (1,000) and Mentor (3,000). Your profile shows the evidence behind every point, and people who worked with you can vouch for your skills.',
             },
         ],
         check: [
-            { q: 'Can coins be exchanged for real money?', options: ['Yes, anytime', 'No, not today', 'Only with a moderator'], answer: 1 },
-            { q: 'Someone offers to sell you coins for a gift card. What is it?', options: ['A good deal', 'A scam to report', 'An official offer'], answer: 1 },
+            { q: 'Can coins be exchanged for real money?', options: ['Yes, anytime', 'No, they can\u2019t be cashed out', 'Only with a moderator'], answer: 1 },
+            { q: 'What earns impact points?', options: ['Votes on your ideas', 'Work someone else confirmed', 'Buying coins'], answer: 1 },
             { q: 'What does Influence measure?', options: ['How reliable you are', 'How much people like your posts', 'How many coins you have'], answer: 1 },
         ],
     },
@@ -307,6 +322,53 @@ export const FIELD_GUIDE_ARTICLES = [
             { q: 'Where do lessons learned go?', options: ['The idea\u2019s wiki', 'Nowhere'], answer: 0 },
         ],
     },
+    {
+        id: 'run-a-mission',
+        chapter: 3,
+        title: 'Running a local mission',
+        summary: 'A beach cleanup, a tree planting, a food drive: how to post one, run it safely, and get it backed.',
+        sections: [
+            {
+                heading: 'Post it in two steps',
+                list: [
+                    'Open Missions, pick a ready-made mission (beach cleanup, tree planting, food drive and more), and say where and until when. Everything else is filled in, and you can change it.',
+                    'Or zoom the globe in on your town and tap the spot. Pins are rounded to about 1 km, and missions never show an address.',
+                    'Saw a good mission somewhere else? Open it and choose Run this in your area to copy it with your own place and dates.',
+                ],
+            },
+            {
+                heading: 'Pick a safe, public spot',
+                list: [
+                    'Meet at a beach access, park entrance, library or community center. Never a home.',
+                    'Check whether the place needs permission: parks, schools and private land usually do. Food banks, shelters and blood services want you to sign up with them too.',
+                    'In-person missions are for adults, and posting one needs Helper Trust. Remote missions are open to everyone 13 and up.',
+                ],
+            },
+            {
+                heading: 'On the day',
+                list: [
+                    'Say what to bring, and bring a first-aid kit and water.',
+                    'Nobody wades into water, climbs, or handles needles, glass or chemicals. Note where they are and tell the city or the site\u2019s staff.',
+                    'Ask before photographing people, and never post photos of children without a parent\u2019s permission.',
+                ],
+            },
+            {
+                heading: 'Confirm the work',
+                text: 'People send proof on the mission: a photo link, a count, a short note. You confirm it, and only then do the points or coins go out. Ask for more if something\u2019s missing; turn it down if it isn\u2019t real. Confirmed missions stay on the globe as a check mark, so the next person can see what\u2019s been done there.',
+            },
+            {
+                heading: 'Get it sponsored',
+                text: 'Tick "Ask local businesses to sponsor the gear" when you post, or choose Ask for sponsors on the mission later. Local shops and funds offer gloves, bags, snacks or a small grant. They hand it to you directly, never through the site, and it only counts on the public sponsor wall once you confirm it arrived. Nobody genuine asks you for a fee to receive a sponsorship.',
+            },
+        ],
+        check: [
+            { q: 'Where should a cleanup meet?', options: ['Someone\u2019s driveway', 'A public beach access or park entrance', 'Wherever, it\u2019s private'], answer: 1 },
+            { q: 'Someone finds broken glass in the creek. They…', options: ['Wade in and get it', 'Leave it and note where it is', 'Ignore it'], answer: 1 },
+            { q: 'A "sponsor" asks you to pay a processing fee first. You…', options: ['Pay it', 'Don\u2019t pay, and report it'], answer: 1 },
+        ],
+    },
 ];
+
+export const FIELD_GUIDE_ARTICLES = [...CORE_ARTICLES, ...MORE_ARTICLES];
 
 export const getFieldGuideArticle = (id) => FIELD_GUIDE_ARTICLES.find((a) => a.id === id) || null;

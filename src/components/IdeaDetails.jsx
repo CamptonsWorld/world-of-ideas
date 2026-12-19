@@ -8,12 +8,16 @@ import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
 import ShareSheet from '../share/ShareSheet';
 import CommentSection from './CommentSection';
+import ReportButton from '../moderation/ReportButton';
+import { useIdeaLive, fetchIdeaCounts } from '../realtime/useIdeaLive';
 import RichTextEditor from './RichTextEditor';
 import ForkIcon from './icons/ForkIcon';
 import PlanPanel from './plan/PlanPanel';
 import JoinButton from './plan/JoinButton';
 import StageBadge from './plan/StageBadge';
 import { BoostButton, TipButton } from './coins/CoinActions';
+import { IdeaLicense } from './legal/License';
+import IdeaCredits from './rise/IdeaCredits';
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -247,7 +251,9 @@ const FeatureChat = ({ ideaId }) => {
                             <div style={{ maxWidth: '70%', padding: '0.6rem 1rem', borderRadius: '12px', borderBottomLeftRadius: isMe ? '12px' : '2px', borderBottomRightRadius: isMe ? '2px' : '12px', background: isMe ? '#0984e3' : '#f1f2f6', color: isMe ? 'white' : 'var(--color-text-main)', fontSize: '0.9rem', lineHeight: '1.4' }}>
                                 {!isMe && <div style={{ fontSize: '0.7rem', fontWeight: 'bold', marginBottom: '0.2rem', color: 'rgba(0,0,0,0.5)' }}>{msg.author}</div>}
                                 {msg.text}
+                                {isMe && msg.held_at && <div style={{ fontSize: '0.7rem', marginTop: '0.2rem', opacity: 0.85 }}>Only you and moderators can see this while it's reviewed.</div>}
                             </div>
+                            {!isMe && <ReportButton targetType="chat_message" targetId={msg.id} authorId={msg.user_id} compact style={{ marginBottom: '4px' }} />}
                         </div>
                     );
                 })}
@@ -272,7 +278,7 @@ const FeatureChat = ({ ideaId }) => {
 
 const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     // const onClose = onBack;
-    const { voteIdea, voteRedTeamAnalysis, answeredAMAQuestions, getRedTeamAnalyses, getAMAQuestions, getResources, getApplications, getForksOf, user, votedIdeaIds, downvotedIdeaIds, viewProfile, allUsers, addRedTeamAnalysis, askAMAQuestion, answerAMAQuestion, pledgeResource, applyForRole, forkIdea, addNotification, setIsFormOpen, setDraftData, setDraftTitle, setSelectedIdea, updateResourceStatus, getIdeaComments, addIdeaComment, updateApplicationStatus, incrementIdeaViews, incrementIdeaShares, getUser, getIdeaWikiEntries, addIdeaWikiEntry, saveIdea, savedIdeaIds } = useAppContext();
+    const { voteIdea, voteRedTeamAnalysis, answeredAMAQuestions, getRedTeamAnalyses, getAMAQuestions, getResources, getApplications, getForksOf, user, votedIdeaIds, downvotedIdeaIds, viewProfile, allUsers, addRedTeamAnalysis, askAMAQuestion, answerAMAQuestion, pledgeResource, applyForRole, forkIdea, addNotification, setIsFormOpen, setDraftData, setDraftTitle, setSelectedIdea, updateResourceStatus, getIdeaComments, addIdeaComment, updateApplicationStatus, incrementIdeaViews, incrementIdeaShares, getUser, getIdeaWikiEntries, addIdeaWikiEntry, saveIdea, savedIdeaIds, applyLiveIdeaCounts } = useAppContext();
     const [authorProfile, setAuthorProfile] = useState(null);
 
     // [FIX] Load author profile to resolve authorProfile reference
@@ -460,6 +466,19 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
             setCommentsLoading(false);
         }
     }, [idea?.id, getIdeaComments]);
+
+    // Live votes and comments while this idea is open (no loading spinner).
+    useIdeaLive(idea?.id, async ({ comments: commentsChanged }) => {
+        const ideaId = idea?.id;
+        const { data } = await fetchIdeaCounts(ideaId);
+        if (data) applyLiveIdeaCounts?.(ideaId, data);
+        if (!commentsChanged) return;
+        const latest = await getIdeaComments(ideaId, { force: true, maxAgeMs: 0 });
+        // A failed read returns []: don't wipe a list that still has comments.
+        if (Array.isArray(latest) && (latest.length > 0 || Number(data?.comment_count) === 0)) {
+            setComments(latest);
+        }
+    });
 
     // Increment view count on mount (once per session/view)
     useEffect(() => {
@@ -1071,6 +1090,8 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     </>
                                 );
                             })()}
+                            <IdeaCredits idea={idea} />
+                            <IdeaLicense idea={idea} />
                         </div>
                     )}
 
@@ -2495,6 +2516,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             </svg>
                             <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{idea.shares || 0}</span>
                         </div>
+
+                        <ReportButton
+                            targetType="idea"
+                            targetId={idea.id}
+                            authorId={idea.author_id || idea.authorId}
+                            compact
+                            style={{ padding: '4px 6px', fontSize: '0.85rem' }}
+                        />
                     </div>
                 </div >
 

@@ -1,0 +1,93 @@
+/* Club team spaces (Studio / Calm). Uses the ds tokens from ../ds.css. */
+body[data-variant] .ts-cover {
+    position: relative; border-radius: var(--r-lg); overflow: hidden; min-height: 132px;
+    display: flex; align-items: flex-end; padding: var(--s5); color: #fff; margin-bottom: var(--s4);
+}
+body[data-variant] .ts-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 20%, rgba(0,0,0,.55)); }
+body[data-variant] .ts-cover > * { position: relative; z-index: 1; }
+body[data-variant] .ts-cover-emoji { font-size: 40px; line-height: 1; margin-right: var(--s3); filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+body[data-variant] .ts-cover h1 { font-family: var(--f-head); font-size: var(--t-2xl); margin: 0; line-height: var(--lh-tight); }
+body[data-variant] .ts-cover p { margin: 4px 0 0; opacity: .92; font-size: var(--t-sm); max-width: 60ch; }
+body[data-variant] .ts-headbar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-bottom: var(--s4); }
+body[data-variant] .ts-headbar .ts-grow { flex: 1; }
+body[data-variant] .ts-back { background: none; border: 0; color: var(--ink-2); cursor: pointer; font: inherit; padding: 0; margin-bottom: var(--s3); display: inline-flex; align-items: center; gap: 4px; }
+body[data-variant] .ts-back:hover { color: var(--ink); }
+
+body[data-variant] .ts-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s5); align-items: start; }
+@media (max-width: 960px) { body[data-variant] .ts-layout { grid-template-columns: minmax(0, 1fr); } }
+
+body[data-variant] .ts-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--s3); font-size: var(--t-sm); color: var(--ink-2); }
+body[data-variant] .ts-field > span { font-weight: 600; color: var(--ink); }
+body[data-variant] .ts-input, body[data-variant] .ts-textarea, body[data-variant] .ts-select {
+    width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; font-size: var(--t-md);
+}
+body[data-variant] .ts-textarea { min-height: 96px; resize: vertical; }
+body[data-variant] .ts-input:focus, body[data-variant] .ts-textarea:focus, body[data-variant] .ts-select:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+body[data-variant] .ts-hint { font-size: var(--t-xs); color: var(--ink-3); font-weight: 400; }
+
+body[data-variant] .ts-toast {
+    position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: 80;
+    background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: var(--r-pill);
+    font-size: var(--t-sm); box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: calc(100vw - 32px);
+}
+body[data-variant] .ts-toast.is-error { background: var(--danger); color: #fff; }
+
+/* chat */
+body[data-variant] .ts-chat { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s4); }
+@media (max-width: 760px) { body[data-variant] .ts-chat { grid-template-columns: minmax(0, 1fr); } }
+body[data-variant] .ts-channels { display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 760px) { body[data-variant] .ts-channels { flex-direction: row; overflow-x: auto; } }
+body[data-variant] .ts-channel { text-align: left; background: none; border: 0; border-radius: var(--r-sm); padding: 8px 10px; font: inherit; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+body[data-variant] .ts-channel[aria-current='true'] { background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
+body[data-variant] .ts-messages { display: flex; flex-direction: column; gap: var(--s3); max-height: 58vh; min-height: 240px; overflow-y: auto; padding: var(--s3); }
+body[data-variant] .ts-msg { display: flex; gap: var(--s2); align-items: flex-start; }
+body[data-variant] .ts-msg-body { min-width: 0; flex: 1; }
+body[data-variant] .ts-msg-head { font-size: var(--t-xs); color: var(--ink-3); display: flex; gap: 6px; align-items: baseline; }
+body[data-variant] .ts-msg-head b { color: var(--ink); font-size: var(--t-sm); }
+body[data-variant] .ts-msg-text { white-space: pre-wrap; word-break: break-word; font-size: var(--t-md); }
+body[data-variant] .ts-msg-actions { opacity: 0; display: flex; gap: 4px; }
+body[data-variant] .ts-msg:hover .ts-msg-actions, body[data-variant] .ts-msg:focus-within .ts-msg-actions { opacity: 1; }
+body[data-variant] .ts-composer { display: flex; gap: var(--s2); padding: var(--s3); border-top: 1px solid var(--line); }
+body[data-variant] .ts-composer .ts-input { flex: 1; }
+
+/* forum and votes */
+body[data-variant] .ts-thread { display: flex; gap: var(--s3); align-items: flex-start; }
+body[data-variant] .ts-upvote {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 40px; padding: 6px 4px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; font: inherit; color: var(--ink-2);
+}
+body[data-variant] .ts-upvote[aria-pressed='true'] { color: var(--brand-ink); border-color: var(--brand); background: var(--brand-soft); }
+body[data-variant] .ts-upvote b { font-size: var(--t-sm); }
+body[data-variant] .ts-badges { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; }
+body[data-variant] .ts-reply { padding: var(--s3) 0; border-top: 1px solid var(--line); }
+body[data-variant] .ts-reply.is-answer { background: var(--go-soft); border-radius: var(--r-sm); padding: var(--s3); border-top: 0; }
+body[data-variant] .ts-prose { white-space: pre-wrap; word-break: break-word; line-height: var(--lh-body); }
+
+body[data-variant] .ts-tally { height: 10px; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; display: flex; border: 1px solid var(--line); }
+body[data-variant] .ts-tally > .yes { background: var(--go); }
+body[data-variant] .ts-tally > .no { background: var(--danger); }
+body[data-variant] .ts-tally > .abstain { background: var(--ink-3); }
+body[data-variant] .ts-tally-legend { display: flex; gap: var(--s3); font-size: var(--t-xs); color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; }
+body[data-variant] .ts-choice { display: flex; gap: var(--s2); flex-wrap: wrap; }
+body[data-variant] .ts-choice .ds-btn[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+body[data-variant] .ts-rule { display: flex; gap: var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+body[data-variant] .ts-rule:first-child { border-top: 0; }
+body[data-variant] .ts-rule-n { font-family: var(--f-head); font-weight: 700; color: var(--brand); min-width: 22px; }
+body[data-variant] .ts-log { font-size: var(--t-sm); color: var(--ink-2); }
+body[data-variant] .ts-log li { padding: 6px 0; border-top: 1px solid var(--line); list-style: none; }
+body[data-variant] .ts-log ul { padding: 0; margin: 0; }
+body[data-variant] .ts-folder { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: var(--s4) 0 var(--s2); }
+body[data-variant] .ts-options { display: grid; gap: var(--s2); }
+body[data-variant] .ts-option { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-md); padding: var(--s3); cursor: pointer; font: inherit; color: var(--ink); }
+body[data-variant] .ts-option[aria-pressed='true'] { border-color: var(--brand); background: var(--brand-soft); }
+body[data-variant] .ts-option small { display: block; color: var(--ink-2); margin-top: 2px; }
+
+body[data-variant] .ts-plain { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+body[data-variant] .ts-reasons { margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--t-xs); color: var(--ink-2); }
+body[data-variant] .ts-reasons li { padding: 1px 0; }
+body[data-variant] .ts-person-reasons { font-size: var(--t-xs); color: var(--ink-2); margin-top: 2px; }
+body[data-variant] .ts-sheet { padding: var(--s4); }
+@media (min-width: 761px) { body[data-variant] .ds-sheet:has(.ts-sheet) { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - var(--shell-top) - 24px); } }
+@media (max-width: 760px) { body[data-variant] .ts-messages { max-height: max(220px, calc(100dvh - 540px)); } }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
+import ReportButton from '../moderation/ReportButton';
 
 const GuideDetails = ({ guide, onClose }) => {
     const { getGuideComments, addGuideComment, user, voteGuide } = useAppContext();
@@ -91,6 +92,7 @@ const GuideDetails = ({ guide, onClose }) => {
                         <h2 style={{ margin: '0.5rem 0 0 0', fontSize: '1.8rem', color: 'var(--color-text-main)' }}>{guide.title}</h2>
                         <div style={{ marginTop: '0.5rem', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
                             By <b>{guide.author}</b> • {new Date(guide.timestamp).toLocaleDateString()}
+                            <ReportButton targetType="guide" targetId={guide.id} authorId={guide.author_id} style={{ marginLeft: '0.8rem', fontSize: '0.85rem' }} />
                         </div>
                     </div>
                     <button onClick={onClose} style={{ background: 'transparent', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'var(--color-text-muted)' }}>&times;</button>
@@ -117,6 +119,7 @@ const GuideDetails = ({ guide, onClose }) => {
                                         <div style={{ marginBottom: '0.2rem' }}>
                                             <span style={{ fontWeight: 'bold', marginRight: '0.5rem' }}>{c.author}</span>
                                             <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{new Date(c.timestamp).toLocaleDateString()}</span>
+                                            <ReportButton targetType="guide_comment" targetId={c.id} authorId={c.user_id} compact style={{ marginLeft: '0.6rem', verticalAlign: 'middle' }} />
                                         </div>
                                         <div style={{ lineHeight: '1.5', color: 'var(--color-text-main)' }}>{c.text}</div>
                                     </div>

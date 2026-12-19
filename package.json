@@ -12,20 +12,34 @@
     "test:ranking": "node supabase/tests/feed_ranking.test.mjs",
     "test:identity": "node supabase/tests/identity.test.mjs",
     "test:plans": "node supabase/tests/plans.test.mjs",
+    "test:founder": "node supabase/tests/founder.test.mjs",
+    "test:safety": "node supabase/tests/safety.test.mjs",
+    "test:impact": "node supabase/tests/impact.test.mjs",
+    "test:events": "node supabase/tests/events.test.mjs",
+    "test:roles": "node supabase/tests/roles.test.mjs",
+    "test:licenses": "node supabase/tests/licenses.test.mjs",
+    "test:spread": "node supabase/tests/spread.test.mjs",
+    "test:missions": "node supabase/tests/missions.test.mjs",
+    "test:sponsors": "node supabase/tests/sponsors.test.mjs",
+    "test:fund": "node supabase/tests/fund.test.mjs",
+    "test:teams": "node supabase/tests/team_spaces.test.mjs",
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",
-    "build:standalone": "vite build --mode standalone"
+    "build:standalone": "vite build --mode standalone",
+    "test:rise": "node supabase/tests/rise.test.mjs"
   },
   "dependencies": {
+    "@fontsource/fraunces": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
+    "@sentry/react": "^11.28.0",
     "@supabase/supabase-js": "^2.95.3",
+    "@vercel/og": "^1.4.0",
     "lucide-react": "^0.309.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-globe.gl": "^2.37.0",
-    "three": "^0.182.0",
-    "@vercel/og": "^1.4.0"
+    "three": "^0.182.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
