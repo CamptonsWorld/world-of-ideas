@@ -6,6 +6,8 @@ import { buildShareMeta } from './cardTemplate';
 import { composePost, SHARE_TARGETS } from './shareTargets';
 import { buildShareLink, buildShareImageUrl } from '../utils/deepLinks';
 import './share.css';
+import { useAppContext } from '../context/AppContext';
+import { useShareCode, withShareCode } from '../components/impact/spread';
 
 
 const X_LIMIT = 280;
@@ -51,7 +53,10 @@ const copyText = async (text) => {
 
 // All the actions a sheet can offer, shared by the three layouts.
 function useShareActions({ kind, id, data, isOwner, onShared }) {
-    const url = useMemo(() => buildShareLink(kind, id), [kind, id]);
+    const { user } = useAppContext();
+    // Signed-in people's links carry their Spread code (see components/impact/spread.js).
+    const shareCode = useShareCode(user?.id);
+    const url = useMemo(() => withShareCode(buildShareLink(kind, id), shareCode), [kind, id, shareCode]);
     const imageUrl = useMemo(() => buildShareImageUrl(kind, id), [kind, id]);
     const [text, setText] = useState(() => composePost({ kind, data, isOwner }));
     const [copied, setCopied] = useState(false);
