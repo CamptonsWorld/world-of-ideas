@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import IdeaCard from './IdeaCard';
+import ShareSheet from '../share/ShareSheet';
 
 const CLUB_QUICK_OPEN_KEY = 'woi_open_club_id';
 const DETAIL_TABS = [
@@ -91,6 +92,7 @@ const GroupsPage = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [activeClub, setActiveClub] = useState(null);
+    const [isSharingClub, setIsSharingClub] = useState(false);
     const [activeTab, setActiveTab] = useState('discussion_boards');
 
     const [posts, setPosts] = useState([]);
@@ -325,7 +327,16 @@ const GroupsPage = () => {
         const member = isMember(activeClub);
         return (
             <div className="feed-container clubs-layout">
-                <button onClick={() => setActiveClub(null)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginBottom: '1rem' }}>
+                {isSharingClub && (
+                    <ShareSheet
+                        kind="club"
+                        id={activeClub.id}
+                        data={{ ...activeClub, description: cleanClubDescription(activeClub), category: inferClubCategories(activeClub)[0] || activeClub.category }}
+                        title="Invite people to this club"
+                        onClose={() => setIsSharingClub(false)}
+                    />
+                )}
+                <button onClick={() => { setIsSharingClub(false); setActiveClub(null); }} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginBottom: '1rem' }}>
                     Back to Clubs
                 </button>
 
@@ -358,7 +369,8 @@ const GroupsPage = () => {
                                 {tab.label}
                             </button>
                         ))}
-                        <div style={{ marginLeft: 'auto' }}>
+                        <div style={{ marginLeft: 'auto', display: 'flex', gap: '0.45rem' }}>
+                            <button className="action-btn" onClick={() => setIsSharingClub(true)}>Share</button>
                             {member ? (
                                 <button className="action-btn" style={{ borderColor: 'var(--accent-red)', color: 'var(--accent-red)' }} onClick={() => handleLeave(activeClub.id)}>Leave</button>
                             ) : (
