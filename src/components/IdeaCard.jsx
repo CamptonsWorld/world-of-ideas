@@ -119,7 +119,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
             }}
         >
             {/* Content Wrapper with Padding */}
-            <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <div className="idea-card-inner" style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                 {/* 1. New Header Layout: Tag | Avatars | Time */}
                 <div className="idea-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
@@ -202,7 +202,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                 </div>
 
                 {/* Placeholder Image filling the void */}
-                <div style={{
+                <div className="idea-card-media" style={{
                     width: '100%',
                     height: '140px',
                     borderRadius: '12px',

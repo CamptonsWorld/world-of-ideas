@@ -353,13 +353,8 @@ const Feed = () => {
         );
     }
 
-    return (
-        <div className="feed-container">
-            <FeaturedIdea onOpen={handleIdeaOpen} />
-
-            <h2 style={{ textAlign: 'center', fontSize: '2.5rem', margin: '1rem 0 1rem 0', fontWeight: '800', color: 'var(--color-text-main)' }}>Idea Feed</h2>
-
-            {/* Slightly Transparent Search Bubble - Moved Here */}
+    const searchBox = (
+        <>
             {activeTab !== 'groups' && (
                 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
                     <div style={{
@@ -402,9 +397,11 @@ const Feed = () => {
                     </div>
                 </div>
             )}
+        </>
+    );
 
-            {/* HIGH LEVEL TABS */}
-            <div className="feed-tabs feed-primary-tabs" style={{ paddingBottom: '0.5rem', marginBottom: '1rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.8rem' }}>
+    const primaryTabs = (
+        <div className="feed-tabs feed-primary-tabs" style={{ paddingBottom: '0.5rem', marginBottom: '1rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.8rem' }}>
                 <button
                     className={`tab-btn feed-primary-tab hot ${activeTab === 'hot' ? 'active' : ''}`}
                     onClick={() => setActiveTab('hot')}
@@ -463,10 +460,21 @@ const Feed = () => {
                     </span>
                 </button>
             </div>
+    );
+
+    return (
+        <div className="feed-container">
+            <FeaturedIdea onOpen={handleIdeaOpen} />
+
+            <div className="feed-toolbar">
+                <h2 className="feed-toolbar-title">Idea Feed</h2>
+                {primaryTabs}
+                <div className="feed-toolbar-search">{searchBox}</div>
+            </div>
 
             {/* EXPLORE NAVIGATION (Themes + Tags) - Visible on For You & Discover */}
             {showCategories && (
-                <div style={{ marginBottom: '2rem' }}>
+                <div className="feed-explore" style={{ marginBottom: activeTab === 'discover' ? '2rem' : 0 }}>
 
                     {/* Top Row: Themes */}
                     {activeTab === 'discover' && (
@@ -561,7 +569,7 @@ const Feed = () => {
             )}
 
             {/* MAIN CONTENT AREA */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
+            <div className="feed-main" style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
 
                 {/* 1. IDEA / DISCUSSION LIST */}
                 <div className="feed-list">
