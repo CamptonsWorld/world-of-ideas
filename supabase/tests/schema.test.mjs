@@ -227,6 +227,7 @@ await as(C, async () => {
   ok('length cap on comments', /check constraint|_len/.test(await fails(() => db.query(`insert into guide_comments (guide_id, text) select id, repeat('x', 6000) from guides limit 1`)) || ''));
   for (let i = 0; i < 6; i++) await db.query(`insert into idea_comments (idea_id, text) values ($1, $2)`, [seedIdea, 'hi ' + i]);
   ok('7th comment in a minute refused (shared across comment tables)', !!(await fails(() => db.query(`insert into discussion_comments (discussion_id, content) select id, 'x' from discussions limit 1`))));
+  ok('wiki rejects javascript: links', !!(await fails(() => db.query(`insert into idea_wiki_entries (idea_id, title, url) values ($1, 'x', 'javascript:alert(1)')`, [seedIdea]))));
   ok('length cap on idea title', !!(await fails(() => db.query(`update ideas set title = repeat('x', 300) where author_id = $1`, [C]))));
   for (let i = 0; i < 10; i++) await db.query(`insert into messages (to_id, text) values ($1, $2)`, [A, 'm' + i]);
   ok('11th DM in a minute refused', !!(await fails(() => db.query(`insert into messages (to_id, text) values ($1, 'spam')`, [A]))));

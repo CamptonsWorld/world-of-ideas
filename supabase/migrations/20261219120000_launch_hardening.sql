@@ -273,6 +273,11 @@ begin
   end loop;
 end $$;
 
+-- People-supplied links must be web links or inline images: a javascript:
+-- URL here would run in a visitor's browser when clicked.
+alter table public.idea_wiki_entries add constraint idea_wiki_entries_url_scheme
+  check (url is null or url = '' or url ~* '^(https?://|data:image/)') not valid;
+
 -- Big JSON blobs the submission form writes.
 alter table public.ideas add constraint ideas_idea_data_size
   check (pg_column_size(idea_data) <= 500000) not valid;
