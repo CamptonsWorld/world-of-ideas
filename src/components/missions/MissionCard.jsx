@@ -11,7 +11,7 @@ import { openIdeaById, levelForScore } from '../impact/api';
 import { SCAN_FLAGS } from '../roles/api';
 import MissionSponsors from '../sponsors/MissionSponsors';
 import {
-    MISSION_KINDS, MISSION_CATEGORIES, EFFORTS, CLAIM_LABELS, REPORT_REASONS, formatReward, daysLeft,
+    MISSION_KINDS, MISSION_CATEGORIES, EFFORTS, CLAIM_LABELS, REPORT_REASONS, formatReward, daysLeft, formatKm, missionLink,
     listClaims, claimMission, dropMission, submitProof, reviewClaim, cancelMission, reviewMission, reportMission,
 } from './api';
 
@@ -89,7 +89,7 @@ function Claims({ mission, onChanged }) {
     );
 }
 
-export default function MissionCard({ mission: m, onChanged, defaultOpen = false, onShowOnMap }) {
+export default function MissionCard({ mission: m, onChanged, defaultOpen = false, onShowOnMap, onCopy, distanceKm = null }) {
     const { user, isModerator } = useAppContext();
     const { ageBand, confirmAge } = usePlans();
     const [open, setOpen] = useState(defaultOpen);
@@ -172,6 +172,7 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
                     </div>
                     <div style={{ ...ui.muted, marginTop: '0.15rem' }}>
                         {m.is_remote ? '💻 Remote' : `📍 ${m.place_name ? `${m.place_name}, ` : ''}${m.city}`}
+                        {distanceKm != null ? ` (${formatKm(distanceKm)})` : ''}
                         {` · ${EFFORTS[m.effort] || ''}`}
                         {` · ${spotsLeft} of ${m.slots} spot${m.slots > 1 ? 's' : ''} left`}
                         {m.status === 'open' || m.status === 'full' ? ` · ${daysLeft(m.deadline)}` : ''}
@@ -281,6 +282,19 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
                     {manage && m.status !== 'removed' && <Claims mission={m} onChanged={onChanged} />}
                     {['open', 'full', 'done'].includes(m.status) && <MissionSponsors mission={m} manage={manage} />}
 
+                    {['open', 'full', 'done'].includes(m.status) && (
+                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <button type="button" onClick={async () => {
+                                try { await navigator.clipboard.writeText(missionLink(m.id)); setNotice('Link copied. Share it with people nearby.'); }
+                                catch { setNotice(missionLink(m.id)); }
+                            }} style={ui.btnGhost}>🔗 Copy link</button>
+                            {user && onCopy && (
+                                <button type="button" onClick={() => onCopy(m)} style={ui.btnGhost}>
+                                    {manage ? '🔁 Post it again' : m.is_remote ? '➕ Post one like this' : '➕ Run this in your area'}
+                                </button>
+                            )}
+                        </div>
+                    )}
                     {!manage && user && !isPoster && (
                         reporting ? (
                             <div style={{ display: 'grid', gap: '0.4rem' }}>
