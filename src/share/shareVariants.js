@@ -19,6 +19,34 @@ export const getShareVariant = () => {
 export const isShareMockup = () => getShareVariant().id !== 'current'
     || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('variant') === 'share-current');
 
+// Card colorway and type layout for variant A, from ?card= and ?type=.
+export const CARD_LOOKS = {
+    colorways: [
+        { id: 'midnight', label: 'Midnight' },
+        { id: 'deep', label: 'Deep' },
+        { id: 'cream', label: 'Cream' },
+        { id: 'aurora', label: 'Aurora' },
+    ],
+    types: [
+        { id: 'classic', label: 'Classic' },
+        { id: 'editorial', label: 'Editorial' },
+        { id: 'poster', label: 'Poster' },
+    ],
+};
+
+export const getCardLook = () => {
+    const params = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
+    const colorway = CARD_LOOKS.colorways.some((c) => c.id === params.get('card')) ? params.get('card') : 'midnight';
+    const type = CARD_LOOKS.types.some((t) => t.id === params.get('type')) ? params.get('type') : 'classic';
+    return { colorway, type };
+};
+
+export const setCardLook = (key, value) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set(key, value);
+    window.location.assign(`${url.pathname}${url.search}${url.hash}`);
+};
+
 export const setShareVariant = (id) => {
     const url = new URL(window.location.href);
     url.searchParams.set('variant', id === 'current' ? 'share-current' : id);
