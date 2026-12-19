@@ -1,16 +1,16 @@
-// Layout variants for review. ?variant=calm or ?variant=studio switches the app
-// shell and the redesigned screens on; ?variant=current (or nothing) keeps the
-// live layout. The choice sticks for the tab so in-app navigation keeps it.
+// Layout variants. Studio is the app's layout; ?variant=current brings back the
+// old layout for comparison while the new one settles in. The choice sticks for
+// the tab so in-app navigation keeps it.
 export const VARIANTS = [
-    { id: 'current', label: 'Current' },
-    { id: 'calm', label: 'Calm' },
-    { id: 'studio', label: 'Studio' },
+    { id: 'studio', label: 'New' },
+    { id: 'current', label: 'Old' },
 ];
+export const DEFAULT_VARIANT = 'studio';
 const KEY = 'woi_layout_variant';
 const valid = (v) => VARIANTS.some((x) => x.id === v);
 
 export function getVariant() {
-    if (typeof window === 'undefined') return 'current';
+    if (typeof window === 'undefined') return DEFAULT_VARIANT;
     const fromUrl = new URLSearchParams(window.location.search).get('variant');
     if (valid(fromUrl)) {
         try { sessionStorage.setItem(KEY, fromUrl); } catch { /* private mode */ }
@@ -20,7 +20,7 @@ export function getVariant() {
         const saved = sessionStorage.getItem(KEY);
         if (valid(saved)) return saved;
     } catch { /* private mode */ }
-    return 'current';
+    return DEFAULT_VARIANT;
 }
 
 export function setVariant(id) {
@@ -31,9 +31,9 @@ export function setVariant(id) {
     window.location.assign(url.toString());
 }
 
-export const isRedesign = (v) => v === 'calm' || v === 'studio';
+export const isRedesign = (v) => v === 'studio';
 
-// Show the switcher once someone has opened a ?variant= link in this tab.
+// Show the switcher only to people who opened a ?variant= link in this tab.
 export function variantChosen() {
     if (typeof window === 'undefined') return false;
     if (new URLSearchParams(window.location.search).get('variant')) return true;

@@ -1,7 +1,8 @@
 // Leaderboard: a podium for the top three, a plain ranked list for the rest.
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
-import { Page, PageHeader, Tabs, List, Item, Avatar, Empty, compact } from '../ui';
+import { Trophy, Lightbulb } from 'lucide-react';
+import { Page, PageHeader, Tabs, List, Item, Avatar, Empty, Lead, compact } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -9,7 +10,7 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 const Podium = ({ rows }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'var(--s3)', marginBottom: 'var(--s4)', alignItems: 'end' }}>
         {[1, 0, 2].map((i) => rows[i] && (
-            <button key={rows[i].key} type="button" className="ds-card" onClick={rows[i].onClick}
+            <button key={rows[i].key} type="button" className="ds-card ds-podium" data-tone="custom" data-place={i + 1} onClick={rows[i].onClick}
                 style={{ textAlign: 'center', cursor: 'pointer', font: 'inherit', color: 'inherit', paddingTop: i === 0 ? 'var(--s5)' : 'var(--s4)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, minWidth: 0 }}>
                 <span style={{ fontSize: i === 0 ? 28 : 22 }} aria-label={`Rank ${i + 1}`}>{MEDALS[i]}</span>
                 {rows[i].lead}
@@ -37,12 +38,12 @@ const LeaderboardScreen = () => {
     const rows = !data ? [] : tab === 'people'
         ? data.topUsers.map((u) => ({ key: u.id, lead: <Avatar src={u.avatar} name={u.username} size={40} />, title: u.username, meta: u.vibe || u.location || '', value: compact(u.influence), unit: 'influence', onClick: () => viewProfile(u.id) }))
         : tab === 'ideas'
-            ? data.topIdeas.map((i) => ({ key: i.id, lead: <span className="ds-item-lead">💡</span>, title: i.title, meta: i.category || i.type || '', value: compact(i.votes), unit: 'votes', onClick: () => openIdea(i.id) }))
-            : data.topGroups.map((g) => ({ key: g.id, lead: <span className="ds-item-lead">{g.badge || '🏠'}</span>, title: g.name, meta: `${(g.members || []).length} members`, value: compact((g.members || []).length), unit: 'members', onClick: () => { try { localStorage.setItem('woi_open_club_id', String(g.id)); } catch { /* */ } setCurrentPage('groups'); } }));
+            ? data.topIdeas.map((i) => ({ key: i.id, lead: <Lead tone="ideas" icon={Lightbulb} />, title: i.title, meta: i.category || i.type || '', value: compact(i.votes), unit: 'votes', onClick: () => openIdea(i.id) }))
+            : data.topGroups.map((g) => ({ key: g.id, lead: <Lead tone="clubs" icon={g.badge || '🏠'} />, title: g.name, meta: `${(g.members || []).length} members`, value: compact((g.members || []).length), unit: 'members', onClick: () => { try { localStorage.setItem('woi_open_club_id', String(g.id)); } catch { /* */ } setCurrentPage('groups'); } }));
 
     return (
         <Page style={{ maxWidth: 760 }}>
-            <PageHeader title="Leaderboard" subtitle="Who and what is moving this week." />
+            <PageHeader icon={Trophy} title="Leaderboard" subtitle="Who and what is moving this week." />
             <Tabs value={tab} onChange={setTab} style={{ marginBottom: 'var(--s4)' }} tabs={[
                 { id: 'people', label: 'People' }, { id: 'ideas', label: 'Ideas' }, { id: 'clubs', label: 'Clubs' },
             ]} />

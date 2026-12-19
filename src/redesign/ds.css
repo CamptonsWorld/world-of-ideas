@@ -1,5 +1,5 @@
 /*
- * World of Ideas design system (draft, behind ?variant=calm|studio).
+ * World of Ideas design system (the Studio layout; ?variant=current shows the old one).
  *
  * Tokens: one spacing scale, one type scale, three radii, two shadows,
  * a small colour set. Components are plain classes prefixed ds-.
@@ -347,7 +347,7 @@ body[data-variant='studio'] .ds-grid { gap: var(--s3); }
 .ds-plan { display: flex; flex-direction: column; gap: var(--s3); }
 .ds-plan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--t-sm); color: var(--ink-2); }
 .ds-plan li::before { content: '✓'; color: var(--go); font-weight: 700; margin-right: 8px; }
-.ds-plan.is-featured { border: 2px solid var(--brand); }
+.ds-plan.is-featured { border: 2px solid var(--hue, var(--brand)); }
 .ds-price { font: 700 var(--t-2xl)/1 var(--f-head); }
 .ds-price small { font: 500 var(--t-sm)/1 var(--f-ui); color: var(--ink-2); }
 
@@ -398,4 +398,169 @@ body[data-variant] h1, body[data-variant] h2, body[data-variant] h3 { font-famil
     body[data-variant='studio'] .ds-section { margin-top: var(--s5); }
     body[data-variant='studio'] .ds-item { padding: 10px var(--s3); }
     body[data-variant='studio'] .ds-card { border-radius: var(--r-md); }
+}
+
+/* =====================================================================
+ * Colour. Every section has its own hue. The shell sets data-tone on <body>
+ * from the current page; any element can set its own data-tone (a tile, a
+ * stat, a nav item). Components read --hue (solid, white text passes AA),
+ * --hue-ink (text on light grounds), --hue-soft (tinted fill) and --hue-wash
+ * (page background).
+ * ===================================================================== */
+body[data-variant] {
+    --c-ideas: #c44a35;
+    --c-needs: #0f7f61;
+    --c-clubs: #6d4ad8;
+    --c-people: #2563c9;
+    --c-guide: #0e7490;
+    --c-ranks: #c2410c;
+    --c-you: #be185d;
+    --c-inbox: #0369a1;
+    --c-coins: #a16207;
+    --c-staff: #4f46e5;
+    --c-volunteer: #4d7c0f;
+    --c-night: #475569;
+}
+[data-tone] {
+    --hue-ink: color-mix(in srgb, var(--hue) 82%, #000);
+    --hue-soft: color-mix(in srgb, var(--hue) 12%, var(--surface));
+    --hue-line: color-mix(in srgb, var(--hue) 22%, var(--line));
+    --hue-wash: color-mix(in srgb, var(--hue) 8%, var(--canvas));
+}
+body.dark-mode[data-tone],
+body.dark-mode [data-tone] {
+    --hue-ink: color-mix(in srgb, var(--hue) 45%, #fff);
+    --hue-soft: color-mix(in srgb, var(--hue) 24%, var(--surface));
+    --hue-line: color-mix(in srgb, var(--hue) 40%, var(--line));
+    --hue-wash: color-mix(in srgb, var(--hue) 14%, var(--canvas));
+}
+[data-tone='ideas'] { --hue: var(--c-ideas); }
+[data-tone='needs'] { --hue: var(--c-needs); }
+[data-tone='clubs'] { --hue: var(--c-clubs); }
+[data-tone='people'] { --hue: var(--c-people); }
+[data-tone='guide'] { --hue: var(--c-guide); }
+[data-tone='ranks'] { --hue: var(--c-ranks); }
+[data-tone='you'] { --hue: var(--c-you); }
+[data-tone='inbox'] { --hue: var(--c-inbox); }
+[data-tone='coins'] { --hue: var(--c-coins); }
+[data-tone='staff'] { --hue: var(--c-staff); }
+[data-tone='volunteer'] { --hue: var(--c-volunteer); }
+[data-tone='night'] { --hue: var(--c-night); }
+/* data-tone="custom" takes --hue from an inline style (club colours) */
+
+/* page background: a wash of the section colour that fades into the canvas */
+body[data-variant][data-tone] {
+    background: linear-gradient(180deg, var(--hue-wash) 0, var(--canvas) 480px) no-repeat, var(--canvas);
+}
+body[data-variant][data-tone] .ds-overlay {
+    background: linear-gradient(180deg, var(--hue-wash) 0, var(--canvas) 420px) no-repeat, var(--canvas);
+}
+
+/* shell */
+.ds-topbar::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--hue, var(--brand)); }
+.ds-create, .ds-tab-create {
+    background: linear-gradient(135deg, var(--c-ideas), var(--c-you));
+}
+.ds-tab-create { box-shadow: 0 6px 16px color-mix(in srgb, var(--c-you) 35%, transparent); }
+.ds-side-item { padding: 6px var(--s2); }
+.ds-side-icon {
+    flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    background: var(--hue-soft); color: var(--hue-ink); font-size: 15px;
+}
+.ds-side-item[data-tone]:hover { background: var(--hue-soft); color: var(--ink); }
+.ds-side-item[aria-current='page'] { background: var(--hue-soft); color: var(--hue-ink); font-weight: 600; }
+.ds-side-item[aria-current='page'] .ds-side-icon { background: var(--hue); color: #fff; }
+.ds-side-item[aria-current='page'] .ds-count { color: var(--hue-ink); }
+
+.ds-tab { color: var(--ink-3); }
+.ds-tab-ico { display: grid; place-items: center; width: 52px; height: 28px; border-radius: 14px; color: var(--hue-ink); }
+.ds-tab[aria-current='page'] { color: var(--hue-ink); font-weight: 600; }
+.ds-tab[aria-current='page'] .ds-tab-ico { background: var(--hue-soft); }
+
+/* page header becomes a coloured band with the section's icon */
+.ds-page-header {
+    align-items: center;
+    padding: var(--s5);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--hue-line, var(--line));
+    background: linear-gradient(120deg, var(--hue-soft, var(--surface)), color-mix(in srgb, var(--hue, var(--brand)) 3%, var(--surface)) 70%);
+}
+.ds-page-title { display: flex; align-items: center; gap: var(--s4); min-width: 0; }
+.ds-page-icon {
+    flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+    background: var(--hue); color: #fff;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--hue) 30%, transparent);
+}
+.ds-page-header .ds-eyebrow { color: var(--hue-ink); }
+@media (max-width: 760px) {
+    .ds-page-header { padding: var(--s3) var(--s4); border-radius: var(--r-md); }
+    .ds-page-title { gap: var(--s3); }
+    .ds-page-icon { width: 40px; height: 40px; border-radius: 12px; }
+    .ds-page-icon svg { width: 20px; height: 20px; }
+}
+
+/* building blocks pick up the hue */
+.ds-link { color: var(--hue-ink, var(--brand-ink)); }
+.ds-btn-primary { background: var(--hue, var(--brand)); }
+.ds-btn-primary:hover { background: color-mix(in srgb, var(--hue, var(--brand)) 84%, #000); }
+.ds-filters button[aria-pressed='true'] { background: var(--hue); border-color: var(--hue); color: #fff; }
+.ds-filters button:hover:not([aria-pressed='true']) { border-color: var(--hue-line); color: var(--hue-ink); }
+.ds-tabs button[aria-selected='true'] { color: var(--hue-ink); }
+.ds-tabs button[aria-selected='true'] .ds-count { color: var(--hue-ink); }
+.ds-search input:focus { border-color: var(--hue); box-shadow: 0 0 0 3px var(--hue-soft); }
+.ds-chip[data-tone] { background: var(--hue-soft); color: var(--hue-ink); }
+.ds-item-lead[data-tone] { background: var(--hue-soft); color: var(--hue-ink); }
+.ds-item-lead.is-solid { background: var(--hue); color: #fff; }
+.ds-section-head .ds-h2 { display: flex; align-items: center; gap: var(--s2); }
+.ds-section-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--hue); flex: none; }
+
+.ds-stat[data-tone] {
+    background: linear-gradient(160deg, var(--hue-soft), var(--surface) 78%);
+    border-color: var(--hue-line);
+}
+.ds-stat[data-tone] .ds-stat-value { color: var(--hue-ink); }
+.ds-stat-icon { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--hue); color: #fff; }
+.ds-statstrip > [data-tone] .ds-stat-value { color: var(--hue-ink); }
+
+.ds-tile[data-tone] {
+    background: linear-gradient(160deg, var(--hue-soft), var(--surface) 80%);
+    border-color: var(--hue-line);
+}
+.ds-tile[data-tone]:hover { border-color: var(--hue); }
+.ds-tile-chip { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--hue); color: #fff; }
+
+.ds-card.is-toned { background: linear-gradient(160deg, var(--hue-soft), var(--surface) 75%); border-color: var(--hue-line); }
+
+/* profile: a colour band behind the head */
+.ds-profile-cover { height: 132px; border-radius: var(--r-lg); margin-bottom: -56px; background: linear-gradient(120deg, var(--p1), var(--p2)); }
+.ds-profile-cover + .ds-profile-head { padding: 0 var(--s5); align-items: start; }
+.ds-profile-cover + .ds-profile-head > :nth-child(2) { padding-top: 66px; }
+.ds-profile-cover + .ds-profile-head .ds-avatar { border: 4px solid var(--surface); box-sizing: content-box; }
+@media (max-width: 760px) {
+    .ds-profile-cover { height: 88px; margin-bottom: -36px; border-radius: var(--r-md); }
+    .ds-profile-cover + .ds-profile-head { padding: 0 var(--s2); }
+    .ds-profile-cover + .ds-profile-head > :nth-child(2) { padding-top: 42px; }
+}
+
+/* leaderboard podium */
+.ds-podium[data-place='1'] { --hue: #b7791f; }
+.ds-podium[data-place='2'] { --hue: #64748b; }
+.ds-podium[data-place='3'] { --hue: #b45309; }
+.ds-podium { background: linear-gradient(170deg, var(--hue-soft), var(--surface) 80%) !important; border-color: var(--hue-line) !important; }
+.ds-podium .ds-stat-value { color: var(--hue-ink); }
+
+/* Studio on phones: the coloured value carries the stat, so the icon steps aside */
+@media (max-width: 760px) {
+    body[data-variant='studio'] .ds-stat-icon { display: none; }
+}
+.ds-rank { color: var(--hue-ink); }
+.ds-chapter-num { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--hue); color: #fff; font: 700 11px/1 var(--f-ui); }
+/* top navigation (tablets, where the sidebar is hidden): coloured current item, no wrapping */
+.ds-topnav button { white-space: nowrap; }
+.ds-topnav button[aria-current='page'] { background: var(--hue); color: #fff; }
+@media (max-width: 1023px) {
+    .ds-hide-tablet { display: none !important; }
+    .ds-topbar .ds-brand span { display: none; }
+    .ds-topnav { margin-left: var(--s2); }
+    .ds-topnav button { padding: 8px 10px; }
 }

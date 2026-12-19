@@ -4,7 +4,8 @@ import { useAppContext } from '../../context/AppContext';
 import { usePlans } from '../../context/PlansContext';
 import { STAGES } from '../../components/plan/StageBadge';
 import { SIZE_LABELS } from '../../components/plan/ui';
-import { Page, PageHeader, Section, List, Item, Chip, Filters, Empty, Button } from '../ui';
+import { HeartHandshake, Wrench, Hourglass, Globe, MapPin } from 'lucide-react';
+import { Page, PageHeader, Section, List, Item, Chip, Filters, Empty, Button, Lead } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 
 const NeedsScreen = () => {
@@ -31,13 +32,13 @@ const NeedsScreen = () => {
 
     return (
         <Page style={{ maxWidth: 860 }}>
-            <PageHeader title="Needs you" subtitle={user ? 'Small tasks picked for your skills, your town and the ideas you follow.' : 'Small tasks anyone can pick up. Log in for picks that fit you.'} />
+            <PageHeader icon={HeartHandshake} title="Needs you" subtitle={user ? 'Small tasks picked for your skills, your town and the ideas you follow.' : 'Small tasks anyone can pick up. Log in for picks that fit you.'} />
             {error && <div role="alert" className="ds-chip is-brand" style={{ marginBottom: 12 }}>{error}</div>}
 
             {mine.length > 0 && (
                 <Section title="You're doing" style={{ marginTop: 0, marginBottom: 'var(--s6)' }}>
                     <List>{mine.map((t) => (
-                        <Item key={t.id} lead={<span className="ds-item-lead">{t.status === 'review' ? '⏳' : '🛠️'}</span>}
+                        <Item key={t.id} lead={t.status === 'review' ? <Lead tone="coins" icon={Hourglass} /> : <Lead tone="needs" icon={Wrench} solid />}
                             title={t.title} meta={`${t.idea?.title || 'Idea'} · ${t.status === 'review' ? 'Waiting for review' : 'In progress'}`}
                             onClick={() => open(t.idea_id)} />
                     ))}</List>
@@ -57,12 +58,12 @@ const NeedsScreen = () => {
                         const stage = STAGES[r.idea_stage] || STAGES.spark;
                         return (
                             <Item key={r.task_id} onClick={() => open(r.idea_id)}
-                                lead={<span className="ds-item-lead">{r.is_remote ? '🌐' : '📍'}</span>}
+                                lead={r.is_remote ? <Lead tone="inbox" icon={Globe} /> : <Lead tone="ranks" icon={MapPin} />}
                                 title={<span style={{ whiteSpace: 'normal' }}>{r.title}</span>}
                                 meta={<>for <strong style={{ color: 'var(--ink)' }}>{r.idea_title}</strong> · <span style={{ color: stage.color }}>{stage.label}</span></>}
                                 trailing={<div className="ds-stack ds-only-desktop" style={{ '--gap': '4px', alignItems: 'flex-end' }}>
                                     <Chip tone="go">{r.reason}</Chip>
-                                    <Chip>{SIZE_LABELS[r.size] || r.size}</Chip>
+                                    <Chip hue={r.is_remote ? 'inbox' : 'ranks'}>{SIZE_LABELS[r.size] || r.size}</Chip>
                                 </div>} />
                         );
                     })}</List>

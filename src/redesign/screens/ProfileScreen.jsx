@@ -6,7 +6,7 @@ import { useAppContext } from '../../context/AppContext';
 import ProfileView from '../../components/ProfileView';
 import ShareSheet from '../../share/ShareSheet';
 import IdentityPanel, { IdentityHeaderLine } from '../../components/identity/IdentityPanel';
-import { Page, Tabs, List, Empty, Avatar, Button, Chip, Card, compact } from '../ui';
+import { Page, Tabs, List, Empty, Avatar, Button, Chip, Card, Lead, toneFor, pairFor, compact } from '../ui';
 import { IdeaRow } from './YouScreen';
 import useOpenIdea from '../useOpenIdea';
 
@@ -56,6 +56,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
     const badges = Array.isArray(profile.badges) ? profile.badges : [];
     const following = !!user?.following?.includes?.(profile.id);
     const ring = profile.borderColor || profile.border_color;
+    const [coverA, coverB] = pairFor(profile.username);
 
     const tabs = [
         { id: 'ideas', label: 'Ideas', count: theirIdeas.length },
@@ -73,6 +74,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
             </div>
 
             <Page style={{ maxWidth: 960 }}>
+                <div className="ds-profile-cover" aria-hidden="true" style={{ '--p1': `var(--c-${coverA})`, '--p2': `var(--c-${coverB})` }} />
                 <div className="ds-profile-head">
                     <Avatar src={profile.avatar} name={profile.username} size={window.innerWidth < 760 ? 64 : 96} ring={ring} />
                     <div style={{ minWidth: 0 }}>
@@ -101,10 +103,10 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                 </div>
 
                 <div className="ds-statstrip" style={{ marginTop: 'var(--s5)' }}>
-                    <div><span className="ds-stat-label">Ideas</span><span className="ds-stat-value">{theirIdeas.length}</span></div>
-                    <div><span className="ds-stat-label">Followers</span><span className="ds-stat-value">{compact(countOf(profile, 'followers'))}</span></div>
-                    <div><span className="ds-stat-label">Following</span><span className="ds-stat-value">{compact(countOf(profile, 'following'))}</span></div>
-                    <div><span className="ds-stat-label">Influence</span><span className="ds-stat-value">{compact(profile.influence)}</span></div>
+                    <div data-tone="ideas"><span className="ds-stat-label">Ideas</span><span className="ds-stat-value">{theirIdeas.length}</span></div>
+                    <div data-tone="clubs"><span className="ds-stat-label">Followers</span><span className="ds-stat-value">{compact(countOf(profile, 'followers'))}</span></div>
+                    <div data-tone="people"><span className="ds-stat-label">Following</span><span className="ds-stat-value">{compact(countOf(profile, 'following'))}</span></div>
+                    <div data-tone="ranks"><span className="ds-stat-label">Influence</span><span className="ds-stat-value">{compact(profile.influence)}</span></div>
                 </div>
 
                 <div className="ds-two-col" style={{ marginTop: 'var(--s5)', '--cols': 'minmax(0,1fr) 280px' }}>
@@ -120,7 +122,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                             ? <List>{clubs.map((c) => (
                                 <div key={c.id} className="ds-item is-button" role="button" tabIndex={0}
                                     onClick={() => { try { localStorage.setItem('woi_open_club_id', String(c.id)); } catch { /* */ } onClose(); onNavigate?.('groups'); }}>
-                                    <span className="ds-item-lead">{c.badge || '🏠'}</span>
+                                    <Lead tone="clubs" icon={c.badge || '🏠'} />
                                     <div className="ds-item-main"><div className="ds-item-title">{c.name}</div><div className="ds-item-meta">{c.memberCount || (c.members || []).length} members</div></div>
                                 </div>))}</List>
                             : <Card quiet><Empty icon="🏠" title="Not in a club yet" /></Card>)}
@@ -131,7 +133,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                     <aside className="ds-stack">
                         <Card>
                             <h3 className="ds-h3" style={{ marginBottom: 10 }}>Skills</h3>
-                            {skills.length ? <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>{skills.map((s) => <Chip key={s}>{s}</Chip>)}</div>
+                            {skills.length ? <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>{skills.map((s) => <Chip key={s} hue={toneFor(s)}>{s}</Chip>)}</div>
                                 : <div className="ds-small">{isSelf ? 'Add skills so people can find you for tasks.' : 'No skills listed.'}</div>}
                         </Card>
                         {user && (

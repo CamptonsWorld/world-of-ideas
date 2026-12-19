@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import FeedRankingPanel from '../../components/FeedRankingPanel';
 import IdentityAdminTab, { RevokeBadgeButton } from '../../components/identity/IdentityAdminTab';
-import { Page, PageHeader, Stat, List, Item, Empty, Button, Chip, Card, Filters, SearchField, Avatar, timeAgo } from '../ui';
+import { Shield, LayoutDashboard, Flag, BadgeCheck, Inbox, Tags, Users, FileText, SlidersHorizontal, Lightbulb } from 'lucide-react';
+import { Page, PageHeader, Stat, List, Item, Empty, Button, Chip, Card, Filters, SearchField, Avatar, Lead, timeAgo } from '../ui';
 
 const INBOX_TYPES = {
     feedback: ['feedback', 'website_feedback'],
@@ -56,19 +57,19 @@ const AdminScreen = () => {
     }
 
     const NAV = [
-        { id: 'overview', label: 'Overview', icon: '📋' },
-        { id: 'reports', label: 'Reports', icon: '🚩', count: openReports.length },
-        { id: 'identity', label: 'Identity', icon: '🪪' },
-        { id: 'inbox', label: 'Inbox', icon: '📥', count: reports.filter((r) => INBOX_ALL.includes(r.target_type)).length },
-        { id: 'categories', label: 'Categories', icon: '🏷️', count: pendingCats.length },
-        { id: 'users', label: 'Users', icon: '👥' },
-        { id: 'content', label: 'Content', icon: '📝' },
-        ...(isAdmin ? [{ id: 'ranking', label: 'Feed ranking', icon: '🎚️' }] : []),
+        { id: 'overview', label: 'Overview', icon: LayoutDashboard, tone: 'staff' },
+        { id: 'reports', label: 'Reports', icon: Flag, tone: 'ideas', count: openReports.length },
+        { id: 'identity', label: 'Identity', icon: BadgeCheck, tone: 'people' },
+        { id: 'inbox', label: 'Inbox', icon: Inbox, tone: 'inbox', count: reports.filter((r) => INBOX_ALL.includes(r.target_type)).length },
+        { id: 'categories', label: 'Categories', icon: Tags, tone: 'clubs', count: pendingCats.length },
+        { id: 'users', label: 'Users', icon: Users, tone: 'needs' },
+        { id: 'content', label: 'Content', icon: FileText, tone: 'guide' },
+        ...(isAdmin ? [{ id: 'ranking', label: 'Feed ranking', icon: SlidersHorizontal, tone: 'ranks' }] : []),
     ];
     const act = async (fn) => { const res = await fn(); if (res && res.success === false) window.alert(res.reason || 'That did not work'); await load(); };
 
     const ReportRow = ({ r }) => (
-        <Item lead={<span className="ds-item-lead">🚩</span>}
+        <Item lead={<Lead tone="ideas" icon={Flag} />}
             title={<span style={{ whiteSpace: 'normal' }}>{r.reason || 'No reason given'}</span>}
             meta={`${r.target_type} · ${String(r.target_id || '').slice(0, 8)} · ${timeAgo(r.created_at)}${r.details ? ` · ${r.details}` : ''}`}
             trailing={<div className="ds-row" style={{ '--gap': '6px' }}>
@@ -79,12 +80,12 @@ const AdminScreen = () => {
 
     return (
         <Page style={{ maxWidth: 1200 }}>
-            <PageHeader eyebrow={`Signed in as ${user.username} · ${user.role || 'user'}`} title="Moderation" />
+            <PageHeader icon={Shield} eyebrow={`Signed in as ${user.username} · ${user.role || 'user'}`} title="Moderation" />
             <div className="ds-admin">
                 <nav className="ds-admin-nav" aria-label="Moderation sections">
                     {NAV.map((n) => (
-                        <button key={n.id} type="button" className="ds-side-item" aria-current={section === n.id ? 'page' : undefined} onClick={() => setSection(n.id)}>
-                            <span aria-hidden="true">{n.icon}</span>{n.label}{n.count ? <span className="ds-count">{n.count}</span> : null}
+                        <button key={n.id} type="button" className="ds-side-item" data-tone={n.tone} aria-current={section === n.id ? 'page' : undefined} onClick={() => setSection(n.id)}>
+                            <span className="ds-side-icon" aria-hidden="true"><n.icon size={16} /></span>{n.label}{n.count ? <span className="ds-count">{n.count}</span> : null}
                         </button>
                     ))}
                 </nav>
@@ -93,17 +94,17 @@ const AdminScreen = () => {
                     {section === 'overview' && (
                         <>
                             <div className="ds-stats">
-                                <Stat label="People" value={(stats.totalUsers || 0).toLocaleString()} />
-                                <Stat label="Ideas" value={(stats.totalIdeas || 0).toLocaleString()} />
-                                <Stat label="Open reports" value={(stats.pendingReports ?? openReports.length).toLocaleString()} onClick={() => setSection('reports')} />
-                                <Stat label="Category requests" value={pendingCats.length} onClick={() => setSection('categories')} />
+                                <Stat tone="needs" icon={Users} label="People" value={(stats.totalUsers || 0).toLocaleString()} />
+                                <Stat tone="ranks" icon={Lightbulb} label="Ideas" value={(stats.totalIdeas || 0).toLocaleString()} />
+                                <Stat tone="ideas" icon={Flag} label="Open reports" value={(stats.pendingReports ?? openReports.length).toLocaleString()} onClick={() => setSection('reports')} />
+                                <Stat tone="clubs" icon={Tags} label="Category requests" value={pendingCats.length} onClick={() => setSection('categories')} />
                             </div>
                             <Card>
                                 <h2 className="ds-h3" style={{ marginBottom: 10 }}>Needs attention</h2>
                                 {openReports.length === 0 && pendingCats.length === 0
                                     ? <Empty icon="✅" title="Nothing waiting">New reports and requests will show up here.</Empty>
                                     : <List>{openReports.slice(0, 5).map((r) => <ReportRow key={r.id} r={r} />)}
-                                        {pendingCats.slice(0, 3).map((c) => <Item key={c.id} lead={<span className="ds-item-lead">🏷️</span>} title={`New category: ${c.name || c.category_name}`} meta="Category request" onClick={() => setSection('categories')} />)}
+                                        {pendingCats.slice(0, 3).map((c) => <Item key={c.id} lead={<Lead tone="clubs" icon={Tags} />} title={`New category: ${c.name || c.category_name}`} meta="Category request" onClick={() => setSection('categories')} />)}
                                     </List>}
                             </Card>
                         </>
@@ -126,7 +127,7 @@ const AdminScreen = () => {
 
                     {section === 'categories' && (categories.length ? (
                         <List>{categories.map((c) => (
-                            <Item key={c.id} lead={<span className="ds-item-lead">🏷️</span>} title={c.name || c.category_name || 'Unnamed'} meta={`Requested by ${c.requested_by || 'someone'} · ${c.status || 'pending'}`}
+                            <Item key={c.id} lead={<Lead tone="clubs" icon={Tags} />} title={c.name || c.category_name || 'Unnamed'} meta={`Requested by ${c.requested_by || 'someone'} · ${c.status || 'pending'}`}
                                 trailing={(c.status || 'pending') === 'pending' && <div className="ds-row" style={{ '--gap': '6px' }}>
                                     <Button kind="go" size="sm" onClick={() => act(() => approveCategoryRequest?.(c.id))}>Approve</Button>
                                     <Button kind="ghost" size="sm" onClick={() => act(() => rejectCategoryRequest?.(c.id))}>Reject</Button>
@@ -159,7 +160,7 @@ const AdminScreen = () => {
                         <>
                             <SearchField value={ideaQ} onChange={setIdeaQ} placeholder="Search ideas by title or author" />
                             <List>{content.map((i) => (
-                                <Item key={i.id} lead={<span className="ds-item-lead">💡</span>} title={i.title} meta={`by ${i.author || 'Unknown'} · ${timeAgo(i.created_at || i.timestamp)}`}
+                                <Item key={i.id} lead={<Lead tone="ideas" icon={Lightbulb} />} title={i.title} meta={`by ${i.author || 'Unknown'} · ${timeAgo(i.created_at || i.timestamp)}`}
                                     trailing={<Button kind="danger" size="sm" onClick={() => { if (window.confirm('Delete this idea?')) void act(() => deleteIdeaModeration(i.id)); }}>Delete</Button>} />
                             ))}</List>
                         </>

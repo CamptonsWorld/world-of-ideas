@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { COIN_PACK_IDS, PLAN_IDS, startCheckout } from '../../payments/checkout';
+import { Coins } from 'lucide-react';
 import { Page, PageHeader, Section, Card, Button, Chip, compact } from '../ui';
 import { openShell } from '../AppShell';
 
@@ -17,6 +18,8 @@ const PLANS = [
     { name: 'Visionary', price: '$21.99', per: '/mo', points: ['2,500 coins every month', '10 boosts a month', 'Visionary badge', 'Audience insights'] },
 ];
 
+const PLAN_TONES = { Free: 'night', Pro: 'you', Visionary: 'staff' };
+
 const StoreScreen = () => {
     const { user } = useAppContext();
     const [busy, setBusy] = useState(null);
@@ -31,7 +34,7 @@ const StoreScreen = () => {
 
     return (
         <Page style={{ maxWidth: 960 }}>
-            <PageHeader title="Coins and plans" subtitle="Coins let you tip people, back ideas and boost them in the feed. Every coin is tracked in a ledger you can trust." />
+            <PageHeader icon={Coins} title="Coins and plans" subtitle="Coins let you tip people, back ideas and boost them in the feed. Every coin is tracked in a ledger you can trust." />
 
             <Card style={{ display: 'flex', alignItems: 'center', gap: 'var(--s4)', flexWrap: 'wrap', background: 'linear-gradient(135deg, var(--gold-soft), var(--surface))' }}>
                 <div style={{ fontSize: 40 }} aria-hidden="true">🪙</div>
@@ -40,7 +43,7 @@ const StoreScreen = () => {
                     <div className="ds-stat-value" style={{ fontSize: 'var(--t-3xl)' }}>{user ? compact(user.coins) : '—'}</div>
                 </div>
                 <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
-                    <Chip>Tip a person</Chip><Chip>Stake on an idea</Chip><Chip>Boost for 5 coins</Chip>
+                    <Chip hue="you">Tip a person</Chip><Chip hue="needs">Stake on an idea</Chip><Chip hue="ideas">Boost for 5 coins</Chip>
                 </div>
             </Card>
 
@@ -62,7 +65,7 @@ const StoreScreen = () => {
                     {PLANS.map((p) => {
                         const current = plan === p.name.toLowerCase();
                         return (
-                            <Card key={p.name} className={`ds-plan${p.featured ? ' is-featured' : ''}`}>
+                            <Card key={p.name} className={`ds-plan is-toned${p.featured ? ' is-featured' : ''}`} data-tone={PLAN_TONES[p.name]}>
                                 <div className="ds-row" style={{ justifyContent: 'space-between' }}>
                                     <h3 className="ds-h3">{p.name}</h3>
                                     {p.featured && <Chip tone="brand">Most popular</Chip>}
@@ -71,7 +74,7 @@ const StoreScreen = () => {
                                 <ul>{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
                                 {current ? <Button kind="secondary" block disabled>Your plan</Button>
                                     : p.name === 'Free' ? null
-                                        : <Button kind={p.featured ? 'primary' : 'secondary'} block disabled={!!busy} onClick={() => buy(PLAN_IDS[p.name])}>{busy === PLAN_IDS[p.name] ? 'Opening…' : `Get ${p.name}`}</Button>}
+                                        : <Button kind="primary" block disabled={!!busy} onClick={() => buy(PLAN_IDS[p.name])}>{busy === PLAN_IDS[p.name] ? 'Opening…' : `Get ${p.name}`}</Button>}
                             </Card>
                         );
                     })}

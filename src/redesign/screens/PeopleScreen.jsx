@@ -1,8 +1,8 @@
 // People: compact horizontal cards, three or four per screen on a phone instead of one.
 import React, { useEffect, useMemo, useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { MapPin, Compass } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
-import { Page, PageHeader, SearchField, Filters, Button, Chip, Empty, Avatar } from '../ui';
+import { Page, PageHeader, SearchField, Filters, Button, Chip, Empty, Avatar, toneFor } from '../ui';
 import { openShell } from '../AppShell';
 
 const PeopleScreen = () => {
@@ -33,7 +33,7 @@ const PeopleScreen = () => {
 
     return (
         <Page>
-            <PageHeader title="People" subtitle="Builders, organisers and experts. Follow people to see their ideas, or message them to team up." />
+            <PageHeader icon={Compass} title="People" subtitle="Builders, organisers and experts. Follow people to see their ideas, or message them to team up." />
             <div className="ds-toolbar"><SearchField value={q} onChange={setQ} placeholder="Search by name, skill or town" /></div>
             {vibes.length > 0 && (
                 <div style={{ marginBottom: 'var(--s5)' }}>
@@ -43,13 +43,14 @@ const PeopleScreen = () => {
             {people.length === 0 ? <Empty icon="🧭" title="Nobody matches that yet">Try a broader skill, or clear the filter.</Empty> : (
                 <div className="ds-grid" style={{ '--min': '320px' }}>
                     {people.map((p) => {
+                        const pTone = toneFor(p.username);
                         const isMe = user && p.id === user.id;
                         const following = !!user?.following?.includes?.(p.id);
                         const skills = ((p.expertise && p.expertise.length ? p.expertise : p.skills) || []).slice(0, 3);
                         const role = p.jobTitle || p.job || p.vibe;
                         return (
-                            <article key={p.id} className="ds-card ds-person" style={{ cursor: 'pointer' }} onClick={() => viewProfile(p.id)}>
-                                <Avatar src={p.avatar} name={p.username} size={48} ring={p.borderColor} />
+                            <article key={p.id} className="ds-card ds-person is-toned" data-tone={pTone} style={{ cursor: 'pointer' }} onClick={() => viewProfile(p.id)}>
+                                <Avatar src={p.avatar} name={p.username} size={48} ring={p.borderColor || 'var(--hue)'} />
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                     <div className="ds-row" style={{ '--gap': '8px', alignItems: 'flex-start' }}>
                                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -66,7 +67,7 @@ const PeopleScreen = () => {
                                         )}
                                     </div>
                                     {p.bio && <p className="ds-club-desc" style={{ marginTop: 6, WebkitLineClamp: 2 }}>{p.bio}</p>}
-                                    {skills.length > 0 && <div className="ds-person-skills">{skills.map((s) => <Chip key={s}>{s}</Chip>)}</div>}
+                                    {skills.length > 0 && <div className="ds-person-skills">{skills.map((s) => <Chip key={s} hue={toneFor(s)}>{s}</Chip>)}</div>}
                                     {!p.bio && !skills.length && p.location && <div className="ds-small" style={{ marginTop: 6 }}><MapPin size={12} /> {p.location}</div>}
                                 </div>
                             </article>

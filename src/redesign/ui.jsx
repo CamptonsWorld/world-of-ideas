@@ -8,22 +8,44 @@ export const Page = ({ children, className, style }) => (
     <div className={cx('ds-page', className)} style={style}>{children}</div>
 );
 
-export const PageHeader = ({ eyebrow, title, subtitle, actions }) => (
+// Section colours, in the order hashed names cycle through them.
+export const TONES = ['ideas', 'clubs', 'people', 'needs', 'you', 'guide', 'ranks', 'inbox', 'staff', 'coins', 'volunteer'];
+const hashOf = (text) => {
+    const s = String(text || '');
+    let h = 0;
+    for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+};
+export const toneFor = (text) => TONES[hashOf(text) % TONES.length];
+// Two neighbouring colours for gradients (avatars without a photo, profile covers).
+const PAIRS = [['ideas', 'you'], ['clubs', 'people'], ['people', 'guide'], ['needs', 'guide'], ['you', 'clubs'], ['ranks', 'ideas'], ['inbox', 'staff'], ['staff', 'you'], ['guide', 'needs'], ['coins', 'ranks']];
+export const pairFor = (text) => PAIRS[hashOf(text) % PAIRS.length];
+
+// Accepts a lucide icon component, a ready element, or an emoji string.
+const asIcon = (Icon, size) => {
+    if (!Icon || typeof Icon === 'string' || React.isValidElement(Icon)) return Icon;
+    return <Icon size={size} aria-hidden="true" />;
+};
+
+export const PageHeader = ({ eyebrow, title, subtitle, actions, icon }) => (
     <header className="ds-page-header">
-        <div style={{ minWidth: 0 }}>
-            {eyebrow && <p className="ds-eyebrow">{eyebrow}</p>}
-            <h1 className="ds-h1">{title}</h1>
-            {subtitle && <p className="ds-sub">{subtitle}</p>}
+        <div className="ds-page-title">
+            {icon && <span className="ds-page-icon" aria-hidden="true">{asIcon(icon, 26)}</span>}
+            <div style={{ minWidth: 0 }}>
+                {eyebrow && <p className="ds-eyebrow">{eyebrow}</p>}
+                <h1 className="ds-h1">{title}</h1>
+                {subtitle && <p className="ds-sub">{subtitle}</p>}
+            </div>
         </div>
         {actions && <div className="ds-row ds-wrap" style={{ '--gap': '8px' }}>{actions}</div>}
     </header>
 );
 
-export const Section = ({ title, action, onAction, children, style }) => (
-    <section className="ds-section" style={style}>
+export const Section = ({ title, action, onAction, children, style, tone }) => (
+    <section className="ds-section" style={style} data-tone={tone}>
         {(title || action) && (
             <div className="ds-section-head">
-                {title && <h2 className="ds-h2">{title}</h2>}
+                {title && <h2 className="ds-h2"><span className="ds-section-dot" aria-hidden="true" />{title}</h2>}
                 {action && <button type="button" className="ds-link" onClick={onAction}>{action}</button>}
             </div>
         )}
@@ -31,8 +53,8 @@ export const Section = ({ title, action, onAction, children, style }) => (
     </section>
 );
 
-export const Card = ({ children, quiet, flush, className, style, onClick }) => (
-    <div className={cx('ds-card', quiet && 'is-quiet', flush && 'is-flush', className)} style={style} onClick={onClick}>{children}</div>
+export const Card = ({ children, quiet, flush, tone, className, style, onClick, ...rest }) => (
+    <div className={cx('ds-card', quiet && 'is-quiet', flush && 'is-flush', tone && 'is-toned', className)} data-tone={tone} style={style} onClick={onClick} {...rest}>{children}</div>
 );
 
 export const Button = ({ kind = 'secondary', size, block, className, children, ...rest }) => (
@@ -41,22 +63,31 @@ export const Button = ({ kind = 'secondary', size, block, className, children, .
     </button>
 );
 
-export const Chip = ({ tone, children, style }) => (
-    <span className={cx('ds-chip', tone && `is-${tone}`)} style={style}>{children}</span>
+// tone: go | brand | gold (fixed meanings). hue: a section tone name. color: any colour.
+export const Chip = ({ tone, hue, color, children, style }) => (
+    <span className={cx('ds-chip', tone && `is-${tone}`)} data-tone={color ? 'custom' : hue}
+        style={color ? { '--hue': color, ...style } : style}>{children}</span>
 );
 
-export const Stat = ({ label, value, hint, icon, onClick }) => {
+export const Stat = ({ label, value, hint, icon, tone, onClick }) => {
     const body = (
         <>
-            <span className="ds-stat-label">{icon}{label}</span>
+            <span className="ds-stat-label">{icon && <span className="ds-stat-icon" aria-hidden="true">{asIcon(icon, 14)}</span>}{label}</span>
             <span className="ds-stat-value">{value}</span>
             {hint && <span className="ds-stat-hint">{hint}</span>}
         </>
     );
     return onClick
-        ? <button type="button" className="ds-stat" style={{ textAlign: 'left', cursor: 'pointer', font: 'inherit' }} onClick={onClick}>{body}</button>
-        : <div className="ds-stat">{body}</div>;
+        ? <button type="button" className="ds-stat" data-tone={tone} style={{ textAlign: 'left', cursor: 'pointer', font: 'inherit' }} onClick={onClick}>{body}</button>
+        : <div className="ds-stat" data-tone={tone}>{body}</div>;
 };
+
+// A coloured square for list rows: an icon (component or emoji) on a tinted fill.
+export const Lead = ({ tone, icon, solid, color }) => (
+    <span className={cx('ds-item-lead', solid && 'is-solid')} data-tone={color ? 'custom' : tone} style={color ? { '--hue': color } : undefined} aria-hidden="true">
+        {asIcon(icon, 18)}
+    </span>
+);
 
 export const Tabs = ({ tabs, value, onChange, style }) => (
     <div className="ds-tabs" role="tablist" style={style}>
@@ -90,7 +121,12 @@ const initialOf = (name) => String(name || '?').trim().charAt(0).toUpperCase() |
 
 export const Avatar = ({ src, name, size = 40, ring }) => {
     const [broken, setBroken] = React.useState(false);
-    const style = { width: size, height: size, fontSize: Math.round(size * 0.42), boxShadow: ring ? `0 0 0 2px var(--surface), 0 0 0 4px ${ring}` : undefined };
+    const [a, b] = pairFor(name);
+    const style = {
+        width: size, height: size, fontSize: Math.round(size * 0.42),
+        background: `linear-gradient(135deg, var(--c-${a}), var(--c-${b}))`,
+        boxShadow: ring ? `0 0 0 2px var(--surface), 0 0 0 4px ${ring}` : undefined,
+    };
     const useImg = src && !broken && !/ui-avatars\.com/.test(src);
     return useImg
         ? <img className="ds-avatar" src={src} alt="" style={style} onError={() => setBroken(true)} />
@@ -120,9 +156,11 @@ export const Empty = ({ icon = '✨', title, children, action }) => (
     </div>
 );
 
-export const Tile = ({ icon, label, hint, onClick }) => (
-    <button type="button" className="ds-tile" onClick={onClick}>
-        <span className="ds-tile-icon" aria-hidden="true">{icon}</span>
+export const Tile = ({ icon, label, hint, tone, onClick }) => (
+    <button type="button" className="ds-tile" data-tone={tone} onClick={onClick}>
+        {tone
+            ? <span className="ds-tile-chip" aria-hidden="true">{asIcon(icon, 19)}</span>
+            : <span className="ds-tile-icon" aria-hidden="true">{icon}</span>}
         <span className="ds-tile-label">{label}</span>
         {hint && <span className="ds-tile-hint">{hint}</span>}
     </button>

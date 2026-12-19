@@ -1,7 +1,7 @@
 // Clubs list: your clubs first, then discover. One clear action per card.
 // Opening or creating a club hands over to the existing club page.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import GroupsPage, { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FILTERS, CLUB_CATEGORY_COLORS } from '../../components/GroupsPage';
 import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar } from '../ui';
@@ -23,7 +23,7 @@ const ClubCard = ({ club, members, joined, onOpen, onJoin, busy }) => {
             <div className="ds-club-body">
                 <h3 className="ds-h3">{club.name}</h3>
                 <p className="ds-club-desc">{cleanClubDescription(club) || 'No description yet.'}</p>
-                <div className="ds-row" style={{ '--gap': '6px' }}>{cats.map((c) => <Chip key={c}>{c}</Chip>)}</div>
+                <div className="ds-row" style={{ '--gap': '6px' }}>{cats.map((c) => <Chip key={c} color={CLUB_CATEGORY_COLORS[c]}>{c}</Chip>)}</div>
                 <div className="ds-club-foot">
                     <div className="ds-facepile">{members.slice(0, 3).map((m) => <Avatar key={m.id} src={m.avatar} name={m.username} size={22} />)}</div>
                     <span className="ds-small" style={{ flex: 1 }}>{count} {count === 1 ? 'member' : 'members'}</span>
@@ -90,7 +90,7 @@ const ClubsScreen = () => {
 
     return (
         <Page>
-            <PageHeader title="Clubs" subtitle="Small groups working on the same cause. Each club has boards, a wiki, live chat and its own idea lists."
+            <PageHeader icon={Users} title="Clubs" subtitle="Small groups working on the same cause. Each club has boards, a wiki, live chat and its own idea lists."
                 actions={<Button kind="primary" onClick={create}><Plus size={16} /> New club</Button>} />
             <div className="ds-toolbar">
                 <SearchField value={q} onChange={setQ} placeholder="Search clubs" />
@@ -104,7 +104,7 @@ const ClubsScreen = () => {
             ) : (
                 <>
                     {mine.length > 0 && (
-                        <Section title="Your clubs" style={{ marginTop: 0 }}>
+                        <Section title="Your clubs" tone="clubs" style={{ marginTop: 0 }}>
                             <div className="ds-grid" style={{ '--min': '260px' }}>{mine.map(card)}</div>
                         </Section>
                     )}

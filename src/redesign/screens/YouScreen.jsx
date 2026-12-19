@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { usePlans } from '../../context/PlansContext';
-import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Chip, compact, timeAgo, go } from '../ui';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass } from 'lucide-react';
+import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
 
@@ -11,7 +12,9 @@ const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? 
 
 export const IdeaRow = ({ idea, onOpen }) => (
     <Item
-        lead={<span className="ds-item-lead">{idea.title_image || idea.titleImage ? <img src={idea.title_image || idea.titleImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} /> : '💡'}</span>}
+        lead={idea.title_image || idea.titleImage
+            ? <span className="ds-item-lead"><img src={idea.title_image || idea.titleImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} /></span>
+            : <Lead tone="ideas" icon={Lightbulb} />}
         title={idea.title}
         meta={[idea.type || idea.category, `▲ ${compact(idea.votes)}`, `${compact(idea.commentCount ?? idea.comment_count ?? 0)} comments`, timeAgo(idea.created_at || idea.timestamp)].filter(Boolean).join(' · ')}
         onClick={() => onOpen(idea)}
@@ -62,30 +65,32 @@ const YouScreen = () => {
 
     return (
         <Page>
-            <header className="ds-row" style={{ '--gap': '14px', marginBottom: 'var(--s5)' }}>
-                <Avatar src={user.avatar} name={user.username} size={56} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                    <h1 className="ds-h1" style={{ fontSize: 'var(--t-2xl)' }}>Hi, {String(user.username || 'there').split(' ')[0]}</h1>
-                    <div className="ds-muted">{user.handle ? `@${user.handle} · ` : ''}{user.location || 'Your space'}</div>
+            <header className="ds-page-header">
+                <div className="ds-page-title">
+                    <Avatar src={user.avatar} name={user.username} size={56} ring="var(--hue)" />
+                    <div style={{ minWidth: 0 }}>
+                        <h1 className="ds-h1" style={{ fontSize: 'var(--t-2xl)' }}>Hi, {String(user.username || 'there').split(' ')[0]}</h1>
+                        <div className="ds-muted">{user.handle ? `@${user.handle} · ` : ''}{user.location || 'Your space'}</div>
+                    </div>
                 </div>
                 <Button kind="secondary" className="ds-only-desktop" onClick={() => viewProfile(user.id)}>View profile</Button>
             </header>
 
             <div className="ds-stats">
-                <Stat label="Influence" value={compact(user.influence)} hint="From votes on your ideas" />
-                <Stat label="Coins" value={compact(user.coins)} hint="Tip, stake and boost" onClick={() => nav('store')} />
-                <Stat label="Ideas" value={mine.length} hint={forks.length ? `${forks.length} forks` : 'Posted by you'} />
-                <Stat label="Followers" value={compact(countOf(user, 'followers'))} hint={`Following ${compact(countOf(user, 'following'))}`} onClick={() => viewProfile(user.id)} />
+                <Stat tone="ranks" icon={TrendingUp} label="Influence" value={compact(user.influence)} hint="From votes on your ideas" />
+                <Stat tone="coins" icon={Coins} label="Coins" value={compact(user.coins)} hint="Tip, stake and boost" onClick={() => nav('store')} />
+                <Stat tone="ideas" icon={Lightbulb} label="Ideas" value={mine.length} hint={forks.length ? `${forks.length} forks` : 'Posted by you'} />
+                <Stat tone="clubs" icon={Users} label="Followers" value={compact(countOf(user, 'followers'))} hint={`Following ${compact(countOf(user, 'following'))}`} onClick={() => viewProfile(user.id)} />
             </div>
 
             <div className="ds-two-col" style={{ marginTop: 'var(--s6)' }}>
                 <div>
                     {tasks.length > 0 && (
-                        <Section title="You're working on" style={{ marginTop: 0, marginBottom: 'var(--s6)' }}>
+                        <Section title="You're working on" tone="needs" style={{ marginTop: 0, marginBottom: 'var(--s6)' }}>
                             <List>
                                 {tasks.map((t) => (
                                     <Item key={t.id}
-                                        lead={<span className="ds-item-lead">{t.status === 'review' ? '⏳' : '🛠️'}</span>}
+                                        lead={t.status === 'review' ? <Lead tone="coins" icon={Hourglass} /> : <Lead tone="needs" icon={Wrench} />}
                                         title={t.title}
                                         meta={`${t.idea?.title || 'Idea'} · ${t.status === 'review' ? 'Waiting for review' : 'In progress'}`}
                                         onClick={() => openIdea(t.idea_id)} />
@@ -94,7 +99,7 @@ const YouScreen = () => {
                         </Section>
                     )}
 
-                    <Section title="Your ideas" style={{ marginTop: 0 }}>
+                    <Section title="Your ideas" tone="ideas" style={{ marginTop: 0 }}>
                         <Tabs value={tab} onChange={setTab} style={{ marginBottom: 'var(--s3)' }} tabs={[
                             { id: 'posted', label: 'Posted', count: mine.length },
                             { id: 'upvoted', label: 'Upvoted', count: sparks.length },
@@ -115,13 +120,13 @@ const YouScreen = () => {
                 </div>
 
                 <aside>
-                    <Section title="Your clubs" action={clubs.length ? 'All clubs' : null} onAction={() => nav('groups')} style={{ marginTop: 0 }}>
+                    <Section title="Your clubs" tone="clubs" action={clubs.length ? 'All clubs' : null} onAction={() => nav('groups')} style={{ marginTop: 0 }}>
                         {clubs.length === 0 ? (
                             <div className="ds-card is-quiet"><Empty icon="🏠" title="No clubs yet" action={<Button kind="secondary" size="sm" onClick={() => nav('groups')}>Find a club</Button>}>Clubs are where people team up on ideas.</Empty></div>
                         ) : (
                             <List>
                                 {clubs.slice(0, 5).map((c) => (
-                                    <Item key={c.id} lead={<span className="ds-item-lead">{c.badge || '🏠'}</span>} title={c.name} meta={`${c.memberCount || (c.members || []).length} members`}
+                                    <Item key={c.id} lead={<Lead tone="clubs" icon={c.badge || '🏠'} />} title={c.name} meta={`${c.memberCount || (c.members || []).length} members`}
                                         onClick={() => { try { localStorage.setItem('woi_open_club_id', String(c.id)); } catch { /* */ } nav('groups'); }} />
                                 ))}
                             </List>
@@ -130,20 +135,20 @@ const YouScreen = () => {
                 </aside>
             </div>
 
-            <Section title="Everything else">
+            <Section title="Everything else" tone="you">
                 <div className="ds-tiles">
-                    <Tile icon="👤" label="Profile" hint="How others see you" onClick={() => viewProfile(user.id)} />
-                    <Tile icon="💬" label="Messages" hint="Chats and stories" onClick={() => setShowMessaging(true)} />
-                    <Tile icon="🪙" label="Coins & plans" hint={`${compact(user.coins)} coins`} onClick={() => nav('store')} />
-                    <Tile icon="🤝" label="Needs you" hint="Tasks you can pick up" onClick={() => nav('needs')} />
-                    <Tile icon="🧭" label="People" hint="Find collaborators" onClick={() => nav('people')} />
-                    <Tile icon="🏆" label="Leaderboard" hint="Top people and ideas" onClick={() => nav('leaderboard')} />
-                    <Tile icon="📗" label="Field Guide" hint="How it works, staying safe" onClick={() => nav('fieldguide')} />
-                    <Tile icon="🙌" label="Volunteer" hint="Events and shifts near you" onClick={() => nav('quests')} />
-                    {canModerate && <Tile icon="🛡️" label="Moderation" hint="Reports and users" onClick={() => nav('admin')} />}
-                    <Tile icon={isDarkMode ? '☀️' : '🌙'} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
-                    <Tile icon="📜" label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
-                    <Tile icon="⚖️" label="Privacy" hint="Privacy policy" onClick={() => openShell('policy')} />
+                    <Tile tone="you" icon={UserRound} label="Profile" hint="How others see you" onClick={() => viewProfile(user.id)} />
+                    <Tile tone="inbox" icon={MessageCircle} label="Messages" hint="Chats and stories" onClick={() => setShowMessaging(true)} />
+                    <Tile tone="coins" icon={Coins} label="Coins & plans" hint={`${compact(user.coins)} coins`} onClick={() => nav('store')} />
+                    <Tile tone="needs" icon={HeartHandshake} label="Needs you" hint="Tasks you can pick up" onClick={() => nav('needs')} />
+                    <Tile tone="people" icon={Compass} label="People" hint="Find collaborators" onClick={() => nav('people')} />
+                    <Tile tone="ranks" icon={Trophy} label="Leaderboard" hint="Top people and ideas" onClick={() => nav('leaderboard')} />
+                    <Tile tone="guide" icon={BookOpen} label="Field Guide" hint="How it works, staying safe" onClick={() => nav('fieldguide')} />
+                    <Tile tone="volunteer" icon={Sparkles} label="Volunteer" hint="Events and shifts near you" onClick={() => nav('quests')} />
+                    {canModerate && <Tile tone="staff" icon={Shield} label="Moderation" hint="Reports and users" onClick={() => nav('admin')} />}
+                    <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
+                    <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
+                    <Tile tone="people" icon={Lock} label="Privacy" hint="Privacy policy" onClick={() => openShell('policy')} />
                 </div>
                 <div style={{ marginTop: 'var(--s5)', display: 'flex', justifyContent: 'center' }}>
                     <Button kind="danger" onClick={() => logout?.()}>Log out</Button>

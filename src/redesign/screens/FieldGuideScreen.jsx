@@ -3,10 +3,13 @@
 import React, { useCallback, useState } from 'react';
 import { FieldGuideArticle } from '../../components/FieldGuide';
 import { FIELD_GUIDE_ARTICLES, FIELD_GUIDE_CHAPTERS, getFieldGuideArticle } from '../../data/fieldGuide';
+import { BookOpen } from 'lucide-react';
 import { Page, PageHeader, Card, Button } from '../ui';
 
 const READ_KEY = 'woi_field_guide_read_v1';
 const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch { return new Set(); } };
+
+const CHAPTER_TONES = ['guide', 'needs', 'people', 'clubs', 'you', 'ranks', 'inbox', 'staff'];
 
 const FieldGuideScreen = () => {
     const [activeId, setActiveId] = useState(FIELD_GUIDE_ARTICLES[0].id);
@@ -21,7 +24,7 @@ const FieldGuideScreen = () => {
 
     return (
         <Page>
-            <PageHeader title="Field Guide" subtitle="How World of Ideas works, staying safe, and working well with people you just met."
+            <PageHeader icon={BookOpen} title="Field Guide" subtitle="How World of Ideas works, staying safe, and working well with people you just met."
                 actions={<span className="ds-chip is-go">{done} of {FIELD_GUIDE_ARTICLES.length} read</span>} />
 
             <label className="ds-only-mobile" style={{ display: 'block', marginBottom: 'var(--s4)' }}>
@@ -41,16 +44,16 @@ const FieldGuideScreen = () => {
 
             <div className="ds-two-col" style={{ '--cols': '240px minmax(0, 1fr)' }}>
                 <nav className="ds-only-desktop" aria-label="Chapters" style={{ position: 'sticky', top: 'calc(var(--shell-top) + 16px)' }}>
-                    {FIELD_GUIDE_CHAPTERS.map((ch) => {
+                    {FIELD_GUIDE_CHAPTERS.map((ch, n) => {
                         const items = FIELD_GUIDE_ARTICLES.filter((a) => a.chapter === ch.id);
                         return (
-                            <div key={ch.id} style={{ marginBottom: 'var(--s3)' }}>
-                                <div className="ds-small" style={{ fontWeight: 600, color: ch.ready ? 'var(--ink)' : 'var(--ink-3)', padding: '4px 8px' }}>
-                                    {ch.id}. {ch.title}{!ch.ready && ' · soon'}
+                            <div key={ch.id} data-tone={CHAPTER_TONES[n % CHAPTER_TONES.length]} style={{ marginBottom: 'var(--s3)' }}>
+                                <div className="ds-small ds-row" style={{ '--gap': '8px', fontWeight: 600, color: ch.ready ? 'var(--ink)' : 'var(--ink-3)', padding: '4px 8px' }}>
+                                    <span className="ds-chapter-num">{ch.id}</span>{ch.title}{!ch.ready && ' · soon'}
                                 </div>
                                 {items.map((a) => (
                                     <button key={a.id} type="button" className="ds-side-item" aria-current={a.id === activeId ? 'page' : undefined} onClick={() => pick(a.id)}>
-                                        <span style={{ width: 14, color: 'var(--go)' }}>{read.has(a.id) ? '✓' : ''}</span>{a.title}
+                                        <span style={{ width: 14, color: 'var(--hue-ink)' }}>{read.has(a.id) ? '✓' : ''}</span>{a.title}
                                     </button>
                                 ))}
                             </div>
