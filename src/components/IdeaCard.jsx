@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { BoostButton } from './coins/CoinActions';
 import { CATEGORIES } from '../data/categories';
 import ShareSheet from '../share/ShareSheet';
 import ForkIcon from './icons/ForkIcon';
@@ -17,7 +18,7 @@ const formatTime = (timestamp) => {
 };
 
 const IdeaCard = ({ idea, rank, onOpen }) => {
-    const { voteIdea, boostIdea, allUsers, votedIdeaIds, downvotedIdeaIds, incrementIdeaShares, getUser, user } = useAppContext();
+    const { voteIdea, allUsers, votedIdeaIds, downvotedIdeaIds, incrementIdeaShares, getUser, user } = useAppContext();
     const [isSharing, setIsSharing] = useState(false);
     const isVoted = votedIdeaIds ? votedIdeaIds.includes(idea.id) : false;
     const isUpvoted = votedIdeaIds.includes(idea.id);
@@ -88,16 +89,6 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
     // Subtle gradient background - Enhanced for Dark Mode
     // Using a more transparent overlay on top of the base panel color
     const bgGradient = `linear-gradient(135deg, var(--bg-panel) 0%, ${typeColor}25 100%)`;
-
-    const handleBoost = async (e) => {
-        e.stopPropagation();
-        const result = await boostIdea(idea.id);
-        if (result.success) {
-            alert(`Boosted "${idea.title}"`);
-        } else {
-            alert(`Boost failed: ${result.reason}`);
-        }
-    };
 
     return (
         <>
@@ -360,6 +351,10 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
 
                 {/* Bottom right: Comments, Forks, Share (far right) */}
                 <div className="action-items-group" style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', flexWrap: 'nowrap' }}>
+                    {/* Boost for coins (compact rocket) */}
+                    <div className="action-item boost" style={{ display: 'flex', alignItems: 'center', padding: '4px 6px', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
+                        <BoostButton ideaId={idea.id} compact />
+                    </div>
 
                     {/* Comments - Outline Bubble */}
                     <div
