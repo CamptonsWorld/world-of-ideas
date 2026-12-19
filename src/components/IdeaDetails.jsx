@@ -16,6 +16,7 @@ import JoinButton from './plan/JoinButton';
 import StageBadge from './plan/StageBadge';
 import { BoostButton, TipButton } from './coins/CoinActions';
 import { IdeaLicense } from './legal/License';
+import IdeaCredits from './rise/IdeaCredits';
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -1058,6 +1059,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     </>
                                 );
                             })()}
+                            <IdeaCredits idea={idea} />
                             <IdeaLicense idea={idea} />
                         </div>
                     )}

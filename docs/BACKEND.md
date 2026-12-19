@@ -140,6 +140,15 @@ Spread is a second score next to impact points, for bringing people to ideas. It
 
 `spread_events` and `share_arrivals` say who opened whose link, so nobody reads them directly. `get_spread_board(period)` is the public board, `get_my_spread(period)` is the signed-in person's total, rank, counts, new members on their way and recent events (without names), and `profiles.spread_points` is the cached total. Moderators use `list_spread_events(user)` to see who triggered each point and `reverse_spread(event, reason)` to take gamed points back.
 
+## Best ideas rise
+
+The "For You" score (`woi_idea_rank_scores`, mirrored in `src/utils/feedRanking.js`) counts confirmed work as well as votes. Everything is in `20261226000000_best_ideas_rise.sql`.
+
+- `progress` (default 4): points per person whose work on the idea someone else confirmed in the last 30 days, up to 10 people. Work means `task_done`, `milestone_done`, `volunteer_hours` or `role_completed` impact events that were not reversed and were confirmed by someone other than the worker. The worker's account must be at least 7 days old and not banned. People are counted, not pieces of work.
+- `work_freshness` (default 1): confirmed work turns back an idea's clock. The age used for time decay moves toward the hours since the latest work by `work_freshness x min(people, 3) / 3`, so it takes 3 or more people to make an idea as fresh as its latest work.
+- Both are rows in `feed_ranking_weights` (group "Progress"), so admins can change or switch them off on the Feed Ranking tab, where each idea's breakdown now shows its progress points, people and last work.
+- `get_idea_credits(idea)` lists everyone with confirmed work on an idea (points, pieces, kinds), and `get_idea_lineage(idea)` walks `forked_from` back to the original, with each author and license. Both run as the caller, so they show only what the caller can already read.
+
 ## Demo data
 
 Everything from `seed.sql` is flagged `is_seed = true`. Demo ideas, threads and guides keep their starting vote counts in `base_votes`, and real votes are added on top. The four demo accounts have no password and cannot be signed in to. Run `supabase/remove_seed.sql` to remove all of it.
