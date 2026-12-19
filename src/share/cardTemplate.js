@@ -21,6 +21,8 @@ export const CARD_HEIGHT = 630;
 export const CARD_FONTS = [
     { name: 'Inter', weight: 500, style: 'normal', url: '/fonts/inter-latin-500-normal.woff', file: '@fontsource/inter/files/inter-latin-500-normal.woff' },
     { name: 'Inter', weight: 800, style: 'normal', url: '/fonts/inter-latin-800-normal.woff', file: '@fontsource/inter/files/inter-latin-800-normal.woff' },
+    // Serif titles for the 'editorial' type layout.
+    { name: 'Fraunces', weight: 700, style: 'normal', url: '/fonts/fraunces-latin-700-normal.woff', file: '@fontsource/fraunces/files/fraunces-latin-700-normal.woff' },
 ];
 
 export const SITE_NAME = 'World of Ideas';
@@ -44,10 +46,17 @@ const CATEGORY_COLORS = {
 };
 const DEFAULT_ACCENT = '#8B7BFF';
 
-const INK = '#F5F5F7';
-const MUTED = '#A1A1AA';
-const FAINT = '#71717A';
-const BG = '#09090F';
+// The colors below are set per card by usePalette(), from the colorway
+// buildCardTree() was asked for. Rendering is synchronous, so module-level
+// values are safe here.
+let INK = '#F5F5F7';
+let MUTED = '#A1A1AA';
+let FAINT = '#71717A';
+let BG = '#09090F';
+let GLOW = '';        // accent glow, top right
+let GLOW2 = '';       // second glow, bottom left
+let LOOK = 'midnight';
+let TYPE = null;      // set from TYPE_LAYOUTS
 const PAD_X = 72;
 const PAD_Y = 60;
 // satori sizes boxes like CSS content-box: width/height exclude padding.
@@ -64,6 +73,62 @@ const el = (type, style, children, extra = {}) => ({
 
 const isHex = (value) => /^#[0-9a-f]{6}$/i.test(String(value || ''));
 const accentFor = (value) => (isHex(value) ? value : DEFAULT_ACCENT);
+
+// Mix two #RRGGBB colors; t = share of b.
+const mix = (a, b, t) => {
+    const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+    const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+    return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+};
+
+// Colorways for the card (design pass, Dec 2026).
+export const CARD_COLORWAYS = ['midnight', 'deep', 'cream', 'aurora'];
+const usePalette = (accent) => {
+    if (LOOK === 'deep') {
+        BG = mix(accent, '#05050A', 0.84);
+        INK = '#FFFFFF';
+        MUTED = mix(BG, '#FFFFFF', 0.68);
+        FAINT = mix(BG, '#FFFFFF', 0.48);
+        GLOW = `${accent}99`;
+        GLOW2 = '#00000055';
+    } else if (LOOK === 'cream') {
+        BG = '#FAF6EE';
+        INK = '#1C1917';
+        MUTED = '#57534E';
+        FAINT = '#8A847C';
+        GLOW = `${accent}40`;
+        GLOW2 = `${accent}14`;
+    } else if (LOOK === 'aurora') {
+        BG = '#130E2B';
+        INK = '#FFFFFF';
+        MUTED = '#B9B3D9';
+        FAINT = '#8D86B5';
+        GLOW = '#7C5CFF88';
+        GLOW2 = '#FF5FB055';
+    } else {
+        BG = '#09090F';
+        INK = '#F5F5F7';
+        MUTED = '#A1A1AA';
+        FAINT = '#71717A';
+        GLOW = `${accent}55`;
+        GLOW2 = '#2B2B4A66';
+    }
+};
+
+// Type layouts (design pass, Dec 2026).
+export const TYPE_LAYOUTS = {
+    // The launch layout: bold sans title, pill, blurb, three stats.
+    classic: { titleFont: 'Inter', titleWeight: 800, titleSpacing: -1.5, titleLine: 1.05, boost: 0, blurb: true, stats: 3, pill: true, subline: true, host: true },
+    // Serif title, category as a quiet label, fewer numbers.
+    editorial: { titleFont: 'Fraunces', titleWeight: 700, titleSpacing: -0.5, titleLine: 1.08, boost: 4, blurb: true, stats: 2, pill: false, subline: false, host: false },
+    // Biggest title, nothing else but the author and one number.
+    poster: { titleFont: 'Inter', titleWeight: 800, titleSpacing: -2.5, titleLine: 1.0, boost: 14, blurb: false, stats: 1, pill: true, subline: false, host: false },
+};
+TYPE = TYPE_LAYOUTS.classic;
+const titleStyle = (size) => ({
+    fontSize: size + TYPE.boost, fontFamily: TYPE.titleFont, fontWeight: TYPE.titleWeight,
+    lineHeight: TYPE.titleLine, letterSpacing: TYPE.titleSpacing, color: INK,
+});
 
 // Removes HTML tags and Markdown syntax, but keeps ordinary punctuation such
 // as hyphens, brackets and exclamation marks.
@@ -151,11 +216,11 @@ const textBlock = (text, style, lines) => el('div', {
 const background = (accent) => [
     el('div', {
         position: 'absolute', top: 0, left: 0, width: CARD_WIDTH, height: CARD_HEIGHT, display: 'flex',
-        backgroundImage: `radial-gradient(circle at 88% 0%, ${accent}55 0%, ${accent}00 55%)`,
+        backgroundImage: `radial-gradient(circle at 88% 0%, ${GLOW} 0%, ${GLOW.slice(0, 7)}00 55%)`,
     }, []),
     el('div', {
         position: 'absolute', top: 0, left: 0, width: CARD_WIDTH, height: CARD_HEIGHT, display: 'flex',
-        backgroundImage: 'radial-gradient(circle at 0% 100%, #2B2B4A66 0%, #2B2B4A00 50%)',
+        backgroundImage: `radial-gradient(circle at 0% 100%, ${GLOW2} 0%, ${GLOW2.slice(0, 7)}00 50%)`,
     }, []),
     el('div', {
         position: 'absolute', top: 0, left: 0, width: CARD_WIDTH, height: 6, display: 'flex',
@@ -166,20 +231,25 @@ const background = (accent) => [
 const brand = (accent, host) => el('div', { display: 'flex', alignItems: 'center', gap: 14 }, [
     el('div', {
         display: 'flex', width: 34, height: 34, borderRadius: 999,
-        backgroundImage: `linear-gradient(135deg, ${accent} 0%, #FFFFFF 140%)`,
-        boxShadow: `0 0 24px ${accent}99`,
+        backgroundImage: LOOK === 'cream' ? `linear-gradient(135deg, ${accent} 0%, ${accent} 100%)` : `linear-gradient(135deg, ${accent} 0%, #FFFFFF 140%)`,
+        boxShadow: `0 0 24px ${accent}${LOOK === 'cream' ? '44' : '99'}`,
     }, []),
     el('div', { display: 'flex', flexDirection: 'column' }, [
         el('div', { display: 'flex', fontSize: 24, fontWeight: 800, color: INK, letterSpacing: -0.3 }, SITE_NAME),
-        ...(host ? [el('div', { display: 'flex', fontSize: 17, fontWeight: 500, color: FAINT }, host)] : []),
+        ...(host && TYPE.host ? [el('div', { display: 'flex', fontSize: 17, fontWeight: 500, color: FAINT }, host)] : []),
     ]),
 ]);
 
-const pill = (label, accent) => el('div', {
-    display: 'flex', alignItems: 'center', padding: '8px 18px', borderRadius: 999,
-    border: `1.5px solid ${accent}88`, backgroundColor: `${accent}22`,
-    color: INK, fontSize: 20, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase',
-}, label);
+const pill = (label, accent) => (TYPE.pill
+    ? el('div', {
+        display: 'flex', alignItems: 'center', padding: '8px 18px', borderRadius: 999,
+        border: `1.5px solid ${accent}88`, backgroundColor: `${accent}22`,
+        color: INK, fontSize: 20, fontWeight: 800, letterSpacing: 1.2, textTransform: 'uppercase',
+    }, label)
+    : el('div', {
+        display: 'flex', alignItems: 'center', color: LOOK === 'cream' ? mix(accent, '#000000', 0.25) : accent,
+        fontSize: 21, fontWeight: 800, letterSpacing: 2, textTransform: 'uppercase',
+    }, label));
 
 const avatar = (url, name, size, accent) => {
     const src = safeImage(url);
@@ -199,7 +269,7 @@ const stat = (value, label) => el('div', { display: 'flex', alignItems: 'baselin
     el('div', { display: 'flex', fontSize: 20, fontWeight: 500, color: MUTED }, label),
 ]);
 
-const stats = (items) => el('div', { display: 'flex', alignItems: 'center', gap: 28 }, items.map(([v, l]) => stat(v, l)));
+const stats = (items) => el('div', { display: 'flex', alignItems: 'center', gap: 28 }, items.slice(0, TYPE.stats).map(([v, l]) => stat(v, l)));
 
 const cta = (text, accent) => el('div', {
     display: 'flex', alignItems: 'center', padding: '12px 22px', borderRadius: 999,
@@ -226,6 +296,7 @@ const hostOf = (origin) => {
 
 const ideaCard = (idea, host) => {
     const accent = CATEGORY_COLORS[String(idea.category || idea.type || '').toLowerCase()] || DEFAULT_ACCENT;
+    usePalette(accent);
     const image = safeImage(idea.title_image || idea.titleImage || idea.thumbnail_url || idea.thumbnail);
     const wide = !image;
     const title = clip(idea.title || 'Untitled idea', 110);
@@ -245,17 +316,15 @@ const ideaCard = (idea, host) => {
         ]),
         el('div', { display: 'flex', flexDirection: 'column', gap: 18 }, [
             ...(!wide ? [el('div', { display: 'flex' }, [pill(categoryLabel(idea.category || idea.type), accent)])] : []),
-            textBlock(title, {
-                fontSize: titleSize(title, wide), fontWeight: 800, lineHeight: 1.05, letterSpacing: -1.5, color: INK,
-            }, 3),
-            ...(blurb ? [textBlock(blurb, { fontSize: 25, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 2)] : []),
+            textBlock(title, titleStyle(titleSize(title, wide)), 3),
+            ...(blurb && TYPE.blurb ? [textBlock(blurb, { fontSize: 25, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 2)] : []),
         ]),
         el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
             el('div', { display: 'flex', alignItems: 'center', gap: 14 }, [
                 avatar(idea.author_avatar || idea.authorAvatar, authorName, 52, accent),
                 el('div', { display: 'flex', flexDirection: 'column' }, [
                     el('div', { display: 'flex', fontSize: 22, fontWeight: 800, color: INK, whiteSpace: 'nowrap' }, authorName),
-                    el('div', { display: 'flex', fontSize: 18, fontWeight: 500, color: FAINT }, 'shared an idea'),
+                    ...(TYPE.subline ? [el('div', { display: 'flex', fontSize: 18, fontWeight: 500, color: FAINT }, 'shared an idea')] : []),
                 ]),
             ]),
             stats([
@@ -269,13 +338,13 @@ const ideaCard = (idea, host) => {
 
     const right = image ? [el('div', {
         display: 'flex', position: 'relative', width: 396, height: CARD_HEIGHT - 120, borderRadius: 28,
-        overflow: 'hidden', border: '1.5px solid #FFFFFF22', boxShadow: `0 30px 80px ${accent}40`,
+        overflow: 'hidden', border: LOOK === 'cream' ? '1.5px solid #00000014' : '1.5px solid #FFFFFF22', boxShadow: `0 30px 80px ${accent}40`,
     }, [
         el('img', { width: 396, height: CARD_HEIGHT - 120, objectFit: 'cover' }, undefined, { src: image, width: 396, height: CARD_HEIGHT - 120 }),
-        el('div', {
+        ...(LOOK === 'cream' ? [] : [el('div', {
             position: 'absolute', left: 0, bottom: 0, width: 396, height: 160, display: 'flex',
             backgroundImage: `linear-gradient(180deg, ${BG}00 0%, ${BG}CC 100%)`,
-        }, []),
+        }, [])]),
     ])] : [];
 
     return frame(accent, [
@@ -287,6 +356,7 @@ const ideaCard = (idea, host) => {
 
 const profileCard = (profile, host) => {
     const accent = accentFor(profile.border_color || profile.borderColor);
+    usePalette(accent);
     const name = clip(profile.display_name || profile.username || 'Someone', 40);
     const subtitle = clip([profile.job, profile.location].filter(Boolean).join('  \u00B7  '), 70);
     const bio = clip(profile.bio || 'Sharing ideas that could change the world.', 170);
@@ -303,15 +373,15 @@ const profileCard = (profile, host) => {
             el('div', { display: 'flex', alignItems: 'center', gap: 44 }, [
                 avatar(profile.avatar_url || profile.avatar, name, 200, accent),
                 el('div', { display: 'flex', flexDirection: 'column', gap: 14, width: 740 }, [
-                    textBlock(name, { fontSize: name.length > 22 ? 58 : 72, fontWeight: 800, lineHeight: 1.05, letterSpacing: -1.5 }, 2),
+                    textBlock(name, titleStyle(name.length > 22 ? 58 : 72), 2),
                     ...(subtitle ? [el('div', { display: 'flex', fontSize: 26, fontWeight: 800, color: accent }, subtitle)] : []),
-                    textBlock(bio, { fontSize: 25, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 3),
+                    ...(TYPE.blurb ? [textBlock(bio, { fontSize: 25, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 3)] : []),
                 ]),
             ]),
             el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
                 stats([
-                    [profile.submissions ?? 0, 'ideas'],
                     [profile.followers_count ?? profile.followersCount ?? 0, 'followers'],
+                    [profile.submissions ?? 0, 'ideas'],
                     [profile.influence ?? 0, 'influence'],
                 ]),
                 cta('Follow their ideas', accent),
@@ -322,6 +392,7 @@ const profileCard = (profile, host) => {
 
 const clubCard = (club, host) => {
     const accent = accentFor(club.color);
+    usePalette(accent);
     const name = clip(club.name || 'A new club', 60);
     const about = clip(club.description || 'A club for people building ideas together.', 170);
     const members = club.member_count ?? club.memberCount ?? (Array.isArray(club.members) ? club.members.length : 0);
@@ -349,8 +420,8 @@ const clubCard = (club, host) => {
                     backgroundImage: `linear-gradient(135deg, ${accent} 0%, #1F1F2E 120%)`, color: '#FFFFFF',
                     fontSize: 44, fontWeight: 800, boxShadow: `0 20px 60px ${accent}55`,
                 }, initials(name)),
-                textBlock(name, { fontSize: name.length > 30 ? 60 : 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -1.5 }, 2),
-                textBlock(about, { fontSize: 26, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 2),
+                textBlock(name, titleStyle(name.length > 30 ? 60 : 76), 2),
+                ...(TYPE.blurb ? [textBlock(about, { fontSize: 26, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 2)] : []),
             ]),
             el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
                 stats([[members, members === 1 ? 'member' : 'members']]),
@@ -360,28 +431,36 @@ const clubCard = (club, host) => {
     ]);
 };
 
-const fallbackCard = (host) => frame(DEFAULT_ACCENT, [
+const fallbackCard = (host) => (usePalette(DEFAULT_ACCENT), frame(DEFAULT_ACCENT, [
     el('div', {
         position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
         ...PADDED,
     }, [
         brand(DEFAULT_ACCENT, host),
         el('div', { display: 'flex', flexDirection: 'column', gap: 20 }, [
-            textBlock('Submit your idea. Change the world.', { fontSize: 80, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }, 2),
+            textBlock('Submit your idea. Change the world.', titleStyle(80), 2),
             textBlock('Post an idea, find people to build it with, and watch it spread.', { fontSize: 28, fontWeight: 500, color: MUTED }, 2),
         ]),
         el('div', { display: 'flex' }, [cta('Share yours', DEFAULT_ACCENT)]),
     ]),
-]);
+]));
 
 /**
  * Build the satori element tree for a share card.
- * @param {{ kind: 'idea'|'profile'|'club'|'site', data?: object, origin?: string }} input
+ * @param {{ kind: 'idea'|'profile'|'club'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
  *   data is the raw Supabase row (ideas, profiles or groups); the app's
- *   camelCase objects work too. origin is the site URL, shown under the logo.
+ *   camelCase objects work too. origin is the site URL.
+ *   colorway: 'deep' (default, a dark shade of the category color),
+ *   'midnight', 'cream' or 'aurora'. type: 'editorial' (default, serif
+ *   title), 'classic' or 'poster'. Campton picked Deep + Editorial on 2026-12-19.
  */
-export function buildCardTree({ kind, data, origin } = {}) {
+export const DEFAULT_COLORWAY = 'deep';
+export const DEFAULT_TYPE = 'editorial';
+
+export function buildCardTree({ kind, data, origin, colorway = DEFAULT_COLORWAY, type = DEFAULT_TYPE } = {}) {
     const host = hostOf(origin);
+    LOOK = CARD_COLORWAYS.includes(colorway) ? colorway : DEFAULT_COLORWAY;
+    TYPE = TYPE_LAYOUTS[type] || TYPE_LAYOUTS[DEFAULT_TYPE];
     if (!data) return fallbackCard(host);
     if (kind === 'idea') return ideaCard(data, host);
     if (kind === 'profile') return profileCard(data, host);
