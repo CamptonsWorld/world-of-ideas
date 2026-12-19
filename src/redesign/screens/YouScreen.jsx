@@ -8,6 +8,7 @@ import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHan
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
+import { useFeatures } from '../../features';
 
 const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? (Array.isArray(u?.[key]) ? u[key].length : 0)) || 0;
 
@@ -23,7 +24,8 @@ export const IdeaRow = ({ idea, onOpen }) => (
 );
 
 const YouScreen = () => {
-    const { user, ideas, getUserActivity, getGroups, setCurrentPage, viewProfile, setShowMessaging, setIsFormOpen, setDraftTitle, canModerate, isDarkMode, toggleTheme, logout } = useAppContext();
+    const { user, ideas, getUserActivity, getGroups, setCurrentPage, viewProfile, setShowMessaging, setIsFormOpen, setDraftTitle, canModerate, isAdmin, isDarkMode, toggleTheme, logout } = useAppContext();
+    const { isOn } = useFeatures();
     const { getMyTasks } = usePlans();
     const openIdea = useOpenIdea();
     const [tab, setTab] = useState('posted');
@@ -79,7 +81,7 @@ const YouScreen = () => {
 
             <div className="ds-stats">
                 <Stat tone="ranks" icon={TrendingUp} label="Influence" value={compact(user.influence)} hint="From votes on your ideas" />
-                <Stat tone="coins" icon={Coins} label="Coins" value={compact(user.coins)} hint="Tip, stake and boost" onClick={() => nav('store')} />
+                <Stat tone="coins" icon={Coins} label="Coins" value={compact(user.coins)} hint="Tip, stake and boost" onClick={isOn('coin_store') ? () => nav('store') : undefined} />
                 <Stat tone="ideas" icon={Lightbulb} label="Ideas" value={mine.length} hint={forks.length ? `${forks.length} forks` : 'Posted by you'} />
                 <Stat tone="clubs" icon={Users} label="Followers" value={compact(countOf(user, 'followers'))} hint={`Following ${compact(countOf(user, 'following'))}`} onClick={() => viewProfile(user.id)} />
             </div>
@@ -140,17 +142,17 @@ const YouScreen = () => {
                 <div className="ds-tiles">
                     <Tile tone="you" icon={UserRound} label="Profile" hint="How others see you" onClick={() => viewProfile(user.id)} />
                     <Tile tone="inbox" icon={MessageCircle} label="Messages" hint="Chats and stories" onClick={() => setShowMessaging(true)} />
-                    <Tile tone="coins" icon={Coins} label="Coins & plans" hint={`${compact(user.coins)} coins`} onClick={() => nav('store')} />
+                    {isOn('coin_store') && <Tile tone="coins" icon={Coins} label="Coins & plans" hint={`${compact(user.coins)} coins`} onClick={() => nav('store')} />}
                     <Tile tone="needs" icon={HeartHandshake} label="Needs you" hint="Tasks you can pick up" onClick={() => nav('needs')} />
                     <Tile tone="people" icon={Compass} label="People" hint="Find collaborators" onClick={() => nav('people')} />
                     <Tile tone="ranks" icon={Trophy} label="Leaderboard" hint="Top people and ideas" onClick={() => nav('leaderboard')} />
                     <Tile tone="guide" icon={BookOpen} label="Field Guide" hint="How it works, staying safe" onClick={() => nav('fieldguide')} />
-                    <Tile tone="volunteer" icon={Sparkles} label="Volunteer" hint="Events and shifts near you" onClick={() => nav('quests')} />
-                    <Tile tone="fund" icon={Sprout} label="Idea Fund" hint="Every dollar in and out" onClick={() => nav('fund')} />
-                    <Tile tone="people" icon={Briefcase} label="Opportunities" hint="Volunteer and paid roles" onClick={() => nav('opportunities')} />
-                    <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />
-                    <Tile tone="coins" icon={PiggyBank} label="Sponsors & grants" hint="Back a mission or idea" onClick={() => nav('sponsors')} />
-                    {canModerate && <Tile tone="staff" icon={Shield} label="Moderation" hint="Reports and users" onClick={() => nav('admin')} />}
+                    {isOn('volunteer_days') && <Tile tone="volunteer" icon={Sparkles} label="Volunteer" hint="Events and shifts near you" onClick={() => nav('quests')} />}
+                    {isOn('idea_fund') && <Tile tone="fund" icon={Sprout} label="Idea Fund" hint="Every dollar in and out" onClick={() => nav('fund')} />}
+                    {isOn('roles_marketplace') && <Tile tone="people" icon={Briefcase} label="Opportunities" hint={isOn('roles_paid') ? 'Volunteer and paid roles' : 'Volunteer roles on ideas'} onClick={() => nav('opportunities')} />}
+                    {isOn('missions_globe') && <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />}
+                    {isOn('sponsors_grants') && <Tile tone="coins" icon={PiggyBank} label="Sponsors & grants" hint="Back a mission or idea" onClick={() => nav('sponsors')} />}
+                    {canModerate && <Tile tone="staff" icon={Shield} label={isAdmin ? 'Founder home' : 'Moderation'} hint={isAdmin ? 'Your overview, Claude and launch' : 'Reports and users'} onClick={() => nav('admin')} />}
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
                     <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
                     <Tile tone="people" icon={Lock} label="Terms & privacy" hint="Terms, privacy, IP and copyright" onClick={() => nav('legal')} />

@@ -23,7 +23,7 @@ const useClubIdeas = (club) => {
 };
 
 const HomeTab = ({ ctx }) => {
-    const { club, members, rules, isMember, goTab, openProfile, message, user } = ctx;
+    const { club, members, rules, isMember, goTab, openProfile, message, user, spaces = true } = ctx;
     const { setDraftTitle, setDraftData, setIsFormOpen, setCurrentPage } = useAppContext();
     const openIdea = useOpenIdea();
     const clubIdeas = useClubIdeas(club);
@@ -39,13 +39,15 @@ const HomeTab = ({ ctx }) => {
 
     useEffect(() => {
         let live = true;
+        // Chat, forum, files and votes open in a later wave (src/features.jsx).
+        if (!spaces) return undefined;
         Promise.all([
             api.getProposals(club.id).catch(() => []),
             api.getThreads(club.id).catch(() => []),
             api.getFiles(club.id).catch(() => []),
         ]).then(([p, t, f]) => { if (live) { setVotes(p); setThreads(t); setFiles(f); } });
         return () => { live = false; };
-    }, [club.id]);
+    }, [club.id, spaces]);
 
     const open = votes.filter((p) => p.status === 'open' || p.status === 'sponsoring');
     const teammates = members.filter((m) => m.user_id !== user?.id && (m.profile?.open_to || []).length > 0).slice(0, 6);
@@ -54,7 +56,7 @@ const HomeTab = ({ ctx }) => {
     return (
         <div className="ts-layout">
             <div>
-                <Section title="Open votes" action={open.length ? 'All votes' : null} onAction={() => goTab('votes')} style={{ marginTop: 0 }}>
+                {spaces && <Section title="Open votes" action={open.length ? 'All votes' : null} onAction={() => goTab('votes')} style={{ marginTop: 0 }}>
                     {open.length === 0 ? (
                         <Card quiet><span className="ds-muted">No open votes. {isMember ? 'Members can propose changes on the Votes tab.' : ''}</span></Card>
                     ) : (
@@ -69,9 +71,9 @@ const HomeTab = ({ ctx }) => {
                             ))}
                         </List>
                     )}
-                </Section>
+                </Section>}
 
-                <Section title="Forum" action="Open forum" onAction={() => goTab('forum')}>
+                {spaces && <Section title="Forum" action="Open forum" onAction={() => goTab('forum')}>
                     {threads.length === 0 ? (
                         <Empty icon="💬" title="No threads yet" action={isMember ? <Button kind="primary" onClick={() => goTab('forum')}>Start one</Button> : null}>
                             Ask a question, share a plan, or post an event.
@@ -86,9 +88,9 @@ const HomeTab = ({ ctx }) => {
                             ))}
                         </List>
                     )}
-                </Section>
+                </Section>}
 
-                <Section title="Club ideas" action={isMember ? 'Post an idea' : null} onAction={postIdea}>
+                <Section title="Club ideas" action={isMember ? 'Post an idea' : null} onAction={postIdea} style={spaces ? undefined : { marginTop: 0 }}>
                     {clubIdeas.length === 0 ? (
                         <Card quiet><span className="ds-muted">No ideas filed under this club yet.{isMember ? ' Ideas you post from here are tagged to the club.' : ''}</span></Card>
                     ) : (
@@ -96,7 +98,7 @@ const HomeTab = ({ ctx }) => {
                     )}
                 </Section>
 
-                {files.length > 0 && (
+                {spaces && files.length > 0 && (
                     <Section title="Latest files" action="All files" onAction={() => goTab('files')}>
                         <List>
                             {files.slice(0, 3).map((f) => (

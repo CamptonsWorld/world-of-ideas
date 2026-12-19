@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { supabase } from '../../supabaseClient';
+import { useFeatures } from '../../features';
 import { ui } from '../plan/ui';
 import { getTrust, vouchSkill, unvouchSkill, reverseImpact, trustLevel, KIND_LABELS, openIdeaById } from './api';
 
@@ -39,6 +40,7 @@ const Stat = ({ value, label }) => (
 
 export default function TrustPanel({ userId, suggestedSkills = [] }) {
     const { user } = useAppContext();
+    const spreadOn = useFeatures().isOn('spread_score');
     const [trust, setTrust] = useState(null);
     const [error, setError] = useState('');
     const [skill, setSkill] = useState('');
@@ -110,7 +112,7 @@ export default function TrustPanel({ userId, suggestedSkills = [] }) {
                     <Stat value={counts.milestone_done || 0} label="Milestones reached" />
                     <Stat value={counts.review || 0} label="Work they confirmed" />
                     {(counts.volunteer_hours || 0) > 0 && <Stat value={counts.volunteer_hours} label="Volunteer shifts" />}
-                    {spread > 0 && <Stat value={spread} label="Spread: people brought in, upvoted comments" />}
+                    {spreadOn && spread > 0 && <Stat value={spread} label="Spread: people brought in, upvoted comments" />}
                 </div>
                 <div style={{ ...ui.muted, fontSize: '0.78rem' }}>
                     Trust only counts work someone else confirmed. Votes and coins never count, and points from the last
