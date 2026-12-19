@@ -382,3 +382,20 @@ body[data-variant] h1, body[data-variant] h2, body[data-variant] h3 { font-famil
 @media (min-width: 761px) { .ds-only-mobile { display: none !important; } }
 @media (min-width: 1024px) { body[data-variant='studio'] .ds-no-studio-desktop { display: none !important; } }
 @media (max-width: 1023px) { .ds-studio-desktop { display: none !important; } }
+
+/* Studio on phones: denser, app-like. Page intros and hints step aside so content starts higher. */
+@media (max-width: 760px) {
+    body[data-variant='studio'] .ds-page { padding-top: var(--s3); }
+    body[data-variant='studio'] .ds-h1 { font-size: var(--t-xl); }
+    body[data-variant='studio'] .ds-sub,
+    body[data-variant='studio'] .ds-stat-hint,
+    body[data-variant='studio'] .ds-eyebrow { display: none; }
+    body[data-variant='studio'] .ds-page-header { margin-bottom: var(--s3); align-items: center; }
+    body[data-variant='studio'] .ds-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    body[data-variant='studio'] .ds-stat { padding: var(--s2); gap: 2px; }
+    body[data-variant='studio'] .ds-stat-label { font-size: 11px; }
+    body[data-variant='studio'] .ds-stat-value { font-size: var(--t-lg); }
+    body[data-variant='studio'] .ds-section { margin-top: var(--s5); }
+    body[data-variant='studio'] .ds-item { padding: 10px var(--s3); }
+    body[data-variant='studio'] .ds-card { border-radius: var(--r-md); }
+}
