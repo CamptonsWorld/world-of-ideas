@@ -9,6 +9,7 @@ import ProModal from './ProModal';
 import ForkIcon from './icons/ForkIcon';
 
 import BuyCoinsModal from './BuyCoinsModal';
+import CheckoutNotice from '../payments/CheckoutNotice';
 import MessagingModal from './MessagingModal';
 import logo from '../assets/logo.png';
 import { debugInfo } from '../debug/runtimeDebug';
@@ -710,6 +711,7 @@ const Layout = ({ children }) => {
             `}</style>
             {showPro && <ProModal onClose={() => setShowPro(false)} />}
             {showBuyCoins && <BuyCoinsModal onClose={() => setShowBuyCoins(false)} />}
+            <CheckoutNotice />
             {showMessaging && (
                 <MessagingModal
                     onClose={() => { setShowMessaging(false); setMessagingUserId(null); }}

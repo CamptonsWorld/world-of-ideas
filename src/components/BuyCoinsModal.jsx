@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { COIN_PACK_IDS, PLAN_IDS, startCheckout } from '../payments/checkout';
 
 const BuyCoinsModal = ({ onClose }) => {
     const { user } = useAppContext();
@@ -69,13 +70,21 @@ const BuyCoinsModal = ({ onClose }) => {
         { name: 'Mega Campaign', duration: '1 Week Visibility', price: 2000, save: 'High Impact', icon: '🌍' }
     ];
 
-    const handleSubscribe = (tierName) => {
-        alert(`🎉 Thank you for choosing ${tierName}! This is a demo - no actual payment processed.`);
+    const [checkoutBusy, setCheckoutBusy] = useState(null);
+    const goToCheckout = async (itemId) => {
+        if (checkoutBusy) return;
+        setCheckoutBusy(itemId);
+        const result = await startCheckout(itemId);
+        if (!result.ok) {
+            setCheckoutBusy(null);
+            alert(result.reason);
+        }
+        // on success the browser is already leaving for Stripe
     };
 
-    const handleBuyCoins = (pkg) => {
-        alert(`🪙 Purchased ${pkg.amount + pkg.bonus} coins for ${pkg.price}! (Demo mode)`);
-    };
+    const handleSubscribe = (tierName) => goToCheckout(PLAN_IDS[tierName]);
+
+    const handleBuyCoins = (pkg) => goToCheckout(COIN_PACK_IDS[pkg.amount]);
 
     const handleBuyBoost = (pkg) => {
         alert(`🚀 Purchased ${pkg.name} for ${pkg.price} coins!`);

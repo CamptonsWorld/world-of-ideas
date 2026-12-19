@@ -24,7 +24,7 @@ const fails = async (fn) => { try { await fn(); return false; } catch (e) { retu
 
 // --- minimal stand-in for Supabase's auth schema ---
 await db.exec(`
-  create role anon nologin; create role authenticated nologin; create role service_role nologin;
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth;
   create table auth.users (
     instance_id uuid, id uuid primary key, aud text, role text, email text, encrypted_password text,
@@ -244,6 +244,29 @@ await as(A, async () => {
 });
 await db.exec(`insert into ideas (title, author_id) select 'server ' || g, '${C}' from generate_series(1, 3) g`);
 ok('server-side insert is exempt', (await one(`select count(*)::int n from ideas where author_id='${C}'`)).n === 8);
+// --- billing ---
+await db.exec(`select set_config('request.jwt.claim.role', 'service_role', false)`);
+await db.exec(`set role service_role`);
+await db.query(`insert into billing_customers (user_id, stripe_customer_id) values ($1, 'cus_A')`, [A]);
+await db.query(`insert into billing_subscriptions (id, user_id, tier, status) values ('sub_1', $1, 'pro', 'active')`, [A]);
+ok('webhook can set tier from subscription', (await one(`select woi_refresh_tier($1) t`, [A])).t === 'pro' && (await one(`select tier from profiles where id=$1`, [A])).tier === 'pro');
+await db.query(`update billing_subscriptions set status = 'canceled' where id = 'sub_1'`);
+ok('cancelled subscription drops tier to free', (await one(`select woi_refresh_tier($1) t`, [A])).t === 'free');
+const before = Number((await one(`select coins from profiles where id=$1`, [A])).coins);
+ok('coin pack credited once per checkout session', (await one(`select credit_purchase($1, 350, 'stripe:cs_test_1', 'pack') r`, [A])).r === true
+  && (await one(`select credit_purchase($1, 350, 'stripe:cs_test_1', 'pack') r`, [A])).r === false
+  && Number((await one(`select coins from profiles where id=$1`, [A])).coins) === before + 350);
+await db.exec(`reset role; select set_config('request.jwt.claim.role', '', false)`);
+await as(B, async () => {
+  ok('users cannot read others\' billing', (await q(`select * from billing_customers`)).length === 0);
+  ok('users cannot call credit_purchase', !!(await fails(() => db.query(`select credit_purchase($1, 99999, 'x', 'free money')`, [B]))));
+  ok('users cannot set their own tier', !!(await fails(() => db.query(`select woi_refresh_tier($1)`, [B]))));
+  ok('users cannot write billing rows', !!(await fails(() => db.query(`insert into billing_subscriptions (id, user_id, tier, status) values ('sub_x', $1, 'visionary', 'active')`, [B]))));
+});
+await as(A, async () => {
+  ok('users can read their own billing', (await q(`select * from billing_customers`)).length === 1);
+});
+ok('ledger balances after purchases', Number((await one(`select coalesce(sum(amount),0) s from ledger_entries`)).s) === 0);
 
 // every table has RLS on
 ok('RLS enabled on every table', (await q(`select tablename from pg_tables where schemaname='public' and not rowsecurity`)).length === 0);
