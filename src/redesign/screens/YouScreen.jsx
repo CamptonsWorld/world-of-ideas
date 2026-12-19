@@ -149,7 +149,7 @@ const YouScreen = () => {
                     {canModerate && <Tile tone="staff" icon={Shield} label="Moderation" hint="Reports and users" onClick={() => nav('admin')} />}
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
                     <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
-                    <Tile tone="people" icon={Lock} label="Privacy" hint="Privacy policy" onClick={() => openShell('policy')} />
+                    <Tile tone="people" icon={Lock} label="Terms & privacy" hint="Terms, privacy, IP and copyright" onClick={() => nav('legal')} />
                 </div>
                 <div style={{ marginTop: 'var(--s5)', display: 'flex', justifyContent: 'center' }}>
                     <Button kind="danger" onClick={() => logout?.()}>Log out</Button>
