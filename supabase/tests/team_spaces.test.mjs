@@ -416,6 +416,14 @@ await as(S, () => db.query(`insert into messages (to_id, text) values ($1, 'hell
 await as(E, () => db.query(`select answer_message_request($1, false)`, [S]));
 await as(S, () => db.query(`insert into messages (to_id, text) values ($1, 'hello??')`, [E]));
 ok('declined: later messages arrive quietly', (await one(`select bool_and(read) r, bool_and(is_request) q from messages where from_id = $1 and to_id = $2`, [S, E])).r === true);
+await db.exec(`update profiles set created_at = now() - interval '30 days' where id = '${S}'`);
+await as(S, async () => {
+  await db.query(`insert into messages (to_id, text) values ($1, 'I build pumps, want to team up?')`, [A]);
+  await db.query(`select request_connection($1, 'pumps')`, [A]);
+});
+ok('message from someone new waits in requests', (await one(`select is_request from messages where from_id = $1 and to_id = $2`, [S, A])).is_request === true);
+await as(A, () => db.query(`select respond_connection(id, true) from connections where requester_id = $1 and addressee_id = $2`, [S, A]));
+ok('accepting their connection clears the message request', (await one(`select is_request from messages where from_id = $1 and to_id = $2`, [S, A])).is_request === false);
 
 // --- housekeeping --------------------------------------------------------------------------------
 ok('RLS on every table', (await q(`select tablename from pg_tables where schemaname = 'public' and not rowsecurity`)).length === 0);
@@ -427,7 +435,7 @@ ok('remove_seed removes demo team spaces', Number((await one(`select (select cou
    + (select count(*) from group_proposals where is_seed) + (select count(*) from group_files where is_seed) n`)).n) === 0);
 ok('remove_seed leaves nothing behind', Number((await one(`select (select count(*) from group_posts) + (select count(*) from group_proposals)
    + (select count(*) from connections where requester_id::text like '5eed%' or addressee_id::text like '5eed%') n`)).n) === 0
-   && (await one(`select count(*)::int n from connections`)).n === 1);
+   && (await one(`select count(*)::int n from connections`)).n === 2);
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);
