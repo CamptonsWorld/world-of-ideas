@@ -1,7 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import SafetyQueue from '../safety/SafetyQueue';
+import FounderInbox from '../founder/FounderInbox';
+import AppealsQueue from '../safety/AppealsQueue';
+import SafetyRulesPanel from '../safety/SafetyRulesPanel';
 import { useAppContext } from '../context/AppContext';
 import FeedRankingPanel from './FeedRankingPanel';
 import IdentityAdminTab, { RevokeBadgeButton } from './identity/IdentityAdminTab';
+
+// Tabs the founder inbox can send you to.
+const ADMIN_TABS = ['reports', 'appeals', 'identity', 'category', 'feedback', 'ban_reviews', 'role_requests', 'content', 'ranking'];
 
 const AdminPage = () => {
     const {
@@ -22,7 +29,7 @@ const AdminPage = () => {
         assignUserRole
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState('dashboard');
+    const [activeTab, setActiveTab] = useState('inbox');
     const [stats, setStats] = useState({ totalUsers: 0, totalIdeas: 0, pendingReports: 0 });
     const [reports, setReports] = useState([]);
     const [categoryRequests, setCategoryRequests] = useState([]);
@@ -46,22 +53,6 @@ const AdminPage = () => {
         }
     }, [canModerate, activeTab]);
 
-    if (!user) {
-        return (
-            <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
-                Login required.
-            </div>
-        );
-    }
-
-    if (!canModerate) {
-        return (
-            <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
-                Admin/Moderator access required.
-            </div>
-        );
-    }
-
     const filteredUsers = useMemo(() => {
         const q = userSearch.trim().toLowerCase();
         if (!q) return [];
@@ -81,6 +72,22 @@ const AdminPage = () => {
         );
     }, [ideas, ideaSearch]);
 
+    if (!user) {
+        return (
+            <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
+                Login required.
+            </div>
+        );
+    }
+
+    if (!canModerate) {
+        return (
+            <div style={{ padding: '8rem 2rem', textAlign: 'center' }}>
+                Admin/Moderator access required.
+            </div>
+        );
+    }
+
     return (
         <div style={{ padding: '7rem 2rem 3rem', maxWidth: '1200px', margin: '0 auto' }}>
             <h1 style={{ marginTop: 0 }}>Moderation Console</h1>
@@ -89,8 +96,11 @@ const AdminPage = () => {
             </p>
 
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+                <TabButton active={activeTab === 'inbox'} onClick={() => setActiveTab('inbox')} label="Founder Inbox" />
                 <TabButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} label="Dashboard" />
-                <TabButton active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} label="Reports" />
+                <TabButton active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} label="Safety Queue" />
+                <TabButton active={activeTab === 'appeals'} onClick={() => setActiveTab('appeals')} label="Appeals" />
+                <TabButton active={activeTab === 'safety_rules'} onClick={() => setActiveTab('safety_rules')} label="Safety Checks" />
                 <TabButton active={activeTab === 'identity'} onClick={() => setActiveTab('identity')} label="Identity & Verification" />
                 <TabButton active={activeTab === 'category'} onClick={() => setActiveTab('category')} label="Category Submissions" />
                 <TabButton active={activeTab === 'feedback'} onClick={() => setActiveTab('feedback')} label="Feedback Inbox" />
@@ -101,6 +111,14 @@ const AdminPage = () => {
                 <TabButton active={activeTab === 'ranking'} onClick={() => setActiveTab('ranking')} label="Feed Ranking" />
             </div>
 
+            {activeTab === 'inbox' && (
+                <FounderInbox
+                    isAdmin={isAdmin}
+                    openableTabs={ADMIN_TABS}
+                    onOpenTab={(tab) => { if (ADMIN_TABS.includes(tab)) { setActiveTab(tab); window.scrollTo(0, 0); } }}
+                />
+            )}
+
             {activeTab === 'dashboard' && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                     <StatCard title="Users" value={stats.totalUsers || 0} />
@@ -109,25 +127,9 @@ const AdminPage = () => {
                 </div>
             )}
 
-            {activeTab === 'reports' && (
-                <div style={{ display: 'grid', gap: '0.8rem' }}>
-                    {reports.length === 0 && <div style={{ color: 'var(--color-text-muted)' }}>No reports.</div>}
-                    {reports.map(r => (
-                        <div key={r.id} style={{ padding: '1rem', border: '1px solid var(--color-border)', borderRadius: '10px', background: 'var(--bg-card)' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-                                <strong>{r.target_type}: {String(r.target_id).slice(0, 8)}...</strong>
-                                <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{r.status}</span>
-                            </div>
-                            <div style={{ marginTop: '0.4rem' }}>{r.reason}</div>
-                            {r.details && <div style={{ marginTop: '0.4rem', color: 'var(--color-text-muted)' }}>{r.details}</div>}
-                            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.8rem' }}>
-                                <button onClick={async () => { await reviewReport(r.id, 'Resolved by moderator', 'resolved'); await loadData(); }}>Resolve</button>
-                                <button onClick={async () => { await reviewReport(r.id, 'Dismissed', 'dismissed'); await loadData(); }}>Dismiss</button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
+            {activeTab === 'reports' && <SafetyQueue onChanged={loadData} />}
+            {activeTab === 'appeals' && <AppealsQueue />}
+            {activeTab === 'safety_rules' && <SafetyRulesPanel isAdmin={isAdmin} />}
 
             {activeTab === 'category' && (
                 <div style={{ display: 'grid', gap: '0.8rem' }}>

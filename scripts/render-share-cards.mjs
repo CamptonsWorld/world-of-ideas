@@ -6,7 +6,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { buildCardTree, CARD_FONTS, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
+import { buildCardTree, CARD_FONTS, CARD_COLORWAYS, TYPE_LAYOUTS, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
 
 const require = createRequire(import.meta.url);
 const fonts = CARD_FONTS.map(({ name, weight, style, file }) => ({ name, weight, style, data: readFileSync(require.resolve(file)) }));
@@ -46,6 +46,19 @@ for (const [name, input] of Object.entries(samples)) {
     writeFileSync(new URL(`../share-card-previews/${name}.png`, import.meta.url), png);
     console.log(`share-card-previews/${name}.png`);
 }
+
+// Every colorway x type layout (share-card-previews/looks/).
+mkdirSync(new URL('../share-card-previews/looks/', import.meta.url), { recursive: true });
+for (const colorway of CARD_COLORWAYS) {
+    for (const type of Object.keys(TYPE_LAYOUTS)) {
+        for (const name of ['idea-with-image', 'idea-text-only', 'profile', 'club']) {
+            const svg = await satori(buildCardTree({ ...samples[name], origin, colorway, type }), { width: CARD_WIDTH, height: CARD_HEIGHT, fonts });
+            const png = new Resvg(svg, { fitTo: { mode: 'width', value: CARD_WIDTH } }).render().asPng();
+            writeFileSync(new URL(`../share-card-previews/looks/${colorway}-${type}-${name}.png`, import.meta.url), png);
+        }
+    }
+}
+console.log('share-card-previews/looks/');
 
 // The site-wide card used by index.html when a link is not an idea, profile or
 // club. Committed to public/, so re-run this after changing the design.

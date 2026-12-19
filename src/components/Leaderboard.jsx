@@ -1,11 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { categoryLabel } from '../data/categories';
+import Scoreboard from './impact/Scoreboard';
+import SpreadBoard from './impact/SpreadBoard';
+
+// /?board=spread (from Spread notifications) opens a tab here.
+const BOARD_KEY = 'woi_open_board';
+const BOARD_TABS = ['impact', 'spread', 'users', 'ideas', 'groups'];
+const takeBoard = () => {
+    try {
+        const tab = localStorage.getItem(BOARD_KEY);
+        return BOARD_TABS.includes(tab) ? tab : null;
+    } catch { return null; }
+};
+const clearBoard = () => { try { localStorage.removeItem(BOARD_KEY); } catch { /* private mode */ } };
 
 const Leaderboard = () => {
     const { getLeaderboard, viewProfile, voteIdea } = useAppContext();
     const [data, setData] = useState({ topUsers: [], topIdeas: [], topGroups: [] });
-    const [activeTab, setActiveTab] = useState('users');
+    const [activeTab, setActiveTab] = useState(() => takeBoard() || 'impact');
+
+    useEffect(() => {
+        clearBoard();
+        const onOpen = () => { const tab = takeBoard(); clearBoard(); if (tab) setActiveTab(tab); };
+        window.addEventListener('woi-open-board', onOpen);
+        return () => window.removeEventListener('woi-open-board', onOpen);
+    }, []);
 
     useEffect(() => {
         const load = async () => {
@@ -29,10 +49,15 @@ const Leaderboard = () => {
             <h2 className="section-title">Leaderboard</h2>
 
             <div className="tabs-header" style={{ marginBottom: '2rem' }}>
+                <TabButton id="impact" label="Doing good" />
+                <TabButton id="spread" label="Spreading ideas" />
                 <TabButton id="users" label="Top Visionaries" />
                 <TabButton id="ideas" label="Top Ideas" />
                 <TabButton id="groups" label="Top Groups" />
             </div>
+
+            {activeTab === 'impact' && <Scoreboard />}
+            {activeTab === 'spread' && <SpreadBoard />}
 
             <div className="leaderboard-list">
                 {activeTab === 'users' && data.topUsers.map((u, index) => (

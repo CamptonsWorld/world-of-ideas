@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import QuickSubmit from './components/QuickSubmit';
 import Feed from './components/Feed';
+import { captureShareRef, useRecordShareArrival } from './components/impact/spread';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { PlansProvider } from './context/PlansContext';
 
@@ -24,7 +25,6 @@ const GroupsPage = lazy(() => import('./components/GroupsPage'));
 const Leaderboard = lazy(() => import('./components/Leaderboard'));
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const AdminPage = lazy(() => import('./components/AdminPage'));
-const QuestPrototype = lazy(() => import('./components/QuestPrototype'));
 const FieldGuide = lazy(() => import('./components/FieldGuide'));
 const PeoplePage = lazy(() => import('./components/PeoplePage'));
 const YouScreen = lazy(() => import('./redesign/screens/YouScreen'));
@@ -35,18 +35,39 @@ const AdminScreen = lazy(() => import('./redesign/screens/AdminScreen'));
 const StoreScreen = lazy(() => import('./redesign/screens/StoreScreen'));
 const NeedsScreen = lazy(() => import('./redesign/screens/NeedsScreen'));
 const FieldGuideScreen = lazy(() => import('./redesign/screens/FieldGuideScreen'));
+const VolunteerPage = lazy(() => import('./components/volunteer/VolunteerPage'));
+const OpportunitiesPage = lazy(() => import('./components/roles/OpportunitiesPage'));
+const LegalPage = lazy(() => import('./components/legal/LegalPage'));
+const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
+const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
+const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
+const CommunityRules = lazy(() => import('./safety/CommunityRules'));
+const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
+
+// Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
+// id is left for it, and the window event that tells an already-open page.
+const ITEM_LINKS = {
+    event: { page: 'volunteer', key: 'woi_open_event_id', event: 'woi-open-event' },
+    role: { page: 'opportunities', key: 'woi_open_role_id', event: 'woi-open-role' },
+    legal: { page: 'legal', key: 'woi_open_legal_doc', event: 'woi-open-legal' },
+    board: { page: 'leaderboard', key: 'woi_open_board', event: 'woi-open-board' },
+    mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
+    pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
+    sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
+};
 
 // Inner component to access context
 function AppContent() {
     const {
         isFormOpen, setIsFormOpen, draftTitle, setDraftTitle, draftData,
         currentPage, selectedIdea, setSelectedIdea, ideas, loading, refreshIdeas, setCurrentPage,
-        selectedProfileUserId, setSelectedProfileUserId
+        selectedProfileUserId, setSelectedProfileUserId, user
     } = useAppContext();
     const [isDarkMode, setIsDarkMode] = React.useState(false);
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
+    const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
     const formReopenBlockedUntilRef = React.useRef(0);
 
     React.useEffect(() => {
@@ -57,6 +78,8 @@ function AppContent() {
     // Parse deep links like /?idea=<id>, /?profile=<id>, /idea/<id>, /profile/<id>.
     React.useEffect(() => {
         const syncFromUrl = () => {
+            // ?r=<code> on a share link: remember whose link this was (Spread points).
+            captureShareRef();
             const deepLinkedIdeaId = extractIdeaIdFromLocation();
             if (deepLinkedIdeaId) {
                 setPendingIdeaId(deepLinkedIdeaId);
@@ -65,11 +88,29 @@ function AppContent() {
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
             }
+            // /rules and /safety (links in emails and notifications).
+            const pagePath = window.location.pathname.replace(/\/+$/, '');
+            if (pagePath === '/rules' || pagePath === '/safety') {
+                setCurrentPage(pagePath.slice(1));
+                window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+            }
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
                 // GroupsPage opens this club once its list has loaded.
                 try { localStorage.setItem('woi_open_club_id', String(deepLinkedClubId)); } catch { /* private mode */ }
                 setCurrentPage('groups');
+            }
+            // Links from notifications: /?event=<id> opens the Volunteer page and
+            // /?role=<id> the Opportunities page, /?mission=<id> the Missions page and /?pledge=<id> or
+            // /?sponsor_ask=<id> the Sponsors page, with that item open.
+            for (const [param, link] of Object.entries(ITEM_LINKS)) {
+                const linkUrl = new URL(window.location.href);
+                const linkedId = linkUrl.searchParams.get(param);
+                if (!linkedId) continue;
+                try { localStorage.setItem(link.key, linkedId); } catch { /* private mode */ }
+                linkUrl.searchParams.delete(param);
+                window.history.replaceState({}, '', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
+                setPendingItemOpen(param);
             }
             // Share links arrive as /i/<id>, /u/<id> or /c/<id>. Once the id is
             // read, move back to "/" (keeping utm_* and other params) so closing
@@ -89,6 +130,9 @@ function AppContent() {
         };
     }, []);
 
+    // A share link opened before signing in is recorded once they are signed in.
+    useRecordShareArrival(user?.id);
+
     // Open idea card when deep-link id resolves in loaded ideas.
     React.useEffect(() => {
         if (!pendingIdeaId) return;
@@ -104,6 +148,18 @@ function AppContent() {
             refreshIdeas?.();
         }
     }, [pendingIdeaId, ideas, loading, refreshIdeas, setSelectedIdea, setCurrentPage]);
+
+    // Open the page for an event or role link once start-up (which resets the page) is done.
+    React.useEffect(() => {
+        if (!pendingItemOpen || loading) return;
+        const link = ITEM_LINKS[pendingItemOpen];
+        setSelectedIdea(null);
+        setSelectedProfileUserId(null);
+        setCurrentPage(link.page);
+        setPendingItemOpen(null);
+        // Tells a page that is already open; a new one reads the id itself.
+        setTimeout(() => window.dispatchEvent(new Event(link.event)), 0);
+    }, [pendingItemOpen, loading, setCurrentPage, setSelectedIdea, setSelectedProfileUserId]);
 
     React.useEffect(() => {
         if (!pendingProfileId) return;
@@ -228,8 +284,15 @@ function AppContent() {
             {v2 && currentPage === 'store' && <StoreScreen />}
             {v2 && currentPage === 'needs' && <NeedsScreen />}
             {currentPage === 'guides' && <div className="feed-container"><GuidesFeed /></div>}
-            {currentPage === 'quests' && <QuestPrototype />}
+            {(currentPage === 'volunteer' || currentPage === 'quests') && <VolunteerPage />}
+            {currentPage === 'opportunities' && <OpportunitiesPage />}
+            {currentPage === 'legal' && <LegalPage />}
+            {(currentPage === 'missions' || currentPage === 'map') && <MissionsPage />}
+            {currentPage === 'sponsors' && <SponsorsPage />}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
+            {currentPage === 'rules' && <CommunityRules />}
+            {currentPage === 'safety' && <SafetyCenter />}
+            {currentPage === 'fund' && <IdeaFundPage />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
         </Shell>

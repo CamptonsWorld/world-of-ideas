@@ -41,6 +41,11 @@ await db.exec(`
 `);
 
 const migrations = fs.readdirSync(`${dir}/migrations`).filter(f => f.endsWith('.sql')).sort();
+// Supabase records each migration by the number before the first "_" and
+// refuses two files with the same number, so every file needs its own.
+const versions = migrations.map(f => f.split('_')[0]);
+const clashes = [...new Set(versions.filter((v, i) => versions.indexOf(v) !== i))];
+ok('every migration has its own version number', clashes.length === 0, clashes.length ? `clashing: ${clashes.join(', ')}` : '');
 for (const f of migrations) await db.exec(fs.readFileSync(`${dir}/migrations/${f}`, 'utf8'));
 console.log(`migrations applied: ${migrations.join(', ')}`);
 await db.exec(fs.readFileSync(`${dir}/seed.sql`, 'utf8'));
@@ -267,6 +272,61 @@ await as(A, async () => {
   ok('users can read their own billing', (await q(`select * from billing_customers`)).length === 1);
 });
 ok('ledger balances after purchases', Number((await one(`select coalesce(sum(amount),0) s from ledger_entries`)).s) === 0);
+
+// --- moderation queue ---
+{
+  const M = 'dddddddd-0000-4000-8000-000000000004', R1 = 'eeeeeeee-0000-4000-8000-000000000005', R2 = 'ffffffff-0000-4000-8000-000000000006';
+  await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${M}', 'm@test.dev', '{"display_name":"Mod"}'), ('${R1}', 'r1@test.dev', '{}'), ('${R2}', 'r2@test.dev', '{}');`);
+  await db.exec(`update profiles set role = 'moderator' where id = '${M}'`);
+  const target = (await one(`select id from ideas where is_seed order by title limit 1`)).id;
+  const comment = (await one(`select id from idea_comments limit 1`)).id;
+  await as(R1, async () => {
+    await db.query(`insert into reports (target_type, target_id, reason) values ('idea', $1, 'Spam')`, [target]);
+    ok('one open report per person per thing', !!(await fails(() => db.query(`insert into reports (target_type, target_id, reason) values ('idea', $1, 'Spam again')`, [target]))));
+    await db.query(`insert into reports (target_type, target_id, reason, details) values ('idea_comment', $1, 'Harassment', 'rude')`, [comment]);
+    ok('users cannot read the queue', !!(await fails(() => db.query(`select * from moderation_queue()`))));
+    ok('users cannot moderate', !!(await fails(() => db.query(`select moderate_target('idea', $1, 'remove')`, [target]))));
+  });
+  await as(R2, async () => {
+    await db.query(`insert into reports (target_type, target_id, reason) values ('idea', $1, 'Scam or fraud')`, [target]);
+    await db.query(`insert into reports (target_type, target_id, reason) values ('feedback', 'site', 'Love it')`);
+  });
+  await as(M, async () => {
+    const queue = await q(`select * from moderation_queue()`);
+    const top = queue[0];
+    ok('queue groups reports per thing, most reported first', top.target_id === target && top.report_count === 2 && top.reasons.length === 2 && top.still_exists === true, JSON.stringify(top));
+    ok('queue shows a preview and author', !!top.preview && !!top.author_name && top.idea_id === target);
+    ok('a reported comment links to its idea', !!queue.find(r => r.target_id === comment)?.idea_id);
+    ok('feedback stays out of the content queue', queue.every(r => r.target_type !== 'feedback'));
+    ok('dismiss closes all reports on it', (await one(`select moderate_target('idea_comment', $1, 'dismiss') n`, [comment])).n === 1);
+    ok('remove deletes the content and closes its reports', (await one(`select moderate_target('idea', $1, 'remove', 'spam ring') n`, [target])).n === 2
+      && (await one(`select count(*)::int n from ideas where id = $1`, [target])).n === 0);
+    ok('removed content is kept in the moderator log', (await one(`select snapshot->>'title' t from moderation_actions where target_id = $1`, [target])).t !== null);
+    ok('handled things leave the queue', (await q(`select * from moderation_queue()`)).every(r => r.target_id !== target && r.target_id !== comment));
+  });
+}
+
+// --- live updates ---
+{
+  const anIdea = (await one(`select id, votes from ideas order by created_at limit 1`)).id;
+  // no realtime schema here: changes must still go through
+  await db.query(`update ideas set shares = shares + 1 where id = $1`, [anIdea]);
+  ok('idea updates work without Realtime', true);
+  await db.exec(`
+    create schema if not exists realtime;
+    create table realtime.sent (payload jsonb, event text, topic text, private boolean);
+    create function realtime.send(payload jsonb, event text, topic text, private boolean default true)
+      returns void language sql as $f$ insert into realtime.sent values (payload, event, topic, private) $f$;`);
+  await db.query(`update ideas set comment_count = comment_count + 1 where id = $1`, [anIdea]);
+  const sent = await q(`select * from realtime.sent`);
+  ok('a change sends one public message on idea:<id>', sent.length === 1 && sent[0].topic === `idea:${anIdea}` && sent[0].event === 'changed' && sent[0].private === false && sent[0].payload.comments === true, JSON.stringify(sent));
+  await db.query(`update ideas set view_count = view_count + 1 where id = $1`, [anIdea]);
+  ok('page views do not send messages', (await q(`select * from realtime.sent`)).length === 1);
+  await db.exec(`drop function realtime.send(jsonb, text, text, boolean); create function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language plpgsql as $f$ begin raise exception 'realtime down'; end $f$;`);
+  await db.query(`update ideas set forks = forks + 1 where id = $1`, [anIdea]);
+  ok('a Realtime failure never blocks the write', true);
+  await db.exec(`drop schema realtime cascade`);
+}
 
 // every table has RLS on
 ok('RLS enabled on every table', (await q(`select tablename from pg_tables where schemaname='public' and not rowsecurity`)).length === 0);

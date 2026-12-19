@@ -1,0 +1,63 @@
+# Club team spaces
+
+Every club is a small team space: a home page, chat channels, a forum, shared files, written rules, member roles, and votes. Everything lives in `supabase/migrations/20261226100000_team_spaces.sql` and is checked by `npm run test:teams`.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| Leader (one per club) | Everything: settings, governance mode, co-leads, hand over, delete the club |
+| Co-lead | Approve joins, edit rules and charter, make channels, appoint moderators, set titles |
+| Moderator | Remove posts, replies, chat and files citing a club rule; pin and lock threads; mute members up to 7 days |
+| Member | Chat, post, reply, upload, upvote; propose and vote once eligible |
+
+Any member can also carry a free-text title such as "Treasurer". Club leads can't strike or ban anyone site-wide; that stays with site moderators.
+
+## Join policy
+
+`groups.join_policy` is `open` (join with one tap), `request` (leads approve; `request_to_join_club`, `decide_club_join_request`) or `invite` (invited people only). The rule is enforced on `group_members` itself, so the old Join button and the plans "Join the crew" path both respect it.
+
+## Governance modes
+
+| Mode | Votes |
+|---|---|
+| `led` (default) | Advisory polls. Leads decide. |
+| `council` | Rule, charter, role, settings, mode and member-removal votes apply themselves. |
+| `member_run` | Same, and leads can no longer change rules, roles or settings directly: only votes can. The leader is elected (`role` proposal with `"role":"leader"`). |
+
+A leader can move a club toward member control at any time. Moving back needs a passed `governance` vote.
+
+## Proposals and voting
+
+1. `propose_in_club(group, kind, title, body, payload)`: members of `min_member_days` (default 7) whose accounts are 7+ days old. Up to 3 open per person per club, 5 a day. A failed proposal with the same title can't be re-filed for 14 days.
+2. `sponsor_club_proposal(id)`: 1 other eligible member seconds it (2 in clubs of 10+).
+3. Voting opens for `vote_days` (default 3). The list of who may vote is frozen at that moment (`group_proposal_voters`), so joining mid-vote does nothing.
+4. `vote_on_club_proposal(id, 'yes'|'no'|'abstain', reason)`. People can change their vote until it closes. One member, one vote: never weighted by coins, money, followers or Trust.
+5. `close_club_proposal(id)` or `close_due_club_proposals(group)` tallies it once time is up. Quorum: `quorum_pct` (default 20%) of eligible voters, at least 3 (or everyone, in clubs under 3). Two thirds of yes+no for rules, charter, mode changes and removing a member; more than half for the rest. An hourly pg_cron job closes due votes when pg_cron is enabled; the app also closes them when someone opens the Votes tab.
+
+Kinds and payloads: `general` {}, `rule_add` {title, body}, `rule_change` {rule_id, title, body}, `rule_remove` {rule_id}, `charter` {charter}, `governance` {mode}, `settings` {join_policy?, vote_days?, quorum_pct?, min_member_days?}, `role` {user_id, role}, `remove_member` {user_id}, `fund_request` {amount_usd, purpose, idea_id?}.
+
+Fund requests are always advisory. The Idea Fund council decides and releases money; it links a grant to the vote with `community_vote_ref = 'proposal:<uuid>'` and reads `woi_group_proposal_result(uuid)`.
+
+## Governance log
+
+`group_audit_log` records joins, leaves, removals, role and title changes, leader changes, rule changes, thread pins and locks, mutes, content removals, and every proposal step. It can't be edited or deleted (only removed with its club). It is public for public clubs.
+
+## Removing content
+
+`remove_club_content(type, id, rule_id, note)` needs a club rule (site moderators may leave it out). The removed text is kept in `group_removals`, readable by its author, club leads and site moderators, for appeals. The author is notified with the rule's name. Moderators can't remove a lead's posts.
+
+## Files
+
+`group_files` holds links (https only) and uploads in the private `club-files` bucket at `<group id>/<uuid>-<name>`. Allowed: PDF, images, Office and OpenDocument files, CSV, text and Markdown, 10 MB each, 500 MB per club, 20 uploads a day per person. Members see every file; visitors see files marked public in public clubs. The app shows uploads through short-lived signed links. The uploader and club leads can rename, move between folders and share a file; its link, storage path, size, club and uploader are fixed once added.
+
+## Connecting people
+
+- `profiles.open_to`: `team`, `cofounder`, `volunteers`, `mentoring`, `mentee`, `hiring`, `paid_work`.
+- `request_connection(user, note)` / `respond_connection(id, accept)`: two-way connections, 20 requests a day, 50 waiting at once. Declines are silent. Accepted connections are public.
+- `suggest_people(limit)` and `suggest_clubs(limit)` return ids, a score and the reasons to show ("Both in Creek Crew", "Both know GIS").
+- Message requests: a first DM from someone who isn't a connection, a fellow club member, someone you follow, or someone you wrote to arrives with `messages.is_request = true`. Replying or `answer_message_request(from, true)` accepts; declining marks later messages read and the sender isn't told. Strangers can start up to 10 new conversations a day.
+
+## Why no blockchain or tokens (yet)
+
+Votes, roles and the log live in Postgres. Courts have treated DAOs whose members vote on shared money as general partnerships (Samuels v. Lido DAO, N.D. Cal. 2024) or unincorporated associations (CFTC v. Ooki DAO, 2023), which can make active voters personally liable, and tradable governance tokens raise securities questions. Clubs here vote on how they run themselves, and money stays with the Idea Fund council. A later step can publish a daily hash of `group_audit_log` to a public repository so anyone can check the log was never rewritten. Revisit on-chain governance, with a legal wrapper and a lawyer, once a club holds real shared money and has 100+ active voters.
