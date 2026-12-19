@@ -52,12 +52,14 @@ export async function GET(req) {
   const kind = url.searchParams.get('kind');
   const id = (url.searchParams.get('id') || '').replace(/\.png$/i, '');
   const origin = siteOrigin(req);
+  // Card theme for the design mockups (?theme=paper|bold); the default is the live dark card.
+  const theme = ['paper', 'bold'].includes(url.searchParams.get('theme')) ? url.searchParams.get('theme') : 'midnight';
   const row = KINDS[kind] && isValidId(id) ? await fetchRow(kind, id) : null;
 
   const fonts = await loadFonts(origin);
   const template = row ? KINDS[kind].template : 'site';
   const render = async (data) => {
-    const image = new ImageResponse(buildCardTree({ kind: template, data, origin }), {
+    const image = new ImageResponse(buildCardTree({ kind: template, data, origin, theme }), {
       width: CARD_WIDTH,
       height: CARD_HEIGHT,
       ...(fonts.length ? { fonts } : {}),
