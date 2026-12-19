@@ -1,0 +1,77 @@
+// Share text and network links. Kept here so every share button in the app
+// (idea, profile, club, right-after-posting) says things the same way.
+
+const withUtm = (url, source) => {
+    if (!url) return url;
+    try {
+        const u = new URL(url);
+        u.searchParams.set('utm_source', source);
+        u.searchParams.set('utm_medium', 'social');
+        u.searchParams.set('utm_campaign', 'share');
+        return u.toString();
+    } catch {
+        return url;
+    }
+};
+
+const short = (value, max) => {
+    const text = String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}\u2026`;
+};
+
+/**
+ * Default post text. Written to start a conversation on X, which the
+ * algorithm rewards more than likes: a clear claim plus a question.
+ */
+export function composePost({ kind, data = {}, isOwner = false }) {
+    if (kind === 'idea') {
+        const title = short(data.title || 'an idea', 120);
+        return isOwner
+            ? `I just posted an idea: ${title}\n\nWould you use it? Vote, fork it or tell me why it won't work \u{1F447}`
+            : `${title}\n\nFound this idea on World of Ideas. Would you back it? \u{1F447}`;
+    }
+    if (kind === 'profile') {
+        const name = short(data.display_name || data.username || 'This person', 40);
+        return isOwner
+            ? 'I post my ideas on World of Ideas. Steal them, fork them, or build one with me \u{1F447}'
+            : `${name} posts ideas worth building. Follow along \u{1F447}`;
+    }
+    if (kind === 'club') {
+        const name = short(data.name || 'this club', 60);
+        const members = Number(data.memberCount ?? data.member_count ?? (Array.isArray(data.members) ? data.members.length : 0)) || 0;
+        return members > 1
+            ? `${members.toLocaleString('en-US')} people are building ideas together in ${name}. Come join us \u{1F447}`
+            : `Starting ${name} on World of Ideas. Looking for people to build with \u{1F447}`;
+    }
+    return 'Submit your idea. Change the world.';
+}
+
+// The networks offered in the share sheet, in order.
+export const SHARE_TARGETS = [
+    {
+        id: 'x', label: 'X', color: '#000000',
+        href: ({ url, text }) => `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(withUtm(url, 'x'))}`,
+    },
+    {
+        id: 'linkedin', label: 'LinkedIn', color: '#0A66C2',
+        href: ({ url }) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(withUtm(url, 'linkedin'))}`,
+    },
+    {
+        id: 'facebook', label: 'Facebook', color: '#1877F2',
+        href: ({ url }) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(withUtm(url, 'facebook'))}`,
+    },
+    {
+        id: 'reddit', label: 'Reddit', color: '#FF4500',
+        href: ({ url, title }) => `https://www.reddit.com/submit?url=${encodeURIComponent(withUtm(url, 'reddit'))}&title=${encodeURIComponent(title || '')}`,
+    },
+    {
+        id: 'whatsapp', label: 'WhatsApp', color: '#25D366',
+        href: ({ url, text }) => `https://wa.me/?text=${encodeURIComponent(`${text}\n${withUtm(url, 'whatsapp')}`)}`,
+    },
+    {
+        id: 'email', label: 'Email', color: '#52525B',
+        href: ({ url, text, title }) => `mailto:?subject=${encodeURIComponent(title || 'An idea on World of Ideas')}&body=${encodeURIComponent(`${text}\n\n${withUtm(url, 'email')}`)}`,
+    },
+];
+
+export const X_TARGET = SHARE_TARGETS[0];
