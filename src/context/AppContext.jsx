@@ -109,7 +109,10 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    const [currentPage, setCurrentPage] = useState('home');
+    // /?page=fund opens the public Idea Fund directly (it needs no sign-in).
+    const [currentPage, setCurrentPage] = useState(() => (
+        typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('page') === 'fund' ? 'fund' : 'home'
+    ));
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [draftTitle, setDraftTitle] = useState('');
     const [draftData, setDraftData] = useState(null);
@@ -160,8 +163,8 @@ export const AppProvider = ({ children }) => {
     const clearAuthDiagnostics = () => setAuthDiagnostics([]);
     const clearAuthClientState = () => {
         setUser(null);
-        // The rules and account standing pages work signed out (links in emails land there).
-        setCurrentPage((page) => (page === 'rules' || page === 'safety' ? page : 'home'));
+        // Public pages stay open when signed out (rules and account standing links in emails land there).
+        setCurrentPage((page) => (page === 'rules' || page === 'safety' || page === 'fund' ? page : 'home'));
         setVotedIdeaIds([]);
         setDownvotedIdeaIds([]);
         setSavedIdeaIds([]);
