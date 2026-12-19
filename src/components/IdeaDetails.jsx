@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { safeUrl } from '../utils/safeUrl';
 import { useAppContext } from '../context/AppContext';
 import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
@@ -1952,8 +1953,8 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                         {status === 'answered' ? 'Answered' : 'Unresolved'}
                                                     </div>
                                                 )}
-                                                {entry.url && (
-                                                    <a href={entry.url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginBottom: '0.4rem', color: 'var(--color-primary)', fontSize: '0.9rem' }}>
+                                                {safeUrl(entry.url) && (
+                                                    <a href={safeUrl(entry.url)} target="_blank" rel="noopener noreferrer nofollow ugc" style={{ display: 'inline-block', marginBottom: '0.4rem', color: 'var(--color-primary)', fontSize: '0.9rem' }}>
                                                         {entryType === 'resource' || entryType === 'links' || entryType === 'link' ? 'Visit Link' : entry.url}
                                                     </a>
                                                 )}

@@ -8,7 +8,7 @@ if (!(Test-Path "WorldOfIdeas_GitHub_Build")) {
     New-Item -ItemType Directory -Force -Path "WorldOfIdeas_GitHub_Build"
 }
 
-npm run build
+npm run build:standalone
 
 if ($LASTEXITCODE -eq 0) {
     Copy-Item "dist/index.html" -Destination "WorldOfIdeas_GitHub_Build/index.html" -Force
