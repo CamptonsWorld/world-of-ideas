@@ -454,13 +454,18 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
         }
     };
 
+    // 'invention' is only a placeholder until the author picks something, so the
+    // first pick replaces it instead of making Invention the idea's main category.
+    const categoryTouchedRef = useRef(Array.isArray(seedActivePaths) && seedActivePaths.length > 0);
     const handleCategorySelect = (catId) => {
-        // Toggle selection
-        setActivePaths(prev =>
-            prev.includes(catId)
+        const firstPick = !categoryTouchedRef.current;
+        categoryTouchedRef.current = true;
+        setActivePaths(prev => {
+            if (firstPick && prev.length === 1 && prev[0] === 'invention' && catId !== 'invention') return [catId];
+            return prev.includes(catId)
                 ? prev.filter(p => p !== catId)
-                : [...prev, catId]
-        );
+                : [...prev, catId];
+        });
     };
 
     const handleImageDrop = (e) => {
