@@ -4325,11 +4325,15 @@ export const AppProvider = ({ children }) => {
         const existing = await fetchRows('group_members', { group_id: groupId, user_id: userId });
         if (existing.length > 0) return { success: true };
 
-        const { error } = await supabase
-            .from('group_members')
-            .insert({ group_id: groupId, user_id: userId, role: 'member' });
+        // Joins open clubs (or with an invite); for request-only clubs it files a
+        // request the leads approve. See supabase/migrations/*_team_spaces.sql.
+        const { data: joinStatus, error } = await supabase
+            .rpc('request_to_join_club', { p_group_id: groupId, p_message: '' });
 
-        if (error) return { success: false, reason: error.message };
+        if (error) return { success: false, reason: String(error.message || '').replace(/^ERROR:\s*/i, '') };
+        if (joinStatus === 'requested') {
+            return { success: true, requested: true, reason: 'Request sent. A club lead will review it.' };
+        }
 
         // Refresh User to update local state
         await refreshUsers();
