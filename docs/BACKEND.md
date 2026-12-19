@@ -12,6 +12,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/seed_events.sql` | Demo volunteer events: upcoming days in the demo ideas' cities, online sessions, sign-ups and two finished events |
 | `supabase/seed_roles.sql` | Demo roles from each demo idea's "people needed", three paid roles, and applications at every stage |
 | `supabase/seed_licenses.sql` | Licenses on most demo ideas (a few are left with none) |
+| `supabase/seed_spread.sql` | Demo Spread points between the demo people, so the "Spreading ideas" board isn't empty |
 | `supabase/remove_seed.sql` | Takes the demo data out again |
 | `supabase/tests/schema.test.mjs` | Runs all of the above in a throwaway Postgres and checks it (`npm run test:db`) |
 | `supabase/tests/plans.test.mjs` | Checks plans, tasks, proofs, stages and joining (`npm run test:plans`) |
@@ -19,6 +20,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/tests/events.test.mjs` | Checks volunteer events, sign-ups, the waitlist, check-in and points (`npm run test:events`) |
 | `supabase/tests/roles.test.mjs` | Checks the roles marketplace: posting rules, scam checks, moderation, applying and completing (`npm run test:roles`) |
 | `supabase/tests/licenses.test.mjs` | Checks idea licenses and the copyright claim process (`npm run test:licenses`) |
+| `supabase/tests/spread.test.mjs` | Checks Spread: share links, new members, comment upvotes, caps and privacy (`npm run test:spread`) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
@@ -26,7 +28,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql` then `seed_licenses.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles and licenses).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql` then `seed_spread.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses and Spread).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
@@ -125,6 +127,18 @@ The checks are in the functions. Paid roles must show their pay and need Builder
 Each idea has a `license`: `cc-by-4.0`, `cc-by-sa-4.0`, `cc0-1.0`, `all-rights-reserved`, or none (which works like all rights reserved). The submit form offers CC BY 4.0 first; ideas from before this change keep no license until their author picks one. The trigger `woi_guard_idea_license` lets only the author change it (moderators' edits leave it alone), keeps forks of a CC BY-SA idea CC BY-SA, and starts a new fork of a closed or unlicensed idea with the same license as the original. The license covers reuse outside the site; showing and forking on the site is covered by the Terms.
 
 `ip_claims` is the notice and counter-notice process from the IP policy (in `src/data/legal.js`). Someone signed in files a claim with `submit_ip_claim` (their name, contact, the original work, what was copied, two good-faith statements and a signature; up to 5 a day; not about their own idea), and the idea's author is notified. The author can answer with `counter_ip_claim`; the claimant can `withdraw_ip_claim`. A moderator closes it with `decide_ip_claim` (upheld or rejected, with a reason both sides see). Upholding records the decision only: moderators hide or remove the copy with the usual moderation tools. `list_ip_claims('mine')` returns claims you sent or that are about your ideas; `list_ip_claims('review')` is the moderators' queue. Contact details are visible only to the claimant and moderators.
+
+## Spread
+
+Spread is a second score next to impact points, for bringing people to ideas. It can't be bought or turned into coins, and it never counts toward Trust. Everything is in `20261225000000_spread_score.sql`.
+
+- Each member has a short code (`get_my_share_code`), and the share sheet adds it to their links as `?r=<code>`. The app keeps the code in the browser until the visitor is signed in, then calls `record_share_arrival` once. Clicks and views never pay.
+- `share_engaged` (3): within 7 days of opening the link, the visitor votes for, comments on or joins that idea or club (triggers on `idea_votes`, `idea_comments` and `commitments`). The visitor's account must be at least 7 days old. Only the latest link they opened is credited, once per idea or club, and one visitor can earn a sharer this at most 3 times in 30 days.
+- `member_brought` (25): the visitor made their account after opening the link, and later gets their first impact points confirmed by someone other than the sharer (trigger on `impact_events`). The sharer is told when the new member joins and again when they pay out.
+- `comment_upvoted` (1): an account at least 3 days old upvotes an idea or discussion comment. Up to 10 a comment, 5 from the same voter in 30 days. Taking the vote back, switching to a downvote, or deleting the comment takes the point back.
+- Daily caps of 30 for shares and 30 for upvotes. Blocked pairs and banned accounts never earn.
+
+`spread_events` and `share_arrivals` say who opened whose link, so nobody reads them directly. `get_spread_board(period)` is the public board, `get_my_spread(period)` is the signed-in person's total, rank, counts, new members on their way and recent events (without names), and `profiles.spread_points` is the cached total. Moderators use `list_spread_events(user)` to see who triggered each point and `reverse_spread(event, reason)` to take gamed points back.
 
 ## Demo data
 
