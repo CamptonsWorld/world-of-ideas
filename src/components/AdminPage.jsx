@@ -1,10 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import SafetyQueue from '../safety/SafetyQueue';
+import FounderInbox from '../founder/FounderInbox';
 import AppealsQueue from '../safety/AppealsQueue';
 import SafetyRulesPanel from '../safety/SafetyRulesPanel';
 import { useAppContext } from '../context/AppContext';
 import FeedRankingPanel from './FeedRankingPanel';
 import IdentityAdminTab, { RevokeBadgeButton } from './identity/IdentityAdminTab';
+
+// Tabs the founder inbox can send you to.
+const ADMIN_TABS = ['reports', 'appeals', 'identity', 'category', 'feedback', 'ban_reviews', 'role_requests', 'content', 'ranking'];
 
 const AdminPage = () => {
     const {
@@ -25,7 +29,7 @@ const AdminPage = () => {
         assignUserRole
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState('dashboard');
+    const [activeTab, setActiveTab] = useState('inbox');
     const [stats, setStats] = useState({ totalUsers: 0, totalIdeas: 0, pendingReports: 0 });
     const [reports, setReports] = useState([]);
     const [categoryRequests, setCategoryRequests] = useState([]);
@@ -92,6 +96,7 @@ const AdminPage = () => {
             </p>
 
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+                <TabButton active={activeTab === 'inbox'} onClick={() => setActiveTab('inbox')} label="Founder Inbox" />
                 <TabButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} label="Dashboard" />
                 <TabButton active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} label="Safety Queue" />
                 <TabButton active={activeTab === 'appeals'} onClick={() => setActiveTab('appeals')} label="Appeals" />
@@ -105,6 +110,14 @@ const AdminPage = () => {
                 <TabButton active={activeTab === 'content'} onClick={() => setActiveTab('content')} label="Content" />
                 <TabButton active={activeTab === 'ranking'} onClick={() => setActiveTab('ranking')} label="Feed Ranking" />
             </div>
+
+            {activeTab === 'inbox' && (
+                <FounderInbox
+                    isAdmin={isAdmin}
+                    openableTabs={ADMIN_TABS}
+                    onOpenTab={(tab) => { if (ADMIN_TABS.includes(tab)) { setActiveTab(tab); window.scrollTo(0, 0); } }}
+                />
+            )}
 
             {activeTab === 'dashboard' && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
