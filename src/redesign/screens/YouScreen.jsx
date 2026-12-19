@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
@@ -147,6 +147,8 @@ const YouScreen = () => {
                     <Tile tone="volunteer" icon={Sparkles} label="Volunteer" hint="Events and shifts near you" onClick={() => nav('quests')} />
                     <Tile tone="fund" icon={Sprout} label="Idea Fund" hint="Every dollar in and out" onClick={() => nav('fund')} />
                     <Tile tone="people" icon={Briefcase} label="Opportunities" hint="Volunteer and paid roles" onClick={() => nav('opportunities')} />
+                    <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />
+                    <Tile tone="coins" icon={PiggyBank} label="Sponsors & grants" hint="Back a mission or idea" onClick={() => nav('sponsors')} />
                     {canModerate && <Tile tone="staff" icon={Shield} label="Moderation" hint="Reports and users" onClick={() => nav('admin')} />}
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
                     <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
