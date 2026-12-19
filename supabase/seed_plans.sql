@@ -54,7 +54,7 @@ with src as (
 ),
 lines as (
   select s.id as idea_id, s.author_id, s.city, l.n,
-         regexp_replace(trim(l.line), '^[•*-]\s*', '') as line
+         regexp_replace(regexp_replace(trim(l.line), '^[•*-]\s*', ''), '\.$', '') as line
   from src s,
        lateral regexp_split_to_table(s.first90, '\n') with ordinality as l(line, n)
   where trim(l.line) <> ''
