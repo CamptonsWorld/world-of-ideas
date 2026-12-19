@@ -112,7 +112,8 @@ export const LEGAL_DOCS = [
                 heading: 'What we collect',
                 list: [
                     'Your account: email address and password (stored only as a secure hash by our sign-in service).',
-                    'Your profile: display name, username, picture, bio, skills, city if you add one, and your age band. Your profile, apart from your email, is public.',
+                    'Your profile: display name, username, picture, bio, skills and city if you add one. Your profile is public; your email is not.',
+                    'Your age band (13 to 17, or 18 and over). Only you can see it; the site uses it to decide which features you can use.',
                     'What you post: ideas, plans, comments, guides, club posts and messages.',
                     'What you do on the site: votes, joins, event sign-ups and check-ins, role applications, points, and which features you use or share (kept in our own database to improve the site).',
                     'Purchases: what you bought and when. Card details go straight to Stripe and never reach us.',
