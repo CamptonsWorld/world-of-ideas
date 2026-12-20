@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import GuideCard from './GuideCard';
 import GuideDetails from './GuideDetails';
@@ -13,6 +13,22 @@ const GuidesFeed = () => {
         snippet: '',
         content: ''
     });
+
+    // A guide picked in search opens here once the list has it.
+    const [openId, setOpenId] = useState(() => { try { return localStorage.getItem('woi_open_guide_id'); } catch { return null; } });
+    useEffect(() => {
+        const onOpen = () => { try { setOpenId(localStorage.getItem('woi_open_guide_id')); } catch { /* private mode */ } };
+        window.addEventListener('woi-open-guide', onOpen);
+        return () => window.removeEventListener('woi-open-guide', onOpen);
+    }, []);
+    useEffect(() => {
+        if (!openId || !Array.isArray(guides)) return;
+        const g = guides.find((x) => String(x.id) === String(openId));
+        if (!g) return;
+        setSelectedGuide(g);
+        setOpenId(null);
+        try { localStorage.removeItem('woi_open_guide_id'); } catch { /* private mode */ }
+    }, [openId, guides]);
 
     const handleCreateWrapper = () => {
         if (!user) return alert("Please log in to write a guide.");

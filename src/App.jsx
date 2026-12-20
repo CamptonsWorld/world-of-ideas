@@ -98,6 +98,13 @@ function AppContent() {
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
     const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
     const [commonsLink, setCommonsLink] = React.useState(0);
+    // Search (and anything else in the app) opens a forum thread or wiki page by
+    // putting it in the address and firing this, so the page reads it fresh.
+    React.useEffect(() => {
+        const bump = () => setCommonsLink((n) => n + 1);
+        window.addEventListener('woi-commons-link', bump);
+        return () => window.removeEventListener('woi-commons-link', bump);
+    }, []);
     const [pendingPage, setPendingPage] = React.useState(null);
     const [pendingShell, setPendingShell] = React.useState(null);
     const formReopenBlockedUntilRef = React.useRef(0);
