@@ -46,3 +46,6 @@ supabase/.branches
 *.log
 build_*.txt
 build_output.txt
+
+# Old single-file builds: compiled code, including staff screens. Never commit.
+WorldOfIdeas_GitHub_Build/
