@@ -3,7 +3,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Hammer, Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, MessagesSquare, Library, Vote, Landmark, UsersRound, Languages, CalendarDays, BarChart3, Bot, Flag } from 'lucide-react';
+import { Hammer, Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, MessagesSquare, Library, Vote, Landmark, UsersRound, Languages, CalendarDays, BarChart3, Bot, Flag, ClipboardList } from 'lucide-react';
 import { stashDraft } from '../commons/drafts';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
@@ -56,7 +56,7 @@ const COMMONS_NAV = [
 export const TONE_BY_PAGE = {
     home: 'ideas', needs: 'needs', groups: 'clubs', people: 'people', fieldguide: 'guide', guides: 'guide',
     leaderboard: 'ranks', you: 'you', dashboard: 'you', store: 'coins', admin: 'staff',
-    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', library: 'library', missions: 'volunteer', map: 'volunteer', flagship: 'volunteer', sponsors: 'coins', helpers: 'people',
+    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', library: 'library', missions: 'volunteer', map: 'volunteer', flagship: 'volunteer', sponsors: 'coins', helpers: 'people', apply: 'people',
     'ai-helpers': 'ai', forum: 'forum', wiki: 'wiki', votes: 'votes', top: 'civic', agents: 'agents',
     calendar: 'clubs', impact: 'ranks', money: 'fund', work: 'volunteer', 'listing-review': 'volunteer',
 };
@@ -243,6 +243,7 @@ const AppShell = ({ variant, children }) => {
                     {storeOpen && <SideItem icon={Coins} label={t('nav.coins')} tone="coins" current={sidePage === 'store'} onClick={() => nav('store')} />}
                     {isOn('idea_fund') && <SideItem icon={Sprout} label={t('nav.fund')} tone="fund" current={sidePage === 'fund'} onClick={() => nav('fund')} />}
                     <SideItem icon={UsersRound} label="Help run it" tone="people" current={sidePage === 'helpers'} onClick={() => nav('helpers')} />
+                    {isOn('signup_forms') && <SideItem icon={ClipboardList} label="Sign up and apply" tone="people" current={sidePage === 'apply'} onClick={() => nav('apply')} />}
                     {canModerate && (
                         <>
                             <div className="ds-side-label">{t('nav.staff')}</div>
@@ -286,7 +287,7 @@ const AppShell = ({ variant, children }) => {
                     <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico" aria-hidden="true"><Users size={22} /></span>{t('nav.groups')}</button>
                     <button type="button" className="ds-tab" onClick={openCreate} aria-label={t('shell.create')}><span className="ds-tab-create" aria-hidden="true"><Plus size={24} /></span></button>
                     <button type="button" className="ds-tab" data-tone="inbox" onClick={openInbox}><span className="ds-tab-ico" aria-hidden="true"><MessageCircle size={22} /></span>{t('nav.inbox')}</button>
-                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal', 'missions', 'map', 'sponsors', 'helpers', 'ai-helpers', 'forum', 'wiki', 'votes', 'top', 'library', 'impact', 'calendar', 'money', 'agents', 'work', 'listing-review', 'flagship'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
+                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal', 'missions', 'map', 'sponsors', 'helpers', 'apply', 'ai-helpers', 'forum', 'wiki', 'votes', 'top', 'library', 'impact', 'calendar', 'money', 'agents', 'work', 'listing-review', 'flagship'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
                         <span className="ds-tab-ico" aria-hidden="true">{user ? <Avatar src={user.avatar} name={user.username} size={24} /> : <UserRound size={22} />}</span>{t('nav.you')}
                     </button>
                 </nav>

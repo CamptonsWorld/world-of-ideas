@@ -42,6 +42,8 @@ export const FEATURES = {
     idea_summaries: { label: 'AI discussion summaries', wave: 'Launch ready' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
+    // Sign up and apply (supabase/migrations/20270103300000_signups_and_scale.sql)
+    signup_forms: { label: 'Sign-ups and applications', wave: 'Founding builders' },
 };
 
 // The wave plan's starting point: everything above starts off.
@@ -60,6 +62,7 @@ export const PAGE_FEATURE = {
     fund: 'idea_fund',
     'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas', agents: 'agents',
     money: 'money_page',
+    apply: 'signup_forms',
 };
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };

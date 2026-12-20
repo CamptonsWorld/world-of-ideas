@@ -57,6 +57,7 @@ const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
 const HelpersPage = lazy(() => import('./team/HelpersPage'));
+const ApplyPage = lazy(() => import('./forms/ApplyPage'));
 const HelpersScreen = lazy(() => import('./commons/HelpersScreen'));
 const ForumScreen = lazy(() => import('./commons/ForumScreen'));
 const WikiScreen = lazy(() => import('./commons/WikiScreen'));
@@ -78,6 +79,7 @@ const ITEM_LINKS = {
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
     helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },
+    form: { page: 'apply', key: 'woi_open_form', event: 'woi-open-form' },
     founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
     flagship: { page: 'flagship', key: 'woi_open_flagship', event: 'woi-open-flagship' },
@@ -128,9 +130,9 @@ function AppContent() {
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
             }
-            // /rules, /safety and /helpers (links in emails, notifications and posts).
+            // /rules, /safety, /helpers and /apply (links in emails, notifications and posts).
             const pagePath = window.location.pathname.replace(/\/+$/, '');
-            if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers') {
+            if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers' || pagePath === '/apply') {
                 setCurrentPage(pagePath.slice(1));
                 window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
             }
@@ -394,6 +396,7 @@ function AppContent() {
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
             {currentPage === 'helpers' && <HelpersPage />}
+            {currentPage === 'apply' && <Gate page feature="signup_forms"><ApplyPage /></Gate>}
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
             {v2 && currentPage === 'ai-helpers' && <Gate page feature="idea_helpers"><HelpersScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'forum' && <Gate page feature="forum"><ForumScreen key={commonsLink} /></Gate>}
