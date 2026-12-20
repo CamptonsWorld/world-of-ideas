@@ -1,5 +1,7 @@
 // Mock Backend to simulate DB interaction via LocalStorage
 
+import { withIdeaEngagement, guideViews, threadReplies } from '../utils/mockEngagement.js';
+
 const DB_KEYS = {
     IDEAS: 'woi_ideas',
     CURRENT_USER: 'woi_current_user',
@@ -165,7 +167,7 @@ export const MockBackend = {
                 { id: 'd3', category: 'policy', title: "Legal frameworks for UBI implementation", author: "LawNerd", votes: 45, comments: 21, timestamp: Date.now() - 200000 },
                 { id: 'd4', category: 'gaming', title: "LFG: City Sim alpha testers needed", author: "GameMaster", votes: 5, comments: 0, timestamp: Date.now() - 10000 }
             ];
-            discussions = JSON.stringify(mocks);
+            discussions = JSON.stringify(mocks.map((d) => ({ ...d, comments: threadReplies({ key: d.title, votes: d.votes }) })));
             localStorage.setItem(DB_KEYS.DISCUSSIONS, discussions);
         }
         const parsed = JSON.parse(discussions);
@@ -225,7 +227,7 @@ export const MockBackend = {
                     timestamp: Date.now() - 259200000
                 }
             ];
-            guides = JSON.stringify(mocks);
+            guides = JSON.stringify(mocks.map((g) => ({ ...g, views: guideViews({ key: g.title, votes: g.votes }) })));
             localStorage.setItem(DB_KEYS.GUIDES, guides);
         }
         return JSON.parse(guides);
@@ -371,7 +373,8 @@ export const MockBackend = {
                 { id: generateId(), type: 'spiritual', title: "Interfaith Dialogue Platform", solution: "Moderated online space for respectful cross-tradition conversations.", problem: "Religious discourse online is polarized.", utility: "AI moderation trained on sacred texts.", votes: 98, forks: 5, commentCount: 78, timestamp: Date.now() - 490000 },
                 { id: generateId(), type: 'spiritual', title: "Sacred Site Preservation DAO", solution: "Crowdfunded protection for indigenous and ancient sacred sites worldwide.", problem: "Sacred sites face development pressure.", utility: "Token holders vote on preservation priorities.", votes: 178, forks: 14, commentCount: 92, timestamp: Date.now() - 560000 }
             ];
-            ideas = JSON.stringify(examples);
+            // Views, comments and shares follow from the votes (see utils/mockEngagement.js).
+            ideas = JSON.stringify(examples.map(withIdeaEngagement));
             localStorage.setItem(DB_KEYS.IDEAS, ideas);
         }
         return JSON.parse(ideas);
