@@ -14,6 +14,8 @@ import { VARIANTS, setVariant, variantChosen } from './variant';
 import PageBoundary from './PageBoundary';
 import { useFeatures, PAGE_FEATURE } from '../features';
 import SiteNotice from '../SiteNotice';
+import SiteSearch from '../search/SiteSearch';
+import Onboarding from '../onboarding/Onboarding';
 
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
 const NotifySettings = lazy(() => import('../notify/NotifySettings'));
@@ -209,7 +211,7 @@ const AppShell = ({ variant, children }) => {
                             <button key={id} type="button" data-tone={t} className={['leaderboard', 'opportunities', 'missions'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
                         ))}
                     </nav>
-                    <div className="ds-topbar-spacer" />
+                    <SiteSearch />
                     {user && storeOpen && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
                     {right}
                 </header>
@@ -281,6 +283,7 @@ const AppShell = ({ variant, children }) => {
             {authModal && <AuthModal initialMode={authModal} onClose={() => setAuthModal(null)} />}
             {legal && <LegalModal type={legal} onClose={() => setLegal(null)} />}
             <CheckoutNotice />
+            <Onboarding />
             {showMessaging && (
                 <Suspense fallback={null}>
                     <MessagingModal onClose={() => { setShowMessaging(false); setMessagingUserId(null); }} initialUserId={messagingUserId} />

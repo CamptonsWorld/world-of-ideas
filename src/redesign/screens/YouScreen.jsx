@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, Library, BellRing } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, Library, Heart, BellRing } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
@@ -142,6 +142,7 @@ const YouScreen = () => {
                 <div className="ds-tiles">
                     <Tile tone="you" icon={UserRound} label="Profile" hint="How others see you" onClick={() => viewProfile(user.id)} />
                     <Tile tone="inbox" icon={MessageCircle} label="Messages" hint="Chats and stories" onClick={() => setShowMessaging(true)} />
+                    <Tile tone="ideas" icon={Heart} label="Your interests" hint="What you care about, how you help" onClick={() => window.dispatchEvent(new Event('woi-open-welcome'))} />
                     {isOn('coin_store') && <Tile tone="coins" icon={Coins} label="Coins & plans" hint={`${compact(user.coins)} coins`} onClick={() => nav('store')} />}
                     <Tile tone="needs" icon={HeartHandshake} label="Needs you" hint="Tasks you can pick up" onClick={() => nav('needs')} />
                     <Tile tone="people" icon={Compass} label="People" hint="Find collaborators" onClick={() => nav('people')} />
