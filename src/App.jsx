@@ -45,6 +45,7 @@ const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
+const HelpersPage = lazy(() => import('./team/HelpersPage'));
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
@@ -57,6 +58,8 @@ const ITEM_LINKS = {
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
+    helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },
+    founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
 };
 
 // Inner component to access context
@@ -90,9 +93,9 @@ function AppContent() {
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
             }
-            // /rules and /safety (links in emails and notifications).
+            // /rules, /safety and /helpers (links in emails, notifications and posts).
             const pagePath = window.location.pathname.replace(/\/+$/, '');
-            if (pagePath === '/rules' || pagePath === '/safety') {
+            if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers') {
                 setCurrentPage(pagePath.slice(1));
                 window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
             }
@@ -294,6 +297,7 @@ function AppContent() {
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
+            {currentPage === 'helpers' && <HelpersPage />}
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
