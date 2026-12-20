@@ -186,9 +186,9 @@ ok('no RSVPs after cancelling', /isn't open|not found/.test(await fails(() => rs
 
 // --- private clubs -----------------------------------------------------------------------
 const hidden = await add(A, { group: secret, title: 'Quiet planning' });
-await asAnon(async () => { ok('private club entries are hidden', (await feed(now, now + 10 * DAY)).every((r) => r.source_id !== hidden.id)); });
-await as(C, async () => { ok('even from signed-in strangers', (await feed(now, now + 10 * DAY)).every((r) => r.source_id !== hidden.id)); });
-ok('and strangers cannot RSVP', /not found/.test(await fails(() => rsvp(C, hidden.id, 'going'))));
+// Every club is public now (club types and protections), so its entries show to everyone.
+await asAnon(async () => { ok('club entries show to visitors now that every club is public', (await feed(now, now + 10 * DAY)).some((r) => r.source_id === hidden.id)); });
+await as(C, async () => { ok('and to signed-in strangers', (await feed(now, now + 10 * DAY)).some((r) => r.source_id === hidden.id)); });
 
 // --- missions ------------------------------------------------------------------------------
 const mission = (await one(`select id, creator_id from missions where is_seed and status = 'open' order by id limit 1`));

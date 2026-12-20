@@ -104,7 +104,8 @@ await db.exec(`insert into group_members (group_id, user_id, role) values ('${pu
 const clubDash = await dash(pub);
 ok('a club\'s numbers cover its members\' work', clubDash.tasks_done === 2, `tasks=${clubDash.tasks_done}`);
 await asAnon(async () => {
-  ok('private clubs stay private', /private/.test(await fails(() => db.query(`select impact_dashboard($1)`, [priv]))));
+  // Every club is public now (club types and protections), so its dashboard is readable.
+  ok('a club made private is public now and its dashboard opens', !!(await db.query(`select impact_dashboard($1)`, [priv])).rows.length);
 });
 await as(people[0], async () => {
   ok('members can see their private club', !!(await one(`select impact_dashboard($1) d`, [priv])).d);
