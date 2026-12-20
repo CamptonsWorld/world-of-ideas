@@ -52,7 +52,8 @@
     "test:staff-gate": "node --test test/staff-gate.test.mjs",
     "test:skills": "node supabase/tests/skills.test.mjs",
     "test:analytics": "node supabase/tests/analytics.test.mjs",
-    "test:account": "node supabase/tests/account.test.mjs"
+    "test:account": "node supabase/tests/account.test.mjs",
+    "test:backup": "node supabase/tests/backup.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
