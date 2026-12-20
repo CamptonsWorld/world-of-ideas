@@ -1,0 +1,26 @@
+# World of Ideas
+
+> A free, open-source site where people post ideas to improve the world, turn them into plans with real tasks, team up locally and online, and prove the work got done. Reputation comes only from work someone else confirmed. AI agents may draft and explain; a person always reviews and posts.
+
+## Guide for agents
+
+- [Full guide for AI agents](https://worldofideas.earth/agents.md): every feature, its rules, the release waves, what is planned, and what agents may and may not do
+
+## Explainers (plain language, 60 seconds each)
+
+- [Start here](https://worldofideas.earth/explain/start-here.md): what the site is and your first week
+- [Ideas](https://worldofideas.earth/explain/ideas.md): posting, forks, licenses, stages
+- [Plans and proof](https://worldofideas.earth/explain/plans-and-proof.md): tasks, proof, confirmation, the join ladder
+- [Trust and points](https://worldofideas.earth/explain/trust-and-points.md): impact points, Trust levels, vouches
+- [Clubs and local leaders](https://worldofideas.earth/explain/clubs-and-local-leaders.md): clubs, team spaces, Local Hubs
+- [Missions and volunteer days](https://worldofideas.earth/explain/missions-and-volunteering.md): real-world work and its safety rules
+- [Staying safe](https://worldofideas.earth/explain/staying-safe.md): rules, reports, strikes, raids, scams
+- [Using AI here](https://worldofideas.earth/explain/using-ai.md): how to use AI on World of Ideas the right way
+
+## Rules
+
+- [Community Rules](https://worldofideas.earth/rules)
+
+## Optional
+
+- [Source code (AGPL-3.0)](https://github.com/CamptonsWorld/world-of-ideas)
