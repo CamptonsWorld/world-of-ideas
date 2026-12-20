@@ -19,6 +19,8 @@ import SiteSearch from '../search/SiteSearch';
 import Onboarding from '../onboarding/Onboarding';
 
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
+const NotifySettings = lazy(() => import('../notify/NotifySettings'));
+import PushSync from '../notify/PushSync';
 import logo from '../assets/logo.png';
 
 const MAIN_NAV = [
@@ -89,6 +91,8 @@ const AppShell = ({ variant, children }) => {
     const [legal, setLegal] = useState(null);
     const [notifications, setNotifications] = useState([]);
     const [hidden, setHidden] = useState(false);
+    const userRef = React.useRef(user);
+    userRef.current = user;
 
     useEffect(() => {
         document.body.dataset.variant = variant;
@@ -133,6 +137,17 @@ const AppShell = ({ variant, children }) => {
             const what = e.detail;
             if (what === 'rules' || what === 'policy') setLegal(what);
             if (what === 'login' || what === 'signup') setAuthModal(what);
+            // From email, alert and app-shortcut links (see App.jsx).
+            const needsUser = what === 'notify-settings' || what === 'create-idea' || (typeof what === 'string' && what.startsWith('messages'));
+            if (needsUser && !userRef.current) { setAuthModal('login'); return; }
+            if (what === 'notify-settings') setSheet('notify-settings');
+            if (what === 'create-idea') { setSheet(null); setDraftTitle(''); setIsFormOpen(true); }
+            if (typeof what === 'string' && what.startsWith('messages')) {
+                const id = what.split(':')[1];
+                if (id) setMessagingUserId(id);
+                setSheet(null);
+                setShowMessaging(true);
+            }
         };
         window.addEventListener('woi-shell-open', onOpen);
         return () => window.removeEventListener('woi-shell-open', onOpen);
