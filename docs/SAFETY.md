@@ -51,8 +51,31 @@ the starter checks are inserted by the migration.
   ("seed phrase"), so people can still warn each other. Add any new phrase that must or must not
   match to `supabase/tests/safety.test.mjs`.
 
+## Ban evasion
+
+Migration `supabase/migrations/20261231950000_ban_evasion.sql`, tests `npm run test:evasion`,
+staff screen Admin > Returning accounts (`src/safety/ReturningAccounts.jsx`).
+
+- **Signals.** Once a session the app calls `note_sign_in` with a random mark the browser keeps
+  in local storage (`src/safety/deviceMark.js`). The database also notes the network address
+  (`cf-connecting-ip`, else the last `x-forwarded-for` entry) and the sign-in email with dots and
+  +tags removed. All three are stored only as salted SHA-256 hashes (`account_signals`). Network
+  hashes go after 30 days, the rest a year after the last sign-in; for a banned account, 90 days
+  and a year after the ban (daily clean-up job).
+- **Strong match**: a non-staff account shares the browser mark or email of a banned account and
+  was made no more than 7 days before that ban. Its new comments, discussions, club posts, chats
+  and messages are held for a moderator (ideas, guides and clubs are flagged), and the person is
+  told on their account standing page, where they can send one note. Moderators are notified.
+- **Weak match**: an account older than the ban, or a network-only match for an account under
+  30 days old on a network five or fewer accounts share. Listed for moderators; nothing changes.
+- **Deciding.** Same person: a severe strike (ban) the person can appeal. Not the same person:
+  held posts come back, the person is told, and that pair is never matched again. Nobody is ever
+  told which banned account matched.
+- Members can report "Banned person back with a new account".
+- Limits: clearing browser storage, a new email and a VPN get past it. It catches casual
+  returns; reports and the hold on new accounts' DM requests cover more.
+
 ## Not covered yet
 
-- Ban evasion (a banned person making a new account).
 - Message requests: anyone can DM anyone who hasn't blocked them.
 - Images are not checked; only text.

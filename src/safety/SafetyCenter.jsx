@@ -11,10 +11,12 @@ const fmtDay = (ts) => new Date(ts).toLocaleDateString(undefined, { month: 'shor
 const SafetyCenter = () => {
     const { user, setCurrentPage } = useAppContext();
     const [state, setState] = useState({ loading: true });
+    const [review, setReview] = useState(null);
 
     const load = useCallback(async () => {
         if (!user?.id) { setState({ loading: false }); return; }
-        const res = await fetchMyStanding(user.id);
+        const [res, rev] = await Promise.all([fetchMyStanding(user.id), fetchMyAccountReview()]);
+        setReview(rev.success ? rev.data : null);
         setState({ loading: false, ...res });
     }, [user?.id]);
 
@@ -33,8 +35,9 @@ const SafetyCenter = () => {
 
     return (
         <Page>
-            <StatusCard banned={state.banned} suspendedUntil={state.suspendedUntil} activeCount={state.activeCount} />
-            {!state.banned && <ReviewCard />}
+            <StatusCard banned={state.banned} suspendedUntil={state.suspendedUntil} activeCount={state.activeCount}
+                reviewing={!state.banned && !!review?.under_review} />
+            {!state.banned && review?.under_review && <ReviewCard review={review} onChanged={load} />}
             <p style={{ color: 'var(--color-text-muted)' }}>
                 Strikes follow the {rulesLink}: a warning, then 24 hours without posting, then 7 days, then a ban. Each strike expires after 90 days.
                 You can appeal a strike within 30 days, and a different moderator reviews it.
@@ -60,17 +63,10 @@ const SafetyCenter = () => {
 
 // Shown when the account looks linked to a banned one: new posts wait for a
 // moderator. Never says which account.
-const ReviewCard = () => {
-    const [review, setReview] = useState(null);
+const ReviewCard = ({ review, onChanged }) => {
     const [note, setNote] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const load = useCallback(async () => {
-        const res = await fetchMyAccountReview();
-        setReview(res.success ? res.data : null);
-    }, []);
-    useEffect(() => { void load(); }, [load]);
-    if (!review?.under_review) return null;
     const send = async () => {
         setBusy(true);
         setError('');
@@ -78,7 +74,7 @@ const ReviewCard = () => {
         setBusy(false);
         if (!res.success) { setError(res.reason); return; }
         setNote('');
-        void load();
+        void onChanged();
     };
     return (
         <div role="status" style={{ padding: '1rem', borderRadius: '12px', border: '1px solid #f0b37e', background: 'rgba(240, 179, 126, 0.12)', margin: '1rem 0' }}>
@@ -114,14 +110,15 @@ const Page = ({ children }) => (
     </div>
 );
 
-const StatusCard = ({ banned, suspendedUntil, activeCount }) => {
-    const tone = banned ? '#d63031' : suspendedUntil ? '#e17055' : activeCount ? '#fdcb6e' : '#00b894';
+const StatusCard = ({ banned, suspendedUntil, activeCount, reviewing }) => {
+    const tone = banned ? '#d63031' : suspendedUntil ? '#e17055' : (activeCount || reviewing) ? '#fdcb6e' : '#00b894';
     const title = banned ? 'Your account is banned'
         : suspendedUntil ? `You can't post until ${fmt(suspendedUntil)}`
             : activeCount ? `In good standing, with ${activeCount} active ${activeCount === 1 ? 'strike' : 'strikes'}`
                 : 'In good standing';
     const body = banned ? 'You can still appeal the strike that led to the ban below.'
         : suspendedUntil ? 'You can still read, vote and appeal. Posting comes back on its own when the time is up.'
+            : reviewing ? `${activeCount ? `${activeCount} active ${activeCount === 1 ? 'strike' : 'strikes'}. ` : 'No strikes. '}For now a moderator checks your new posts first (below).`
             : activeCount ? 'Nothing is limited right now. Another strike would mean time without posting.'
                 : 'No strikes. Nothing is limited.';
     return (
