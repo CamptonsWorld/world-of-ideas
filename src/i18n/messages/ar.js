@@ -43,6 +43,7 @@ export default {
     'notes.markAll': 'تعليم الكل كمقروء',
     'notes.emptyTitle': 'لا جديد الآن',
     'notes.empty': 'ستظهر هنا الردود والمتابعات الجديدة وأخبار الأندية.',
+    'notes.alerts': 'التنبيهات والبريد الإلكتروني',
 
     'common.close': 'إغلاق',
     'common.dismiss': 'تجاهل',

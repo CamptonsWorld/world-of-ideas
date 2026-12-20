@@ -43,6 +43,7 @@ export default {
     'notes.markAll': 'Tout marquer comme lu',
     'notes.emptyTitle': 'Vous êtes à jour',
     'notes.empty': 'Les réponses, les abonnements et les nouvelles des clubs apparaîtront ici.',
+    'notes.alerts': 'Alertes et e-mails',
 
     'common.close': 'Fermer',
     'common.dismiss': 'Ignorer',

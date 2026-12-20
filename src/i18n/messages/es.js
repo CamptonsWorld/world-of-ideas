@@ -43,6 +43,7 @@ export default {
     'notes.markAll': 'Marcar todo como leído',
     'notes.emptyTitle': 'Estás al día',
     'notes.empty': 'Aquí aparecerán respuestas, nuevos seguidores y noticias de tus clubes.',
+    'notes.alerts': 'Alertas y correo',
 
     'common.close': 'Cerrar',
     'common.dismiss': 'Descartar',

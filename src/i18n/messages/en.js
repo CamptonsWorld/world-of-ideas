@@ -48,6 +48,7 @@ export default {
     'notes.markAll': 'Mark all read',
     'notes.emptyTitle': "You're all caught up",
     'notes.empty': 'Replies, follows and club news will show up here.',
+    'notes.alerts': 'Alerts and email',
 
     // Shared bits
     'common.close': 'Close',
