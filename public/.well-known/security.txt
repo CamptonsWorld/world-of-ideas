@@ -1,0 +1,6 @@
+# How to report a security problem in World of Ideas (https://worldofideas.earth).
+# Please report privately through GitHub so the details stay hidden until fixed.
+Contact: https://github.com/CamptonsWorld/world-of-ideas/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://worldofideas.earth/.well-known/security.txt

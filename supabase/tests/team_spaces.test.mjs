@@ -159,7 +159,8 @@ await as(D, async () => {
 await asAnon(async () => {
   ok("anyone reads a public club's rules", (await q(`select * from group_rules where group_id = $1`, [g.id])).length === 1);
   ok('anyone reads the governance log', (await q(`select * from group_audit_log where group_id = $1`, [g.id])).length > 0);
-  ok('anon cannot read chat', !!(await fails(() => db.query(`select * from group_chat_messages where group_id = $1`, [g.id]))));
+  // Every club is public since 20261231600000_club_types_and_protections.sql.
+  ok('anyone reads club chat', Array.isArray(await q(`select * from group_chat_messages where group_id = $1`, [g.id])));
 });
 ok('the log cannot be edited', /append-only/.test(await fails(() => db.query(`update group_audit_log set action = 'x'`))));
 
@@ -268,7 +269,8 @@ await as(D, async () => {
      after.storage_path === `${g.id}/1-plan.pdf` && Number(after.size_bytes) === 2048 && after.kind === 'file' && after.url === null && after.group_id === g.id);
 });
 await asAnon(async () => {
-  ok('visitors see only public files', (await q(`select name from group_files where group_id = $1 order by name`, [g.id])).map((r) => r.name).join() === 'Cleanup plan.pdf,Creek map');
+  // Every club is public: visitors see all of its files and links.
+  ok('visitors see every club file', (await q(`select name from group_files where group_id = $1 order by name`, [g.id])).map((r) => r.name).join() === 'Cleanup plan.pdf,Creek map,Phone list');
 });
 
 // --- proposals and voting ---------------------------------------------------------------------
