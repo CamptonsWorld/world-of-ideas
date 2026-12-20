@@ -10,6 +10,8 @@ import { useToast, useAction, Sheet, Field } from '../redesign/club/shared';
 import ShareSheet from '../share/ShareSheet';
 import { takeLinkParam } from '../commons/drafts';
 import * as api from './civicApi';
+import QualityMeter from '../quality/QualityMeter';
+import { scorePoll, POLL_FLOOR, POLL_CHECK_INFO, tipsFor } from '../quality/civicQuality';
 import { COUNTRIES, countryName, flag, guessCountry } from './countries';
 import '../redesign/club/team.css';
 import '../commons/commons.css';
@@ -182,6 +184,7 @@ export const PollCard = ({ poll, ctx, onChanged, highlight = false, onOpenBill }
                 <span>{api.POLL_KINDS[kind]?.label}</span>
                 {poll.curated && <Chip tone="brand">Curated</Chip>}
                 {poll.is_featured && <span><Star size={12} style={{ verticalAlign: -2 }} /> Featured</span>}
+                {poll.top_pick && !poll.is_featured && <span title="Picked by the ranking: a clear question with many votes from members who have been here a week or more."><Star size={12} style={{ verticalAlign: -2 }} /> Top pick</span>}
                 {open ? <span><Clock size={12} style={{ verticalAlign: -2 }} /> {timeLeft(poll.closes_at)}</span>
                     : poll.status === 'removed' ? <Chip tone="stop">Taken down</Chip> : <span>Closed {timeAgo(poll.closes_at)}</span>}
                 <span><Users size={12} style={{ verticalAlign: -2 }} /> {compact(res?.voters ?? poll.voters ?? 0)} {(res?.voters ?? poll.voters) === 1 ? 'voter' : 'voters'}</span>
@@ -194,6 +197,7 @@ export const PollCard = ({ poll, ctx, onChanged, highlight = false, onOpenBill }
                 <button type="button" className="cv-link ds-small" onClick={() => onOpenBill(poll.bill_id)}><Scale size={13} style={{ verticalAlign: -2 }} /> About a bill: see what it does and both sides</button>
             )}
             {poll.removed_reason && <div className="cm-response"><b>Why it was taken down:</b> {poll.removed_reason}</div>}
+            {poll.limited && open && !poll.held_at && poll.status !== 'removed' && <LimitedNote poll={poll} voters={Number(res?.voters ?? poll.voters ?? 0)} />}
 
             {/* Voting and results */}
             {kind === 'scale' && !see ? (
@@ -303,6 +307,23 @@ export const PollCard = ({ poll, ctx, onChanged, highlight = false, onOpenBill }
     );
 };
 
+// Only the asker (and staff) get `limited`: the poll is in New and on its link,
+// but not in Trending, World or Featured. Say why, and what would help.
+const LimitedNote = ({ poll, voters }) => {
+    const tips = tipsFor(poll.quality_checks || [], POLL_CHECK_INFO).slice(0, 3);
+    if (poll.limited_reason === 'staff') {
+        return <div className="cm-response"><b>Only in New for now.</b> A moderator kept this poll out of Trending. It still shows in New and on its link.</div>;
+    }
+    return (
+        <div className="cm-response">
+            <b>Only in New for now.</b> This poll scored {poll.quality ?? 0} out of 100 on the question check, under the bar for Trending.
+            It still shows in New and on its link.
+            {tips.length > 0 && <> To reach more people: {tips.map((t) => t.tip.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase())).join('; ')}.</>}
+            {voters === 0 && ' You can delete it and ask again while no one has voted.'}
+        </div>
+    );
+};
+
 const DAYS = [1, 3, 7, 14, 30];
 const AskSheet = ({ busy, onClose, onSubmit }) => {
     const [question, setQuestion] = useState('');
@@ -318,6 +339,8 @@ const AskSheet = ({ busy, onClose, onSubmit }) => {
     const clean = options.map((o) => o.trim()).filter(Boolean);
     const ok = question.trim().length >= 8 && question.trim().split(/\s+/).length >= 3 && (!own || new Set(clean.map((o) => o.toLowerCase())).size >= 2);
     const setOpt = (i, v) => setOptions((o) => o.map((x, j) => (j === i ? v : x)));
+    const strength = useMemo(() => scorePoll({ question, details, kind, options: own ? clean : [], topic }),
+        [question, details, kind, options, topic]);
     return (
         <Sheet title="Ask a question" onClose={onClose}
             footer={<div className="ds-row" style={{ padding: 'var(--s4)', '--gap': '8px', justifyContent: 'flex-end' }}>
@@ -382,6 +405,11 @@ const AskSheet = ({ busy, onClose, onSubmit }) => {
                     </select>
                 </Field></div>
             </div>
+            {question.trim().length > 0 && (
+                <QualityMeter title="Question check" score={strength.score} floor={POLL_FLOOR} checks={strength.checks} info={POLL_CHECK_INFO}
+                    above="Clear enough for Trending, where most people find polls."
+                    below="It will still post, but it shows only in New until people find it. Clear, fair questions with context reach more people." />
+            )}
             <p className="ds-small ds-muted" style={{ margin: 'var(--s2) 0 0' }}>
                 Ask in good faith: no trick questions, nothing that targets a private person. Accounts can ask once they&rsquo;re a day old (one a day in the first week).
             </p>

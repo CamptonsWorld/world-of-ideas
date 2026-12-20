@@ -65,6 +65,8 @@ const BillRow = ({ bill, onOpen }) => {
                 <span>{api.topicLabel(bill.topic)}</span>
                 {bill.my_stance && <Chip tone="go">You: {api.STANCES[bill.my_stance]?.label}</Chip>}
                 {bill.following && <span><Bell size={12} style={{ verticalAlign: -2 }} /> Following</span>}
+                {bill.pinned && <Chip tone="brand">Pinned</Chip>}
+                {bill.completeness != null && bill.completeness < 60 && <span title="Staff only: how complete the write-up is. Thin write-ups rank lower.">Write-up {bill.completeness}%</span>}
                 {api.isDemo(bill) && <span className="cm-example">Example</span>}
             </div>
             <h3 className="cm-title" style={{ fontSize: 'var(--t-lg)' }}>{bill.title}</h3>

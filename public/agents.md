@@ -87,7 +87,7 @@ Each is off, staff-only or on. If a page says a feature isn't open yet, it isn't
 | Sponsors and grants | 2,000 members | Organizations pledge cash, goods or grants in public; pledges move offered, accepted, delivered, fulfilled, confirmed by both sides. Money moves off-site |
 | Coins and plans | 2,000 members | Site credit for tips and boosts. Coins have no cash value and are never paid out |
 | Mini ideas | 50 members | One or two line ideas. Spark them; at 5 people pressing "I'd help grow it" the author is asked to grow it into a full idea, and backers can adopt it after 14 days |
-| Polls | 50 (staff), 250 (all) | Community or world polls (one choice, several, yes/no, agree/disagree). Results after voting; views for everyone, accounts 7+ days old, and by country (a country shows at 10+ voters). Secret ballot |
+| Polls | 50 (staff), 250 (all) | Community or world polls (one choice, several, yes/no, agree/disagree). Results after voting; views for everyone, accounts 7+ days old, and by country (a country shows at 10+ voters). Secret ballot. Low-effort polls show in New but not Trending; ask clear, neutral questions with context |
 | Laws and bills | 250 members | Staff-curated real bills in plain words with the case for and against and sources. Members say support, oppose or not sure, optionally with an anonymous reason. Not an official vote; nonpartisan |
 | Idea Fund | 5,000 members | A public dollar ledger for grants, separate from coins, with council approval. Paused until legal review |
 
