@@ -3,6 +3,7 @@ import { useAppContext } from '../context/AppContext';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
 import { answerMessageRequest } from '../team/teamApi';
+import TranslateButton from '../i18n/TranslateButton';
 
 const MessagingModal = ({ onClose, initialUserId }) => {
     const { user, allUsers, sendDirectMessage, getDirectMessages } = useAppContext();
@@ -508,6 +509,7 @@ const MessagingModal = ({ onClose, initialUserId }) => {
                                                 }}>
                                                     {msg.text}
                                                 </div>
+                                                {!isMe && <TranslateButton text={msg.text} />}
                                                 {isMe && msg.held_at && <HeldLabel style={{ marginTop: '4px' }} />}
                                                 {!isMe && msg.id && (
                                                     <div style={{ marginTop: '2px', marginLeft: '6px', fontSize: '0.75rem' }}>

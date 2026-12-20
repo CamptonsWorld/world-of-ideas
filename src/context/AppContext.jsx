@@ -8,7 +8,7 @@ import { postingBlockedMessage } from '../safety/safetyApi';
 
 const AppContext = createContext();
 // Pages that stay open when signed out (links in emails and notifications land there).
-const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'forum', 'wiki', 'votes', 'top', 'ai-helpers'];
+const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'library', 'forum', 'wiki', 'votes', 'top', 'ai-helpers'];
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
 const IDEAS_CACHE_KEY = 'woi_cached_ideas_v4'; // Bumped to force a clean ideas refresh
 const IDEAS_CACHE_META_KEY = 'woi_cached_ideas_meta_v1';
@@ -111,7 +111,7 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    // /?page=fund opens the public Idea Fund directly (it needs no sign-in), and
+    // /?page=fund|library opens those public pages directly (no sign-in needed), and
     // /?page=forum|wiki|votes|top|ai-helpers a Commons page (anyone can read them).
     const [currentPage, setCurrentPage] = useState(() => {
         const linked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;

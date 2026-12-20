@@ -4,6 +4,8 @@ import RichTextEditor from './RichTextEditor';
 import { TipButton } from './coins/CoinActions';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
+import TranslateButton from '../i18n/TranslateButton';
+import { useT } from '../i18n/index.jsx';
 
 const CommentItem = ({
     comment,
@@ -19,6 +21,7 @@ const CommentItem = ({
     reportType = 'idea_comment'
 }) => {
     const { getUser, allUsers, user } = useAppContext();
+    const t = useT();
     const isOwnComment = Boolean(user?.id && comment.author_id && comment.author_id === user.id);
     const [authorProfile, setAuthorProfile] = useState(null);
 
@@ -115,9 +118,10 @@ const CommentItem = ({
 
             {comment.held_at && <HeldLabel style={{ marginLeft: '34px', marginBottom: '0.3rem' }} />}
             {/* Content Body */}
-            <div style={{ fontSize: '0.95rem', lineHeight: '1.5', marginBottom: '0.4rem', paddingLeft: '34px', color: 'var(--color-text-main)' }}>
+            <div dir="auto" style={{ fontSize: '0.95rem', lineHeight: '1.5', marginBottom: '0.4rem', paddingLeft: '34px', color: 'var(--color-text-main)' }}>
                 {renderText(comment.text)}
             </div>
+            <div style={{ paddingLeft: '34px' }}><TranslateButton text={comment.text} /></div>
 
             {/* Action Bar: Votes + Tools */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.8rem', fontWeight: 'bold', color: 'var(--color-text-muted)', paddingLeft: '34px' }}>
@@ -125,6 +129,9 @@ const CommentItem = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <button
                         className="vote-arrow up"
+                        type="button"
+                        aria-label={t('comment.upvote')}
+                        aria-pressed={!!comment.hasVoted}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: comment.hasVoted ? 'var(--color-primary)' : 'var(--color-text-muted)', padding: 0 }}
                         onClick={() => onVote(comment.id)}
                     >
@@ -137,6 +144,9 @@ const CommentItem = ({
                     </span>
                     <button
                         className="vote-arrow down"
+                        type="button"
+                        aria-label={t('comment.downvote')}
+                        aria-pressed={!!comment.hasDownvoted}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: comment.hasDownvoted ? '#d63031' : 'var(--color-text-muted)', padding: 0 }}
                         onClick={() => onVote(comment.id, 'down')}
                     >

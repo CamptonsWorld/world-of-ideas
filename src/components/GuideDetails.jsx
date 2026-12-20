@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
 import ReportButton from '../moderation/ReportButton';
+import TranslateButton from '../i18n/TranslateButton';
 
 const GuideDetails = ({ guide, onClose }) => {
     const { getGuideComments, addGuideComment, user, voteGuide } = useAppContext();
@@ -101,9 +102,10 @@ const GuideDetails = ({ guide, onClose }) => {
                 {/* Scrollable Content */}
                 <div style={{ flex: 1, overflowY: 'auto', padding: '2rem', paddingBottom: '100px' }}>
                     {/* Content Section */}
-                    <div style={{ fontSize: '1.1rem', lineHeight: '1.7', color: 'var(--color-text-main)', marginBottom: '3rem', whiteSpace: 'pre-wrap' }}>
+                    <div style={{ fontSize: '1.1rem', lineHeight: '1.7', color: 'var(--color-text-main)', marginBottom: '0.5rem', whiteSpace: 'pre-wrap' }}>
                         {guide.content || guide.snippet}
                     </div>
+                    <div style={{ marginBottom: '3rem' }}><TranslateButton text={[guide.title, guide.content || guide.snippet].filter(Boolean).join('\n\n')} /></div>
 
                     {/* Comments Section */}
                     <div>

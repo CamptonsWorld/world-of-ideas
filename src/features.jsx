@@ -16,6 +16,8 @@ export const FEATURES = {
     volunteer_days: { label: 'Volunteer days', wave: 'Founding members' },
     spread_score: { label: 'Spread score', wave: 'Founding members' },
     missions_globe: { label: 'The missions map', wave: 'Launch ready' },
+    impact_dashboard: { label: 'Impact dashboard', wave: 'Founding members' },
+    events_calendar: { label: 'Events calendar', wave: 'Founding members' },
     club_spaces: { label: 'Club chat, forum, files and votes', wave: 'Launch ready' },
     roles_marketplace: { label: 'Opportunities', wave: 'Launch ready' },
     roles_paid: { label: 'Paid roles', wave: 'Growing' },
@@ -28,6 +30,8 @@ export const FEATURES = {
     top_ideas: { label: 'Top ideas and policy desk', wave: 'Founding members' },
     idea_helpers: { label: 'AI idea helpers', wave: 'Launch ready' },
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
+    email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
+    phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };
 
 // The wave plan's starting point: everything above starts off.
@@ -37,6 +41,8 @@ export const WAVE_DEFAULTS = Object.fromEntries(Object.keys(FEATURES).map((k) =>
 export const PAGE_FEATURE = {
     volunteer: 'volunteer_days', quests: 'volunteer_days',
     missions: 'missions_globe', map: 'missions_globe',
+    impact: 'impact_dashboard',
+    calendar: 'events_calendar',
     opportunities: 'roles_marketplace',
     sponsors: 'sponsors_grants',
     store: 'coin_store',
@@ -114,7 +120,7 @@ export const OpeningSoon = ({ feature, staff }) => {
         <div className="ds-page">
             <div className="ds-empty ds-opening-soon">
                 <div className="ds-empty-icon" aria-hidden="true">🌱</div>
-                <h2 className="ds-h3">{info.label} opens soon</h2>
+                <h1 className="ds-h3">{info.label} opens soon</h1>
                 <p className="ds-muted">
                     World of Ideas opens in waves as the community grows, so every part works well before lots of people rely on it.
                     {' '}{info.label} arrives in a later wave. Until then, post an idea, join a club or help someone else&apos;s plan.
