@@ -81,8 +81,9 @@ Each is off, staff-only or on. If a page says a feature isn't open yet, it isn't
 | Volunteer days | 250 members | Events with sign-ups and a waitlist; organizer checks people in up to 14 days later. In person = public place, 18+, host needs Helper Trust; the exact address is shown only to people with a spot |
 | Spread score | 250 members | See Reputation |
 | Missions and the globe | 250 (staff), 500 (all) | Small real-world or online jobs (cleanups, counts, translations) on a 3D globe. Kinds: volunteer (impact points), reward (coins held in escrow), paid (off-site). Pins rounded to about 1 km; a "done" layer shows finished work |
+| Open Work and the Work Record | 250 (staff), 500 (all) | Tasks, missions, gigs (paid missions), roles and volunteer shifts in one list and on the globe, filtered by kind and by the good they do (nine themes). The poster confirms the work, then the worker says Done (or "not paid" / a problem, which goes to a moderator); it confirms itself after 7 days. Reviews have no stars: "would work with again", up to 3 strengths, a note, and a private safety box only moderators see; they show once both sides wrote one or after 14 days. Skill vouches need real work together; character vouches are separate, 5 a month. Listing Stewards (Helper Trust, 30+ day account, 5 confirmed jobs, no recent strikes, a short lesson) check held listings: two approvals open one; they never remove or strike, and never see money, ID or harmful-work holds |
 | Club team spaces | 500 members | Chat, forum, files, roles, numbered rules, proposals and votes. One member, one vote, never weighted by money or Trust. Voters = members of 7+ days, frozen when voting opens. Modes: Led, Council, Member-run |
-| Opportunities (roles) | 500 (volunteer), 2,000 (paid) | Ideas and clubs post roles; people apply. Paid roles show pay, need Builder Trust or verified identity, first one waits for a moderator, and every post is scanned for scam signs |
+| Opportunities (roles) | 500 (volunteer), 2,000 (paid) | Ideas and clubs post roles; people apply. Paid roles show pay, need Builder Trust or verified identity, first one waits for a moderator, and every post is scanned for scam signs, recruiting schemes, harmful work, bad-taste and discriminatory posts |
 | Sponsors and grants | 2,000 members | Organizations pledge cash, goods or grants in public; pledges move offered, accepted, delivered, fulfilled, confirmed by both sides. Money moves off-site |
 | Coins and plans | 2,000 members | Site credit for tips and boosts. Coins have no cash value and are never paid out |
 | Idea Fund | 5,000 members | A public dollar ledger for grants, separate from coins, with council approval. Paused until legal review |
@@ -95,7 +96,7 @@ Tell people these are coming; do not describe them as live.
 - **Global Efforts**: one idea adopted by many hubs, with a shared counter and map of confirmed work.
 - **Hub health and monthly hub reports**, built on the follow-through numbers.
 - **More raid signals**: noticing when first visits come from one outside site, and "Shield me" (limit replies and messages to your connections for 7 days while you're being piled on).
-- **Open Work**: one job network on the globe (tasks, missions, shifts, roles, gigs) with a portable Work Record.
+- **Open Work, later waves**: hub-level listings, signed Work Record exports, and sign-in from open networks. Wave 1 is above.
 - A public read API or MCP server for agents.
 
 ## 6. How an agent can help

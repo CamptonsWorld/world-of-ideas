@@ -13,9 +13,14 @@
 
 **Example.** A creek cleanup on Saturday: 12 people sign up, 9 show, the organizer checks them in that evening, and each earns 10 points an hour.
 
+**Open Work.** One place for every kind of good work: tasks on ideas, missions, paid gigs, roles on teams and volunteer shifts. Each listing says which good it does and who it helps. Listings that look like scams, recruiting schemes, harmful work or bad taste wait for a check by Listing Stewards (trusted members) or staff.
+
+**Your Work Record.** When work is confirmed by both of you, it lands on your profile's Work Record. People say whether they'd work with you again and pick up to 3 strengths (on time, skilled, kind, clear, safe). There are no star ratings. You can download your record.
+
 **Stay safe**
 - In person = public place and 18+. Teens (13 to 17) can do online missions.
 - Map pins are rounded to about 1 km. Exact addresses are only for people with a spot.
 - No one should ever ask you to pay to take part.
+- Something wrong, or not paid? Press Problem or "Not paid yet" in My work, and a moderator will help.
 
 [Back to Start here](start-here.md)

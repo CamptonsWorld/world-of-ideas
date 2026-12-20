@@ -16,6 +16,9 @@ delete from public.agenda_items where is_seed;
 delete from public.board_polls where is_seed;
 delete from public.wiki_pages where is_seed;
 
+-- Demo Work Record rows (Open Work).
+delete from public.work_completions where is_seed;
+
 delete from public.guides where is_seed;
 delete from public.discussions where is_seed;
 delete from public.groups where is_seed;

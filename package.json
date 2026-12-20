@@ -20,6 +20,7 @@
     "test:licenses": "node supabase/tests/licenses.test.mjs",
     "test:spread": "node supabase/tests/spread.test.mjs",
     "test:missions": "node supabase/tests/missions.test.mjs",
+    "test:open-work": "node supabase/tests/open_work.test.mjs",
     "test:sponsors": "node supabase/tests/sponsors.test.mjs",
     "test:fund": "node supabase/tests/fund.test.mjs",
     "test:teams": "node supabase/tests/team_spaces.test.mjs",
