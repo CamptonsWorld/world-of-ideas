@@ -2,7 +2,7 @@
 // `npm run test:search`.
 //
 // The server function search_site() (supabase/migrations/20261231700000_onboarding_and_search.sql,
-// with forum threads and wiki pages added in 20270103200000_search_commons.sql)
+// with forum threads and wiki pages added in 20270103250000_search_commons.sql)
 // searches everything in the database. The browser also searches what it already
 // has (ideas and people it has loaded, clubs, the Library and the Field Guide,
 // which ship with the app, and members' guides), so results show up at once,
