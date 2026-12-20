@@ -41,3 +41,13 @@
 .ow-sheet-foot { padding: var(--s3) var(--s4); border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
 .ow-page .ds-filters button[aria-pressed='true'], .ow-sheet .ds-filters button[aria-pressed='true'] { background: var(--hue, var(--ink)); border-color: var(--hue, var(--ink)); color: #fff; }
 .ow-page:not([data-tone]) .ds-filters button[aria-pressed='true'], .ow-sheet .ds-filters button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); }
+
+/* Finding work: search, sort, alert, and work from other sites */
+.ow-search { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; margin-bottom: var(--s3); }
+.ow-search .ds-search { flex: 1 1 260px; min-width: 0; }
+.ow-search .ds-filters button, .ow-search .ds-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ow-from { font-size: 0.78rem; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 999px; padding: 0 8px; }
+.ow-fit { color: #0f7f61; font-weight: 600; }
+.ow-outside { border-style: dashed; }
+.ow-sheet-foot a.ds-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.ow-alerts { display: grid; gap: var(--s2); }

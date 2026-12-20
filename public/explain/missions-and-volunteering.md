@@ -15,6 +15,10 @@
 
 **Open Work.** One place for every kind of good work: tasks on ideas, missions, paid gigs, roles on teams and volunteer shifts. Each listing says which good it does and who it helps. Listings that look like scams, recruiting schemes, harmful work or bad taste wait for a check by Listing Stewards (trusted members) or staff.
 
+**Work from other sites.** Open Work can also show good work posted on other sites, like research projects you can do from home or disaster mapping. Each one says where it came from and has a link to apply there. It's checked for scams like ours, but you apply under that site's rules, and only work done here goes on your Work Record.
+
+**Finding the right work.** Search by words, sort by what's near you or what fits your skills, and press Alert me to get one note a day at most when new work matches.
+
 **Your Work Record.** When work is confirmed by both of you, it lands on your profile's Work Record. People say whether they'd work with you again and pick up to 3 strengths (on time, skilled, kind, clear, safe). There are no star ratings. You can download your record. If you block someone, they can't vouch for you or review you, and you can't for them. Notes that may break the rules wait for a moderator before they show.
 
 **Stay safe**
