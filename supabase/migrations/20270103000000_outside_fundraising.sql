@@ -12,6 +12,8 @@
 -- =============================================================================
 
 -- 1. Category ------------------------------------------------------------------
+-- Both functions keep every category added before this one, including
+-- 'ban_evasion' from 20261231950000_ban_evasion.sql.
 create or replace function public.woi_safety_label(p_category text)
 returns text language sql immutable as $$
   select case p_category
@@ -30,6 +32,7 @@ returns text language sql immutable as $$
     when 'civic' then 'voting information'
     when 'misinformation' then 'misinformation'
     when 'copyright' then 'copyright'
+    when 'ban_evasion' then 'coming back after a ban'
     when 'fundraising' then 'outside fundraising'
     else 'our community rules'
   end;
@@ -49,6 +52,7 @@ returns text language sql immutable as $$
     when r like '%dangerous%' then 'dangerous'
     when r like '%sexual%' then 'sexual'
     when r like '%impersonat%' then 'impersonation'
+    when r like '%banned%' or r like '%ban evasion%' then 'ban_evasion'
     when r like '%spam%' then 'spam'
     when r like '%graphic%' or r like '%gore%' then 'graphic'
     when r like '%voting%' then 'civic'

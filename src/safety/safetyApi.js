@@ -11,6 +11,7 @@ export const CATEGORY_LABELS = {
     harassment: 'Harassment',
     hate: 'Hate',
     scam: 'Scams and fraud',
+    fundraising: 'Outside fundraising',
     dangerous: 'Dangerous instructions',
     sexual: 'Sexual content',
     impersonation: 'Impersonation',
@@ -19,7 +20,6 @@ export const CATEGORY_LABELS = {
     civic: 'Voting information',
     misinformation: 'Misinformation',
     copyright: 'Copyright',
-    fundraising: 'Outside fundraising',
     other: 'Other',
 };
 

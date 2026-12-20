@@ -46,17 +46,16 @@ the starter checks are inserted by the migration.
   download or forward the material.
 - **Credible threats against a person or place**: if it looks real and imminent, contact local
   police, then remove with a Severe strike.
-- **Tuning checks** (Admin > Safety Checks). Admins add, edit and turn checks off; moderators can
-  test text. Keep checks about the harmful act ("send me your seed phrase"), not the topic
-  ("seed phrase"), so people can still warn each other. Add any new phrase that must or must not
-  match to `supabase/tests/safety.test.mjs`.
-
 - **Outside fundraising** (category `fundraising`, migration
   `20270103000000_outside_fundraising.sql`). Two checks flag crowdfunding, donation and
   payment-app links and "send money to my Venmo" asks; they never hold. First time: remove the
   link and send the rule, no strike. Again within 90 days: a strike under Outside fundraising.
   A fake cause or a fake charity is a scam strike (Severe if people lost money). Personal
   hardship posts: remove the link kindly and point to 211 (US) or local help.
+- **Tuning checks** (Admin > Safety Checks). Admins add, edit and turn checks off; moderators can
+  test text. Keep checks about the harmful act ("send me your seed phrase"), not the topic
+  ("seed phrase"), so people can still warn each other. Add any new phrase that must or must not
+  match to `supabase/tests/safety.test.mjs`.
 
 ## Not covered yet
 
