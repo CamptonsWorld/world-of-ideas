@@ -3,16 +3,37 @@
 // After a new deploy, a tab that is still open can ask for a code file that no
 // longer exists; that error reloads the page once to pick up the new version.
 import React from 'react';
+import { useT } from '../i18n/index.jsx';
 
 const CHUNK_ERROR = /dynamically imported module|Importing a module script failed|Loading chunk|Failed to fetch/i;
 const RELOAD_KEY = 'woi_chunk_reload';
 
-export const PageLoading = () => (
-    <div className="ds-loading" role="status" aria-live="polite">
-        <span className="ds-spinner" aria-hidden="true" />
-        <span className="ds-muted">Loading…</span>
-    </div>
-);
+export const PageLoading = () => {
+    const t = useT();
+    return (
+        <div className="ds-loading" role="status" aria-live="polite">
+            <span className="ds-spinner" aria-hidden="true" />
+            <span className="ds-muted">{t('common.loading')}</span>
+        </div>
+    );
+};
+
+const Snag = ({ onRetry, onHome }) => {
+    const t = useT();
+    return (
+        <div className="ds-page">
+            <div className="ds-empty" role="alert">
+                <div className="ds-empty-icon" aria-hidden="true">🧩</div>
+                <p className="ds-empty-title">{t('error.title')}</p>
+                <p>{t('error.body')}</p>
+                <div className="ds-row" style={{ justifyContent: 'center', '--gap': '8px' }}>
+                    <button type="button" className="ds-btn ds-btn-primary" onClick={onRetry}>{t('error.retry')}</button>
+                    <button type="button" className="ds-btn ds-btn-secondary" onClick={onHome}>{t('error.home')}</button>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 export default class PageBoundary extends React.Component {
     constructor(props) {
@@ -40,18 +61,6 @@ export default class PageBoundary extends React.Component {
     render() {
         if (!this.state.error) return this.props.children;
         const { onHome } = this.props;
-        return (
-            <div className="ds-page">
-                <div className="ds-empty">
-                    <div className="ds-empty-icon" aria-hidden="true">🧩</div>
-                    <p className="ds-empty-title">This page hit a snag</p>
-                    <p>The rest of the app still works. Try again, or head home.</p>
-                    <div className="ds-row" style={{ justifyContent: 'center', '--gap': '8px' }}>
-                        <button type="button" className="ds-btn ds-btn-primary" onClick={() => this.setState({ error: null })}>Try again</button>
-                        <button type="button" className="ds-btn ds-btn-secondary" onClick={() => { this.setState({ error: null }); onHome?.(); }}>Go home</button>
-                    </div>
-                </div>
-            </div>
-        );
+        return <Snag onRetry={() => this.setState({ error: null })} onHome={() => { this.setState({ error: null }); onHome?.(); }} />;
     }
 }
