@@ -229,6 +229,8 @@ await as(C, async () => {
   await db.query(`insert into ideas (title) values ('c4')`);
 });
 await db.exec(`update ideas set created_at = now() - interval '2 minutes' where author_id = '${C}'`);
+// A follows C, so C's messages to A go straight to A (a message request allows just one).
+await db.query(`insert into follows (follower_id, following_id) values ($1, $2) on conflict do nothing`, [A, C]);
 await as(C, async () => {
   await db.query(`insert into ideas (title) values ('c5')`);
   ok('daily idea cap reached at 5', !!(await fails(() => db.query(`insert into ideas (title) values ('c6')`))));
