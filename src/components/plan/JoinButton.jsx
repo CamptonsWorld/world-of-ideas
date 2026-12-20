@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppContext } from '../../context/AppContext';
 import { LEVELS, levelInfo, levelRank, usePlans } from '../../context/PlansContext';
 import { ui } from './ui';
+import SkillInput from '../SkillInput';
 
 export const summarizeCommitments = (rows) => {
     const counts = { watch: 0, support: 0, contribute: 0, crew: 0, steward: 0 };
@@ -142,7 +143,7 @@ const JoinButton = ({ spaceType = 'idea', spaceId, onChange, refreshKey = 0 }) =
                         >
                             <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>Ask to join the crew</div>
                             <input aria-label="Role" style={ui.input} placeholder="Role you'd take, e.g. Volunteer lead" value={crewForm.role} onChange={(e) => setCrewForm({ ...crewForm, role: e.target.value })} />
-                            <input aria-label="Skills" style={ui.input} placeholder="Skills, separated by commas" value={crewForm.skills} onChange={(e) => setCrewForm({ ...crewForm, skills: e.target.value })} />
+                            <SkillInput ariaLabel="Skills" style={ui.input} placeholder="Skills, separated by commas" value={crewForm.skills} onChange={(e) => setCrewForm({ ...crewForm, skills: e.target.value })} />
                             <input aria-label="Hours per week" style={ui.input} type="number" min="0" max="80" placeholder="Hours per week" value={crewForm.hours} onChange={(e) => setCrewForm({ ...crewForm, hours: e.target.value })} />
                             <textarea aria-label="Message to the stewards" style={{ ...ui.input, minHeight: '60px' }} placeholder="A note to the stewards (optional)" value={crewForm.message} onChange={(e) => setCrewForm({ ...crewForm, message: e.target.value })} />
                             <div style={{ display: 'flex', gap: '0.5rem' }}>

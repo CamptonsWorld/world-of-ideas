@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { FieldGuideLink } from '../FieldGuide';
 import { ui } from '../plan/ui';
+import SkillInput from '../SkillInput';
 import { listHostableSpaces } from '../volunteer/api';
 import { DURATIONS, PAY_PERIODS, createRole, updateRole } from './api';
 import { useFeatures } from '../../features';
@@ -124,7 +125,7 @@ export default function RoleForm({ role = null, preset = null, onDone, onCancel 
                     placeholder="The work, who you'll work with, and what done looks like." style={{ ...ui.input, minHeight: '80px' }} />
             </label>
             <label style={label}>Skills <span style={hint}>Up to 8, separated by commas.</span>
-                <input value={form.skills} onChange={(e) => set({ skills: e.target.value })} placeholder="e.g. GIS, data cleaning, writing" style={ui.input} />
+                <SkillInput ariaLabel="Skills" value={form.skills} onChange={(e) => set({ skills: e.target.value })} placeholder="e.g. Maps and GIS, Data analysis, Writing" style={ui.input} />
             </label>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.6rem' }}>
