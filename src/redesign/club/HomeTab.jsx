@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Vote, MessageSquare, FileText, Users } from 'lucide-react';
 import { Section, Card, Item, List, Chip, Button, Empty, Lead, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
+import { useSafeOpen, linkHost } from './shared';
 import { nameOf, Person, RoleChip } from './shared';
 import { useAppContext } from '../../context/AppContext';
 import { IdeaRow } from '../screens/YouScreen';
@@ -36,6 +37,14 @@ const HomeTab = ({ ctx }) => {
     const [votes, setVotes] = useState([]);
     const [threads, setThreads] = useState([]);
     const [files, setFiles] = useState([]);
+    const [plan, setPlan] = useState(null);
+    const [openLink, leaveNode] = useSafeOpen();
+    useEffect(() => {
+        let live = true;
+        if (club.kind !== 'idea_team' || !club.idea_id) { setPlan(null); return undefined; }
+        api.getIdeaPlan(club.idea_id).then((p) => { if (live) setPlan(p); }).catch(() => {});
+        return () => { live = false; };
+    }, [club.kind, club.idea_id]);
 
     useEffect(() => {
         let live = true;
@@ -112,6 +121,39 @@ const HomeTab = ({ ctx }) => {
             </div>
 
             <aside>
+                {plan?.idea && (
+                    <Card style={{ marginBottom: 'var(--s4)' }}>
+                        <h3 className="ds-h3" style={{ marginTop: 0 }}>💡 Our idea</h3>
+                        <button type="button" className="ds-link" style={{ fontWeight: 600, textAlign: 'left' }} onClick={() => openIdea?.(plan.idea.id)}>{plan.idea.title}</button>
+                        {plan.plan?.goal && <p className="ds-small" style={{ marginBottom: 6 }}><b>Goal:</b> {plan.plan.goal}</p>}
+                        {plan.total > 0 ? (
+                            <>
+                                <div className="ts-tally" style={{ marginTop: 8 }} aria-label={`${plan.done} of ${plan.total} tasks done`}>
+                                    <span className="yes" style={{ width: `${(plan.done / plan.total) * 100}%` }} />
+                                </div>
+                                <p className="ds-small" style={{ marginBottom: 0 }}>{plan.done} of {plan.total} tasks done · {plan.open} open to pick up</p>
+                            </>
+                        ) : <p className="ds-small" style={{ marginBottom: 0 }}>No plan yet. Open the idea to add steps and tasks.</p>}
+                    </Card>
+                )}
+                {spaces && files.some((f) => f.pinned) && (
+                    <Card style={{ marginBottom: 'var(--s4)' }}>
+                        <div className="ds-section-head" style={{ marginBottom: 'var(--s2)' }}>
+                            <h3 className="ds-h3" style={{ margin: 0 }}>Links</h3>
+                            <button type="button" className="ds-link" onClick={() => goTab('files')}>All</button>
+                        </div>
+                        <div className="ds-stack" style={{ '--gap': '6px' }}>
+                            {files.filter((f) => f.pinned).map((f) => (
+                                <button key={f.id} type="button" className="ts-pinned-link" onClick={() => openLink(f.url)}>
+                                    <span aria-hidden="true">{api.LINK_KINDS[f.link_kind]?.icon || '🔗'}</span>
+                                    <span className="ts-pinned-name">{f.name}</span>
+                                    <span className="ds-small">{linkHost(f.url)}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </Card>
+                )}
+                {leaveNode}
                 <Card>
                     <h3 className="ds-h3" style={{ marginTop: 0 }}>About</h3>
                     <p className="ds-small" style={{ whiteSpace: 'pre-wrap' }}>{club.charter || 'No charter yet.'}</p>

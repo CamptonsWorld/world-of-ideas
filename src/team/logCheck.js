@@ -2,7 +2,7 @@
 //
 // Each log entry stores the SHA-256 fingerprint of its own text plus the
 // fingerprint of the entry before it (see woi_audit_entry_text in
-// supabase/migrations/20261231500000_club_types_and_protections.sql). If anyone
+// supabase/migrations/20261231600000_club_types_and_protections.sql). If anyone
 // changes or removes an old entry, every fingerprint after it stops matching.
 //
 // entryText must build exactly the same text as the database does.
