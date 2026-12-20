@@ -54,7 +54,8 @@ the starter checks are inserted by the migration.
 ## Ban evasion
 
 Migration `supabase/migrations/20261231950000_ban_evasion.sql`, tests `npm run test:evasion`,
-staff screen Admin > Returning accounts (`src/safety/ReturningAccounts.jsx`).
+staff screen Admin > Returning accounts (`safety/ReturningAccounts.jsx` in the private staff tools,
+see `docs/STAFF_TOOLS.md`).
 
 - **Signals.** Once a session the app calls `note_sign_in` with a random mark the browser keeps
   in local storage (`src/safety/deviceMark.js`). The database also notes the network address
