@@ -224,6 +224,7 @@ function AppContent() {
         if (loading || user || !extractClubIdFromLocation()) return;
         setCurrentPage('groups');
     }, [loading, user, setCurrentPage]);
+
     // Pages and sheets from email, alert and app-shortcut links, once start-up is done.
     React.useEffect(() => {
         if (loading || (!pendingPage && !pendingShell)) return;
