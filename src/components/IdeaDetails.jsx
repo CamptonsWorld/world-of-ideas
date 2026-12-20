@@ -2720,7 +2720,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     onChange={(next) => setWikiDraft(prev => ({ ...prev, content: next }))}
                                     placeholder={wikiDraft.type === 'question' ? 'Describe your question/problem' : 'Write documentation, guide steps, and implementation notes'}
                                     submitLabel="Continue"
-                                    onSubmit={() => { }}
+                                    showSubmit={false}
                                     onImageUpload={async (file) => fileToDataUrl(file)}
                                 />
                             ) : (
