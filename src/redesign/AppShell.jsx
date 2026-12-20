@@ -28,11 +28,13 @@ const MAIN_NAV = [
     { id: 'library', label: 'Library', icon: Library, tone: 'library' },
     { id: 'needs', label: 'Needs you', icon: HeartHandshake, tone: 'needs' },
     { id: 'missions', label: 'Missions map', icon: Globe2, tone: 'volunteer' },
+    { id: 'calendar', label: 'Calendar', icon: CalendarDays, tone: 'clubs' },
     { id: 'opportunities', label: 'Opportunities', icon: Briefcase, tone: 'people' },
     { id: 'groups', label: 'Clubs', icon: Users, tone: 'clubs' },
     { id: 'people', label: 'People', icon: Compass, tone: 'people' },
     { id: 'fieldguide', label: 'Field Guide', icon: BookOpen, tone: 'guide' },
     { id: 'leaderboard', label: 'Leaderboard', icon: Trophy, tone: 'ranks' },
+    { id: 'impact', label: 'Impact', icon: BarChart3, tone: 'ranks' },
 ];
 
 // The Commons: places the whole community builds together (src/commons).
