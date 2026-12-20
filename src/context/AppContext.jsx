@@ -8,6 +8,8 @@ import { postingBlockedMessage } from '../safety/safetyApi';
 import { noteSignIn } from '../safety/deviceMark';
 
 const AppContext = createContext();
+// Pages that stay open when signed out (links in emails and notifications land there).
+const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'forum', 'wiki', 'votes', 'top', 'ai-helpers', 'library'];
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
 const IDEAS_CACHE_KEY = 'woi_cached_ideas_v4'; // Bumped to force a clean ideas refresh
 const IDEAS_CACHE_META_KEY = 'woi_cached_ideas_meta_v1';
@@ -110,10 +112,11 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    // /?page=fund and /?page=library open those public pages directly (no sign-in needed).
+    // /?page=fund opens the public Idea Fund directly (it needs no sign-in), and
+    // /?page=forum|wiki|votes|top|ai-helpers a Commons page (anyone can read them).
     const [currentPage, setCurrentPage] = useState(() => {
-        const page = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;
-        return ['fund', 'library'].includes(page) ? page : 'home';
+        const linked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;
+        return PUBLIC_PAGES.includes(linked) && linked !== 'rules' && linked !== 'safety' ? linked : 'home';
     });
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [draftTitle, setDraftTitle] = useState('');
@@ -166,7 +169,7 @@ export const AppProvider = ({ children }) => {
     const clearAuthClientState = () => {
         setUser(null);
         // Public pages stay open when signed out (rules and account standing links in emails land there).
-        setCurrentPage((page) => (['rules', 'safety', 'fund', 'library'].includes(page) ? page : 'home'));
+        setCurrentPage((page) => (PUBLIC_PAGES.includes(page) ? page : 'home'));
         setVotedIdeaIds([]);
         setDownvotedIdeaIds([]);
         setSavedIdeaIds([]);
@@ -263,6 +266,10 @@ export const AppProvider = ({ children }) => {
             || sanitizeProfileHandle(authUser?.user_metadata?.display_name)
             || sanitizeProfileHandle(fallback.username)
             || sanitizeProfileHandle(authUser?.user_metadata?.username)
+            // Google, Apple, GitHub, Discord and X send these instead.
+            || sanitizeProfileHandle(authUser?.user_metadata?.full_name)
+            || sanitizeProfileHandle(authUser?.user_metadata?.name)
+            || sanitizeProfileHandle(authUser?.user_metadata?.user_name)
             || (authUser?.id ? `user_${String(authUser.id).slice(0, 8)}` : null)
             || 'User';
         return normalizeProfile({
@@ -273,6 +280,7 @@ export const AppProvider = ({ children }) => {
             avatar_url:
                 fallback.avatar
                 || authUser?.user_metadata?.avatar_url
+                || authUser?.user_metadata?.picture
                 || getDefaultAvatar(
                     canonicalDisplayName
                     || 'User'
@@ -917,6 +925,28 @@ export const AppProvider = ({ children }) => {
         const filePath = `${ideaId || 'temp'}/cover_${Date.now()}.${ext}`;
         const { error } = await supabase.storage.from('idea-images').upload(filePath, file, { upsert: true });
         if (error) { console.error('[Storage] uploadIdeaImage:', error.message); return null; }
+        const { data: urlData } = supabase.storage.from('idea-images').getPublicUrl(filePath);
+        return urlData?.publicUrl || null;
+    };
+
+    // Photos inside discussion posts, comments and forum replies. Stored in the
+    // public idea-images bucket under posts/<user id>/ (bucket allows images
+    // up to 5 MB). Returns the public URL, or throws with a readable reason.
+    const uploadPostImage = async (file) => {
+        if (!file) throw new Error('No photo picked.');
+        if (!user?.id) throw new Error('Sign in to add photos.');
+        const ext = ({ 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/avif': 'avif' })[file.type] || 'jpg';
+        const rand = Math.random().toString(36).slice(2, 10);
+        const filePath = `posts/${user.id}/${Date.now()}-${rand}.${ext}`;
+        const { error } = await supabase.storage.from('idea-images').upload(filePath, file, {
+            contentType: file.type || 'image/jpeg',
+            cacheControl: '31536000',
+            upsert: false,
+        });
+        if (error) {
+            console.error('[Storage] uploadPostImage:', error.message);
+            throw new Error(/size|large/i.test(error.message) ? 'That photo is over 5 MB.' : 'The photo did not upload. Try again in a moment.');
+        }
         const { data: urlData } = supabase.storage.from('idea-images').getPublicUrl(filePath);
         return urlData?.publicUrl || null;
     };
@@ -3943,10 +3973,19 @@ export const AppProvider = ({ children }) => {
             }
             : null;
     };
+    // One vote per person, counted on the server (clicking the same arrow again takes it back).
     const voteRedTeamAnalysis = async (ideaId, analysisId, direction) => {
-        const a = await fetchSingle('red_team_analyses', { id: analysisId });
-        if (!a) return null;
-        return await updateRow('red_team_analyses', analysisId, { votes: (a.votes || 0) + (direction === 'up' ? 1 : -1) });
+        if (!user?.id || !analysisId) return null;
+        const { data, error } = await supabase.rpc('vote_red_team_analysis', {
+            p_analysis_id: analysisId,
+            p_direction: direction === 'up' ? 1 : -1,
+        });
+        if (error) {
+            console.error('[RedTeam] vote failed', error);
+            return null;
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        return row ? { id: analysisId, votes: row.net_votes, my_vote: row.my_vote } : null;
     };
 
     // ─── AMA ────────────────────────────────────────────────────
@@ -4854,7 +4893,8 @@ export const AppProvider = ({ children }) => {
                     time: formatTime(c.created_at || new Date().toISOString()),
                     replies: [],
                     parentId: c.parent_id ?? c.parentId ?? null,
-                    held_at: c.held_at || null
+                    held_at: c.held_at || null,
+                    held_reason: c.held_reason || null
                 };
             });
 
@@ -5536,7 +5576,7 @@ export const AppProvider = ({ children }) => {
         <AppContext.Provider value={{
             user, ideas, allUsers, login, register, logout, updateProfile, saveAvatarUrl, submitIdea, voteIdea, loading, dataLoading,
             authDiagnostics, clearAuthDiagnostics,
-            uploadAvatar, uploadIdeaImage,
+            uploadAvatar, uploadIdeaImage, uploadPostImage,
             currentPage, setCurrentPage,
             isFormOpen, setIsFormOpen, draftTitle, setDraftTitle, draftData, setDraftData,
             getDiscussions, addDiscussion, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds,

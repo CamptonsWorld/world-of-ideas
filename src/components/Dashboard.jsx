@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import IdeaCard from './IdeaCard';
+import { useFeature } from '../features';
 
 const Dashboard = () => {
     const { user, getUserActivity, isAdmin, allUsers, ideas, getGroups } = useAppContext();
     const [activity, setActivity] = useState({ myIdeas: [], sparksGiven: [], myForks: [] });
     const [activeTab, setActiveTab] = useState('my_ideas');
+    const coinsOpen = useFeature('coin_store');
     const [adminStats, setAdminStats] = useState({ totalUsers: 0, activeIdeas: 0, totalFunds: 0 });
 
     useEffect(() => {
@@ -101,10 +103,12 @@ const Dashboard = () => {
                         <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Total Influence</span>
                         <div style={{ fontSize: '2.5rem', fontWeight: '800', color: 'var(--color-primary)' }}>{user.influence}</div>
                     </div>
-                    <div style={{ background: 'var(--bg-card)', padding: '1.5rem', borderRadius: '16px', flex: 1, minWidth: '200px', border: '1px solid var(--color-border)' }}>
-                        <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Coins</span>
-                        <div style={{ fontSize: '2.5rem', fontWeight: '800', color: '#f39c12' }}>🪙 {Number(user.coins ?? 0).toLocaleString()}</div>
-                    </div>
+                    {coinsOpen && (
+                        <div style={{ background: 'var(--bg-card)', padding: '1.5rem', borderRadius: '16px', flex: 1, minWidth: '200px', border: '1px solid var(--color-border)' }}>
+                            <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Coins</span>
+                            <div style={{ fontSize: '2.5rem', fontWeight: '800', color: '#f39c12' }}>🪙 {Number(user.coins ?? 0).toLocaleString()}</div>
+                        </div>
+                    )}
                 </div>
             </div>
 
