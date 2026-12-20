@@ -16,7 +16,7 @@ export const admin = createClient(need('SUPABASE_URL'), need('SUPABASE_SERVICE_R
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-export const siteUrl = () => (Deno.env.get('SITE_URL') || 'https://world-of-ideas.vercel.app').replace(/\/+$/, '');
+export const siteUrl = () => (Deno.env.get('SITE_URL') || 'https://worldofideas.earth').replace(/\/+$/, '');
 
 export const corsHeaders = (origin: string | null) => {
   const allowed = [siteUrl(), 'http://localhost:5173', 'http://localhost:4173'];

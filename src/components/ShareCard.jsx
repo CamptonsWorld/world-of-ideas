@@ -333,7 +333,7 @@ const ShareCard = ({ idea, onClose, onShare }) => {
                             <span style={{ background: catStyle.bg, color: '#fff', padding: '0.2rem 0.6rem', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '800', textTransform: 'uppercase' }}>
                                 {catStyle.label}
                             </span>
-                            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#9aa3a8' }}>worldofideas.net</span>
+                            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#9aa3a8' }}>worldofideas.earth</span>
                         </div>
 
                         <div style={{ padding: '0 1rem 0.8rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
