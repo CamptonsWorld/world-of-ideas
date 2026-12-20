@@ -13,6 +13,9 @@ import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import './styles/home-layout.css';
 import './redesign/ds.css';
+import './a11y/a11y.css';
+import './a11y/settings';
+import { I18nProvider, useT } from './i18n/index.jsx';
 import { getVariant, isRedesign, variantChosen } from './redesign/variant';
 import AppShell, { VariantSwitch } from './redesign/AppShell';
 import { PageLoading } from './redesign/PageBoundary';
@@ -84,6 +87,7 @@ function AppContent() {
     const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
     const [commonsLink, setCommonsLink] = React.useState(0);
     const formReopenBlockedUntilRef = React.useRef(0);
+    const t = useT();
 
     React.useEffect(() => {
         debugInfo('app-content', 'AppContent mounted');
@@ -283,8 +287,8 @@ function AppContent() {
                             <div className="hero-section home-hero">
                                 <div className="home-brand">
                                     <img src={logo} alt="World of Ideas Logo" className="home-brand-logo" />
-                                    <h1 className="hero-title home-brand-title">World of Ideas.</h1>
-                                    <p className="subtitle home-brand-sub">Submit your idea. Change the world.</p>
+                                    <h1 className="hero-title home-brand-title" dir="auto">{t('home.title')}</h1>
+                                    <p className="subtitle home-brand-sub">{t('home.tagline')}</p>
                                 </div>
                                 {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
                             </div>
@@ -375,11 +379,13 @@ class ErrorBoundary extends React.Component {
 function App() {
     return (
         <ErrorBoundary>
-            <AppProvider>
-                <PlansProvider>
-                    <AppContent />
-                </PlansProvider>
-            </AppProvider>
+            <I18nProvider>
+                <AppProvider>
+                    <PlansProvider>
+                        <AppContent />
+                    </PlansProvider>
+                </AppProvider>
+            </I18nProvider>
         </ErrorBoundary>
     );
 }

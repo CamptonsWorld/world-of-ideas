@@ -1,6 +1,7 @@
 // Small building blocks for the redesigned screens. Styling lives in ds.css.
 import React from 'react';
 import { Search } from 'lucide-react';
+import { getLocale, useT } from '../i18n/index.jsx';
 
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
@@ -89,10 +90,26 @@ export const Lead = ({ tone, icon, solid, color }) => (
     </span>
 );
 
+// Arrow keys move between tabs (and Home/End jump to the ends), as screen
+// reader users expect from a tab list; only the chosen tab is a Tab stop.
+const onTabKey = (e) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    if (!keys.includes(e.key)) return;
+    const list = [...e.currentTarget.querySelectorAll('[role="tab"]:not(:disabled)')];
+    const at = list.indexOf(document.activeElement);
+    if (at < 0) return;
+    e.preventDefault();
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (at + step + list.length) % list.length;
+    list[next].focus();
+    list[next].click();
+};
+
 export const Tabs = ({ tabs, value, onChange, style }) => (
-    <div className="ds-tabs" role="tablist" style={style}>
+    <div className="ds-tabs" role="tablist" style={style} onKeyDown={onTabKey}>
         {tabs.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}>
+            <button key={t.id} type="button" role="tab" aria-selected={value === t.id} tabIndex={value === t.id || !tabs.some((x) => x.id === value) ? 0 : -1} onClick={() => onChange(t.id)}>
                 {t.label}
                 {t.count !== undefined && t.count !== null && <span className="ds-count">{t.count}</span>}
             </button>
@@ -137,7 +154,7 @@ export const List = ({ children, style }) => <div className="ds-list" style={sty
 
 export const Item = ({ lead, title, meta, trailing, onClick }) => (
     <div className={cx('ds-item', onClick && 'is-button')} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}
-        onKeyDown={onClick ? (e) => { if (e.key === 'Enter') onClick(e); } : undefined}>
+        onKeyDown={onClick ? (e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(e); } } : undefined}>
         {lead}
         <div className="ds-item-main">
             <div className="ds-item-title">{title}</div>
@@ -166,23 +183,64 @@ export const Tile = ({ icon, label, hint, tone, onClick }) => (
     </button>
 );
 
-export const Sheet = ({ title, onClose, children, footer }) => (
-    <>
-        <div className="ds-scrim" onClick={onClose} />
-        <div className="ds-sheet" role="dialog" aria-label={title}>
-            <div className="ds-sheet-head">
-                <h2 className="ds-h3">{title}</h2>
-                <button type="button" className="ds-iconbtn" onClick={onClose} aria-label="Close">✕</button>
+const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+// A panel over the page (bottom sheet on phones, a card on desktop). It acts as
+// a dialog: focus moves into it, Tab stays inside, Escape closes it, and focus
+// goes back to whatever opened it.
+export const Sheet = ({ title, onClose, children, footer }) => {
+    const t = useT();
+    const ref = React.useRef(null);
+    const closeRef = React.useRef(onClose);
+    closeRef.current = onClose;
+    const titleId = React.useId();
+
+    React.useEffect(() => {
+        const opener = document.activeElement;
+        const box = ref.current;
+        box?.focus({ preventScroll: true });
+        const onKey = (e) => {
+            if (!box) return;
+            if (e.key === 'Escape') { e.stopPropagation(); closeRef.current?.(); return; }
+            if (e.key !== 'Tab') return;
+            const items = [...box.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+            if (!items.length) { e.preventDefault(); return; }
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            else if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        };
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus({ preventScroll: true });
+        };
+    }, []);
+
+    return (
+        <>
+            <div className="ds-scrim" onClick={onClose} aria-hidden="true" />
+            <div className="ds-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} tabIndex={-1}>
+                <div className="ds-sheet-head">
+                    <h2 className="ds-h3" id={titleId}>{title}</h2>
+                    <button type="button" className="ds-iconbtn" onClick={onClose} aria-label={t('common.close')}><span aria-hidden="true">✕</span></button>
+                </div>
+                <div className="ds-sheet-body">{children}</div>
+                {footer}
             </div>
-            <div className="ds-sheet-body">{children}</div>
-            {footer}
-        </div>
-    </>
-);
+        </>
+    );
+};
+
+const isEnglish = () => getLocale().startsWith('en');
 
 export const compact = (n) => {
     const v = Number(n || 0);
     if (!Number.isFinite(v)) return '0';
+    if (!isEnglish()) {
+        try { return new Intl.NumberFormat(getLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(v); } catch { /* old browsers: English below */ }
+    }
     if (Math.abs(v) >= 1e6) return `${(v / 1e6).toFixed(1).replace(/\.0$/, '')}M`;
     if (Math.abs(v) >= 1e4) return `${Math.round(v / 1e3)}k`;
     if (Math.abs(v) >= 1e3) return `${(v / 1e3).toFixed(1).replace(/\.0$/, '')}k`;
@@ -193,6 +251,16 @@ export const timeAgo = (ts) => {
     const t = new Date(ts || 0).getTime();
     if (!t) return '';
     const s = Math.max(1, Math.round((Date.now() - t) / 1000));
+    if (!isEnglish()) {
+        try {
+            const rtf = new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto', style: 'short' });
+            if (s < 60) return rtf.format(0, 'second');
+            if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
+            if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
+            if (s < 86400 * 30) return rtf.format(-Math.round(s / 86400), 'day');
+            return new Date(t).toLocaleDateString(getLocale());
+        } catch { /* old browsers: English below */ }
+    }
     if (s < 60) return 'just now';
     if (s < 3600) return `${Math.round(s / 60)}m ago`;
     if (s < 86400) return `${Math.round(s / 3600)}h ago`;
@@ -209,6 +277,7 @@ export const go = (setCurrentPage, page) => {
 // (a failed join, a payment that couldn't start). Replaces browser alert boxes,
 // which block the page and look broken on phones. Goes away after a few seconds.
 export const Notice = ({ text, onClose }) => {
+    const t = useT();
     React.useEffect(() => {
         if (!text) return undefined;
         const t = setTimeout(() => onClose?.(), 5000);
@@ -218,7 +287,7 @@ export const Notice = ({ text, onClose }) => {
     return (
         <div className="ds-notice" role="alert">
             <span>{text}</span>
-            <button type="button" className="ds-iconbtn" onClick={onClose} aria-label="Dismiss">✕</button>
+            <button type="button" className="ds-iconbtn" onClick={onClose} aria-label={t('common.dismiss')}><span aria-hidden="true">✕</span></button>
         </div>
     );
 };
