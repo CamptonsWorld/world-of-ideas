@@ -153,6 +153,8 @@ const YouScreen = () => {
                     {isOn('idea_fund') && <Tile tone="fund" icon={Sprout} label="Idea Fund" hint="Every dollar in and out" onClick={() => nav('fund')} />}
                     {isOn('roles_marketplace') && <Tile tone="people" icon={Briefcase} label="Opportunities" hint={isOn('roles_paid') ? 'Volunteer and paid roles' : 'Volunteer roles on ideas'} onClick={() => nav('opportunities')} />}
                     {isOn('missions_globe') && <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />}
+                    {isOn('events_calendar') && <Tile tone="clubs" icon={CalendarDays} label="Calendar" hint="Club meetings, volunteer days, deadlines" onClick={() => nav('calendar')} />}
+                    {isOn('impact_dashboard') && <Tile tone="ranks" icon={BarChart3} label="Impact" hint="What everyone has done together" onClick={() => nav('impact')} />}
                     {isOn('sponsors_grants') && <Tile tone="coins" icon={PiggyBank} label="Sponsors & grants" hint="Back a mission or idea" onClick={() => nav('sponsors')} />}
                     <Tile tone="people" icon={UsersRound} label="Help run it" hint="Join a team or committee" onClick={() => nav('helpers')} />
                     {isOn('idea_helpers') && <Tile tone="ai" icon={Sparkles} label="Idea helpers" hint="Develop ideas with AI" onClick={() => nav('ai-helpers')} />}
