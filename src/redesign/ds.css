@@ -432,6 +432,7 @@ body[data-variant] {
     --c-volunteer: #4d7c0f;
     --c-night: #475569;
     --c-fund: #166534;
+    --c-library: #2f7a3e;
 }
 [data-tone] {
     --hue-ink: color-mix(in srgb, var(--hue) 82%, #000);
@@ -459,6 +460,7 @@ body.dark-mode [data-tone] {
 [data-tone='volunteer'] { --hue: var(--c-volunteer); }
 [data-tone='night'] { --hue: var(--c-night); }
 [data-tone='fund'] { --hue: var(--c-fund); }
+[data-tone='library'] { --hue: var(--c-library); }
 /* data-tone="custom" takes --hue from an inline style (club colours) */
 
 /* page background: a wash of the section colour that fades into the canvas */
