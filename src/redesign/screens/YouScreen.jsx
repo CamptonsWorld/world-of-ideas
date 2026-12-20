@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound, Heart } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound, Heart, BellRing, CalendarDays, BarChart3 } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';

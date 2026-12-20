@@ -7,6 +7,7 @@ import { Send, Trash2, ShieldAlert, Plus, Megaphone } from 'lucide-react';
 import { Card, Button, Avatar } from '../ui';
 import * as api from '../../team/teamApi';
 import { nameOf, RemoveSheet, Field, Sheet, Linkify, PublicNote, useSafeOpen } from './shared';
+import TranslateButton from '../../i18n/TranslateButton';
 
 const FALLBACK_POLL_MS = 30000;
 const DRAFT_KEY = 'woi_club_chat_draft';
@@ -109,7 +110,8 @@ const ChatTab = ({ ctx }) => {
                             <Avatar src={m.author?.avatar_url} name={nameOf(m.author)} size={32} />
                             <div className="ts-msg-body">
                                 <div className="ts-msg-head"><b>{nameOf(m.author)}</b>{new Date(m.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div>
-                                <div className="ts-msg-text"><Linkify text={m.text} onOpen={openLink} /></div>
+                                <div className="ts-msg-text" dir="auto"><Linkify text={m.text} onOpen={openLink} /></div>
+                                {m.user_id !== user?.id && <TranslateButton text={m.text} />}
                             </div>
                             <div className="ts-msg-actions">
                                 {m.user_id === user?.id && (

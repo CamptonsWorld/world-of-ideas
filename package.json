@@ -39,7 +39,13 @@
     "test:tribecode": "node supabase/tests/tribecode.test.mjs",
     "test:commons": "node supabase/tests/commons.test.mjs",
     "test:library": "node supabase/tests/library.test.mjs",
-    "test:search": "node supabase/tests/search_onboarding.test.mjs"
+    "test:search": "node supabase/tests/search_onboarding.test.mjs",
+    "test:i18n": "node src/i18n/i18n.test.mjs",
+    "test:notify": "node supabase/tests/notify.test.mjs",
+    "push:keys": "node scripts/make-push-keys.mjs",
+    "digest:preview": "node scripts/render-digest-preview.mjs",
+    "test:calendar": "node supabase/tests/calendar.test.mjs",
+    "test:impact-dashboard": "node supabase/tests/impact_dashboard.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
