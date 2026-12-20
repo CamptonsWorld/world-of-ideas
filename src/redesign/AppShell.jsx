@@ -3,7 +3,8 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, Library, CalendarDays, BarChart3, Languages } from 'lucide-react';
+import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, MessagesSquare, Library, Vote, Landmark, UsersRound, Languages, CalendarDays, BarChart3 } from 'lucide-react';
+import { stashDraft } from '../commons/drafts';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
 import { LegalModal } from '../components/LegalModal';
@@ -38,11 +39,21 @@ const MAIN_NAV = [
     { id: 'impact', label: 'Impact', icon: BarChart3, tone: 'ranks' },
 ];
 
+// The Commons: places the whole community builds together (src/commons).
+const COMMONS_NAV = [
+    { id: 'forum', label: 'Forum', icon: MessagesSquare, tone: 'forum' },
+    { id: 'wiki', label: 'Wiki and docs', icon: Library, tone: 'wiki' },
+    { id: 'ai-helpers', label: 'Idea helpers', icon: Sparkles, tone: 'ai' },
+    { id: 'top', label: 'Top ideas and Agenda', icon: Landmark, tone: 'civic' },
+    { id: 'votes', label: 'Vote board', icon: Vote, tone: 'votes' },
+];
+
 // Which colour each page wears. Anything not listed is an idea page.
 export const TONE_BY_PAGE = {
     home: 'ideas', needs: 'needs', groups: 'clubs', people: 'people', fieldguide: 'guide', guides: 'guide',
     leaderboard: 'ranks', you: 'you', dashboard: 'you', store: 'coins', admin: 'staff',
-    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', library: 'library', missions: 'volunteer', map: 'volunteer', sponsors: 'coins',
+    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', library: 'library', missions: 'volunteer', map: 'volunteer', sponsors: 'coins', helpers: 'people',
+    'ai-helpers': 'ai', forum: 'forum', wiki: 'wiki', votes: 'votes', top: 'civic',
     calendar: 'clubs', impact: 'ranks',
 };
 
@@ -77,9 +88,10 @@ const AppShell = ({ variant, children }) => {
     const { t, lang } = useI18n();
     const navLabel = (id, label) => t(`nav.${id}`, null, label);
     const mainNav = MAIN_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
+    const commonsNav = COMMONS_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     const storeOpen = isOn('coin_store');
     const alertsOpen = isOn('phone_app') || isOn('email_digest');
-    const [sheet, setSheet] = useState(null); // 'create' | 'notifications' | 'notify-settings' | 'settings'
+    const [sheet, setSheet] = useState(null); // 'create' | 'notifications' | 'settings' | 'notify-settings'
     const [announce, setAnnounce] = useState('');
     const [authModal, setAuthModal] = useState(null);
     const [legal, setLegal] = useState(null);
@@ -216,11 +228,16 @@ const AppShell = ({ variant, children }) => {
                     {mainNav.map(({ id, label, icon, tone: tn }) => (
                         <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
+                    {commonsNav.length > 0 && <div className="ds-side-label">Commons</div>}
+                    {commonsNav.map(({ id, label, icon, tone: t }) => (
+                        <SideItem key={id} icon={icon} label={label} tone={t} current={sidePage === id} onClick={() => nav(id)} />
+                    ))}
                     <div className="ds-side-label">{t('nav.you')}</div>
                     <SideItem icon={UserRound} label={t('nav.yourSpace')} tone="you" current={sidePage === 'you'} onClick={needUser(() => nav('you'))} />
                     <SideItem icon={MessageCircle} label={t('nav.messages')} tone="inbox" onClick={openInbox} />
                     {storeOpen && <SideItem icon={Coins} label={t('nav.coins')} tone="coins" current={sidePage === 'store'} onClick={() => nav('store')} />}
                     {isOn('idea_fund') && <SideItem icon={Sprout} label={t('nav.fund')} tone="fund" current={sidePage === 'fund'} onClick={() => nav('fund')} />}
+                    <SideItem icon={UsersRound} label="Help run it" tone="people" current={sidePage === 'helpers'} onClick={() => nav('helpers')} />
                     {canModerate && (
                         <>
                             <div className="ds-side-label">{t('nav.staff')}</div>
@@ -264,7 +281,7 @@ const AppShell = ({ variant, children }) => {
                     <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico" aria-hidden="true"><Users size={22} /></span>{t('nav.groups')}</button>
                     <button type="button" className="ds-tab" onClick={openCreate} aria-label={t('shell.create')}><span className="ds-tab-create" aria-hidden="true"><Plus size={24} /></span></button>
                     <button type="button" className="ds-tab" data-tone="inbox" onClick={openInbox}><span className="ds-tab-ico" aria-hidden="true"><MessageCircle size={22} /></span>{t('nav.inbox')}</button>
-                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal', 'missions', 'map', 'sponsors', 'library', 'impact', 'calendar'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
+                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal', 'missions', 'map', 'sponsors', 'helpers', 'ai-helpers', 'forum', 'wiki', 'votes', 'top', 'library', 'impact', 'calendar'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
                         <span className="ds-tab-ico" aria-hidden="true">{user ? <Avatar src={user.avatar} name={user.username} size={24} /> : <UserRound size={22} />}</span>{t('nav.you')}
                     </button>
                 </nav>
@@ -276,6 +293,9 @@ const AppShell = ({ variant, children }) => {
                     <Item lead={<Lead tone="guide" icon={BookMarked} solid />} title={t('create.guide')} meta={t('create.guideMeta')} onClick={() => nav('guides')} />
                     <Item lead={<Lead tone="clubs" icon={Users} solid />} title={t('create.club')} meta={t('create.clubMeta')} onClick={() => { try { localStorage.setItem('woi_open_club_create', '1'); } catch { /* */ } nav('groups'); }} />
                     <Item lead={<Lead tone="inbox" icon={MessageCircle} solid />} title={t('create.story')} meta={t('create.storyMeta')} onClick={openInbox} />
+                    {isOn('idea_helpers') && <Item lead={<Lead tone="ai" icon={Sparkles} solid />} title="Develop an idea with a helper" meta="Blueprints, plans, research and drafts with AI" onClick={() => nav('ai-helpers')} />}
+                    {isOn('forum') && <Item lead={<Lead tone="forum" icon={MessagesSquare} solid />} title="Start a forum thread" meta="Ask for help or start a conversation" onClick={() => { stashDraft({ target: 'forum', title: '', body: '' }); nav('forum'); }} />}
+                    {isOn('wiki') && <Item lead={<Lead tone="wiki" icon={Library} solid />} title="Write a wiki page" meta="A blueprint, how-to or reference page" onClick={() => { stashDraft({ target: 'wiki', title: '', body: '' }); nav('wiki'); }} />}
                 </Sheet>
             )}
 

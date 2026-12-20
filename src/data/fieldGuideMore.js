@@ -1,4 +1,4 @@
-// Field Guide chapters 4 to 9: working together, civic action, money,
+// Field Guide chapters 4 to 9: working together (and building with TribeCode), civic action, money,
 // community rules, young people and parents, and ideas, credit and licenses.
 // Same shape as fieldGuide.js. Sections may also carry `links` [{ label, url }].
 // Articles with `review: true` touch on law: they show a "general information,
@@ -106,6 +106,58 @@ export const MORE_ARTICLES = [
             { q: 'Which task should you claim?', options: ['The biggest one', 'One you can finish this week'], answer: 1 },
             { q: 'Releasing a task you can\u2019t finish is…', options: ['A failure', 'Normal and helpful'], answer: 1 },
             { q: 'A plan is going nowhere for months. Better to…', options: ['Pause it openly', 'Quietly abandon it'], answer: 0 },
+        ],
+    },
+
+    {
+        id: 'build-with-tribecode',
+        chapter: 4,
+        title: 'Build it with TribeCode',
+        summary: 'Turn an idea into a real app, game or website with your crew and your AI helpers.',
+        sections: [
+            {
+                heading: 'What it is',
+                text: 'TribeCode is World of Ideas\u2019 sister project: a free, open-source place where a few people and their AI helpers build software together. A tribe has one chat, a task board, files, a live preview of what you are building, and a rule that nothing risky happens until a person taps yes.',
+            },
+            {
+                heading: 'Start one in one tap',
+                list: [
+                    'Open the idea and tap "Build it with TribeCode" (or "Make its website with TribeCode"). In a club, it is the Build space card on Home.',
+                    'Check the name, tap Start building, and your tribe opens in a new tab with you as its host. Nothing to install, no new account.',
+                    'The idea now shows a Build space link, so anyone who wants to help can find it.',
+                    'Already have a tribe? Use "Add your tribe\u2019s link" instead.',
+                ],
+            },
+            {
+                heading: 'Who decides',
+                list: [
+                    'The idea\u2019s owner, stewards and crew (or a club\u2019s leads) choose its build space.',
+                    'Anyone else can still start a tribe for an idea. It is suggested to the people who run the idea, who can make it official.',
+                    'Building with TribeCode is for members 18 and over for now.',
+                ],
+            },
+            {
+                heading: 'Inside the tribe',
+                list: [
+                    'Send the tribe\u2019s link to your crew. Friends join with a name; no sign-up.',
+                    'Bring your own AI (Claude, ChatGPT, Codex, Gemini and others) with one line, or use Flint, the built-in helper.',
+                    'Ask for changes in plain words. Each change becomes a card the tribe approves before it lands.',
+                    'Post progress back on the idea\u2019s plan as proof, so the people following it see it moving.',
+                ],
+                links: [
+                    { label: 'TribeCode', url: 'https://tribecode.org' },
+                    { label: 'TribeCode on GitHub (MIT license)', url: 'https://github.com/CamptonsWorld/TribeCode' },
+                ],
+            },
+            {
+                heading: 'Keep credit with the idea',
+                text: 'An idea\u2019s license still applies to what you build from it. Mention the idea and its author in the tribe\u2019s README, and link back to the idea page.',
+            },
+        ],
+        check: [
+            { q: 'Where do a tribe\u2019s chat, files and code live?', options: ['On World of Ideas', 'In TribeCode'], answer: 1 },
+            { q: 'Who chooses an idea\u2019s official build space?', options: ['Whoever is fastest', 'The idea\u2019s owner, stewards and crew'], answer: 1 },
+            { q: 'Do friends need an account to join a tribe?', options: ['No, they join with its link and a name', 'Yes, a GitHub account'], answer: 0 },
         ],
     },
 

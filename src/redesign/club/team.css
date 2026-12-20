@@ -79,6 +79,27 @@ body[data-variant] .ts-log { font-size: var(--t-sm); color: var(--ink-2); }
 body[data-variant] .ts-log li { padding: 6px 0; border-top: 1px solid var(--line); list-style: none; }
 body[data-variant] .ts-log ul { padding: 0; margin: 0; }
 body[data-variant] .ts-folder { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: var(--s4) 0 var(--s2); }
+/* read-only banner, links out, public note, log check, create form */
+body[data-variant] .ts-banner { display: flex; gap: var(--s2); align-items: flex-start; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--gold-soft); border: 1px solid var(--line); font-size: var(--t-sm); margin-bottom: var(--s4); }
+body[data-variant] .ts-banner.is-closed { background: var(--surface-2); }
+body[data-variant] .ts-banner svg { flex: none; margin-top: 2px; }
+body[data-variant] .ts-url { font-family: var(--f-mono, ui-monospace, monospace); font-size: var(--t-xs); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; word-break: break-all; }
+body[data-variant] .ts-warn { margin: 0 0 var(--s3); padding: var(--s3) var(--s3) var(--s3) 2em; background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--ink); border-radius: var(--r-sm); font-size: var(--t-sm); }
+body[data-variant] .ts-inline-link { background: none; border: 0; padding: 0; font: inherit; color: var(--brand-ink, var(--brand)); text-decoration: underline; cursor: pointer; word-break: break-all; text-align: left; }
+body[data-variant] .ts-public-note { font-size: var(--t-xs); color: var(--ink-3); padding: 0 var(--s3) var(--s3); }
+body[data-variant] .ts-sheet .ts-public-note { padding: 0; }
+body[data-variant] .ts-logcheck-ok, body[data-variant] .ts-logcheck-bad { display: flex; gap: 6px; align-items: center; font-size: var(--t-sm); font-weight: 600; padding: 8px 10px; border-radius: var(--r-sm); }
+body[data-variant] .ts-logcheck-ok { background: var(--go-soft); color: var(--ink); }
+body[data-variant] .ts-logcheck-bad { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+body[data-variant] .ts-print { font-family: var(--f-mono, ui-monospace, monospace); font-size: var(--t-xs); background: var(--surface-2); padding: 2px 6px; border-radius: var(--r-sm); }
+body[data-variant] .ts-pinned-link { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; text-align: left; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; font: inherit; color: var(--ink); cursor: pointer; }
+body[data-variant] .ts-pinned-link:hover { border-color: var(--brand); }
+body[data-variant] .ts-pinned-link .ds-small { grid-column: 2; }
+body[data-variant] .ts-pinned-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body[data-variant] .ts-field-error { color: var(--danger); font-size: var(--t-sm); margin: calc(-1 * var(--s2)) 0 var(--s3); }
+body[data-variant] .ts-emoji { font-size: 20px; line-height: 1; padding: 6px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+body[data-variant] .ts-emoji[aria-pressed='true'] { border-color: var(--brand); background: var(--brand-soft); }
+@media (min-width: 761px) { body[data-variant] .ts-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 body[data-variant] .ts-options { display: grid; gap: var(--s2); }
 body[data-variant] .ts-option { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-md); padding: var(--s3); cursor: pointer; font: inherit; color: var(--ink); }
 body[data-variant] .ts-option[aria-pressed='true'] { border-color: var(--brand); background: var(--brand-soft); }
@@ -91,3 +112,4 @@ body[data-variant] .ts-person-reasons { font-size: var(--t-xs); color: var(--ink
 body[data-variant] .ts-sheet { padding: var(--s4); }
 @media (min-width: 761px) { body[data-variant] .ds-sheet:has(.ts-sheet) { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - var(--shell-top) - 24px); } }
 @media (max-width: 760px) { body[data-variant] .ts-messages { max-height: max(220px, calc(100dvh - 540px)); } }
+body[data-variant] .ts-md { margin: 8px 0; }
