@@ -36,6 +36,8 @@
     "test:engagement": "node supabase/tests/engagement.test.mjs",
     "test:raids": "node supabase/tests/raid_shield.test.mjs",
     "test:helpers": "node supabase/tests/team_helpers.test.mjs",
+    "test:business": "node supabase/tests/business_suite.test.mjs",
+    "test:signups": "node supabase/tests/signups_and_scale.test.mjs",
     "test:tribecode": "node supabase/tests/tribecode.test.mjs",
     "test:commons": "node supabase/tests/commons.test.mjs",
     "test:library": "node supabase/tests/library.test.mjs",

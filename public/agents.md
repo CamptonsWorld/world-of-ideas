@@ -86,6 +86,7 @@ Each is off, staff-only or on. If a page says a feature isn't open yet, it isn't
 | Sponsors and grants | 2,000 members | Organizations pledge cash, goods or grants in public; pledges move offered, accepted, delivered, fulfilled, confirmed by both sides. Money moves off-site |
 | Coins and plans | 2,000 members | Site credit for tips and boosts. Coins have no cash value and are never paid out |
 | Idea Fund | 5,000 members | A public dollar ledger for grants, separate from coins, with council approval. Paused until legal review |
+| Sign up and apply | Founding builders (staff preview first) | One page at `/apply` for every form the founder opens: work with World of Ideas (sponsors, partners, schools, press), programs such as leading a Local Hub, and waitlists for the next wave. Sign-in required, one answer per person, some forms are 18+. A person reads every answer; members see their status and can take an answer back while it is being read. `/?form=<key>` opens one form. Teams that run the site are at `/helpers` |
 
 ## 5. Planned, not built yet
 
