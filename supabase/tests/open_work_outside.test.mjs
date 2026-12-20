@@ -4,7 +4,7 @@
 // Applies every migration and seed to an in-process Postgres (PGlite).
 //   npm run test:open-work-outside
 import { PGlite } from '@electric-sql/pglite';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 process.on('uncaughtException', (e) => { console.log('ERROR:', e.message, e.where || '', e.detail || ''); process.exit(2); });
@@ -205,7 +205,7 @@ ok('a member who can\'t see Open Work gets no alerts', await (async () => {
 })());
 
 // --- importers (fixtures, no network) ---------------------------------------------------------
-const A_ = await import(path.resolve(dir, 'functions/_shared/outsideAdapters.mjs'));
+const A_ = await import(pathToFileURL(path.resolve(dir, 'functions/_shared/outsideAdapters.mjs')).href);
 const zoo = A_.mapZooniverse({ projects: [
   { id: '11', display_name: 'Snapshot Safari', description: 'Spot animals in camera-trap photos', slug: 'zooniverse/snapshot-safari', launch_approved: true, state: 'live' },
   { id: '12', display_name: 'Unapproved test', slug: 'someone/test', launch_approved: false },
