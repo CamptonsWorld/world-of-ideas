@@ -46,3 +46,10 @@ supabase/.branches
 *.log
 build_*.txt
 build_output.txt
+
+# Old single-file builds: compiled code, including staff screens. Never commit.
+WorldOfIdeas_GitHub_Build/
+
+# Staff tools live in the private repo CamptonsWorld/world-of-ideas-admin.
+# Clone it here to work on them; never commit them to this public repo.
+src/admin/
