@@ -8,6 +8,8 @@ import { useAppContext } from '../../context/AppContext';
 import ShareSheet from '../../share/ShareSheet';
 import IdentityPanel, { IdentityHeaderLine } from '../../components/identity/IdentityPanel';
 import TrustPanel from '../../components/impact/TrustPanel';
+import { useFeatures } from '../../features';
+const WorkRecordPanel = lazy(() => import('../../openwork/WorkRecordPanel'));
 import { Page, Tabs, List, Empty, Avatar, Button, Chip, Card, Lead, toneFor, pairFor, compact } from '../ui';
 import { IdeaRow } from './YouScreen';
 import useOpenIdea from '../useOpenIdea';
@@ -22,7 +24,7 @@ const ProfileView = lazy(() => import('../../components/ProfileView'));
 
 const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? (Array.isArray(u?.[key]) ? u[key].length : 0)) || 0;
 const TRUST_NAMES = { newcomer: 'New', helper: 'Helper', builder: 'Builder', pillar: 'Pillar', mentor: 'Mentor' };
-const TAB_IDS = ['overview', 'work', 'trust', 'ideas', 'clubs', 'badges', 'saved'];
+const TAB_IDS = ['overview', 'work', 'trust', 'record', 'ideas', 'clubs', 'badges', 'saved'];
 
 // ?tab=work and ?badge=finisher in a shared link open the right tab.
 const startFromUrl = () => {
@@ -39,6 +41,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
     const { user, allUsers, ideas, getProfileFresh, getSavedIdeas, getGroups, followUser, openMessenger, canModerate, isAdmin, viewProfile } = useAppContext();
     const openIdea = useOpenIdea();
     const isSelf = !userId || String(userId) === String(user?.id);
+    const { isOn } = useFeatures();
     const fromContext = isSelf ? user : (allUsers || []).find((u) => String(u.id) === String(userId));
     const [fresh, setFresh] = useState(null);
     const profile = (isSelf ? user : fresh) || fromContext;
@@ -171,6 +174,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
         { id: 'overview', label: 'Overview' },
         ...(hasShowcase ? [{ id: 'work', label: 'Work', count: work.length }] : []),
         { id: 'trust', label: 'Trust' },
+        ...(isOn('open_work') ? [{ id: 'record', label: 'Work Record' }] : []),
         { id: 'ideas', label: 'Ideas', count: theirIdeas.length },
         { id: 'clubs', label: 'Clubs', count: clubs.length },
         { id: 'badges', label: 'Badges', count: badgeCount },
@@ -255,6 +259,7 @@ const ProfileScreen = ({ userId, onClose, onNavigate }) => {
                             : <TrustPanel userId={profile.id} suggestedSkills={skills} />)}
                         {current === 'work' && <WorkTab work={work} isSelf={isSelf} onAdd={() => act('work')} cardProps={cardProps} />}
                         {current === 'trust' && <TrustPanel userId={profile.id} suggestedSkills={skills} />}
+                        {current === 'record' && <Suspense fallback={<div className="ds-muted">Loading…</div>}><WorkRecordPanel userId={profile.id} isSelf={isSelf} signedIn={!!user} /></Suspense>}
                         {current === 'ideas' && (theirIdeas.length
                             ? ideaList(theirIdeas)
                             : <Card quiet><Empty icon="💡" title={isSelf ? 'No ideas yet' : 'No ideas posted yet'}>{isSelf ? 'Ideas you post show up here.' : 'When they post, you will see it here.'}</Empty></Card>)}
