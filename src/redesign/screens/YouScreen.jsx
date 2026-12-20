@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, UsersRound } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
@@ -152,6 +152,7 @@ const YouScreen = () => {
                     {isOn('roles_marketplace') && <Tile tone="people" icon={Briefcase} label="Opportunities" hint={isOn('roles_paid') ? 'Volunteer and paid roles' : 'Volunteer roles on ideas'} onClick={() => nav('opportunities')} />}
                     {isOn('missions_globe') && <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />}
                     {isOn('sponsors_grants') && <Tile tone="coins" icon={PiggyBank} label="Sponsors & grants" hint="Back a mission or idea" onClick={() => nav('sponsors')} />}
+                    <Tile tone="people" icon={UsersRound} label="Help run it" hint="Join a team or committee" onClick={() => nav('helpers')} />
                     {canModerate && <Tile tone="staff" icon={Shield} label={isAdmin ? 'Founder home' : 'Moderation'} hint={isAdmin ? 'Your overview, Claude and launch' : 'Reports and users'} onClick={() => nav('admin')} />}
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
                     <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
