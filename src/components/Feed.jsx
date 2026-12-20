@@ -35,6 +35,15 @@ const FeedTabIcon = ({ type }) => {
         );
     }
 
+    if (type === 'needs') {
+        return (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19.5 12.6 12 20l-7.5-7.4A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 7.5 6.4z" />
+                <path d="m9 12 2 2 4-4" />
+            </svg>
+        );
+    }
+
     if (type === 'discover') {
         return (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -56,7 +65,7 @@ const FeedTabIcon = ({ type }) => {
 
 const Feed = () => {
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
-    const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'groups', or categoryID
+    const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'needs', 'groups', or categoryID
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
     const isCategoryTab = CATEGORIES.some(c => c.id === activeTab);
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
@@ -361,7 +370,7 @@ const Feed = () => {
 
     // Show Categories/Tags on "For You" (hot) AND "Discover" AND Category Views
     // Logic: Always show unless on 'groups' tab
-    const showCategories = activeTab !== 'groups';
+    const showCategories = activeTab !== 'groups' && activeTab !== 'needs';
 
     // Filter categories based on activeGroup
     const filteredCategories = activeGroup === 'All'
@@ -403,7 +412,7 @@ const Feed = () => {
                         <input
                             type="text"
                             name="feed_search"
-                            placeholder="Search ideas, tags, or people..."
+                            placeholder={activeTab === 'needs' ? 'Search tasks…' : 'Search ideas, tags, or people…'}
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
                             style={{
@@ -475,6 +484,19 @@ const Feed = () => {
                     </span>
                 </button>
                 <button
+                    className={`tab-btn feed-primary-tab ${activeTab === 'needs' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('needs')}
+                    style={activeTab === 'needs' ? {
+                        boxShadow: '0 4px 12px rgba(0, 184, 148, 0.3)',
+                        transform: 'translateY(-2px)'
+                    } : {}}
+                >
+                    <span className="feed-primary-tab-content">
+                        <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="needs" /></span>
+                        <span>Needs you</span>
+                    </span>
+                </button>
+                <button
                     className={`tab-btn feed-primary-tab ${activeTab === 'groups' ? 'active' : ''}`}
                     onClick={() => {
                         setCurrentPage('groups');
@@ -496,8 +518,6 @@ const Feed = () => {
     return (
         <div className="feed-container">
             <FeaturedIdea onOpen={handleIdeaOpen} />
-
-            <NeedsYou onOpen={handleIdeaOpen} />
 
             <div className="feed-toolbar">
                 <h2 className="feed-toolbar-title">Idea Feed</h2>
@@ -550,7 +570,11 @@ const Feed = () => {
             {/* MAIN CONTENT AREA */}
             <div className="feed-main" style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
 
-                {/* 1. IDEA / DISCUSSION LIST */}
+                {/* "Needs you" tab: open tasks picked for this person, in place of the idea list. */}
+                {activeTab === 'needs' ? (
+                    <NeedsYou onOpen={handleIdeaOpen} query={searchQuery} />
+                ) : (
+                /* 1. IDEA / DISCUSSION LIST */
                 <div className="feed-list">
                     {activeTab === 'groups' ? (
                         <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '2rem' }}>
@@ -697,6 +721,7 @@ const Feed = () => {
                         </>
                     )}
                 </div>
+                )}
             </div>
 
 
