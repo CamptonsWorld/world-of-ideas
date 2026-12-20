@@ -71,6 +71,7 @@ const BillsScreen = lazy(() => import('./civic/BillsScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
 const AgentsScreen = lazy(() => import('./agents/AgentsScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
+const SwipeScreen = lazy(() => import('./swipe/SwipeScreen'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, isSharePath } from './utils/deepLinks';
 
@@ -98,7 +99,7 @@ const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
 // /?create=idea and /?page=<one of these pages>.
-const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'work', 'listing-review', 'flagship', 'program', 'hours-check'];
+const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'work', 'listing-review', 'flagship', 'program', 'hours-check', 'swipe'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 
@@ -436,6 +437,7 @@ function AppContent() {
             {v2 && currentPage === 'polls' && <Gate page feature="polls"><PollsScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'bills' && <Gate page feature="bills"><BillsScreen key={commonsLink} /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
+            {v2 && currentPage === 'swipe' && <Gate page feature="swipe_feed"><SwipeScreen /></Gate>}
             {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}

@@ -18,6 +18,7 @@
 **Example.** "Bus stops in our town have no shade" becomes "Shade for 20 bus stops by summer", with a first step: "photograph every stop on Route 4".
 
 **Money for your idea.** Don't post a GoFundMe, Kickstarter or payment-app link. Apply to the Idea Fund, list a sponsor pledge or post a paid role instead, so every dollar is tracked in the open.
+**Swipe (on phones, once it opens).** Ideas, tasks that need a hand, people, clubs and polls, one full-screen card at a time. Swipe up for the next one. Tap **Tune** to switch kinds off, see topics more or less, set a break reminder, or make it forget what it learned. What it learns stays on your phone. It stops at "You're caught up" instead of going on forever.
 
 **Stay safe.** Don't post anyone's home address, phone number or private details, even your own.
 

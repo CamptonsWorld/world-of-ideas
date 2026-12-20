@@ -11,6 +11,7 @@ import { CATEGORIES, THEMES, getCategory } from '../data/categories';
 import '../styles/categories.css';
 import CategoryRequest from './CategoryRequest';
 import { rankIdeas } from '../utils/feedRanking';
+import { useFeature } from '../features';
 
 import { debugInfo } from '../debug/runtimeDebug';
 // Stories moved to messaging only
@@ -46,6 +47,17 @@ const FeedTabIcon = ({ type }) => {
         );
     }
 
+    if (type === 'swipe') {
+        return (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="6" y="3" width="12" height="15" rx="2" />
+                <path d="M8 21h8" />
+                <path d="m10 9 2-2 2 2" />
+                <path d="M12 7v7" />
+            </svg>
+        );
+    }
+
     if (type === 'discover') {
         return (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -69,6 +81,7 @@ const Feed = () => {
     const t = useT();
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'needs', 'groups', or categoryID
+    const swipeOn = useFeature('swipe_feed');
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
     const isCategoryTab = CATEGORIES.some(c => c.id === activeTab);
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
@@ -461,6 +474,18 @@ const Feed = () => {
                         <span>{t('feed.forYou')}</span>
                     </span>
                 </button>
+                {swipeOn && (
+                    <button
+                        type="button"
+                        className="tab-btn feed-primary-tab"
+                        onClick={() => { setCurrentPage('swipe'); window.scrollTo(0, 0); }}
+                    >
+                        <span className="feed-primary-tab-content">
+                            <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="swipe" /></span>
+                            <span>Swipe</span>
+                        </span>
+                    </button>
+                )}
                 {user && (
                     <button
                         className={`tab-btn feed-primary-tab ${activeTab === 'following' ? 'active' : ''}`}

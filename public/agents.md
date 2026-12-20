@@ -53,6 +53,8 @@ A feed tab of open tasks matched to a person's skills, town and follows. The bes
 ### Feed
 "For You" ranks ideas by engagement, quality, plan completeness, author reputation, a boost for new voices, and **confirmed work in the last 30 days** (so ideas being built rise). Staff can tune weights. Demo ideas are labeled as examples.
 
+**Swipe** (a wave feature, section 4) shows the same ranking one full-screen card at a time on phones: ideas, tasks that need help, people, clubs and polls. It learns what someone likes from what they open, vote on, save or skip, and keeps that on their device. People can say "Not interested", tune topics up or down, switch kinds off, reset what it learned, and get a break reminder (default every 20 minutes, sooner late at night). It never autoplays and ends with a "You're caught up" card. Hidden, held or removed posts and blocked or banned people never appear.
+
 ### Clubs
 Groups around a topic or place. Every club has a page, members, ideas and leaders. Club team spaces (chat, forum, files, roles, rules, votes) are a wave feature (section 4).
 
@@ -79,6 +81,7 @@ Each is off, staff-only or on. If a page says a feature isn't open yet, it isn't
 
 | Feature | Opens at | What it does |
 | --- | --- | --- |
+| Swipe feed | 250 members | Full-screen phone feed, one card at a time: ideas, tasks, people, clubs and polls. Same ranking as For You, learns on the device, Tune sheet, break reminder, "You're caught up" end. On phones it takes the Clubs spot in the tab bar; Clubs moves to More |
 | Volunteer days | 250 members | Events with sign-ups and a waitlist; organizer checks people in up to 14 days later. In person = public place, 18+, host needs Helper Trust; the exact address is shown only to people with a spot |
 | Spread score | 250 members | See Reputation |
 | Flagship missions | 50 members | Six big days in 2027 when crews everywhere do the same thing: Day of Service (Jan 18), trees (Mar 21), Clean Your Block in Earth Week (Apr 17-25), Every Drain Leads to the Sea (Jun 5-8), World Cleanup Weekend (Sep 18-20), Repair Day (Oct 16). Ways in: join a crew (a normal mission linked to the day), host one (normal mission rules), or go with your own people. People log one self-reported number afterwards (bags, trees, things fixed, hours): it earns no points. Pages at /?page=flagship, share links /m/<slug>. Not affiliated with the partner campaigns |

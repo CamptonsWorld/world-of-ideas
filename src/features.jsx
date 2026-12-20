@@ -51,6 +51,8 @@ export const FEATURES = {
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
     // Sign up and apply (supabase/migrations/20270103300000_signups_and_scale.sql)
     signup_forms: { label: 'Sign-ups and applications', wave: 'Founding builders' },
+    // supabase/migrations/20270104700000_swipe_feed.sql
+    swipe_feed: { label: 'Swipe feed', wave: 'Founding members' },
 };
 
 // The wave plan's starting point: everything above starts off.
@@ -72,6 +74,7 @@ export const PAGE_FEATURE = {
     money: 'money_page',
     apply: 'signup_forms',
     mini: 'mini_ideas', polls: 'polls', bills: 'bills',
+    swipe: 'swipe_feed',
 };
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };
