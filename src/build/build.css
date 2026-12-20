@@ -13,6 +13,9 @@
 .bw-pill.is-live { color: #fff; background: #e85d14; border-color: #e85d14; }
 .bw-pill.is-live:hover { background: #cf4f0c; border-color: #cf4f0c; }
 .bw-pill-sub { font-weight: 500; opacity: 0.85; }
+/* How the build is going: counts the tribe shares (src/build/progress.js) */
+.bw-progress { font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted, var(--ink-3)); }
+.bw-progress.is-block { display: block; margin: 0 0 var(--s3, 12px); }
 .bw-manage {
     background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 600;
     color: var(--color-text-muted, var(--ink-3)); text-decoration: underline;
