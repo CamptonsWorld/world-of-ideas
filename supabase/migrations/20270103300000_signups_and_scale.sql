@@ -597,7 +597,7 @@ begin
              when s.strikes_90d > 0 or s.same_words > 0 or s.same_link > 0 or s.returning_flag or not s.email_confirmed then 'careful'
              when s.account_days >= 14 and s.vetting ? 'talked'
                   and (s.verified or s.proven_links > 0 or s.vouchers > 0 or s.days_attended > 0 or s.missions_done > 0
-                       or s.vetting ? 'references' or s.vetting ? 'identity') then 'looks_real'
+                       or s.vetting ? 'link_checked' or s.vetting ? 'references' or s.vetting ? 'identity') then 'looks_real'
              else 'check_more' end)), '[]'::jsonb)
     into v from sig s;
   return v;

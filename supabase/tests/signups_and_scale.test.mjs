@@ -208,6 +208,12 @@ let annWork, benWait;
   await as(ADMIN, () => q(`select team_vet($1, 'talked', false)`, [real]));
   ok('a check can be taken back', (await as(ADMIN, () => one(`select team_offer_vetting() v`))).v.find((x) => x.id === real).verdict === 'check_more');
   ok('checks go in the team log', Number((await one(`select count(*) n from team_log where action in ('checked', 'unchecked') and user_id = $1`, [BEN])).n) === 2);
+  await db.query(`delete from profile_links where user_id = $1`, [BEN]);
+  await as(ADMIN, () => q(`select team_vet($1, 'talked', true)`, [real]));
+  await as(ADMIN, () => q(`select team_vet($1, 'link_checked', true, 'Read their portfolio')`, [real]));
+  ok('a call plus checking their link or work by hand also reads as real', (await as(ADMIN, () => one(`select team_offer_vetting() v`))).v.find((x) => x.id === real).verdict === 'looks_real');
+  await as(ADMIN, () => q(`select team_vet($1, 'talked', false)`, [real]));
+  await as(ADMIN, () => q(`select team_vet($1, 'link_checked', false)`, [real]));
   ok('an unknown check is refused', /unknown check/.test((await as(ADMIN, () => fails(() => q(`select team_vet($1, 'vibes', true)`, [real])))) || ''));
   ok('the member still cannot see the checks on their offer', !JSON.stringify(await as(BEN, () => q(`select * from my_team_applications()`))).includes('Video call'));
 }
