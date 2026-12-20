@@ -12,6 +12,8 @@ export default {
     'nav.people': 'People',
     'nav.fieldguide': 'Field Guide',
     'nav.leaderboard': 'Leaderboard',
+    'nav.calendar': 'Calendar',
+    'nav.impact': 'Impact',
     'nav.you': 'You',
     'nav.yourSpace': 'Your space',
     'nav.messages': 'Messages',
@@ -48,6 +50,7 @@ export default {
     'notes.markAll': 'Mark all read',
     'notes.emptyTitle': "You're all caught up",
     'notes.empty': 'Replies, follows and club news will show up here.',
+    'notes.alerts': 'Alerts and email',
 
     // Shared bits
     'common.close': 'Close',

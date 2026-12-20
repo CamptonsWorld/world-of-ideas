@@ -10,6 +10,8 @@ export default {
     'nav.people': 'Orang',
     'nav.fieldguide': 'Panduan lapangan',
     'nav.leaderboard': 'Papan peringkat',
+    'nav.calendar': 'Kalender',
+    'nav.impact': 'Dampak',
     'nav.you': 'Kamu',
     'nav.yourSpace': 'Ruang kamu',
     'nav.messages': 'Pesan',
@@ -43,6 +45,7 @@ export default {
     'notes.markAll': 'Tandai semua sudah dibaca',
     'notes.emptyTitle': 'Semua sudah terbaca',
     'notes.empty': 'Balasan, pengikut baru, dan kabar klub akan muncul di sini.',
+    'notes.alerts': 'Peringatan dan email',
 
     'common.close': 'Tutup',
     'common.dismiss': 'Abaikan',

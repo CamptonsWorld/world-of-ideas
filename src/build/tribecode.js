@@ -5,7 +5,7 @@
 // Making a tribe happens straight from the browser: TribeCode Cloud's create call
 // is open to any site and limits new tribes per address (5 an hour), so each
 // person's own connection counts, not one shared server. We save only the tribe's
-// name in build_spaces (supabase/migrations/20261231000000_tribecode_builds.sql).
+// name in build_spaces (supabase/migrations/20261231100000_tribecode_builds.sql).
 // The sign-in link TribeCode answers with is the new host's key: it is opened
 // once, in a new tab, and never stored or logged.
 import { supabase } from '../supabaseClient';
