@@ -116,6 +116,14 @@ export default function MissionsPage() {
         setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     }, []);
 
+    // "Post it" on a good deed in the volunteer program (src/program) opens the
+    // form with that deed's template.
+    useEffect(() => {
+        let id = null;
+        try { id = localStorage.getItem('woi_post_mission_template'); localStorage.removeItem('woi_post_mission_template'); } catch { /* private mode */ }
+        if (id && user && MISSION_TEMPLATES.some((t) => t.id === id)) startPosting({ templateId: id });
+    }, [user, startPosting]);
+
     // Links from notifications (/?mission=<id>) land here.
     useEffect(() => {
         clearOpen();

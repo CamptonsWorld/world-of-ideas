@@ -16,6 +16,11 @@ delete from public.agenda_items where is_seed;
 delete from public.board_polls where is_seed;
 delete from public.wiki_pages where is_seed;
 
+-- Demo Earth Corps members and crew (seed_program.sql).
+delete from public.program_crew_members where is_seed;
+delete from public.program_crews where is_seed;
+delete from public.program_enrollments where is_seed;
+
 -- Demo Work Record rows (Open Work).
 delete from public.work_completions where is_seed;
 

@@ -41,7 +41,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Idea Fund | `src/fund/` | `..._idea_fund.sql` |
 | Field Guide | `src/data/fieldGuide.js`, `src/data/fieldGuideMore.js` | none |
 
-Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`.
+Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/VOLUNTEER_PROGRAM.md`.
 
 ## House rules
 

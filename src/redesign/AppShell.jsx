@@ -24,6 +24,7 @@ const MessagingModal = lazy(() => import('../components/MessagingModal'));
 const NotifySettings = lazy(() => import('../notify/NotifySettings'));
 import PushSync from '../notify/PushSync';
 import logo from '../assets/logo.png';
+import { PROGRAM_NAME } from '../program/name';
 
 const MAIN_NAV = [
     { id: 'home', label: 'Home', icon: Home, tone: 'ideas' },
@@ -31,6 +32,7 @@ const MAIN_NAV = [
     { id: 'needs', label: 'Needs you', icon: HeartHandshake, tone: 'needs' },
     { id: 'missions', label: 'Missions map', icon: Globe2, tone: 'volunteer' },
     { id: 'work', label: 'Open Work', icon: Hammer, tone: 'volunteer' },
+    { id: 'program', label: PROGRAM_NAME, icon: Sprout, tone: 'volunteer' },
     { id: 'calendar', label: 'Calendar', icon: CalendarDays, tone: 'clubs' },
     { id: 'opportunities', label: 'Opportunities', icon: Briefcase, tone: 'people' },
     { id: 'groups', label: 'Clubs', icon: Users, tone: 'clubs' },
@@ -55,11 +57,12 @@ export const TONE_BY_PAGE = {
     leaderboard: 'ranks', you: 'you', dashboard: 'you', store: 'coins', admin: 'staff',
     quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', library: 'library', missions: 'volunteer', map: 'volunteer', sponsors: 'coins', helpers: 'people',
     'ai-helpers': 'ai', forum: 'forum', wiki: 'wiki', votes: 'votes', top: 'civic',
-    calendar: 'clubs', impact: 'ranks', work: 'volunteer', 'listing-review': 'volunteer',
+    calendar: 'clubs', impact: 'ranks', work: 'volunteer', 'listing-review': 'volunteer', program: 'volunteer', 'hours-check': 'volunteer',
 };
 
 // Names for the browser tab title and the screen reader announcement when the page changes.
 const PAGE_NAME_KEY = { dashboard: 'nav.yourSpace', you: 'nav.yourSpace', store: 'nav.coins', fund: 'nav.fund', admin: 'nav.founderHome', map: 'nav.missions' };
+const PAGE_NAME_FALLBACK = { program: PROGRAM_NAME, 'hours-check': 'Check service hours' };
 const SITE_TITLE = 'World of Ideas';
 
 const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
@@ -177,7 +180,7 @@ const AppShell = ({ variant, children }) => {
     // Each page gets its own tab title, and moving to another page is announced
     // to screen readers with focus placed at the start of the new page, the way
     // a full page load would. An open idea's title goes in the tab.
-    const pageName = page === 'home' ? '' : navLabel(PAGE_NAME_KEY[page]?.slice(4) || page, page.charAt(0).toUpperCase() + page.slice(1));
+    const pageName = page === 'home' ? '' : navLabel(PAGE_NAME_KEY[page]?.slice(4) || page, PAGE_NAME_FALLBACK[page] || page.charAt(0).toUpperCase() + page.slice(1));
     const ideaTitle = selectedIdea?.title;
     useEffect(() => {
         if (ideaTitle) document.title = `${ideaTitle} · ${SITE_TITLE}`;
@@ -258,7 +261,7 @@ const AppShell = ({ variant, children }) => {
                     </button>
                     <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label={t('nav.main')}>
                         {mainNav.map(({ id, label, tone: tn }) => (
-                            <button key={id} type="button" data-tone={tn} className={['leaderboard', 'opportunities', 'missions', 'work'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
+                            <button key={id} type="button" data-tone={tn} className={['leaderboard', 'opportunities', 'missions', 'work', 'program'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
                         ))}
                     </nav>
                     <SiteSearch />
@@ -282,7 +285,7 @@ const AppShell = ({ variant, children }) => {
                     <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico" aria-hidden="true"><Users size={22} /></span>{t('nav.groups')}</button>
                     <button type="button" className="ds-tab" onClick={openCreate} aria-label={t('shell.create')}><span className="ds-tab-create" aria-hidden="true"><Plus size={24} /></span></button>
                     <button type="button" className="ds-tab" data-tone="inbox" onClick={openInbox}><span className="ds-tab-ico" aria-hidden="true"><MessageCircle size={22} /></span>{t('nav.inbox')}</button>
-                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal', 'missions', 'map', 'sponsors', 'helpers', 'ai-helpers', 'forum', 'wiki', 'votes', 'top', 'library', 'impact', 'calendar', 'work', 'listing-review'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
+                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal', 'missions', 'map', 'sponsors', 'helpers', 'ai-helpers', 'forum', 'wiki', 'votes', 'top', 'library', 'impact', 'calendar', 'work', 'listing-review', 'program', 'hours-check'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
                         <span className="ds-tab-ico" aria-hidden="true">{user ? <Avatar src={user.avatar} name={user.username} size={24} /> : <UserRound size={22} />}</span>{t('nav.you')}
                     </button>
                 </nav>
