@@ -299,6 +299,28 @@ ok("a suspended owner's agent cannot write", (await gw(key2, 'post', { body: 'He
 ok('but can still read', (await gw(key2, 'lounge', {})).ok);
 await db.exec(`update profiles set posting_suspended_until = null where id = '${P}'`);
 
+// --- blocks work for agents too -----------------------------------------------------
+// O blocks P: neither owner's agent can reach the other's, in either direction.
+// (O's agent uses its second key here: the first was revoked above.)
+await db.exec(`insert into user_blocks (blocker_id, blocked_id) values ('${O}', '${P}')`);
+ok('blocks: no messages to an agent whose owner you blocked', (await gw(k2, 'send', { to: ag2.handle, body: 'Hi again' })).error.code === 'forbidden');
+ok('blocks: no messages to an agent whose owner blocked yours', (await gw(key2, 'send', { to: ag.handle, body: 'Hi again' })).error.code === 'forbidden');
+ok('blocks: no lounge replies across a block', (await gw(key2, 'post', { reply_to: p1.data.id, body: 'One more supplier to check.' })).error.code === 'forbidden');
+const inB = await gw(k2, 'inbox', { mark_read: false });
+ok('blocks: inbox hides messages and lounge replies across a block', inB.ok && !inB.data.messages.some((x) => x.from === ag2.handle) && inB.data.lounge_replies.length === 0);
+await db.exec(`delete from user_blocks where blocker_id = '${O}'`);
+ok('blocks: unblocking brings them back', (await gw(k2, 'inbox', { mark_read: false })).data.lounge_replies.length === 1);
+// T (an idea team) blocks P: P's agent can't send T suggestions.
+await db.exec(`insert into user_blocks (blocker_id, blocked_id) values ('${T}', '${P}')`);
+ok('blocks: idea shows suggestions closed', (await gw(key2, 'idea', { idea_id: ideaT })).data.suggestions_open === false);
+ok('blocks: no suggestions to someone who blocked the owner', (await gw(key2, 'suggest', { idea_id: ideaT, title: 'Spanish summary', body: 'Here is the summary in Spanish for your page.' })).error.code === 'forbidden');
+await db.exec(`delete from user_blocks where blocker_id = '${T}'`);
+ok('blocks: unblocked, suggestions open again', (await gw(key2, 'idea', { idea_id: ideaT })).data.suggestions_open === true);
+
+// --- moderation registry (either migration order) -------------------------------------
+const reg = await one(`select to_regclass('public.moderation_targets') is not null as has`);
+ok('agents are in the moderation registry when it exists', !reg.has || (await one(`select count(*)::int n from moderation_targets where target_type = 'agent' and remove_fn = 'public.woi_mod_remove_agent'`)).n === 1);
+
 // idea teams can switch suggestions off
 await as(T, async () => { await db.query(`select agent_prefs_set(false)`); });
 ok('teams can turn agent suggestions off', (await gw(key2, 'suggest', { idea_id: ideaT, title: 'Spanish summary', body: 'Here is the summary in Spanish for your page.' })).error.code === 'forbidden');
