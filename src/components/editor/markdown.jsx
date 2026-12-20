@@ -1,4 +1,6 @@
-// A small, safe Markdown renderer for posts, comments and forum replies.
+// The one safe Markdown renderer for the whole site: posts, comments, forum
+// threads and replies, wiki pages, policy drafts and AI helper replies
+// (src/commons/Markdown.jsx is a thin wrapper with the Commons look).
 // It builds React elements directly (never innerHTML), so typed HTML shows as
 // plain text. Links must be http(s) or mailto. Images only show when they come
 // from our own storage (or this site), so posts can't load tracking pixels or
@@ -87,6 +89,14 @@ const withBreaks = (text, opts, key) => {
 
 const IMAGE_ONLY = /^\s*(!\[[^\]\n]{0,200}\]\([^)\s]{1,2048}\)\s*)+$/;
 
+// Tables: a header row, a |---|---| line, then rows.
+const isTableSep = (line) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(String(line || ''));
+const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+const tableStarts = (lines, i) => lines[i].includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1]);
+
+// Heading anchors for a table of contents (wiki pages, policy drafts).
+export const slugOf = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
 export const parseBlocks = (src) => {
     const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
     const blocks = [];
@@ -102,8 +112,16 @@ export const parseBlocks = (src) => {
             blocks.push({ type: 'pre', text: buf.join('\n') });
             continue;
         }
-        const h = /^(#{1,3})\s+(.*)$/.exec(line);
-        if (h) { blocks.push({ type: 'h', level: h[1].length, text: h[2] }); i++; continue; }
+        const h = /^(#{1,4})\s+(.*)$/.exec(line);
+        if (h) { blocks.push({ type: 'h', level: h[1].length, text: h[2].replace(/\s+#+\s*$/, '') }); i++; continue; }
+        if (tableStarts(lines, i)) {
+            const head = cells(line);
+            const rows = [];
+            i += 2;
+            while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]));
+            blocks.push({ type: 'table', head, rows });
+            continue;
+        }
         if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { blocks.push({ type: 'hr' }); i++; continue; }
         if (/^>\s?/.test(line)) {
             const buf = [];
@@ -114,9 +132,10 @@ export const parseBlocks = (src) => {
         if (/^\s*[-*•]\s+/.test(line)) {
             const items = [];
             while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+                const sub = /^\s{2,}/.test(lines[i]);
                 const raw = lines[i++].replace(/^\s*[-*•]\s+/, '');
                 const task = /^\[( |x|X)\]\s+(.*)$/.exec(raw);
-                items.push(task ? { text: task[2], done: task[1] !== ' ', task: true } : { text: raw });
+                items.push(task ? { text: task[2], done: task[1] !== ' ', task: true, sub } : { text: raw, sub });
             }
             blocks.push({ type: 'ul', items });
             continue;
@@ -129,7 +148,8 @@ export const parseBlocks = (src) => {
             continue;
         }
         const buf = [];
-        while (i < lines.length && lines[i].trim() && !/^(```|#{1,3}\s|>\s?|\s*[-*•]\s+|\s*\d+[.)]\s+)/.test(lines[i])) buf.push(lines[i++]);
+        while (i < lines.length && lines[i].trim() && !/^(```|#{1,4}\s|>\s?|\s*[-*•]\s+|\s*\d+[.)]\s+)/.test(lines[i])
+            && !(buf.length && tableStarts(lines, i))) buf.push(lines[i++]);
         if (!buf.length) { buf.push(lines[i++]); }
         // Runs of photo-only lines become a gallery, even without a blank line
         // between them and the text above or below.
@@ -177,7 +197,14 @@ export const Lightbox = ({ image, onClose }) => {
     );
 };
 
-const Markdown = ({ text, className = '', onIdeaLink = null, compact = false }) => {
+// Headings for a table of contents: [{ level, text, id }].
+export const headingsOf = (src) => parseBlocks(src).filter((b) => b.type === 'h' && b.level <= 3)
+    .map((b) => ({ level: b.level, text: b.text, id: slugOf(b.text) }));
+
+// headingBase: # becomes h(1 + headingBase). Posts use 2 (h3) so they sit under
+// the page title; long documents (wiki, policy) use 1 (h2). headingIds adds
+// anchors for a table of contents; leave it off in lists of posts.
+const Markdown = ({ text, className = '', onIdeaLink = null, compact = false, headingBase = 2, headingIds = false }) => {
     const [open, setOpen] = React.useState(null);
     const blocks = React.useMemo(() => parseBlocks(text), [text]);
     const opts = { onIdeaLink, onOpenImage: setOpen };
@@ -187,13 +214,22 @@ const Markdown = ({ text, className = '', onIdeaLink = null, compact = false }) 
                 const key = `b${k}`;
                 switch (b.type) {
                     case 'pre': return <pre key={key} className="md-pre"><code>{b.text}</code></pre>;
-                    case 'h': return React.createElement(`h${b.level + 2}`, { key, className: 'md-h' }, renderInline(b.text, opts, key));
+                    case 'h': return React.createElement(`h${Math.min(b.level + headingBase, 6)}`,
+                        { key, className: 'md-h', id: headingIds ? slugOf(b.text) : undefined }, renderInline(b.text, opts, key));
+                    case 'table': return (
+                        <div key={key} className="md-table-wrap cm-table-wrap">
+                            <table>
+                                <thead><tr>{b.head.map((c, j) => <th key={j}>{renderInline(c, opts, `${key}h${j}`)}</th>)}</tr></thead>
+                                <tbody>{b.rows.map((r, ri) => <tr key={ri}>{r.map((c, j) => <td key={j}>{renderInline(c, opts, `${key}r${ri}c${j}`)}</td>)}</tr>)}</tbody>
+                            </table>
+                        </div>
+                    );
                     case 'hr': return <hr key={key} />;
                     case 'quote': return <blockquote key={key}>{withBreaks(b.text, opts, key)}</blockquote>;
                     case 'ul': return (
                         <ul key={key} className={b.items.some((it) => it.task) ? 'md-tasks' : undefined}>
                             {b.items.map((it, j) => (
-                                <li key={j}>{it.task && <input type="checkbox" checked={it.done} readOnly tabIndex={-1} aria-label={it.done ? 'Done' : 'Not done'} />}{renderInline(it.text, opts, `${key}-${j}`)}</li>
+                                <li key={j} className={it.sub ? 'is-sub' : undefined}>{it.task && <input type="checkbox" checked={it.done} readOnly tabIndex={-1} aria-label={it.done ? 'Done' : 'Not done'} />}{renderInline(it.text, opts, `${key}-${j}`)}</li>
                             ))}
                         </ul>
                     );
