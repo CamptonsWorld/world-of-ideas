@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
+import { checkUploadedPhoto } from '../safety/photoApi';
 import { fetchRows, fetchSingle, insertRow, updateRow, deleteRows, upsertRow, getLastSupabaseError } from './supabaseHelpers';
 import { debugError, debugInfo, debugWarn } from '../debug/runtimeDebug';
 import { buildIdeaLink } from '../utils/deepLinks';
@@ -928,14 +929,27 @@ export const AppProvider = ({ children }) => {
         const ext = ({ 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/avif': 'avif' })[file.type] || 'jpg';
         const rand = Math.random().toString(36).slice(2, 10);
         const filePath = `posts/${user.id}/${Date.now()}-${rand}.${ext}`;
+        // Browsers keep a copy for an hour at most, so a photo hidden later by
+        // the safety check stops showing soon after. On the Pro plan the CDN drops
+        // it within a minute; on the free plan the CDN also keeps it up to an hour.
         const { error } = await supabase.storage.from('idea-images').upload(filePath, file, {
             contentType: file.type || 'image/jpeg',
-            cacheControl: '31536000',
+            cacheControl: '3600',
             upsert: false,
         });
         if (error) {
             console.error('[Storage] uploadPostImage:', error.message);
-            throw new Error(/size|large/i.test(error.message) ? 'That photo is over 5 MB.' : 'The photo did not upload. Try again in a moment.');
+            const msg = String(error.message || '');
+            // The upload rules in the database speak plainly; pass those on.
+            const plain = /(That's a lot of photos[^"]*?\.|You've reached today's photo limit[^"]*?\.|Your account can't post until[^"]*?\.|This account can't add photos\.|Photos in posts must be[^"]*?\.|You can only add photos to your own folder\.)/.exec(msg);
+            throw new Error(plain ? plain[1]
+                : /size|large/i.test(msg) ? 'That photo is over 5 MB.' : 'The photo did not upload. Try again in a moment.');
+        }
+        // Safety check before the photo goes into the post. A photo that may
+        // break the rules is moved out of public view and never added.
+        const check = await checkUploadedPhoto(filePath);
+        if (check?.status === 'held') {
+            throw new Error(check.message || "This photo can't be added because it may break our community rules.");
         }
         const { data: urlData } = supabase.storage.from('idea-images').getPublicUrl(filePath);
         return urlData?.publicUrl || null;

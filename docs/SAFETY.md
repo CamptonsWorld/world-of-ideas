@@ -38,6 +38,30 @@ the starter checks are inserted by the migration.
    are not restored; the member is told they can post again.
 6. **Transparency** (bottom of `/rules`): monthly counts by rule, public, no names or text.
 
+## Photos in posts
+
+Migration `20270101000000_photo_safety.sql`, the `photo_check` and `photo_review` jobs in the
+`founder-ai` Edge Function, and Admin > Safety Queue > Photos. Tests: `npm run test:photos`.
+
+1. **Upload rules.** Photos go to `idea-images/posts/<your id>/`. The database refuses another
+   person's folder, file types other than JPG, PNG, WebP and GIF, banned or suspended accounts,
+   and more than 30 photos an hour or 150 a day (staff are exempt). Each upload is listed in
+   `post_photos` as pending.
+2. **The check.** Right after upload the browser asks `founder-ai` to check the photo with
+   Claude (Opus 5.5 by default, roughly 1 to 2 cents a photo). Most photos come back ok in a few seconds.
+   If the check can't run (AI off, over the cap, slow), the photo posts normally and a sweep
+   every 5 minutes checks it later, up to 5 tries.
+3. **Holds.** A photo that may break a rule is moved to the private `held-photos` bucket, so its
+   link stops working everywhere, and the author is told which rule. A photo held at upload is
+   never added to the post. Child-safety holds alert every admin at once.
+4. **Decisions** (Admin > Safety Queue, Photos at the top). Staff open a blurred, 2-minute link.
+   Put it back moves it back. Remove deletes it, with no strike, a strike or Severe (ban now).
+   Possible child-safety photos are never shown in the app, even to staff; only an admin can put
+   one back, and removing keeps the file sealed for the NCMEC report.
+
+Limits: only the first frame of a GIF is checked; photos uploaded but never posted are not
+cleaned up; browsers may keep showing a held photo they already loaded for up to an hour.
+
 ## Things a person has to do
 
 - **Child sexual abuse material.** US law (18 U.S.C. 2258A) requires reporting apparent CSAM to
@@ -55,4 +79,4 @@ the starter checks are inserted by the migration.
 
 - Ban evasion (a banned person making a new account).
 - Message requests: anyone can DM anyone who hasn't blocked them.
-- Images are not checked; only text.
+- Photos in idea covers, avatars and club files are not checked; only photos in posts are.

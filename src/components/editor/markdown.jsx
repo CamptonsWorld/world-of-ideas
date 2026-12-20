@@ -152,7 +152,8 @@ export const parseBlocks = (src) => {
 
 export const PostImage = ({ src, alt, onOpen }) => {
     const [broken, setBroken] = React.useState(false);
-    if (broken) return <span className="md-img-broken">Image unavailable</span>;
+    // A photo the safety check hid, or one its author deleted, lands here.
+    if (broken) return <span className="md-img-broken" title="It may be hidden while a moderator looks at it.">Photo not available</span>;
     return (
         <button type="button" className="md-img" onClick={() => onOpen?.({ src, alt })} aria-label={alt ? `Open image: ${alt}` : 'Open image'}>
             <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
