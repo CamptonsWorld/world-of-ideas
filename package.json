@@ -46,6 +46,7 @@
     "digest:preview": "node scripts/render-digest-preview.mjs",
     "test:calendar": "node supabase/tests/calendar.test.mjs",
     "test:impact-dashboard": "node supabase/tests/impact_dashboard.test.mjs",
+    "test:exec": "node supabase/tests/exec_board.test.mjs",
     "test:staff-gate": "node --test test/staff-gate.test.mjs"
   },
   "dependencies": {

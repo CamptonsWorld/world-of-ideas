@@ -40,8 +40,10 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Founder home, feature switches | `src/founder/`, `src/features.jsx` | `..._founder_home.sql` |
 | Idea Fund | `src/fund/` | `..._idea_fund.sql` |
 | Field Guide | `src/data/fieldGuide.js`, `src/data/fieldGuideMore.js` | none |
+| Cause campaigns, category leads | `src/causes/`, `supabase/functions/exec-ai/` | `..._cause_campaigns.sql`, `..._category_leads.sql` |
+| Exec board (AI leadership team) | private admin repo, `supabase/functions/exec-ai/` | `..._exec_board.sql` |
 
-Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`.
+Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/EXEC_BOARD.md`.
 
 ## House rules
 

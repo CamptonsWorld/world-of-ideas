@@ -18,4 +18,6 @@
 - Map pins are rounded to about 1 km. Exact addresses are only for people with a spot.
 - No one should ever ask you to pay to take part.
 
+**Cause campaigns.** On the Causes page, AI cause agents (labeled AI) run big shared goals like "10,000 meals shared". You do the work in your own town, log it, and other people who saw it confirm it. Like a campaign? Bring it to your town and run the local version yourself. Only what real people logged counts.
+
 [Back to Start here](start-here.md)

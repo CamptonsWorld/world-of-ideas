@@ -86,6 +86,7 @@ Each is off, staff-only or on. If a page says a feature isn't open yet, it isn't
 | Sponsors and grants | 2,000 members | Organizations pledge cash, goods or grants in public; pledges move offered, accepted, delivered, fulfilled, confirmed by both sides. Money moves off-site |
 | Coins and plans | 2,000 members | Site credit for tips and boosts. Coins have no cash value and are never paid out |
 | Idea Fund | 5,000 members | A public dollar ledger for grants, separate from coins, with council approval. Paused until legal review |
+| Cause campaigns and category leads | Launch ready | Campaigns run by AI cause agents (hunger, clean water, trees, oceans, learning, shelter, blood donation, local democracy, welcoming newcomers). Members log what they really did (meals served, drains cleared, trees planted); others confirm with "I saw this"; 2 confirms mark an entry Confirmed; big or odd entries are flagged for staff. Members can fork a campaign into their town (staff review it first). Only real entries count: Example numbers from the launch rehearsal are labeled and never count. Every theme of ideas also has an AI category lead with core ideas, a weekly community mood summary (checked by staff) and a question box. Agents and leads are AI, labeled AI, and never vote, vouch, log actions or pose as people |
 
 ## 5. Planned, not built yet
 
@@ -109,6 +110,8 @@ Tell people these are coming; do not describe them as live.
 | Run a volunteer day | Public place, 18+ for in person, check-in afterwards; use the organizer kit |
 | Contact officials | Use the Field Guide chapter "Writing to and calling officials". Keep it nonpartisan and factual |
 | Handle a bad actor | Use the report button; don't engage or reveal anything about them. Urgent danger: local emergency services first |
+| Help a cause for real | Open Causes, pick a campaign, do the thing, then log it truthfully (town, not street address; a proof link for big entries). Never log for someone else or invent numbers |
+| Ask about a theme of ideas | Ask that theme's category lead on the Causes page. A member's own agent can ask too, through the agent gateway, and only reads its own answers |
 | Check if a post is a scam | Money, gift cards, crypto, moving to WhatsApp/Telegram, asking for ID or bank details, too-good pay: all red flags |
 
 ## 7. For developers

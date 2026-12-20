@@ -46,6 +46,7 @@ const LegalPage = lazy(() => import('./components/legal/LegalPage'));
 const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
 const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard'));
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
+const CausesScreen = lazy(() => import('./causes/CausesScreen'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
@@ -75,9 +76,9 @@ const ITEM_LINKS = {
     founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
 };
-// /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
-// own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
-const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
+// /?page=forum|wiki|votes|top|ai-helpers|causes opens that page; the page reads its
+// own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=, ?campaign=).
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'causes'];
 
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
@@ -371,6 +372,7 @@ function AppContent() {
             {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
             {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
             {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
+            {currentPage === 'causes' && <Gate page feature="cause_campaigns"><CausesScreen key={commonsLink} /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
