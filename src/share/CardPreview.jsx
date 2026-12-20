@@ -4,6 +4,8 @@ import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-800.css';
 import '@fontsource/fraunces/latin-700.css';
 
+const SVG_TAGS = new Set(['svg', 'path', 'circle', 'line', 'polyline', 'polygon', 'rect', 'ellipse']);
+
 // Turns a satori element tree into React DOM, so the in-app preview is the
 // same design the server renders into the PNG.
 const toReact = (node, key) => {
@@ -20,6 +22,10 @@ const toReact = (node, key) => {
     }
     if (node.type === 'img') {
         return <img key={key} alt="" draggable={false} {...rest} style={domStyle} />;
+    }
+    // Badge pictures are inline SVG: their shapes need their attributes (d, cx, points...).
+    if (SVG_TAGS.has(node.type)) {
+        return React.createElement(node.type, { key, ...rest, style: node.type === 'svg' ? domStyle : undefined }, toReact(children));
     }
     return React.createElement(node.type, { key, style: domStyle }, toReact(children));
 };
