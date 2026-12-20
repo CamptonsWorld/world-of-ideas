@@ -186,5 +186,26 @@ ok('deleting an idea removes its build spaces', (await one(`select count(*)::int
 await db.query(`delete from groups where id = $1`, [club]);
 ok('deleting a club removes its build spaces', (await one(`select count(*)::int n from build_spaces where space_id = $1`, [club])).n === 0);
 
+// --- how the build is going (src/build/progress.js) -------------------------------------------
+{
+  const P = await import('../../src/build/progress.js');
+  ok('progress is read from the tribe\'s own relay address', P.progressUrl('tool-library') === 'https://tool-library.tribecode.org/_relay/progress');
+  ok('no address for a bad name', P.progressUrl('evil.com/x') === null && P.progressUrl('') === null && P.progressUrl('a') === null);
+  const c = P.cleanProgress({ people: '3', agents: -1, done: 5, open: 7.9, active: '2026-12-20T10:00:00Z', name: 'Mallory', source: 'javascript:x', html: '<b>' });
+  ok('only numbers and times are kept', JSON.stringify(c) === JSON.stringify({ people: 3, agents: 0, done: 5, open: 7, active: Date.parse('2026-12-20T10:00:00Z'), started: null }), JSON.stringify(c));
+  ok('nothing from a non-object', P.cleanProgress(null) === null && P.cleanProgress('x') === null && P.cleanProgress([1]) === null);
+  const now = Date.parse('2026-12-20T12:00:00Z');
+  ok('the line', P.progressLine({ people: 3, agents: 2, done: 5, open: 7, active: now - 2 * 3600e3 }, now) === '3 people · 2 AI helpers · 5 of 12 tasks done · active 2 hours ago');
+  ok('one of each, no helpers, no tasks', P.progressLine({ people: 1, agents: 0, done: 0, open: 0, active: now - 30e3 }, now) === '1 person · no tasks yet · active just now');
+  ok('days', P.ago(now - 3 * 86400e3, now) === '3 days ago' && P.ago(now - 86400e3 * 2, now) === '2 days ago' && P.ago(now - 29 * 3600e3, now) === '29 hours ago');
+  let calls = 0;
+  const fake = (status, body) => async (url, init) => { calls++; ok('asks without cookies', init.credentials === 'omit'); return { ok: status === 200, status, json: async () => body }; };
+  ok('reads the counts', (await P.fetchProgress('tool-library', { fetchImpl: fake(200, { people: 2, agents: 1, done: 1, open: 1 }), now })).people === 2);
+  ok('once a minute per tribe', (await P.fetchProgress('tool-library', { fetchImpl: fake(200, { people: 9 }), now: now + 30e3 })).people === 2 && calls === 1);
+  ok('a tribe that shares none: nothing', (await P.fetchProgress('quiet-tribe', { fetchImpl: fake(404, { error: 'no progress' }), now })) === null);
+  ok('an unreachable relay: nothing', (await P.fetchProgress('far-tribe', { fetchImpl: async () => { throw new Error('offline'); }, now })) === null);
+  ok('a bad name never asks', (await P.fetchProgress('../x', { fetchImpl: fake(200, {}), now })) === null && calls === 2);
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);
