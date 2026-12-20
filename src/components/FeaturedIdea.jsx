@@ -221,6 +221,7 @@ const FeaturedIdea = ({ onOpen }) => {
                         {/* Title */}
                         <h2
                             className="featured-idea-title"
+                            dir="auto"
                             style={{
                                 fontFamily: "'Quicksand', sans-serif",
                                 fontSize: '2.5rem',
@@ -232,7 +233,7 @@ const FeaturedIdea = ({ onOpen }) => {
                             {featured.title}
                         </h2>
 
-                        <p style={{
+                        <p dir="auto" style={{
                             fontSize: '1.1rem',
                             lineHeight: '1.6',
                             color: 'var(--color-text-muted)',
@@ -325,7 +326,7 @@ const FeaturedIdea = ({ onOpen }) => {
                         <div style={{
                             display: 'flex', alignItems: 'center', gap: '0.25rem',
                             color: 'var(--color-text-muted)', fontSize: '0.8rem', fontWeight: '600',
-                            opacity: 0.7, transform: 'translateY(1px)' // Small alignment adjustment
+                            transform: 'translateY(1px)' // Small alignment adjustment (full opacity keeps AA contrast)
                         }}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>

@@ -180,7 +180,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                 </div>
 
                 {/* 2. Typography: Title - Heavier */}
-                <h3 className="idea-card-title" style={{ margin: '0 0 0.8rem 0', fontSize: '1.4rem', lineHeight: '1.25', fontWeight: '900', color: 'var(--color-text-main)' }}>
+                <h3 className="idea-card-title" dir="auto" style={{ margin: '0 0 0.8rem 0', fontSize: '1.4rem', lineHeight: '1.25', fontWeight: '900', color: 'var(--color-text-main)' }}>
                     {idea.title}
                 </h3>
 
@@ -199,7 +199,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                 )}
 
                 {/* 3. Description Body - Softer */}
-                <div className="idea-card-body" style={{ fontSize: '0.95rem', color: 'var(--color-text-muted)', marginBottom: '1rem', lineHeight: '1.6', minHeight: '3rem' }}>
+                <div className="idea-card-body" dir="auto" style={{ fontSize: '0.95rem', color: 'var(--color-text-muted)', marginBottom: '1rem', lineHeight: '1.6', minHeight: '3rem' }}>
                     {getContentPreview()}...
                 </div>
 
@@ -347,7 +347,6 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         fontSize: '0.75rem',
                         fontWeight: '600',
                         lineHeight: 1,
-                        opacity: 0.7,
                         transform: 'translateY(8px)' // Pushed down visually to keep position while parent moves up
                     }}>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
