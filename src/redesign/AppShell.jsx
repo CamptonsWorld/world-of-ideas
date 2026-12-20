@@ -13,6 +13,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import { Avatar, Sheet, Item, Empty, Lead, timeAgo, go } from './ui';
 import { VARIANTS, setVariant, variantChosen } from './variant';
 import PageBoundary from './PageBoundary';
+import AccountMenu from './AccountMenu';
 import { useFeatures, PAGE_FEATURE } from '../features';
 import SiteNotice from '../SiteNotice';
 import { useI18n } from '../i18n/index.jsx';
@@ -206,9 +207,7 @@ const AppShell = ({ variant, children }) => {
             <button type="button" className="ds-iconbtn" onClick={() => setSheet('notifications')} aria-label={unread ? t('shell.notificationsUnread', { count: unread }) : t('shell.notifications')}>
                 <Bell size={20} aria-hidden="true" />{unread > 0 && <span className="ds-dot" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
             </button>
-            <button type="button" className="ds-iconbtn ds-only-desktop" onClick={() => nav('you')} aria-label={t('nav.yourSpace')}>
-                <Avatar src={user.avatar} name={user.username} size={30} />
-            </button>
+            <AccountMenu nav={nav} openInbox={openInbox} openSettings={() => setSheet('settings')} openNotify={() => setSheet('notify-settings')} storeOpen={storeOpen} alertsOpen={alertsOpen} />
         </>
     ) : (
         <>
