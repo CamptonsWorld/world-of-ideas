@@ -1,0 +1,140 @@
+/*
+ * Design pass (Studio layout): brings the home page in line with the other
+ * screens, so the whole site reads as one calm system. Scoped to
+ * body[data-variant], so ?variant=current still shows the old layout.
+ * The home page's older components carry inline styles; the !importants
+ * below override those, and only those.
+ */
+
+/* ---------- Home: a calmer welcome ---------- */
+body[data-variant] .home-hero.hero-section { padding: var(--s6) var(--s5) var(--s3); }
+body[data-variant] .home-brand-logo {
+    width: 56px; animation: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+}
+body[data-variant] .home-brand .home-brand-title {
+    font: 700 clamp(2.1rem, 4.2vw, 3.1rem)/1.08 var(--f-head);
+    letter-spacing: -0.02em;
+    margin-top: var(--s3);
+    text-shadow: none;
+    color: var(--brand);
+    background: linear-gradient(120deg, var(--c-ideas), var(--c-you));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+body[data-variant] .home-brand .home-brand-sub {
+    font: 400 var(--t-md)/var(--lh-body) var(--f-ui); color: var(--ink-2); opacity: 1;
+    margin: var(--s2) 0 var(--s5);
+}
+body[data-variant] .home-hero .hero-input-container { max-width: 600px; }
+body[data-variant] .home-hero .hero-input-trigger {
+    display: flex; align-items: center; min-height: 56px; padding: 0 var(--s5);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-pill);
+    font: 500 var(--t-md)/1.3 var(--f-ui); color: var(--ink-3);
+    box-shadow: var(--shadow-1);
+    transition: border-color var(--dur-2) ease, box-shadow var(--dur-2) ease;
+}
+body[data-variant] .home-hero .hero-input-trigger:hover {
+    transform: none; border-color: color-mix(in srgb, var(--c-ideas) 45%, var(--line));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-ideas) 10%, transparent), var(--shadow-1);
+}
+body[data-variant] .home-hero .hero-input-trigger:focus-visible {
+    outline: none; border-color: var(--c-ideas);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-ideas) 18%, transparent);
+}
+body[data-variant] .home-hero .hero-input-trigger::before {
+    content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--s3);
+    background: linear-gradient(135deg, var(--c-ideas), var(--c-you));
+}
+body[data-variant] .home-hero .input-anim { min-width: 0; }
+body.dark-mode[data-variant] .home-hero .hero-input-trigger { background: var(--surface); }
+@media (max-width: 760px) {
+    body[data-variant] .home-hero.hero-section { padding: var(--s5) var(--s4) var(--s2); }
+    body[data-variant] .home-brand-logo { width: 44px; }
+    body[data-variant] .home-brand .home-brand-sub { font-size: var(--t-sm); margin-bottom: var(--s4); }
+    body[data-variant] .home-hero .hero-input-trigger { min-height: 50px; font-size: var(--t-sm); padding: 0 var(--s4); }
+}
+
+/* ---------- Home: the featured idea as a card, not a glowing billboard ---------- */
+body[data-variant] .feed-container > .featured-idea-container {
+    animation: none !important;
+    border-radius: 20px !important;
+    border-left: 1px solid var(--line) !important;
+    border-right: 1px solid var(--line) !important;
+    border-bottom: 1px solid var(--line) !important;
+    border-top-width: 4px !important;
+    box-shadow: var(--shadow-1) !important;
+    background: var(--surface) !important;
+    transition: box-shadow var(--dur-2) ease, transform var(--dur-2) var(--ease-out);
+}
+body[data-variant] .feed-container > .featured-idea-container:hover { box-shadow: var(--shadow-2) !important; transform: translateY(-2px); }
+body[data-variant] .featured-idea-title { font-family: var(--f-head) !important; letter-spacing: -0.01em; }
+body.dark-mode[data-variant] .feed-container > .featured-idea-container { background: var(--surface) !important; }
+
+/* ---------- Home: feed toolbar and tabs ---------- */
+body[data-variant] .feed-toolbar { border-bottom: 0; margin: var(--s5) 0 var(--s4); padding-bottom: 0; gap: var(--s3); }
+body[data-variant] .feed-toolbar-title { font: 600 var(--t-xl)/1.2 var(--f-head); letter-spacing: -0.01em; }
+
+/* The feed's tabs become one segmented control with a gliding highlight. */
+body[data-variant] .feed-toolbar .feed-primary-tabs {
+    display: flex !important; flex-wrap: nowrap !important; gap: 2px !important;
+    padding: 3px !important; margin: 0 !important;
+    background: var(--bg-pill); border-radius: var(--r-pill);
+    overflow-x: auto; scrollbar-width: none; max-width: 100%;
+}
+body[data-variant] .feed-primary-tabs::-webkit-scrollbar { display: none; }
+body[data-variant] .feed-primary-tabs .feed-primary-tab {
+    flex: none !important; min-width: 0 !important; max-width: none !important; min-height: 36px !important;
+    padding: 0 14px !important; margin: 0 !important;
+    background: transparent !important; border: 0 !important; border-radius: var(--r-pill) !important;
+    box-shadow: none !important; transform: none !important;
+    font: 500 var(--t-sm)/1 var(--f-ui) !important; color: var(--ink-2) !important;
+    cursor: pointer;
+}
+body[data-variant] .feed-primary-tabs .feed-primary-tab:hover:not(.active) { color: var(--ink) !important; }
+body[data-variant] .feed-primary-tabs .feed-primary-tab.active { color: var(--hue-ink, var(--ink)) !important; font-weight: 600 !important; }
+body[data-variant] .feed-primary-tabs:not(.has-glide-item) .feed-primary-tab.active { background: var(--surface) !important; box-shadow: var(--shadow-1) !important; }
+body[data-variant] .feed-primary-tabs .feed-primary-tab:active { transform: scale(0.97) !important; }
+.feed-primary-tabs.has-glide::before { background: var(--surface); box-shadow: var(--shadow-1); }
+body[data-variant] .feed-toolbar-search > div > div { border-radius: var(--r-pill) !important; }
+@media (max-width: 760px) {
+    body[data-variant] .feed-toolbar { margin: var(--s4) 0 var(--s3); }
+    body[data-variant] .feed-toolbar-title { display: none; }
+    body[data-variant] .feed-toolbar .feed-primary-tabs { width: 100%; justify-content: flex-start !important; }
+    body[data-variant] .feed-toolbar-search { flex: 1 1 100%; }
+}
+
+/* ---------- Home: the idea grid fits its column (no clipped fourth card) ---------- */
+body[data-variant] .feed-list { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--s4); }
+body[data-variant] .feed-list > * { min-width: 0; }
+body[data-variant] .feed-list .idea-card { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) ease; }
+@media (hover: hover) {
+    body[data-variant] .feed-list .idea-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+}
+
+/* Older home sections use the same heading as everything else. */
+body[data-variant] .ds-shell-main > div > div > h2,
+body[data-variant] .feed-container h2.section-title {
+    font-family: var(--f-head); font-weight: 600; letter-spacing: -0.01em;
+}
+
+/* ---------- Page headers on phones: actions sit under the title ---------- */
+@media (max-width: 760px) {
+    body[data-variant] .ds-page-header { flex-wrap: wrap; row-gap: var(--s3); }
+    body[data-variant] .ds-page-header > :first-child { flex: 1 1 12rem; min-width: 0; }
+    body[data-variant] .ds-page-header .ds-h1 { overflow-wrap: anywhere; }
+}
+
+/* ---------- small touches everywhere ---------- */
+/* Cards you can tap lift a little on hover (desktop only). */
+@media (hover: hover) {
+    body[data-variant] .ds-tile,
+    body[data-variant] .ds-card[role='button'],
+    body[data-variant] .ds-card.is-button { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) ease, border-color var(--dur-2) ease; }
+    body[data-variant] .ds-tile:hover,
+    body[data-variant] .ds-card[role='button']:hover,
+    body[data-variant] .ds-card.is-button:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+}
+/* Text selection in the section colour. */
+body[data-variant] ::selection { background: color-mix(in srgb, var(--hue, var(--brand)) 22%, transparent); }
+/* Smooth scrolling for in-page jumps (not for page changes, which jump to the top). */
+html:has(body[data-variant]) { scroll-padding-top: calc(var(--shell-top, 56px) + 12px); }
