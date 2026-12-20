@@ -1,6 +1,6 @@
 // Field Guide: chapter list on the left on desktop; on phones a chapter picker
 // above the article and next/previous at the end, so the reading starts at once.
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FieldGuideArticle } from '../../components/FieldGuide';
 import { FIELD_GUIDE_ARTICLES, FIELD_GUIDE_CHAPTERS, getFieldGuideArticle } from '../../data/fieldGuide';
 import { BookOpen } from 'lucide-react';
@@ -9,10 +9,30 @@ import { Page, PageHeader, Card, Button } from '../ui';
 const READ_KEY = 'woi_field_guide_read_v1';
 const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch { return new Set(); } };
 
+// Which article to open: ?guide=<id> from a link, or one picked in search.
+const OPEN_KEY = 'woi_open_field_guide';
+const OPEN_EVENT = 'woi-open-field-guide';
+const takeLinked = () => {
+    let id = null;
+    try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.has('guide')) {
+            id = u.searchParams.get('guide');
+            u.searchParams.delete('guide');
+            window.history.replaceState(window.history.state, '', u);
+        }
+    } catch { /* */ }
+    try {
+        const kept = localStorage.getItem(OPEN_KEY);
+        if (kept) { localStorage.removeItem(OPEN_KEY); id = id || kept; }
+    } catch { /* private mode */ }
+    return id && getFieldGuideArticle(id) ? id : null;
+};
+
 const CHAPTER_TONES = ['guide', 'needs', 'people', 'clubs', 'you', 'ranks', 'inbox', 'staff'];
 
 const FieldGuideScreen = () => {
-    const [activeId, setActiveId] = useState(FIELD_GUIDE_ARTICLES[0].id);
+    const [activeId, setActiveId] = useState(() => takeLinked() || FIELD_GUIDE_ARTICLES[0].id);
     const [read, setRead] = useState(readSet);
     const article = getFieldGuideArticle(activeId);
     const idx = FIELD_GUIDE_ARTICLES.findIndex((a) => a.id === activeId);
@@ -21,6 +41,11 @@ const FieldGuideScreen = () => {
     const onRead = useCallback(() => setRead(readSet()), []);
     const pick = (id) => { setActiveId(id); window.scrollTo(0, 0); };
     const done = FIELD_GUIDE_ARTICLES.filter((a) => read.has(a.id)).length;
+    useEffect(() => {
+        const onOpen = () => { const id = takeLinked(); if (id) { setActiveId(id); window.scrollTo(0, 0); } };
+        window.addEventListener(OPEN_EVENT, onOpen);
+        return () => window.removeEventListener(OPEN_EVENT, onOpen);
+    }, []);
 
     return (
         <Page>

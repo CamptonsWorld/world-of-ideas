@@ -1,11 +1,12 @@
 // Site search: the parts with no React, so the same code runs in the app and in
 // `npm run test:search`.
 //
-// The server function search_site() (supabase/migrations/20261231700000_onboarding_and_search.sql)
+// The server function search_site() (supabase/migrations/20261231700000_onboarding_and_search.sql,
+// with forum threads and wiki pages added in 20270103200000_search_commons.sql)
 // searches everything in the database. The browser also searches what it already
-// has (ideas and people it has loaded, clubs, and the Library, which ships with
-// the app), so results show up at once, work before the migration runs, and
-// still work if the network drops. Both use the same rules: every word has to
+// has (ideas and people it has loaded, clubs, the Library and the Field Guide,
+// which ship with the app, and members' guides), so results show up at once,
+// work before the migration runs, and still work if the network drops. Both use the same rules: every word has to
 // appear somewhere, and a title match beats a match further down the text.
 
 export const KINDS = [
@@ -14,8 +15,14 @@ export const KINDS = [
     { id: 'club', label: 'Clubs', one: 'Club', tone: 'clubs' },
     { id: 'library', label: 'Library', one: 'Library', tone: 'library' },
     { id: 'work', label: 'Work', one: 'Work', tone: 'needs' },
+    { id: 'forum', label: 'Forum', one: 'Thread', tone: 'forum', feature: 'forum' },
+    { id: 'wiki', label: 'Wiki', one: 'Wiki page', tone: 'wiki', feature: 'wiki' },
+    { id: 'guide', label: 'Guides', one: 'Guide', tone: 'guide' },
 ];
 export const KIND_IDS = KINDS.map((k) => k.id);
+
+/** The kinds this visitor can see: Forum and Wiki sit behind their feature switches. */
+export const visibleKinds = (isOn = () => true) => KINDS.filter((k) => !k.feature || isOn(k.feature)).map((k) => k.id);
 
 // Kinds of work, and the feature switch each one sits behind (src/features.jsx).
 // Plan tasks are part of the core site (Needs you), so they have no switch.
@@ -64,10 +71,14 @@ const clip = (s, n = 160) => {
     return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t;
 };
 // Markdown and HTML out of a preview line.
-const plain = (s) => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/[#*_`>~[\]()!|]/g, ' ');
+export const plain = (s) => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/[#*_`>~[\]()!|]/g, ' ');
+export { clip };
+
+const sectionText = (sections) => (Array.isArray(sections) ? sections : [])
+    .map((sec) => joinText(sec?.heading, sec?.text, Array.isArray(sec?.list) ? sec.list : [])).join(' ');
 
 /** Turn the browser's own data into search rows (same shape as search_site). */
-export function localRows({ ideas = [], people = [], clubs = [], library = [] } = {}, words) {
+export function localRows({ ideas = [], people = [], clubs = [], library = [], fieldGuide = [], guides = [] } = {}, words) {
     const phrase = words.join(' ');
     const rows = [];
     for (const i of ideas) {
@@ -122,6 +133,28 @@ export function localRows({ ideas = [], people = [], clubs = [], library = [] } 
             score: titleScore(item.title, phrase, words) + (Number(item.weight) || 1) * 2,
         });
     }
+    // The Field Guide (how the site works, staying safe): reviewed articles that ship with the app.
+    for (const a of fieldGuide) {
+        if (!a || !a.id) continue;
+        if (!hitAll(joinText(a.title, a.summary, sectionText(a.sections)), words)) continue;
+        rows.push({
+            kind: 'guide', id: `fg:${a.id}`, title: a.title, subtitle: clip(a.summary), image: null,
+            meta: { type: 'field', article: a.id, chapter: a.chapter, chapter_title: a.chapterTitle || null },
+            // Official answers first when titles tie.
+            score: titleScore(a.title, phrase, words) + 6,
+        });
+    }
+    // Guides members wrote (already loaded for the Guides page).
+    for (const g of guides) {
+        if (!g || !g.id) continue;
+        if (!hitAll(joinText(g.title, g.snippet, g.category, g.author_name, plain(g.content).slice(0, 20000)), words)) continue;
+        const votes = Number(g.votes ?? 0) + Number(g.base_votes ?? 0);
+        rows.push({
+            kind: 'guide', id: `g:${g.id}`, title: g.title || 'Guide', subtitle: clip(plain(g.snippet || g.content)), image: null,
+            meta: { type: 'member', guide_id: String(g.id), category: g.category || null, author: g.author_name || g.profiles?.username || null, votes },
+            score: titleScore(g.title, phrase, words) + pop(votes, 3, 10),
+        });
+    }
     return rows;
 }
 
@@ -134,6 +167,8 @@ export function mergeResults(serverRows = [], local = [], { perKind = 6, kinds =
     const seen = new Map();
     for (const r of [...serverRows, ...local]) {
         if (!r || !r.kind || !r.id || !kinds.includes(r.kind)) continue;
+        const info = KINDS.find((k) => k.id === r.kind);
+        if (info?.feature && !isOn(info.feature)) continue;
         if (r.kind === 'work') {
             const type = WORK_TYPES[r.meta?.type];
             if (!type || (type.feature && !isOn(type.feature))) continue;
@@ -186,6 +221,11 @@ export function linkFor(row) {
             if (t === 'event') return `/?event=${id}`;
             return null;
         }
+        case 'forum': return `/?page=forum&thread=${id}`;
+        case 'wiki': return `/?page=wiki&wiki=${id}`;
+        case 'guide':
+            if (row.meta?.type === 'field') return `/?page=fieldguide&guide=${encodeURIComponent(row.meta.article || String(row.id).replace(/^fg:/, ''))}`;
+            return null; // members' guides open in the app (no address of their own yet)
         default: return null;
     }
 }
