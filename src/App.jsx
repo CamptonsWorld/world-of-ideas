@@ -17,6 +17,7 @@ import { getVariant, isRedesign, variantChosen } from './redesign/variant';
 import AppShell, { VariantSwitch } from './redesign/AppShell';
 import { PageLoading } from './redesign/PageBoundary';
 import { Gate } from './features';
+import FinishSignup from './auth/FinishSignup';
 
 // Home and the shell load first; every other screen (and the old layout) loads
 // when someone opens it, so the first visit downloads far less code.
@@ -296,6 +297,7 @@ function AppContent() {
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
+            <FinishSignup />
         </Shell>
         </Suspense>
     );

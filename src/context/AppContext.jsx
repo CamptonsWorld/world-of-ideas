@@ -261,6 +261,10 @@ export const AppProvider = ({ children }) => {
             || sanitizeProfileHandle(authUser?.user_metadata?.display_name)
             || sanitizeProfileHandle(fallback.username)
             || sanitizeProfileHandle(authUser?.user_metadata?.username)
+            // Google, Apple, GitHub, Discord and X send these instead.
+            || sanitizeProfileHandle(authUser?.user_metadata?.full_name)
+            || sanitizeProfileHandle(authUser?.user_metadata?.name)
+            || sanitizeProfileHandle(authUser?.user_metadata?.user_name)
             || (authUser?.id ? `user_${String(authUser.id).slice(0, 8)}` : null)
             || 'User';
         return normalizeProfile({
@@ -271,6 +275,7 @@ export const AppProvider = ({ children }) => {
             avatar_url:
                 fallback.avatar
                 || authUser?.user_metadata?.avatar_url
+                || authUser?.user_metadata?.picture
                 || getDefaultAvatar(
                     canonicalDisplayName
                     || 'User'
