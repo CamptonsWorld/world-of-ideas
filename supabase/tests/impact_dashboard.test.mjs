@@ -103,12 +103,12 @@ const priv = (await one(`insert into groups (name, leader_id, is_public) values 
 await db.exec(`insert into group_members (group_id, user_id, role) values ('${pub}', '${people[1]}', 'member')`);
 const clubDash = await dash(pub);
 ok('a club\'s numbers cover its members\' work', clubDash.tasks_done === 2, `tasks=${clubDash.tasks_done}`);
+// Every club is public (20261231600000_club_types_and_protections.sql).
 await asAnon(async () => {
-  // Every club is public now (club types and protections), so its dashboard is readable.
-  ok('a club made private is public now and its dashboard opens', !!(await db.query(`select impact_dashboard($1)`, [priv])).rows.length);
+  ok('every club is public, so anyone can see its numbers', !!(await one(`select impact_dashboard($1) d`, [priv])).d);
 });
 await as(people[0], async () => {
-  ok('members can see their private club', !!(await one(`select impact_dashboard($1) d`, [priv])).d);
+  ok('members can see their club', !!(await one(`select impact_dashboard($1) d`, [priv])).d);
 });
 
 console.log(failed ? `\n${failed} impact dashboard check(s) failed` : '\nall impact dashboard checks passed');
