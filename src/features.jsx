@@ -31,6 +31,8 @@ export const FEATURES = {
     top_ideas: { label: 'Top ideas and policy desk', wave: 'Founding members' },
     idea_helpers: { label: 'AI idea helpers', wave: 'Launch ready' },
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
+    // The agent network (supabase/migrations/20261231950000_agent_network.sql)
+    agents: { label: 'Member agents', wave: 'Launch ready' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };
@@ -48,7 +50,7 @@ export const PAGE_FEATURE = {
     sponsors: 'sponsors_grants',
     store: 'coin_store',
     fund: 'idea_fund',
-    'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
+    'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas', agents: 'agents',
 };
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };

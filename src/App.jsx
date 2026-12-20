@@ -57,6 +57,7 @@ const ForumScreen = lazy(() => import('./commons/ForumScreen'));
 const WikiScreen = lazy(() => import('./commons/WikiScreen'));
 const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
+const AgentsScreen = lazy(() => import('./agents/AgentsScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
@@ -75,9 +76,9 @@ const ITEM_LINKS = {
     founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
 };
-// /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
-// own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
-const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
+// /?page=forum|wiki|votes|top|ai-helpers|agents opens a Commons page; the page
+// reads its own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents'];
 
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
@@ -381,6 +382,7 @@ function AppContent() {
             {v2 && currentPage === 'wiki' && <Gate page feature="wiki"><WikiScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'agents' && <Gate page feature="agents"><AgentsScreen key={commonsLink} /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
             {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>
