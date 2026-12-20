@@ -21,6 +21,8 @@ import AppShell, { VariantSwitch } from './redesign/AppShell';
 import { PageLoading } from './redesign/PageBoundary';
 import { Gate } from './features';
 import FinishSignup from './auth/FinishSignup';
+// Staff screens load through StaffGate, which only fetches them for staff.
+const StaffGate = lazy(() => import('./StaffGate'));
 
 // Home and the shell load first; every other screen (and the old layout) loads
 // when someone opens it, so the first visit downloads far less code.
@@ -29,14 +31,12 @@ const SubmissionForm = lazy(() => import('./components/SubmissionForm'));
 const GroupsPage = lazy(() => import('./components/GroupsPage'));
 const Leaderboard = lazy(() => import('./components/Leaderboard'));
 const Dashboard = lazy(() => import('./components/Dashboard'));
-const AdminPage = lazy(() => import('./components/AdminPage'));
 const FieldGuide = lazy(() => import('./components/FieldGuide'));
 const PeoplePage = lazy(() => import('./components/PeoplePage'));
 const YouScreen = lazy(() => import('./redesign/screens/YouScreen'));
 const ClubsScreen = lazy(() => import('./redesign/screens/ClubsScreen'));
 const PeopleScreen = lazy(() => import('./redesign/screens/PeopleScreen'));
 const LeaderboardScreen = lazy(() => import('./redesign/screens/LeaderboardScreen'));
-const AdminScreen = lazy(() => import('./redesign/screens/AdminScreen'));
 const StoreScreen = lazy(() => import('./redesign/screens/StoreScreen'));
 const NeedsScreen = lazy(() => import('./redesign/screens/NeedsScreen'));
 const FieldGuideScreen = lazy(() => import('./redesign/screens/FieldGuideScreen'));
@@ -358,7 +358,7 @@ function AppContent() {
             {currentPage === 'people' && (v2 ? <PeopleScreen /> : <PeoplePage />)}
             {currentPage === 'groups' && (v2 ? <ClubsScreen /> : <GroupsPage />)}
             {currentPage === 'leaderboard' && (v2 ? <LeaderboardScreen /> : <Leaderboard />)}
-            {currentPage === 'admin' && (v2 ? <AdminScreen /> : <AdminPage />)}
+            {currentPage === 'admin' && <StaffGate v2={v2} />}
             {currentPage === 'dashboard' && (v2 ? <YouScreen /> : <Dashboard />)}
             {v2 && currentPage === 'you' && <YouScreen />}
             {v2 && currentPage === 'store' && <Gate page feature="coin_store"><StoreScreen /></Gate>}
