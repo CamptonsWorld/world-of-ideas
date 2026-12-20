@@ -2,7 +2,7 @@
 
 One place for every kind of good work, one Work Record per person, and members who help keep listings good.
 
-Plan: the "Open Work: the job network on the globe" doc. Migrations: `supabase/migrations/20270102000000_open_work.sql`, then `20270102100000_open_work_outside.sql` (work from other sites and alerts). Tests: `npm run test:open-work`, `npm run test:open-work-outside`.
+Plan: the "Open Work: the job network on the globe" doc. Migrations: `supabase/migrations/20270102000000_open_work.sql`, then `20270102100000_open_work_outside.sql` (work from other sites and alerts) and `20270103210000_open_work_review_fixes.sql` (blocks and the safety check on vouch and review notes). Tests: `npm run test:open-work`, `npm run test:open-work-outside`.
 
 ## Turning it on
 
@@ -17,6 +17,9 @@ Plan: the "Open Work: the job network on the globe" doc. Migrations: `supabase/m
 - **Reviews**: no stars. Would you work together again, up to 3 strengths (on time, skilled, kind, clear, safe), a short note, and a private safety box (sent to moderators as a report, never shown). Reviews show when both people have written one, or after 14 days. Notes can't hold phone numbers, emails or ID details.
 - **Work Record tab** on profiles: confirmed jobs, would-work-again counts, strengths, show-up rate, skills, character vouches, and a download (Open Badges 3.0 shape, unsigned for now). Under-18s show counts and strengths only: no places, no review notes, no character notes.
 - **Vouches**: skill vouches now also count work done together on a job (poster and worker, or two workers on the same job), up to 3 skills per job. On the record, vouches from accounts under 7 days old count 0, newcomers count half, Helper Trust and up count 1, and vouches fade after 2 years. Character vouches are separate: 5 a month, from accounts at least a week old; teens only get them from people who worked with them.
+
+- **Blocks**: if either person blocked the other, neither can vouch for (skills or character) or review the other. The message doesn't say who blocked whom.
+- **Safety check on notes**: character vouch notes and review notes go through the same text check as other posts. A note that may break a rule is held: the vouch or review still counts, but the words stay off the Work Record until a moderator decides (`decide_held_work_note(type, id, keep, note)`; removing a character vouch's words removes the vouch, removing a review's words keeps the review). The author is told either way. When the moderation registry (`moderation_targets`) exists, both kinds are registered so the Safety Queue shows them.
 
 ## Good work only
 

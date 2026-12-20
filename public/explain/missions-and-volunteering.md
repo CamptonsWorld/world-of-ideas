@@ -20,6 +20,7 @@
 **Finding the right work.** Search by words, sort by what's near you or what fits your skills, and press Alert me to get one note a day at most when new work matches.
 
 **Your Work Record.** When work is confirmed by both of you, it lands on your profile's Work Record. People say whether they'd work with you again and pick up to 3 strengths (on time, skilled, kind, clear, safe). There are no star ratings. You can download your record.
+**Your Work Record.** When work is confirmed by both of you, it lands on your profile's Work Record. People say whether they'd work with you again and pick up to 3 strengths (on time, skilled, kind, clear, safe). There are no star ratings. You can download your record. If you block someone, they can't vouch for you or review you, and you can't for them. Notes that may break the rules wait for a moderator before they show.
 
 **Stay safe**
 - In person = public place and 18+. Teens (13 to 17) can do online missions.
