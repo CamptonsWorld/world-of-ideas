@@ -5,7 +5,7 @@ import { viteSingleFile } from "vite-plugin-singlefile"
 // Social sites only accept absolute image URLs in og:image, so index.html
 // writes __SITE_URL__ and the build fills it in. Set VITE_SITE_URL to the
 // live address (no trailing slash) in the hosting dashboard.
-const DEFAULT_SITE_URL = 'https://world-of-ideas.vercel.app'
+const DEFAULT_SITE_URL = 'https://worldofideas.earth'
 
 // https://vitejs.dev/config/
 //
