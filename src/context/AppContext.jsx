@@ -3939,10 +3939,19 @@ export const AppProvider = ({ children }) => {
             }
             : null;
     };
+    // One vote per person, counted on the server (clicking the same arrow again takes it back).
     const voteRedTeamAnalysis = async (ideaId, analysisId, direction) => {
-        const a = await fetchSingle('red_team_analyses', { id: analysisId });
-        if (!a) return null;
-        return await updateRow('red_team_analyses', analysisId, { votes: (a.votes || 0) + (direction === 'up' ? 1 : -1) });
+        if (!user?.id || !analysisId) return null;
+        const { data, error } = await supabase.rpc('vote_red_team_analysis', {
+            p_analysis_id: analysisId,
+            p_direction: direction === 'up' ? 1 : -1,
+        });
+        if (error) {
+            console.error('[RedTeam] vote failed', error);
+            return null;
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        return row ? { id: analysisId, votes: row.net_votes, my_vote: row.my_vote } : null;
     };
 
     // ─── AMA ────────────────────────────────────────────────────
