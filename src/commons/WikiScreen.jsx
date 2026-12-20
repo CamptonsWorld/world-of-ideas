@@ -9,6 +9,7 @@ import { useToast, useAction, Field, nameOf } from '../redesign/club/shared';
 import useOpenIdea from '../redesign/useOpenIdea';
 import Markdown, { headingsOf } from './Markdown';
 import * as api from './commonsApi';
+import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
 
@@ -158,6 +159,9 @@ const PageView = ({ slug, onBack, onEdit, ctx }) => {
                                 <Button block onClick={() => setShowHistory((v) => !v)}><History size={14} /> {showHistory ? 'Hide history' : 'History'}</Button>
                                 <Button block onClick={discuss}><MessagesSquare size={14} /> Discuss</Button>
                                 {page.idea_id && <Button block onClick={() => openIdea(page.idea_id)}><Lightbulb size={14} /> Open the idea</Button>}
+                                {/* Reports the version people see now, so Remove can put back the last good one. */}
+                                <ReportButton targetType={page.current_revision_id ? 'wiki_revision' : 'wiki_page'} targetId={page.current_revision_id || page.id}
+                                    authorId={page.current_revision_id ? page.last_editor : page.created_by} style={{ alignSelf: 'center', fontSize: 'var(--t-sm)' }} />
                                 {canModerate && (
                                     <div className="ds-row" style={{ '--gap': '6px' }}>
                                         <Button size="sm" onClick={() => mod(page.locked ? 'unlock' : 'lock')}><Lock size={14} /> {page.locked ? 'Unlock' : 'Lock'}</Button>

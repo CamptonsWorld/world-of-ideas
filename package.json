@@ -46,7 +46,8 @@
     "digest:preview": "node scripts/render-digest-preview.mjs",
     "test:calendar": "node supabase/tests/calendar.test.mjs",
     "test:impact-dashboard": "node supabase/tests/impact_dashboard.test.mjs",
-    "test:staff-gate": "node --test test/staff-gate.test.mjs"
+    "test:staff-gate": "node --test test/staff-gate.test.mjs",
+    "test:moderation": "node supabase/tests/moderation_targets.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",

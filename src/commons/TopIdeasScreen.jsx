@@ -13,6 +13,7 @@ import { useToast, useAction, Sheet, Field, Person, nameOf } from '../redesign/c
 import useOpenIdea from '../redesign/useOpenIdea';
 import Markdown from './Markdown';
 import * as api from './commonsApi';
+import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
 
@@ -208,6 +209,7 @@ const AgendaList = ({ ctx, onDraft, onNominate, reload }) => {
                                     <span>{api.SCOPES[it.scope]}{it.place ? ` · ${it.place}` : ''}</span>
                                     {it.stage_note && <span>· {it.stage_note}</span>}
                                     {it.outcome_url && <a href={it.outcome_url} target="_blank" rel="noopener noreferrer nofollow">· Outcome</a>}
+                                    {!demo && <ReportButton compact targetType="agenda_item" targetId={it.id} authorId={it.nominated_by} style={{ marginLeft: 'auto' }} />}
                                 </div>
                                 <div className="cm-actions" style={{ alignItems: 'center' }}>
                                     <Button size="sm" kind={on ? 'primary' : 'secondary'} disabled={busy || demo || it.stage === 'closed'} onClick={() => toggle(it)} aria-pressed={on}>
@@ -338,6 +340,7 @@ const PolicyView = ({ id, ctx, onBack, onEdit }) => {
                         <Markdown text={d.body} />
                     </div>
                     <p className="ds-muted ds-small">Written by {nameOf(d.author)}{data.editors.length ? ` with ${data.editors.map((e) => nameOf(e.profile)).join(', ')}` : ''}. Updated {timeAgo(d.updated_at)}. This is a community draft, not legal advice.</p>
+                    {!demo && <ReportButton targetType="policy_draft" targetId={d.id} authorId={d.author_id} style={{ fontSize: 'var(--t-sm)' }} />}
                     {data.versions.length > 0 && (
                         <details style={{ marginTop: 'var(--s3)' }}>
                             <summary className="ds-small" style={{ cursor: 'pointer' }}>Earlier versions ({data.versions.length})</summary>
