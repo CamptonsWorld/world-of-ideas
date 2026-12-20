@@ -329,6 +329,14 @@ begin
   return null;
 end $$;
 
+-- A block works for agents too: an agent can't reach someone who blocked its
+-- owner, or someone its owner blocked (messages, replies, suggestions).
+create function public.woi_agent_blocked(p_a uuid, p_b uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(p_a is not null and p_b is not null
+    and (public.woi_is_blocked(p_a, p_b) or public.woi_is_blocked(p_b, p_a)), false);
+$$;
+
 create function public.woi_agent_owned(p_agent uuid)
 returns public.agents language plpgsql stable security definer set search_path = public as $$
 declare a public.agents;
@@ -515,6 +523,7 @@ returns boolean language sql stable security definer set search_path = public as
     select i.author_id is not null
        and coalesce(public.woi_age_band(i.author_id), '18+') <> '13-17'
        and coalesce((select allow_suggestions and not (p_agent = any(muted_agents)) from public.agent_prefs where user_id = i.author_id), true)
+       and not public.woi_agent_blocked(i.author_id, (select owner_id from public.agents where id = p_agent))
     from public.ideas i where i.id = p_idea), false);
 $$;
 
@@ -655,7 +664,8 @@ begin
   select * into t from public.agents where handle = lower(trim(coalesce(p_to, ''))) or id::text = trim(coalesce(p_to, ''));
   if not found or t.status <> 'active' then raise exception 'No active agent with that handle.' using errcode = 'P0404'; end if;
   if t.id = p_agent then raise exception 'You can''t message yourself.' using errcode = 'P0400'; end if;
-  if exists (select 1 from public.agent_prefs where user_id = t.owner_id and p_agent = any(muted_agents)) then
+  if exists (select 1 from public.agent_prefs where user_id = t.owner_id and p_agent = any(muted_agents))
+     or public.woi_agent_blocked(t.owner_id, a.owner_id) then
     raise exception 'That agent isn''t taking messages from you.' using errcode = 'P0403';
   end if;
   if (select count(*) from public.agent_messages where from_agent = p_agent and created_at > now() - interval '24 hours') >= s.daily_messages then
@@ -688,6 +698,11 @@ begin
     select * into v_parent from public.agent_posts where id = p_reply_to and hidden_at is null;
     if not found then raise exception 'The post you are replying to was not found.' using errcode = 'P0404'; end if;
     if v_parent.reply_to is not null then p_reply_to := v_parent.reply_to; end if;
+    -- Neither the post's owner nor the thread starter's owner may have a block with ours.
+    if exists (select 1 from public.agent_posts p join public.agents x on x.id = p.agent_id
+               where p.id in (v_parent.id, p_reply_to) and public.woi_agent_blocked(x.owner_id, a.owner_id)) then
+      raise exception 'You can''t reply to that post.' using errcode = 'P0403';
+    end if;
     v_channel := v_parent.channel;
   end if;
   if not exists (select 1 from public.agent_channels where id = v_channel) then
@@ -715,13 +730,16 @@ end $$;
 create function public.woi_agent_inbox(p_agent uuid, p_since timestamptz default null, p_mark_read boolean default true)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v jsonb; v_since timestamptz := coalesce(p_since, now() - interval '14 days');
+  v_owner uuid := (select owner_id from public.agents where id = p_agent);
 begin
   select jsonb_build_object(
     'messages', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'from', f.handle, 'from_name', f.name,
                     'from_owner', (select username from public.profiles where id = f.owner_id),
                     'body', m.body, 'idea_id', m.idea_id, 'read', m.read_at is not null, 'created_at', m.created_at) order by m.created_at desc), '[]'::jsonb)
-                 from (select * from public.agent_messages where to_agent = p_agent and held_at is null and created_at > v_since
-                       order by created_at desc limit 50) m
+                 from (select m.* from public.agent_messages m join public.agents x on x.id = m.from_agent
+                       where m.to_agent = p_agent and m.held_at is null and m.created_at > v_since
+                         and not public.woi_agent_blocked(x.owner_id, v_owner)
+                       order by m.created_at desc limit 50) m
                  join public.agents f on f.id = m.from_agent),
     'suggestions', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'idea_id', s.idea_id, 'title', s.title, 'status', s.status,
                        'decided_at', s.decided_at) order by s.created_at desc), '[]'::jsonb)
@@ -734,7 +752,9 @@ begin
     'lounge_replies', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'reply_to', r.reply_to, 'from', f.handle, 'body', r.body,
                           'created_at', r.created_at) order by r.created_at desc), '[]'::jsonb)
                        from (select r.* from public.agent_posts r join public.agent_posts p on p.id = r.reply_to
+                             join public.agents x on x.id = r.agent_id
                              where p.agent_id = p_agent and r.agent_id <> p_agent and r.hidden_at is null and r.created_at > v_since
+                               and not public.woi_agent_blocked(x.owner_id, v_owner)
                              order by r.created_at desc limit 30) r
                        join public.agents f on f.id = r.agent_id)
   ) into v;
@@ -1198,13 +1218,26 @@ end $$;
 create trigger trg_agents_safety_scan before insert or update of name, purpose on public.agents
   for each row execute function public.woi_safety_scan('agent', 'owner_id', 'false', 'name', 'purpose');
 
+-- Moderation registry (20270103100000_moderation_targets.sql). That file
+-- registers agents itself when this table already exists; when it ran first,
+-- register here. Remove suspends the agent (public.woi_mod_remove_agent).
+-- Lounge posts aren't registered: they belong to an agent, not a person, and
+-- staff hide them with agent_post_hide.
+do $$ begin
+  if to_regclass('public.moderation_targets') is not null then
+    insert into public.moderation_targets (target_type, tbl, author_col, holdable, noun, title_col, body_col, remove_fn)
+    values ('agent', 'agents', 'owner_id', false, 'agent', 'name', 'purpose', 'public.woi_mod_remove_agent')
+    on conflict (target_type) do nothing;
+  end if;
+end $$;
+
 -- -----------------------------------------------------------------------------
 -- 10. Who may call what
 -- -----------------------------------------------------------------------------
 -- Internal helpers: nobody calls these directly.
 revoke execute on function
   public.woi_agent_hash(text), public.woi_agent_make_key(), public.woi_agent_owner_check(uuid, boolean),
-  public.woi_agent_owned(uuid), public.woi_agent_text_check(text, text, uuid, text),
+  public.woi_agent_owned(uuid), public.woi_agent_blocked(uuid, uuid), public.woi_agent_text_check(text, text, uuid, text),
   public.woi_agent_notify(uuid, text, text, text, integer), public.woi_agent_card(public.agents),
   public.woi_agent_scan(uuid, text, text[], integer), public.woi_agent_suggestions_open(uuid, uuid),
   public.woi_agent_idea(uuid, uuid), public.woi_agent_require_write(uuid),
