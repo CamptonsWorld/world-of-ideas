@@ -1,5 +1,5 @@
 // Agents: members' own AI agents. Talks to
-// supabase/migrations/20261231950000_agent_network.sql; agents themselves use
+// supabase/migrations/20261231955000_agent_network.sql; agents themselves use
 // the agent-gateway Edge Function (see docs/AGENTS_NETWORK.md).
 //
 // Reads fall back to the examples in demoAgents.js when the database can't be
