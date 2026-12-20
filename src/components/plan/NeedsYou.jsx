@@ -1,12 +1,15 @@
-// "Needs you": open tasks ranked for this person, plus the tasks they're doing.
-import React, { useEffect, useState } from 'react';
+// "Needs you" feed tab: the tasks this person is doing, then open tasks ranked for them.
+// Lives in its own tab on Home so the top of the page stays clean.
+import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../supabaseClient';
 import { useAppContext } from '../../context/AppContext';
 import { usePlans } from '../../context/PlansContext';
 import { STAGES } from './StageBadge';
 import { SIZE_LABELS, ui } from './ui';
 
-const NeedsYou = ({ onOpen }) => {
+const matches = (q, ...fields) => fields.some((f) => String(f || '').toLowerCase().includes(q));
+
+const NeedsYou = ({ onOpen, query = '' }) => {
     const { user, ideas } = useAppContext();
     const { getNeedsYou, getMyTasks } = usePlans();
     const [rows, setRows] = useState([]);
@@ -16,12 +19,16 @@ const NeedsYou = ({ onOpen }) => {
 
     useEffect(() => {
         let active = true;
-        Promise.all([getNeedsYou(8), getMyTasks()])
-            .then(([needs, mine]) => { if (active) { setRows(needs); setMyTasks(mine); } })
+        Promise.all([getNeedsYou(24), getMyTasks()])
+            .then(([needs, mine]) => { if (active) { setRows(needs || []); setMyTasks(mine || []); } })
             .catch(() => { if (active) { setRows([]); setMyTasks([]); } })
             .finally(() => { if (active) setLoaded(true); });
         return () => { active = false; };
     }, [getNeedsYou, getMyTasks, user?.id]);
+
+    const q = query.trim().toLowerCase();
+    const shownRows = useMemo(() => (q ? rows.filter((r) => matches(q, r.title, r.idea_title, r.city, r.reason)) : rows), [rows, q]);
+    const shownMine = useMemo(() => (q ? myTasks.filter((t) => matches(q, t.title, t.idea?.title)) : myTasks), [myTasks, q]);
 
     const openIdea = async (ideaId) => {
         setOpenError('');
@@ -34,21 +41,37 @@ const NeedsYou = ({ onOpen }) => {
         else setOpenError('That idea could not be opened. It may have been removed.');
     };
 
-    if (!loaded || (rows.length === 0 && myTasks.length === 0)) return null;
+    const box = { maxWidth: '1200px', margin: '0 auto', width: '100%' };
+
+    if (!loaded) {
+        return <div role="status" style={{ ...box, ...ui.muted, padding: '2rem 0', textAlign: 'center' }}>Finding tasks for you…</div>;
+    }
+
+    if (shownRows.length === 0 && shownMine.length === 0) {
+        return (
+            <div style={{ ...box, ...ui.card, textAlign: 'center', padding: '2.5rem 1.5rem' }}>
+                <h3 style={{ margin: '0 0 0.4rem', color: 'var(--color-text-main)' }}>
+                    {q ? 'No tasks match that search' : 'No open tasks right now'}
+                </h3>
+                <p style={{ ...ui.muted, margin: 0 }}>
+                    {q ? 'Try another word, or clear the search.' : 'When an idea has a plan with tasks, the ones that fit you show up here.'}
+                </p>
+            </div>
+        );
+    }
 
     return (
-        <section aria-labelledby="needs-you-title" style={{ maxWidth: '1200px', margin: '0 auto 2rem', padding: '0 1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-                <h2 id="needs-you-title" style={{ margin: '0 0 0.25rem 0', fontSize: '1.8rem', fontWeight: 800, color: 'var(--color-text-main)' }}>Needs you</h2>
-                <span style={ui.muted}>{user ? 'Tasks picked for your skills, your town and the ideas you follow' : 'Small tasks anyone can pick up. Log in for picks that fit you.'}</span>
-            </div>
+        <section aria-label="Needs you" style={box}>
+            <p style={{ ...ui.muted, margin: '0 0 0.8rem' }}>
+                {user ? 'Tasks picked for your skills, your town and the ideas you follow.' : 'Small tasks anyone can pick up. Log in for picks that fit you.'}
+            </p>
             {openError && <div role="alert" style={ui.error}>{openError}</div>}
 
-            {myTasks.length > 0 && (
-                <div style={{ margin: '0.6rem 0 1rem' }}>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem', marginBottom: '0.4rem', color: 'var(--color-text-main)' }}>You're doing</div>
+            {shownMine.length > 0 && (
+                <div style={{ margin: '0 0 1.2rem' }}>
+                    <h3 style={{ ...ui.sectionTitle, fontSize: '0.95rem' }}>You're doing</h3>
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        {myTasks.map((t) => (
+                        {shownMine.map((t) => (
                             <button key={t.id} type="button" onClick={() => openIdea(t.idea_id)}
                                 style={{ ...ui.btnGhost, fontWeight: 600, textAlign: 'left' }}>
                                 {t.status === 'review' ? '\u23f3 ' : ''}{t.title}
@@ -59,8 +82,9 @@ const NeedsYou = ({ onOpen }) => {
                 </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '0.8rem', marginTop: '0.6rem' }}>
-                {rows.map((r) => {
+            {shownRows.length > 0 && shownMine.length > 0 && <h3 style={{ ...ui.sectionTitle, fontSize: '0.95rem' }}>Open tasks</h3>}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '0.8rem' }}>
+                {shownRows.map((r) => {
                     const stage = STAGES[r.idea_stage] || STAGES.spark;
                     return (
                         <button key={r.task_id} type="button" onClick={() => openIdea(r.idea_id)}
