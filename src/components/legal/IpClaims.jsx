@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { ui } from '../plan/ui';
+import { safeUrl } from '../../utils/safeUrl';
 import {
     CLAIM_IDEA_KEY, CLAIM_KINDS, CLAIM_STATUS, counterClaim, decideClaim, ideaIdFromLink, listClaims, submitClaim, withdrawClaim,
 } from './api';
@@ -121,9 +122,9 @@ const ClaimCard = ({ claim, onChange, onOpenIdea }) => {
                 {who} · {CLAIM_KINDS[claim.kind]?.split(' (')[0] || claim.kind} · from {claim.claimant_name} · {new Date(claim.created_at).toLocaleDateString()}
             </div>
             <p style={{ margin: '0.6rem 0 0.2rem', fontSize: '0.88rem' }}><strong>Original work:</strong> {claim.original_work}</p>
-            {claim.original_url && (
+            {safeUrl(claim.original_url) && (
                 <p style={{ margin: '0 0 0.2rem', fontSize: '0.85rem' }}>
-                    <a href={claim.original_url} target="_blank" rel="noopener noreferrer nofollow" style={{ color: 'var(--color-secondary)', wordBreak: 'break-all' }}>{claim.original_url}</a>
+                    <a href={safeUrl(claim.original_url)} target="_blank" rel="noopener noreferrer nofollow" style={{ color: 'var(--color-secondary)', wordBreak: 'break-all' }}>{claim.original_url}</a>
                 </p>
             )}
             <p style={{ margin: '0 0 0.2rem', fontSize: '0.88rem' }}><strong>What was copied:</strong> {claim.details}</p>

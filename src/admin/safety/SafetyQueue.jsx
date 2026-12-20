@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { buildIdeaLink, buildProfileLink } from '@/utils/deepLinks';
+import RaidShieldAdmin from './RaidShieldAdmin';
 import { CATEGORY_LABELS, SEVERITY_LABELS, categoryLabel, fetchSafetyQueue, moderateContent } from '@/safety/safetyApi';
 
 const KIND_LABELS = {
@@ -52,6 +53,7 @@ const SafetyQueue = ({ onChanged }) => {
 
     return (
         <div style={{ display: 'grid', gap: '0.8rem' }}>
+            <RaidShieldAdmin />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
                 <div style={{ color: 'var(--color-text-muted)' }}>
                     {loading && items.length === 0 ? 'Loading…'

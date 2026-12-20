@@ -354,12 +354,57 @@ const ideaCard = (idea, host) => {
     ]);
 };
 
+// Badge pictures: lucide icon shapes (ISC licence), drawn as inline SVG so
+// satori needs no extra assets. Keys match src/profile/badges.js.
+const GLYPHS = {"lightbulb":[["path",{"d":"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"}],["path",{"d":"M9 18h6"}],["path",{"d":"M10 22h4"}]],"user-check":[["path",{"d":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"}],["circle",{"cx":"9","cy":"7","r":"4"}],["polyline",{"points":"16 11 18 13 22 9"}]],"flag":[["path",{"d":"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"}],["line",{"x1":"4","x2":"4","y1":"22","y2":"15"}]],"check-circle":[["path",{"d":"M22 11.08V12a10 10 0 1 1-5.93-9.14"}],["path",{"d":"m9 11 3 3L22 4"}]],"milestone":[["path",{"d":"M18 6H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h13l4-3.5L18 6Z"}],["path",{"d":"M12 13v8"}],["path",{"d":"M12 3v3"}]],"rocket":[["path",{"d":"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"}],["path",{"d":"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"}],["path",{"d":"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"}],["path",{"d":"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"}]],"search-check":[["path",{"d":"m8 11 2 2 4-4"}],["circle",{"cx":"11","cy":"11","r":"8"}],["path",{"d":"m21 21-4.3-4.3"}]],"heart-handshake":[["path",{"d":"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"}],["path",{"d":"M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"}],["path",{"d":"m18 15-2-2"}],["path",{"d":"m15 18-2-2"}]],"calendar-check":[["rect",{"width":"18","height":"18","x":"3","y":"4","rx":"2","ry":"2"}],["line",{"x1":"16","x2":"16","y1":"2","y2":"6"}],["line",{"x1":"8","x2":"8","y1":"2","y2":"6"}],["line",{"x1":"3","x2":"21","y1":"10","y2":"10"}],["path",{"d":"m9 16 2 2 4-4"}]],"briefcase":[["rect",{"width":"20","height":"14","x":"2","y":"7","rx":"2","ry":"2"}],["path",{"d":"M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"}]],"thumbs-up":[["path",{"d":"M7 10v12"}],["path",{"d":"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"}]],"users":[["path",{"d":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"}],["circle",{"cx":"9","cy":"7","r":"4"}],["path",{"d":"M22 21v-2a4 4 0 0 0-3-3.87"}],["path",{"d":"M16 3.13a4 4 0 0 1 0 7.75"}]],"shield-check":[["path",{"d":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"}],["path",{"d":"m9 12 2 2 4-4"}]],"folder-check":[["path",{"d":"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"}],["path",{"d":"m9 13 2 2 4-4"}]],"git-branch":[["line",{"x1":"6","x2":"6","y1":"3","y2":"15"}],["circle",{"cx":"18","cy":"6","r":"3"}],["circle",{"cx":"6","cy":"18","r":"3"}],["path",{"d":"M18 9a9 9 0 0 1-9 9"}]],"crown":[["path",{"d":"m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"}]],"sparkles":[["path",{"d":"m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"}],["path",{"d":"M5 3v4"}],["path",{"d":"M19 17v4"}],["path",{"d":"M3 5h4"}],["path",{"d":"M17 19h4"}]],"map-pin":[["path",{"d":"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"}],["circle",{"cx":"12","cy":"10","r":"3"}]],"bug":[["path",{"d":"m8 2 1.88 1.88"}],["path",{"d":"M14.12 3.88 16 2"}],["path",{"d":"M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"}],["path",{"d":"M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"}],["path",{"d":"M12 20v-9"}],["path",{"d":"M6.53 9C4.6 8.8 3 7.1 3 5"}],["path",{"d":"M6 13H2"}],["path",{"d":"M3 21c0-2.1 1.7-3.9 3.8-4"}],["path",{"d":"M20.97 5c0 2.1-1.6 3.8-3.5 4"}],["path",{"d":"M22 13h-4"}],["path",{"d":"M17.2 17c2.1.1 3.8 1.9 3.8 4"}]],"book-open":[["path",{"d":"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"}],["path",{"d":"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"}]],"award":[["circle",{"cx":"12","cy":"8","r":"6"}],["path",{"d":"M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"}]],"check":[["path",{"d":"M20 6 9 17l-5-5"}]]};
+
+// Section colours (src/redesign/ds.css) and medal colours for badge tiers.
+const TONE_HEX = {
+    ideas: '#C44A35', needs: '#0F7F61', clubs: '#6D4AD8', people: '#2563C9', guide: '#0E7490', ranks: '#C2410C',
+    you: '#BE185D', inbox: '#0369A1', coins: '#A16207', staff: '#4F46E5', volunteer: '#4D7C0F',
+};
+const TIER_HEX = {
+    Bronze: '#C98A5B', Silver: '#B9C3CF', Gold: '#E7B53B',
+    Helper: '#86C24A', Builder: '#5B9BFF', Pillar: '#A58BFF', Mentor: '#FF8A73',
+};
+
+const glyph = (name, size, color, stroke = 2) => el('svg', {
+    width: size, height: size, display: 'flex',
+}, (GLYPHS[name] || GLYPHS.award).map(([tag, attrs]) => el(tag, {}, undefined, { ...attrs })), {
+    viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: color,
+    strokeWidth: stroke, strokeLinecap: 'round', strokeLinejoin: 'round',
+});
+
+// A round medal: the badge's colour inside, the tier's metal as the ring.
+const medal = (badge, size) => {
+    const tone = TONE_HEX[badge?.tone] || DEFAULT_ACCENT;
+    const ring = TIER_HEX[badge?.tier_label] || mix(tone, '#FFFFFF', 0.35);
+    return el('div', {
+        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+        width: size, height: size, borderRadius: 999, border: `${Math.max(3, Math.round(size / 14))}px solid ${ring}`,
+        backgroundImage: `linear-gradient(140deg, ${mix(tone, '#FFFFFF', 0.18)} 0%, ${mix(tone, '#000000', 0.25)} 100%)`,
+        boxShadow: `0 ${Math.round(size / 8)}px ${Math.round(size / 3)}px ${ring}55`,
+    }, [glyph(badge?.icon, Math.round(size * 0.48), '#FFFFFF', 2)]);
+};
+
+const checkMark = (size, accent) => el('div', {
+    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    width: size, height: size, borderRadius: 999, backgroundColor: accent,
+}, [glyph('check', Math.round(size * 0.66), '#FFFFFF', 3)]);
+
+const TRUST_LABELS = { helper: 'Helper', builder: 'Builder', pillar: 'Pillar', mentor: 'Mentor' };
+
 const profileCard = (profile, host) => {
     const accent = accentFor(profile.border_color || profile.borderColor);
     usePalette(accent);
     const name = clip(profile.display_name || profile.username || 'Someone', 40);
-    const subtitle = clip([profile.job, profile.location].filter(Boolean).join('  \u00B7  '), 70);
-    const bio = clip(profile.bio || 'Sharing ideas that could change the world.', 170);
+    const subtitle = clip([profile.job, profile.location].filter(Boolean).join('  \u00B7  '), 64);
+    const bio = clip(profile.bio || 'Sharing ideas that could change the world.', 150);
+    const badges = (Array.isArray(profile.badges) ? profile.badges : []).filter((b) => b && typeof b === 'object').slice(0, 3);
+    const trust = TRUST_LABELS[profile.trust_level];
+    const member = Number(profile.member_number) > 0 && Number(profile.member_number) <= 1000 ? `Founding member #${profile.member_number}` : null;
+    const featured = clip(profile.featured_work || '', 56);
+    const ideas = profile.ideas ?? profile.submissions ?? 0;
 
     return frame(accent, [
         el('div', {
@@ -368,23 +413,90 @@ const profileCard = (profile, host) => {
         }, [
             el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
                 brand(accent, host),
-                pill('Creator', accent),
+                pill(member || (trust ? `${trust} on World of Ideas` : 'Idea builder'), accent),
             ]),
-            el('div', { display: 'flex', alignItems: 'center', gap: 44 }, [
-                avatar(profile.avatar_url || profile.avatar, name, 200, accent),
-                el('div', { display: 'flex', flexDirection: 'column', gap: 14, width: 740 }, [
-                    textBlock(name, titleStyle(name.length > 22 ? 58 : 72), 2),
-                    ...(subtitle ? [el('div', { display: 'flex', fontSize: 26, fontWeight: 800, color: accent }, subtitle)] : []),
-                    ...(TYPE.blurb ? [textBlock(bio, { fontSize: 25, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 3)] : []),
+            el('div', { display: 'flex', alignItems: 'center', gap: 40 }, [
+                avatar(profile.avatar_url || profile.avatar, name, 176, accent),
+                el('div', { display: 'flex', flexDirection: 'column', gap: 12, width: 780 }, [
+                    el('div', { display: 'flex', alignItems: 'center', gap: 14 }, [
+                        textBlock(name, { ...titleStyle(name.length > 22 ? 54 : 66), maxWidth: 720 }, 1),
+                        ...(profile.is_verified ? [checkMark(34, '#2F6FDB')] : []),
+                    ]),
+                    ...(subtitle ? [el('div', { display: 'flex', fontSize: 25, fontWeight: 800, color: LOOK === 'cream' ? mix(accent, '#000000', 0.25) : mix(accent, '#FFFFFF', 0.35) }, subtitle)] : []),
+                    ...(TYPE.blurb ? [textBlock(bio, { fontSize: 24, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 2)] : []),
+                    ...(badges.length ? [el('div', { display: 'flex', alignItems: 'center', gap: 22, marginTop: 6 }, badges.map((b) => (
+                        el('div', { display: 'flex', alignItems: 'center', gap: 10 }, [
+                            medal(b, 48),
+                            el('div', { display: 'flex', flexDirection: 'column' }, [
+                                el('div', { display: 'flex', fontSize: 19, fontWeight: 800, color: INK }, clip(b.name, 18)),
+                                ...(b.tier_label ? [el('div', { display: 'flex', fontSize: 16, fontWeight: 500, color: FAINT }, b.tier_label)] : []),
+                            ]),
+                        ])
+                    )))] : []),
                 ]),
             ]),
             el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
-                stats([
-                    [profile.followers_count ?? profile.followersCount ?? 0, 'followers'],
-                    [profile.submissions ?? 0, 'ideas'],
-                    [profile.influence ?? 0, 'influence'],
+                featured
+                    ? el('div', { display: 'flex', alignItems: 'center', gap: 10, fontSize: 21, fontWeight: 500, color: MUTED, maxWidth: 640 }, [
+                        el('div', { display: 'flex', color: FAINT }, 'Featured work'),
+                        el('div', { display: 'flex', color: INK, fontWeight: 800 }, featured),
+                    ])
+                    : stats([
+                        [ideas, Number(ideas) === 1 ? 'idea' : 'ideas'],
+                        [profile.impact_points ?? 0, 'impact points'],
+                        [profile.followers_count ?? profile.followersCount ?? 0, 'followers'],
+                    ]),
+                cta('See their work', accent),
+            ]),
+        ]),
+    ]);
+};
+
+// "<Name> earned <badge>": shared from the Badges tab.
+const badgeCard = (profile, host) => {
+    const b = profile.badge;
+    const tone = TONE_HEX[b.tone] || accentFor(profile.border_color);
+    usePalette(tone);
+    const name = clip(profile.display_name || profile.username || 'Someone', 34);
+    const title = clip(b.name || 'A badge', 40);
+    const tier = b.tier_label ? clip(b.tier_label, 16) : null;
+    const about = clip(b.description || '', 120);
+    const progress = b.progress && b.unit && b.tier_count > 1 ? `${compact(b.progress)} ${clip(b.unit, 20)}` : null;
+    const when = (() => {
+        const d = new Date(b.tier_at || b.earned_at || '');
+        return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    })();
+
+    return frame(tone, [
+        el('div', { position: 'relative', display: 'flex', ...PADDED, gap: 56, alignItems: 'center' }, [
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 330, height: CARD_HEIGHT - PAD_Y * 2 }, [
+                medal(b, 300),
+            ]),
+            el('div', {
+                display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+                width: CARD_WIDTH - PAD_X * 2 - 56 - 330, height: CARD_HEIGHT - PAD_Y * 2,
+            }, [
+                brand(tone, host),
+                el('div', { display: 'flex', flexDirection: 'column', gap: 16 }, [
+                    el('div', { display: 'flex', fontSize: 26, fontWeight: 800, color: MUTED }, `${name} earned`),
+                    textBlock(title, titleStyle(title.length > 18 ? 60 : 76), 2),
+                    el('div', { display: 'flex', alignItems: 'center', gap: 14 }, [
+                        ...(tier ? [pill(tier, TIER_HEX[b.tier_label] || tone)] : []),
+                        ...(progress ? [el('div', { display: 'flex', fontSize: 22, fontWeight: 800, color: INK }, progress)] : []),
+                        ...(b.detail ? [el('div', { display: 'flex', fontSize: 22, fontWeight: 800, color: INK }, clip(b.detail, 20))] : []),
+                    ]),
+                    ...(about ? [textBlock(about, { fontSize: 24, fontWeight: 500, lineHeight: 1.4, color: MUTED }, 2)] : []),
                 ]),
-                cta('Follow their ideas', accent),
+                el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                    el('div', { display: 'flex', alignItems: 'center', gap: 14 }, [
+                        avatar(profile.avatar_url || profile.avatar, name, 52, tone),
+                        el('div', { display: 'flex', flexDirection: 'column' }, [
+                            el('div', { display: 'flex', fontSize: 22, fontWeight: 800, color: INK }, name),
+                            ...(when ? [el('div', { display: 'flex', fontSize: 18, fontWeight: 500, color: FAINT }, when)] : []),
+                        ]),
+                    ]),
+                    cta('Earn yours', tone),
+                ]),
             ]),
         ]),
     ]);
@@ -463,7 +575,7 @@ export function buildCardTree({ kind, data, origin, colorway = DEFAULT_COLORWAY,
     TYPE = TYPE_LAYOUTS[type] || TYPE_LAYOUTS[DEFAULT_TYPE];
     if (!data) return fallbackCard(host);
     if (kind === 'idea') return ideaCard(data, host);
-    if (kind === 'profile') return profileCard(data, host);
+    if (kind === 'profile') return data.badge?.key ? badgeCard(data, host) : profileCard(data, host);
     if (kind === 'club') return clubCard(data, host);
     return fallbackCard(host);
 }
@@ -476,6 +588,15 @@ export function buildShareMeta({ kind, data } = {}) {
         return {
             title: `${SITE_NAME}: submit your idea, change the world`,
             description: 'Post an idea, find people to build it with, and watch it spread.',
+        };
+    }
+    if (kind === 'profile' && data.badge?.key) {
+        const who = plain(data.display_name || data.username || 'Someone');
+        const badge = plain(data.badge.name || 'a badge') + (data.badge.tier_label ? ` (${plain(data.badge.tier_label)})` : '');
+        return {
+            title: `${who} earned ${badge} on ${SITE_NAME}`,
+            imageAlt: `${badge} badge earned by ${who}`,
+            description: clip(`${data.badge.description || ''} Badges on ${SITE_NAME} come only from work someone else confirmed.`, 200),
         };
     }
     if (kind === 'idea') {
@@ -493,6 +614,7 @@ export function buildShareMeta({ kind, data } = {}) {
         const name = plain(data.display_name || data.username || 'Someone');
         return {
             title: `${name} on ${SITE_NAME}`,
+            imageAlt: `${name}'s profile card on ${SITE_NAME}`,
             description: clip(data.bio || `See the ideas ${name} is building on ${SITE_NAME}.`, 200),
         };
     }
@@ -500,6 +622,7 @@ export function buildShareMeta({ kind, data } = {}) {
         const name = plain(data.name || 'A club');
         return {
             title: `${name}, a club on ${SITE_NAME}`,
+            imageAlt: `${name}, a club on ${SITE_NAME}`,
             description: clip(data.description || `Join ${name} and build ideas together.`, 200),
         };
     }

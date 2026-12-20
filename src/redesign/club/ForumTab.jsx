@@ -4,6 +4,15 @@ import { ArrowUp, ArrowLeft, Pin, Lock, CheckCircle2, ShieldAlert, Trash2, Plus 
 import { Card, Button, Chip, Empty, Filters, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
 import { nameOf, Person, RemoveSheet, Field, Sheet } from './shared';
+import RichTextEditor from '../../components/RichTextEditor';
+import Markdown from '../../components/editor/markdown';
+import { useAppContext } from '../../context/AppContext';
+
+const usePostImages = () => {
+    const { user, uploadPostImage } = useAppContext();
+    return user?.id && uploadPostImage ? uploadPostImage : null;
+};
+import TranslateButton from '../../i18n/TranslateButton';
 
 const catLabel = (id) => api.THREAD_CATEGORIES.find((c) => c.id === id)?.label || 'General';
 
@@ -15,6 +24,7 @@ const Upvote = ({ count, on, onToggle, disabled }) => (
 );
 
 const NewThreadSheet = ({ onClose, onCreate, busy }) => {
+    const imageUpload = usePostImages();
     const [title, setTitle] = useState('');
     const [body, setBody] = useState('');
     const [category, setCategory] = useState('general');
@@ -30,13 +40,19 @@ const NewThreadSheet = ({ onClose, onCreate, busy }) => {
                 </select>
             </Field>
             <Field label="Title"><input className="ts-input" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} /></Field>
-            <Field label="Details"><textarea className="ts-textarea" value={body} maxLength={20000} onChange={(e) => setBody(e.target.value)} /></Field>
+            {/* Not a <label>: the toolbar buttons inside would steal its clicks. */}
+            <div className="ts-field">
+                <span>Details</span>
+                <RichTextEditor value={body} onChange={setBody} maxLength={20000} minRows={5} label="Details"
+                    placeholder="Share the details. Add photos, lists or links." onImageUpload={imageUpload} />
+            </div>
         </Sheet>
     );
 };
 
 const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
     const { isMember, canModerate, user, rules, run, busy } = ctx;
+    const imageUpload = usePostImages();
     const [data, setData] = useState(null);
     const [text, setText] = useState('');
     const [removing, setRemoving] = useState(null);
@@ -51,7 +67,8 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
     const ordered = [...replies].sort((a, b) => (b.id === post.answered_reply_id) - (a.id === post.answered_reply_id));
 
     const reply = async (e) => {
-        e.preventDefault();
+        e?.preventDefault?.();
+        if (!text.trim()) return;
         if (await run(() => api.replyToThread(post.id, text.trim()))) { setText(''); await load(); }
     };
 
@@ -69,11 +86,12 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
                             {post.locked && <Chip><Lock size={12} /> Locked</Chip>}
                             {post.answered_reply_id && <Chip tone="go"><CheckCircle2 size={12} /> Answered</Chip>}
                         </div>
-                        <h2 className="ds-h2" style={{ margin: '8px 0' }}>{post.title}</h2>
+                        <h2 className="ds-h2" dir="auto" style={{ margin: '8px 0' }}>{post.title}</h2>
                         <div className="ds-row ds-small" style={{ '--gap': '8px' }}>
                             <Person profile={post.author} size={22} onClick={() => ctx.openProfile(post.author_id)} /> · {timeAgo(post.created_at)}
                         </div>
-                        <p className="ts-prose">{post.body}</p>
+                        {post.body && <Markdown className="ts-md" text={post.body} />}
+                        <TranslateButton text={[post.title, post.body].filter(Boolean).join('\n\n')} />
                         {canModerate && (
                             <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
                                 <Button size="sm" onClick={() => mod(post.pinned ? 'unpin' : 'pin')}><Pin size={14} /> {post.pinned ? 'Unpin' : 'Pin'}</Button>
@@ -100,7 +118,8 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
                                         <Person profile={r.author} size={22} onClick={() => ctx.openProfile(r.author_id)} /> · {timeAgo(r.created_at)}
                                         {isAnswer && <Chip tone="go"><CheckCircle2 size={12} /> Answer</Chip>}
                                     </div>
-                                    <p className="ts-prose" style={{ margin: '6px 0' }}>{r.body}</p>
+                                    <Markdown className="ts-md" text={r.body} compact />
+                                    <TranslateButton text={r.body} />
                                     <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
                                         {(asker || canModerate) && post.category === 'question' && (
                                             <Button size="sm" kind="ghost" onClick={() => run(() => api.moderateThread(post.id, 'answer', isAnswer ? null : r.id)).then(load)}>
@@ -117,12 +136,10 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
                 })}
             </Card>
             {isMember && !post.locked && (
-                <form onSubmit={reply} style={{ marginTop: 'var(--s4)' }}>
-                    <textarea className="ts-textarea" value={text} maxLength={10000} onChange={(e) => setText(e.target.value)} placeholder="Write a reply" aria-label="Reply" />
-                    <div className="ds-row" style={{ justifyContent: 'flex-end', marginTop: 'var(--s2)' }}>
-                        <Button kind="primary" type="submit" disabled={busy || !text.trim()}>Reply</Button>
-                    </div>
-                </form>
+                <div style={{ marginTop: 'var(--s4)' }}>
+                    <RichTextEditor value={text} onChange={setText} maxLength={10000} minRows={2} label="Reply"
+                        placeholder="Write a reply" submitLabel="Reply" busy={busy} onSubmit={reply} onImageUpload={imageUpload} />
+                </div>
             )}
             {post.locked && <p className="ds-muted ds-small">This thread is locked.</p>}
             {removing && (

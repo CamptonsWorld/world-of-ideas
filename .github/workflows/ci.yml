@@ -1,0 +1,41 @@
+# Builds the site and runs the database tests on every pull request and on main.
+# Pair it with a branch rule on main that requires this check to pass.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder
+      - name: Database tests
+        run: |
+          for t in $(node -e "console.log(Object.keys(require('./package.json').scripts).filter(s => s.startsWith('test:')).join(' '))"); do
+            echo "::group::$t"
+            npm run --silent "$t"
+            echo "::endgroup::"
+          done
+      - name: No secrets in the built site
+        run: |
+          if grep -rEl 'service_role|sb_secret_|sk_live_|sk-ant-|SUPABASE_SERVICE_ROLE' dist; then
+            echo "A secret-looking string ended up in dist/"; exit 1
+          fi

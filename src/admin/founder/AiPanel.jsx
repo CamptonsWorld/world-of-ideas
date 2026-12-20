@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ago, dollars, fetchBudget, fetchUsage, runAiJob, setAiSettings, JOBS, MODELS } from './homeApi';
 import { useFeatures } from '@/features';
+import HelperSettings from './HelperSettings';
 
 const Err = ({ text }) => (text ? <div role="alert" className="fi-error fh-err">{text}</div> : null);
 const RUNNABLE = ['post_review', 'summary', 'feed_review', 'fund_check'];
@@ -133,6 +134,8 @@ const AiPanel = ({ onChanged }) => {
                     Save money on post review: Claude Haiku 5.5 reads every post first, and the post review model double-checks only the ones that look wrong.
                 </label>
             </section>
+
+            <HelperSettings />
 
             <section className="fh-card">
                 <h3 className="fh-h3">Recent calls</h3>

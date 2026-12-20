@@ -1,0 +1,61 @@
+# AGENTS.md
+
+Instructions for AI coding agents working in this repository. For what the product does and its rules, read [`public/agents.md`](public/agents.md) first (it is also served at https://worldofideas.earth/agents.md). Plain-language explainers for members are in [`public/explain/`](public/explain/).
+
+## Stack
+
+- Front end: React 18 + Vite, plain JSX and CSS. Entry `src/main.jsx`, app shell `src/App.jsx`, newer screens in `src/redesign/`.
+- Back end: Supabase (Postgres with row-level security, Auth, Storage, Realtime Broadcast, Edge Functions in `supabase/functions/`).
+- Hosting: Vercel. Share previews come from `api/share.js` and `api/og.js` (keep `api/og.js` on the Node runtime), wired up in `vercel.json`.
+- Files in `public/` are served from the site root (`public/agents.md` is `/agents.md`).
+
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Install | `npm install` |
+| Dev server | `npm run dev` |
+| Build | `npm run build` |
+| Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise) |
+| Protected names list | `npm run build:protected-names` |
+| Share card previews | `npm run cards:preview` |
+
+`npm run lint` has no ESLint config in the repo yet, so it fails; don't treat that as your bug.
+
+## Where things live
+
+| Area | Code | Database |
+| --- | --- | --- |
+| Ideas, feed, forks | `src/components/IdeaDetails.jsx`, `Feed.jsx`, `ForkStudio.jsx`, `src/utils/feedRanking.js` | `..._initial_schema.sql`, `..._feed_ranking.sql`, `..._best_ideas_rise.sql` |
+| Plans, proof, join ladder | `src/components/plan/`, `src/context/PlansContext.jsx` | `..._plans_and_commitments.sql` |
+| Impact points, Trust, vouches | `src/components/impact/`, `src/redesign/screens/LeaderboardScreen.jsx` | `..._impact_and_trust.sql`, `..._spread_score.sql` |
+| Volunteer days | `src/components/volunteer/` | `..._volunteer_events.sql` |
+| Roles | `src/components/roles/` | `..._roles_marketplace.sql` |
+| Missions and globe | `src/components/missions/` | `..._missions_and_globe.sql`, `..._mission_categories_and_done_pins.sql` |
+| Sponsors | `src/components/sponsors/` | `..._sponsors_and_grants.sql` |
+| Clubs / team spaces | `src/redesign/club/`, `src/team/` | `..._team_spaces.sql` |
+| Safety, reports, strikes | `src/safety/`, `src/moderation/` | `..._moderation_queue.sql`, `..._trust_and_safety.sql`, `..._founder_inbox.sql` |
+| Raid Shield, follow-through | `src/safety/RaidShieldPanel.jsx`, `src/safety/RaidShieldAdmin.jsx`, `src/components/plan/PlanPanel.jsx` | `..._raid_shield_and_follow_through.sql` |
+| Identity, handles | `src/components/identity/`, `supabase/identity/` | `..._identity_safety.sql` |
+| Founder home, feature switches | `src/founder/`, `src/features.jsx` | `..._founder_home.sql` |
+| Idea Fund | `src/fund/` | `..._idea_fund.sql` |
+| Field Guide | `src/data/fieldGuide.js`, `src/data/fieldGuideMore.js` | none |
+
+Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`.
+
+## House rules
+
+1. **Database changes go in a new migration file** in `supabase/migrations/` with a later timestamp. Never edit an existing migration, least of all `20261219000000_initial_schema.sql`. Start each file with a comment block that says what it adds and why.
+2. **Never trust the browser.** Owner columns default to `auth.uid()`. Anything that looks like money or reputation (coins, points, votes, counters, roles, bans, status changes) changes only inside a `SECURITY DEFINER` function; direct writes are reverted by `woi_protect_*` triggers. Every new table gets row-level security.
+3. **Machines flag, people decide.** Automatic checks may flag or hold content, never delete it or strike anyone. No shadow bans: authors and reporters are told.
+4. **Privacy.** Age band lives in `profile_private` (owner-only); check it with `woi_age_band(uid)`. In-person locations are rounded to about 1 km in public views; exact addresses are only for people with a spot.
+5. **New features ship behind a switch.** Add the key to `FEATURES` in `src/features.jsx` and a row in `feature_flags`; it defaults to off. Core features (ideas, plans, clubs, profiles, Field Guide, safety) are always on.
+6. **Money stays off-site and paused.** Don't build payment flows, fund changes or legal pages unless the maintainer asks; that work waits for its wave.
+7. **Seed and demo data stay.** Demo content is marked `is_seed` and labeled as an example; don't delete seeds when adding real data paths.
+8. **Add a test** in `supabase/tests/` for new database rules, and a `test:<name>` script in `package.json`.
+9. **Keep the agent guide true.** When you add, change or switch on a feature, update `public/agents.md` (and the matching explainer in `public/explain/`) in the same pull request.
+10. **Plain language** in anything members read: short sentences, no jargon.
+
+## Pull requests
+
+Branch from `main`, keep one feature per pull request, and say in the description which migration (if any) must be run in the Supabase SQL editor before merging.
