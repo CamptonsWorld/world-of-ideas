@@ -57,7 +57,6 @@ const BuyCoinsModal = ({ onClose }) => {
     ];
 
     const coinPackages = [
-        { amount: 100, price: '$1.79', bonus: 0 },
         { amount: 300, price: '$4.99', bonus: 50, popular: true },
         { amount: 700, price: '$9.99', bonus: 150 },
         { amount: 2000, price: '$24.99', bonus: 500 }

@@ -45,7 +45,8 @@
     "push:keys": "node scripts/make-push-keys.mjs",
     "digest:preview": "node scripts/render-digest-preview.mjs",
     "test:calendar": "node supabase/tests/calendar.test.mjs",
-    "test:impact-dashboard": "node supabase/tests/impact_dashboard.test.mjs"
+    "test:impact-dashboard": "node supabase/tests/impact_dashboard.test.mjs",
+    "test:money": "node supabase/tests/money.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",

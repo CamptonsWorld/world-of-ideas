@@ -48,6 +48,7 @@ const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard')
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
+const MoneyPage = lazy(() => import('./money/MoneyPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
@@ -381,6 +382,7 @@ function AppContent() {
             {v2 && currentPage === 'wiki' && <Gate page feature="wiki"><WikiScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
+            {currentPage === 'money' && <Gate page feature="money_page"><MoneyPage /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
             {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>

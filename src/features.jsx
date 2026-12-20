@@ -31,6 +31,8 @@ export const FEATURES = {
     top_ideas: { label: 'Top ideas and policy desk', wave: 'Founding members' },
     idea_helpers: { label: 'AI idea helpers', wave: 'Launch ready' },
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
+    // Money model (supabase/migrations/20270101100000_money_model.sql)
+    money_page: { label: 'Where the money goes', wave: 'Growing' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };
@@ -49,6 +51,7 @@ export const PAGE_FEATURE = {
     store: 'coin_store',
     fund: 'idea_fund',
     'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
+    money: 'money_page',
 };
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };
