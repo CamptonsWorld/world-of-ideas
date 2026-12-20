@@ -27,7 +27,7 @@ const SUPABASE_URL = env('SUPABASE_URL');
 const service = createClient(SUPABASE_URL, env('SUPABASE_SERVICE_ROLE_KEY'), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const siteUrl = () => (env('SITE_URL') || 'https://world-of-ideas.vercel.app').replace(/\/+$/, '');
+const siteUrl = () => (env('SITE_URL') || 'https://worldofideas.earth').replace(/\/+$/, '');
 
 const cors = (origin: string | null) => {
   const allowed = [siteUrl(), 'http://localhost:5173', 'http://localhost:4173',
