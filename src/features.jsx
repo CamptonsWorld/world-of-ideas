@@ -115,7 +115,7 @@ export const OpeningSoon = ({ feature, staff }) => {
         <div className="ds-page">
             <div className="ds-empty ds-opening-soon">
                 <div className="ds-empty-icon" aria-hidden="true">🌱</div>
-                <h2 className="ds-h3">{info.label} opens soon</h2>
+                <h1 className="ds-h3">{info.label} opens soon</h1>
                 <p className="ds-muted">
                     World of Ideas opens in waves as the community grows, so every part works well before lots of people rely on it.
                     {' '}{info.label} arrives in a later wave. Until then, post an idea, join a club or help someone else&apos;s plan.

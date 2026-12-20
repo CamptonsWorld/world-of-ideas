@@ -85,7 +85,7 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
                             {post.locked && <Chip><Lock size={12} /> Locked</Chip>}
                             {post.answered_reply_id && <Chip tone="go"><CheckCircle2 size={12} /> Answered</Chip>}
                         </div>
-                        <h2 className="ds-h2" style={{ margin: '8px 0' }}>{post.title}</h2>
+                        <h2 className="ds-h2" dir="auto" style={{ margin: '8px 0' }}>{post.title}</h2>
                         <div className="ds-row ds-small" style={{ '--gap': '8px' }}>
                             <Person profile={post.author} size={22} onClick={() => ctx.openProfile(post.author_id)} /> · {timeAgo(post.created_at)}
                         </div>

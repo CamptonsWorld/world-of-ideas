@@ -50,6 +50,10 @@ export const TONE_BY_PAGE = {
     'ai-helpers': 'ai', forum: 'forum', wiki: 'wiki', votes: 'votes', top: 'civic',
 };
 
+// Names for the browser tab title and the screen reader announcement when the page changes.
+const PAGE_NAME_KEY = { dashboard: 'nav.yourSpace', you: 'nav.yourSpace', store: 'nav.coins', fund: 'nav.fund', admin: 'nav.founderHome', map: 'nav.missions' };
+const SITE_TITLE = 'World of Ideas';
+
 const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
     <button type="button" className="ds-side-item" data-tone={tone} aria-current={current ? 'page' : undefined} onClick={onClick}>
         <span className="ds-side-icon"><Icon size={16} /></span>{label}{count ? <span className="ds-count">{count}</span> : null}
@@ -74,10 +78,13 @@ const AppShell = ({ variant, children }) => {
     } = useAppContext();
     // Features that have not opened yet (see src/features.jsx) stay out of the menus.
     const { isOn } = useFeatures();
+    const { t, lang } = useI18n();
+    const navLabel = (id, label) => t(`nav.${id}`, null, label);
     const mainNav = MAIN_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     const commonsNav = COMMONS_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     const storeOpen = isOn('coin_store');
-    const [sheet, setSheet] = useState(null); // 'create' | 'notifications'
+    const [sheet, setSheet] = useState(null); // 'create' | 'notifications' | 'settings'
+    const [announce, setAnnounce] = useState('');
     const [authModal, setAuthModal] = useState(null);
     const [legal, setLegal] = useState(null);
     const [notifications, setNotifications] = useState([]);
@@ -144,6 +151,23 @@ const AppShell = ({ variant, children }) => {
     const page = currentPage === 'dashboard' ? 'you' : currentPage;
     const tone = selectedProfileUserId ? 'you' : (TONE_BY_PAGE[page] || 'ideas');
     useEffect(() => { document.body.dataset.tone = tone; }, [tone]);
+
+    // Each page gets its own tab title, and moving to another page is announced
+    // to screen readers with focus placed at the start of the new page, the way
+    // a full page load would. An open idea's title goes in the tab.
+    const pageName = page === 'home' ? '' : navLabel(PAGE_NAME_KEY[page]?.slice(4) || page, page.charAt(0).toUpperCase() + page.slice(1));
+    const ideaTitle = selectedIdea?.title;
+    useEffect(() => {
+        if (ideaTitle) document.title = `${ideaTitle} · ${SITE_TITLE}`;
+        else document.title = pageName ? `${pageName} · ${SITE_TITLE}` : `${SITE_TITLE}: ${t('home.tagline')}`;
+    }, [pageName, ideaTitle, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+    const shownPage = useRef(page);
+    useEffect(() => {
+        if (shownPage.current === page) return;
+        shownPage.current = page;
+        setAnnounce(t('shell.pageOpened', { page: pageName || t('nav.home') }));
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+    }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
     const nav = (id) => { setSheet(null); setSelectedProfileUserId(null); go(setCurrentPage, id); };
     const needUser = (fn) => () => { if (!user) { setAuthModal('login'); return; } fn(); };
     const openCreate = needUser(() => setSheet('create'));
@@ -155,31 +179,33 @@ const AppShell = ({ variant, children }) => {
 
     const right = user ? (
         <>
-            {storeOpen && <button type="button" className="ds-coins ds-only-desktop" onClick={() => nav('store')} title="Coins and plans">🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
-            <button type="button" className="ds-create ds-only-desktop ds-no-studio-desktop" onClick={openCreate}><Plus size={16} /> Create</button>
-            <button type="button" className="ds-iconbtn ds-only-desktop" onClick={openInbox} aria-label="Messages"><MessageCircle size={20} /></button>
-            <button type="button" className="ds-iconbtn" onClick={() => setSheet('notifications')} aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
-                <Bell size={20} />{unread > 0 && <span className="ds-dot">{unread > 9 ? '9+' : unread}</span>}
+            {storeOpen && <button type="button" className="ds-coins ds-only-desktop" onClick={() => nav('store')} title={t('shell.coins')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
+            <button type="button" className="ds-create ds-only-desktop ds-no-studio-desktop" onClick={openCreate}><Plus size={16} aria-hidden="true" /> {t('shell.create')}</button>
+            <button type="button" className="ds-iconbtn ds-only-desktop" onClick={openInbox} aria-label={t('nav.messages')}><MessageCircle size={20} aria-hidden="true" /></button>
+            <button type="button" className="ds-iconbtn" onClick={() => setSheet('notifications')} aria-label={unread ? t('shell.notificationsUnread', { count: unread }) : t('shell.notifications')}>
+                <Bell size={20} aria-hidden="true" />{unread > 0 && <span className="ds-dot" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
             </button>
-            <button type="button" className="ds-iconbtn ds-only-desktop" onClick={() => nav('you')} aria-label="Your space">
+            <button type="button" className="ds-iconbtn ds-only-desktop" onClick={() => nav('you')} aria-label={t('nav.yourSpace')}>
                 <Avatar src={user.avatar} name={user.username} size={30} />
             </button>
         </>
     ) : (
         <>
-            <button type="button" className="ds-btn ds-btn-ghost is-sm" onClick={() => setAuthModal('login')}>Log in</button>
-            <button type="button" className="ds-btn ds-btn-primary is-sm" onClick={() => setAuthModal('signup')}>Join free</button>
+            <button type="button" className="ds-btn ds-btn-ghost is-sm" onClick={() => setAuthModal('login')}>{t('shell.logIn')}</button>
+            <button type="button" className="ds-btn ds-btn-primary is-sm" onClick={() => setAuthModal('signup')}>{t('shell.joinFree')}</button>
         </>
     );
 
     return (
         <div className="ds-shell">
+            <a className="woi-skip" href="#main-content" onClick={(e) => { e.preventDefault(); const m = document.getElementById('main-content'); m?.focus(); m?.scrollIntoView(); }}>{t('shell.skip')}</a>
+            <div className="woi-sr-only" role="status" aria-live="polite">{announce}</div>
             {studioSide && !idea && (
-                <aside className="ds-sidebar ds-studio-desktop" aria-label="Main">
-                    <button type="button" className="ds-brand" onClick={() => nav('home')}><img src={logo} alt="" />World of Ideas</button>
-                    <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} /> Create</button>
-                    {mainNav.map(({ id, label, icon, tone: t }) => (
-                        <SideItem key={id} icon={icon} label={label} tone={t} current={sidePage === id} onClick={() => nav(id)} />
+                <aside className="ds-sidebar ds-studio-desktop" aria-label={t('nav.main')}>
+                    <button type="button" className="ds-brand" onClick={() => nav('home')} aria-label={`World of Ideas, ${t('nav.home')}`}><img src={logo} alt="" />World of Ideas</button>
+                    <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} aria-hidden="true" /> {t('shell.create')}</button>
+                    {mainNav.map(({ id, label, icon, tone: tn }) => (
+                        <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
                     {commonsNav.length > 0 && <div className="ds-side-label">Commons</div>}
                     {commonsNav.map(({ id, label, icon, tone: t }) => (
@@ -193,32 +219,37 @@ const AppShell = ({ variant, children }) => {
                     <SideItem icon={UsersRound} label="Help run it" tone="people" current={sidePage === 'helpers'} onClick={() => nav('helpers')} />
                     {canModerate && (
                         <>
-                            <div className="ds-side-label">Staff</div>
-                            <SideItem icon={Shield} label={isAdmin ? 'Founder home' : 'Moderation'} tone="staff" current={sidePage === 'admin'} onClick={() => nav('admin')} />
+                            <div className="ds-side-label">{t('nav.staff')}</div>
+                            <SideItem icon={Shield} label={isAdmin ? t('nav.founderHome') : t('nav.moderation')} tone="staff" current={sidePage === 'admin'} onClick={() => nav('admin')} />
                         </>
                     )}
                     <div style={{ flex: 1 }} />
-                    <SideItem icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} tone="night" onClick={toggleTheme} />
+                    <SideItem icon={Languages} label={t('settings.title')} tone="night" onClick={() => setSheet('settings')} />
+                    <SideItem icon={isDarkMode ? Sun : Moon} label={isDarkMode ? t('nav.lightMode') : t('nav.darkMode')} tone="night" onClick={toggleTheme} />
                 </aside>
             )}
 
             {!idea && (
                 <header className={`ds-topbar${hidden ? ' is-hidden' : ''}`}>
-                    <button type="button" className={`ds-brand${studioSide ? ' ds-no-studio-desktop' : ''}`} onClick={() => nav('home')}>
+                    <button type="button" className={`ds-brand${studioSide ? ' ds-no-studio-desktop' : ''}`} onClick={() => nav('home')} aria-label={`World of Ideas, ${t('nav.home')}`}>
                         <img src={logo} alt="" /><span className="ds-only-desktop">World of Ideas</span>
                     </button>
-                    <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label="Main">
-                        {mainNav.map(({ id, label, tone: t }) => (
-                            <button key={id} type="button" data-tone={t} className={['leaderboard', 'opportunities', 'missions'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
+                    <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label={t('nav.main')}>
+                        {mainNav.map(({ id, label, tone: tn }) => (
+                            <button key={id} type="button" data-tone={tn} className={['leaderboard', 'opportunities', 'missions'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
                         ))}
                     </nav>
                     <SiteSearch />
                     {user && storeOpen && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
+                    <button type="button" className="ds-iconbtn ds-lang-btn" onClick={() => setSheet('settings')}
+                        aria-label={t('settings.open', { language: lang.toUpperCase() })} title={t('settings.title')}>
+                        <Languages size={20} aria-hidden="true" /><span className="ds-lang-code" aria-hidden="true">{lang.toUpperCase()}</span>
+                    </button>
                     {right}
                 </header>
             )}
 
-            <main className="ds-shell-main">
+            <main className="ds-shell-main" id="main-content" tabIndex={-1}>
                 {!idea && <SiteNotice />}
                 <PageBoundary resetKey={`${page}:${selectedIdea?.id || ''}`} onHome={() => nav('home')}>{children}</PageBoundary>
             </main>
@@ -248,14 +279,14 @@ const AppShell = ({ variant, children }) => {
             )}
 
             {sheet === 'notifications' && (
-                <Sheet title="Notifications" onClose={() => setSheet(null)}
+                <Sheet title={t('shell.notifications')} onClose={() => setSheet(null)}
                     footer={unread > 0 ? (
                         <div style={{ padding: 12, borderTop: '1px solid var(--line)' }}>
-                            <button type="button" className="ds-btn ds-btn-secondary is-block" onClick={() => { markAllNotificationsRead?.(); setNotifications((p) => p.map((n) => ({ ...n, read: true }))); }}>Mark all read</button>
+                            <button type="button" className="ds-btn ds-btn-secondary is-block" onClick={() => { markAllNotificationsRead?.(); setNotifications((p) => p.map((n) => ({ ...n, read: true }))); }}>{t('notes.markAll')}</button>
                         </div>
                     ) : null}>
                     {notifications.length === 0
-                        ? <Empty icon="🔔" title="You're all caught up">Replies, follows and club news will show up here.</Empty>
+                        ? <Empty icon="🔔" title={t('notes.emptyTitle')}>{t('notes.empty')}</Empty>
                         : notifications.slice(0, 30).map((n) => (
                             <Item key={n.id}
                                 lead={n.read ? <span className="ds-item-lead"><Sparkles size={18} /></span> : <Lead tone="you" icon={Sparkles} />}
@@ -274,6 +305,8 @@ const AppShell = ({ variant, children }) => {
                         ))}
                 </Sheet>
             )}
+
+            {sheet === 'settings' && <SettingsSheet onClose={() => setSheet(null)} />}
 
             {selectedProfileUserId && (
                 <ProfileScreen userId={selectedProfileUserId} onClose={() => setSelectedProfileUserId(null)} onNavigate={nav} />
