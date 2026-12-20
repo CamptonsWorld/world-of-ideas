@@ -21,6 +21,9 @@ import { IdeaLicense } from './legal/License';
 import IdeaCredits from './rise/IdeaCredits';
 import { BuildButton } from '../build/BuildSpace';
 import { buildShareLink } from '../utils/deepLinks';
+import { useFeature } from '../features';
+import { getVariant, isRedesign } from '../redesign/variant';
+import { HELPER_IDEA_KEY } from '../commons/drafts';
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -276,6 +279,26 @@ const FeatureChat = ({ ideaId }) => {
                 </button>
             </form>
         </div>
+    );
+};
+
+// Opens the AI idea helpers (src/commons) on this idea, when they're switched on.
+const HelperLaunch = ({ ideaId }) => {
+    const on = useFeature('idea_helpers');
+    const { setCurrentPage, setSelectedIdea } = useAppContext();
+    if (!on || !ideaId || !isRedesign(getVariant())) return null;
+    const open = () => {
+        try { sessionStorage.setItem(HELPER_IDEA_KEY, String(ideaId)); } catch { /* private mode */ }
+        setSelectedIdea(null);
+        setCurrentPage('ai-helpers');
+        window.scrollTo(0, 0);
+    };
+    return (
+        <button type="button" onClick={open} style={{
+            marginTop: '0.6rem', display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 14px', borderRadius: 999,
+            border: '1px solid color-mix(in srgb, #a21caf 35%, transparent)', background: 'color-mix(in srgb, #a21caf 8%, transparent)',
+            color: '#a21caf', font: '600 0.85rem/1 inherit', cursor: 'pointer',
+        }}>✨ Develop with AI helpers</button>
     );
 };
 
@@ -908,6 +931,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 about={String(idea.subtitle || idea.body || idea.description || '').replace(/\s+/g, ' ').trim().slice(0, 600)}
                                 source={buildShareLink('idea', idea.id)} />
                         </div>
+                        <HelperLaunch ideaId={idea.id} />
                     </div>
 
                     {/* Tabs stick to the top while reading; the slim bar above them appears once the title is gone. */}

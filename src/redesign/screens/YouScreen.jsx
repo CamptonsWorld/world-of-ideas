@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, UsersRound } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
@@ -153,6 +153,11 @@ const YouScreen = () => {
                     {isOn('missions_globe') && <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />}
                     {isOn('sponsors_grants') && <Tile tone="coins" icon={PiggyBank} label="Sponsors & grants" hint="Back a mission or idea" onClick={() => nav('sponsors')} />}
                     <Tile tone="people" icon={UsersRound} label="Help run it" hint="Join a team or committee" onClick={() => nav('helpers')} />
+                    {isOn('idea_helpers') && <Tile tone="ai" icon={Sparkles} label="Idea helpers" hint="Develop ideas with AI" onClick={() => nav('ai-helpers')} />}
+                    {isOn('forum') && <Tile tone="forum" icon={MessagesSquare} label="Forum" hint="Ask, share and plan together" onClick={() => nav('forum')} />}
+                    {isOn('wiki') && <Tile tone="wiki" icon={Library} label="Wiki and docs" hint="Blueprints and how-tos" onClick={() => nav('wiki')} />}
+                    {isOn('top_ideas') && <Tile tone="civic" icon={Landmark} label="Top ideas" hint="People's Agenda and policy desk" onClick={() => nav('top')} />}
+                    {isOn('vote_board') && <Tile tone="votes" icon={Vote} label="Vote board" hint="Vote on what comes next" onClick={() => nav('votes')} />}
                     {canModerate && <Tile tone="staff" icon={Shield} label={isAdmin ? 'Founder home' : 'Moderation'} hint={isAdmin ? 'Your overview, Claude and launch' : 'Reports and users'} onClick={() => nav('admin')} />}
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
                     <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
