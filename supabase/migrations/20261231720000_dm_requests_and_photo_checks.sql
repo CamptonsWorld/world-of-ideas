@@ -810,6 +810,34 @@ begin
 end $$;
 revoke execute on function public.woi_report_target(text, text) from public, anon, authenticated;
 
+-- Where a moderator can see a photo in the queue: a photo check, or the
+-- photo in a reported message (staff can't read other people's messages).
+create function public.staff_photo_location(p_type text, p_id text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v_uuid uuid; c public.photo_checks; v_path text;
+begin
+  if not public.woi_is_admin_or_moderator(auth.uid()) then raise exception 'forbidden: moderators only'; end if;
+  begin v_uuid := p_id::uuid; exception when others then return null; end;
+  if p_type = 'photo' then
+    select * into c from public.photo_checks where id = v_uuid;
+    if not found then return null; end if;
+  elsif p_type = 'message' then
+    select photo_path into v_path from public.messages where id = v_uuid;
+    if v_path is null then return null; end if;
+    select * into c from public.photo_checks where bucket = 'dm-photos' and path = v_path order by created_at desc limit 1;
+    if not found then
+      return jsonb_build_object('bucket', 'dm-photos', 'path', v_path, 'public', false, 'status', null);
+    end if;
+  else
+    return null;
+  end if;
+  return jsonb_build_object(
+    'bucket', case when c.quarantined then 'photo-quarantine' else c.bucket end,
+    'path', case when c.quarantined then c.bucket || '/' || c.path else c.path end,
+    'public', not c.quarantined and c.bucket in ('avatars', 'idea-images'),
+    'status', c.status, 'checked_by', c.checked_by, 'reason', c.reason, 'purged', c.purged_at is not null);
+end $$;
+
 -- -----------------------------------------------------------------------------
 -- 7. Live updates and schedules
 -- -----------------------------------------------------------------------------
@@ -855,9 +883,11 @@ grant execute on function
   public.founder_ai_record_photo(uuid, text, text, numeric, text, text), public.founder_ai_photo_moved(uuid, text)
   to service_role;
 
-revoke execute on function public.dm_status(uuid), public.message_request_context(uuid), public.answer_message_request(uuid, boolean)
+revoke execute on function public.dm_status(uuid), public.message_request_context(uuid), public.answer_message_request(uuid, boolean),
+  public.staff_photo_location(text, text)
   from public, anon;
-grant execute on function public.dm_status(uuid), public.message_request_context(uuid), public.answer_message_request(uuid, boolean)
+grant execute on function public.dm_status(uuid), public.message_request_context(uuid), public.answer_message_request(uuid, boolean),
+  public.staff_photo_location(text, text)
   to authenticated;
 
 notify pgrst, 'reload schema';

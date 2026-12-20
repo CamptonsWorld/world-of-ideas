@@ -290,6 +290,10 @@ ok('the message shows it was removed', (await one(`select photo_state from messa
 ok('its fingerprint is remembered', (await one(`select category from blocked_photos where sha256 = $1`, [sha('d')])).category === 'harassment');
 ok('the moderator action is logged', (await q(`select 1 from moderation_actions where target_type = 'photo' and target_id = $1 and action = 'remove'`, [p4.photo_check_id])).length === 1);
 
+ok('moderators can find a removed photo for the record', (await as(S, async () => (await one(`select staff_photo_location('photo', $1) l`, [p4.photo_check_id])).l)).bucket === 'photo-quarantine');
+ok('...and the photo in a reported message', (await as(S, async () => (await one(`select staff_photo_location('message', $1) l`, [p3.id])).l)).path === `${A}/photo0003.webp`);
+ok('members cannot', /forbidden/.test(await fails(() => as(B, () => db.query(`select staff_photo_location('message', $1)`, [p3.id])))));
+
 // The same file again.
 await upload(D, `${D}/copy0001.png`, 'avatars', 'image/png');
 await asService(() => db.query(`select founder_ai_photo_work(10)`));
