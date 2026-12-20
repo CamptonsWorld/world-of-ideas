@@ -47,6 +47,8 @@ const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
+const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
+import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
@@ -62,6 +64,12 @@ const ITEM_LINKS = {
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
 };
 
+// Links from emails, alerts and the installed app's shortcuts:
+// /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
+// /?create=idea and /?page=<one of these pages>.
+const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you'];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Inner component to access context
 function AppContent() {
     const {
@@ -73,6 +81,8 @@ function AppContent() {
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
     const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
+    const [pendingPage, setPendingPage] = React.useState(null);
+    const [pendingShell, setPendingShell] = React.useState(null);
     const formReopenBlockedUntilRef = React.useRef(0);
 
     React.useEffect(() => {
@@ -116,6 +126,25 @@ function AppContent() {
                 linkUrl.searchParams.delete(param);
                 window.history.replaceState({}, '', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
                 setPendingItemOpen(param);
+            }
+            {
+                const linkUrl = new URL(window.location.href);
+                const sp = linkUrl.searchParams;
+                let changed = false;
+                const unsub = sp.get('unsubscribe');
+                if (unsub !== null) {
+                    try { sessionStorage.setItem(UNSUB_KEY, unsub); } catch { /* private mode */ }
+                    setPendingPage('unsubscribe');
+                    sp.delete('unsubscribe'); changed = true;
+                }
+                if (sp.get('settings') === 'notifications') { setPendingShell('notify-settings'); sp.delete('settings'); changed = true; }
+                const dm = sp.get('messages');
+                if (dm !== null) { setPendingShell(UUID_RE.test(dm) ? `messages:${dm}` : 'messages'); sp.delete('messages'); changed = true; }
+                if (sp.get('create') === 'idea') { setPendingShell('create-idea'); sp.delete('create'); changed = true; }
+                const pg = sp.get('page');
+                if (pg !== null) { if (LINKABLE_PAGES.includes(pg)) setPendingPage(pg); sp.delete('page'); changed = true; }
+                if (sp.get('source') === 'app') { sp.delete('source'); changed = true; }
+                if (changed) window.history.replaceState({}, '', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
             }
             // Share links arrive as /i/<id>, /u/<id> or /c/<id>. Once the id is
             // read, move back to "/" (keeping utm_* and other params) so closing
@@ -165,6 +194,22 @@ function AppContent() {
         // Tells a page that is already open; a new one reads the id itself.
         setTimeout(() => window.dispatchEvent(new Event(link.event)), 0);
     }, [pendingItemOpen, loading, setCurrentPage, setSelectedIdea, setSelectedProfileUserId]);
+
+    // Pages and sheets from email, alert and app-shortcut links, once start-up is done.
+    React.useEffect(() => {
+        if (loading || (!pendingPage && !pendingShell)) return;
+        if (pendingPage) {
+            setSelectedIdea(null);
+            setSelectedProfileUserId(null);
+            setCurrentPage(pendingPage);
+            setPendingPage(null);
+        }
+        if (pendingShell) {
+            const what = pendingShell;
+            setPendingShell(null);
+            setTimeout(() => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: what })), 0);
+        }
+    }, [pendingPage, pendingShell, loading, setCurrentPage, setSelectedIdea, setSelectedProfileUserId]);
 
     React.useEffect(() => {
         if (!pendingProfileId) return;
@@ -301,6 +346,7 @@ function AppContent() {
             {currentPage === 'safety' && <SafetyCenter />}
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
+            {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
         </Shell>

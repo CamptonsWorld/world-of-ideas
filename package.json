@@ -33,6 +33,9 @@
     "test:showcase": "node supabase/tests/showcase.test.mjs",
     "test:calendar": "node supabase/tests/calendar.test.mjs",
     "test:impact-dashboard": "node supabase/tests/impact_dashboard.test.mjs",
+    "test:notify": "node supabase/tests/notify.test.mjs",
+    "push:keys": "node scripts/make-push-keys.mjs",
+    "digest:preview": "node scripts/render-digest-preview.mjs",
     "test:search": "node supabase/tests/search_onboarding.test.mjs"
   },
   "dependencies": {
