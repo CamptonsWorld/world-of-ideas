@@ -28,6 +28,21 @@ jobs:
             echo "This change carries the old, pre-rewrite history. Re-clone the repo (or reset your branch to origin) and redo the change on top."
             exit 1
           fi
+          # Second pass (same day): commits from the first rewrite, and author
+          # addresses that were removed (stored as SHA-256 so they stay out of the repo).
+          FIRST_PASS=f426db553bc8e12d53437df4f1f550ee4440bc41
+          if git cat-file -e "$FIRST_PASS^{commit}" 2>/dev/null; then
+            echo "This change carries history from before the second rewrite. Re-clone the repo (or reset your branch to origin) and redo the change on top."
+            exit 1
+          fi
+          REMOVED="9552fa57da8f651cd9dcdd82ec3ee245e14607d54f978ffd485bcabc44101710 87f0ca64afc9404ee8892b25fb655d1553d9951fff01ca41ce87671e5de7163b"
+          for e in $(git log --all --format='%ae%n%ce' | sort -u); do
+            h=$(printf %s "$e" | tr 'A-Z' 'a-z' | sha256sum | cut -c1-64)
+            case " $REMOVED " in *" $h "*)
+              echo "A commit uses an author address that was removed from this repo. Set git's user.email to your GitHub no-reply address and redo the change."
+              exit 1;;
+            esac
+          done
           if [ -n "$(git ls-files src/admin)" ]; then
             echo "Staff code (src/admin/) must not be committed here. It lives in CamptonsWorld/world-of-ideas-admin."
             exit 1
