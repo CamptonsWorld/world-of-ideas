@@ -28,7 +28,7 @@ What it does:
 3. Run `supabase/migrations/20261219130000_billing.sql` in the Supabase SQL editor.
 4. Secrets (Stripe > Developers > API keys):
    ```
-   npx supabase secrets set STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://world-of-ideas.vercel.app
+   npx supabase secrets set STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://worldofideas.earth
    ```
 5. Deploy the functions:
    ```
