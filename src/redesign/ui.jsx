@@ -188,7 +188,7 @@ const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:
 // A panel over the page (bottom sheet on phones, a card on desktop). It acts as
 // a dialog: focus moves into it, Tab stays inside, Escape closes it, and focus
 // goes back to whatever opened it.
-export const Sheet = ({ title, onClose, children, footer }) => {
+export const Sheet = ({ title, onClose, children, footer, className }) => {
     const t = useT();
     const ref = React.useRef(null);
     const closeRef = React.useRef(onClose);
@@ -221,7 +221,7 @@ export const Sheet = ({ title, onClose, children, footer }) => {
     return (
         <>
             <div className="ds-scrim" onClick={onClose} aria-hidden="true" />
-            <div className="ds-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} tabIndex={-1}>
+            <div className={cx('ds-sheet', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} tabIndex={-1}>
                 <div className="ds-sheet-head">
                     <h2 className="ds-h3" id={titleId}>{title}</h2>
                     <button type="button" className="ds-iconbtn" onClick={onClose} aria-label={t('common.close')}><span aria-hidden="true">✕</span></button>

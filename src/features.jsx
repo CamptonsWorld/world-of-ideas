@@ -33,6 +33,8 @@ export const FEATURES = {
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
+    // supabase/migrations/20270104700000_swipe_feed.sql
+    swipe_feed: { label: 'Swipe feed', wave: 'Founding members' },
 };
 
 // The wave plan's starting point: everything above starts off.
@@ -49,6 +51,7 @@ export const PAGE_FEATURE = {
     store: 'coin_store',
     fund: 'idea_fund',
     'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
+    swipe: 'swipe_feed',
 };
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };
