@@ -33,6 +33,13 @@ export default {
     'shell.coins': 'Sarafu na mipango',
     'shell.pageOpened': 'Ukurasa wa {page}',
 
+    // You screen rows
+    'you.group.do': 'Tenda wema',
+    'you.group.build': 'Jengeni pamoja',
+    'you.group.say': 'Toa sauti yako',
+    'you.group.money': 'Pesa',
+    'you.group.you': 'Wewe',
+
     'create.idea': 'Chapisha wazo',
     'create.ideaMeta': 'Tatizo na jinsi ungelitatua',
     'create.guide': 'Andika mwongozo',

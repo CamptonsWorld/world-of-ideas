@@ -33,6 +33,13 @@ export default {
     'shell.coins': 'कॉइन और प्लान',
     'shell.pageOpened': '{page} पेज',
 
+    // You screen rows
+    'you.group.do': 'भलाई करें',
+    'you.group.build': 'साथ मिलकर बनाएं',
+    'you.group.say': 'अपनी बात रखें',
+    'you.group.money': 'पैसा',
+    'you.group.you': 'आप',
+
     'create.idea': 'आइडिया पोस्ट करें',
     'create.ideaMeta': 'एक समस्या और आप उसे कैसे सुलझाएँगे',
     'create.guide': 'गाइड लिखें',

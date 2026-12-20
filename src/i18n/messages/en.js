@@ -36,6 +36,13 @@ export default {
     'shell.coins': 'Coins and plans',
     'shell.pageOpened': '{page} page',
 
+    // You screen rows
+    'you.group.do': 'Do good',
+    'you.group.build': 'Build together',
+    'you.group.say': 'Have a say',
+    'you.group.money': 'Money',
+    'you.group.you': 'You',
+
     // Create menu
     'create.idea': 'Post an idea',
     'create.ideaMeta': "A problem and how you'd fix it",

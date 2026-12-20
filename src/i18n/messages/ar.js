@@ -33,6 +33,13 @@ export default {
     'shell.coins': 'العملات والخطط',
     'shell.pageOpened': 'صفحة {page}',
 
+    // You screen rows
+    'you.group.do': 'افعل الخير',
+    'you.group.build': 'ابنوا معًا',
+    'you.group.say': 'أبدِ رأيك',
+    'you.group.money': 'المال',
+    'you.group.you': 'أنت',
+
     'create.idea': 'انشر فكرة',
     'create.ideaMeta': 'مشكلة وكيف ستحلها',
     'create.guide': 'اكتب دليلًا',

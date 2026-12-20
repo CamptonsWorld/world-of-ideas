@@ -39,17 +39,8 @@ export const FEATURES = {
 export const WAVE_DEFAULTS = Object.fromEntries(Object.keys(FEATURES).map((k) => [k, 'off']));
 
 // Pages that belong to a feature.
-export const PAGE_FEATURE = {
-    volunteer: 'volunteer_days', quests: 'volunteer_days',
-    missions: 'missions_globe', map: 'missions_globe',
-    impact: 'impact_dashboard',
-    calendar: 'events_calendar',
-    opportunities: 'roles_marketplace',
-    sponsors: 'sponsors_grants',
-    store: 'coin_store',
-    fund: 'idea_fund',
-    'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
-};
+// Which switch hides which page now lives with each page in src/pages.js.
+export { PAGE_FEATURE } from './pages';
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };
 const listeners = new Set();
