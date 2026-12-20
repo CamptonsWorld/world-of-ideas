@@ -10,6 +10,8 @@ export default {
     'nav.people': 'Watu',
     'nav.fieldguide': 'Mwongozo',
     'nav.leaderboard': 'Ubao wa viongozi',
+    'nav.calendar': 'Kalenda',
+    'nav.impact': 'Matokeo',
     'nav.you': 'Wewe',
     'nav.yourSpace': 'Nafasi yako',
     'nav.messages': 'Ujumbe',

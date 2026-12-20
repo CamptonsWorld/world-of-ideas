@@ -10,6 +10,8 @@ export default {
     'nav.people': 'Orang',
     'nav.fieldguide': 'Panduan lapangan',
     'nav.leaderboard': 'Papan peringkat',
+    'nav.calendar': 'Kalender',
+    'nav.impact': 'Dampak',
     'nav.you': 'Kamu',
     'nav.yourSpace': 'Ruang kamu',
     'nav.messages': 'Pesan',

@@ -10,6 +10,8 @@ export default {
     'nav.people': 'الأشخاص',
     'nav.fieldguide': 'الدليل الميداني',
     'nav.leaderboard': 'لوحة الصدارة',
+    'nav.calendar': 'التقويم',
+    'nav.impact': 'الأثر',
     'nav.you': 'أنت',
     'nav.yourSpace': 'مساحتك',
     'nav.messages': 'الرسائل',
