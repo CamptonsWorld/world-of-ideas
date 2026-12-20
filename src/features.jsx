@@ -31,6 +31,12 @@ export const FEATURES = {
     top_ideas: { label: 'Top ideas and policy desk', wave: 'Founding members' },
     idea_helpers: { label: 'AI idea helpers', wave: 'Launch ready' },
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
+    // Idea bar, mini ideas, polls, laws and bills
+    // (supabase/migrations/20270104900000_idea_bar_polls_and_bills.sql)
+    idea_quality: { label: 'The idea bar', wave: 'Founding builders' },
+    mini_ideas: { label: 'Mini ideas', wave: 'Founding builders' },
+    polls: { label: 'Polls', wave: 'Founding members' },
+    bills: { label: 'Laws and bills', wave: 'Founding members' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };
@@ -49,6 +55,7 @@ export const PAGE_FEATURE = {
     store: 'coin_store',
     fund: 'idea_fund',
     'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
+    mini: 'mini_ideas', polls: 'polls', bills: 'bills',
 };
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };

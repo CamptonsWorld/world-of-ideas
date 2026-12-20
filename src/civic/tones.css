@@ -1,0 +1,8 @@
+/* Section colours for Mini ideas and Polls (Laws and bills wear 'civic').
+   Loaded with the shell so the side menu shows them on every page. */
+body[data-variant] {
+    --c-mini: #b45309;
+    --c-polls: #e11d48;
+}
+[data-tone='mini'] { --hue: var(--c-mini); }
+[data-tone='polls'] { --hue: var(--c-polls); }

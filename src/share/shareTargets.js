@@ -1,5 +1,5 @@
 // Share text and network links. Kept here so every share button in the app
-// (idea, profile, club, right-after-posting) says things the same way.
+// (idea, profile, club, poll, bill, right-after-posting) says things the same way.
 
 const withUtm = (url, source) => {
     if (!url) return url;
@@ -49,6 +49,22 @@ export function composePost({ kind, data = {}, isOwner = false }) {
         return members > 1
             ? `${members.toLocaleString('en-US')} people are building ideas together in ${name}. Come join us \u{1F447}`
             : `Starting ${name} on World of Ideas. Looking for people to build with \u{1F447}`;
+    }
+    if (kind === 'poll') {
+        const question = short(data.question || 'a question', 160);
+        const n = Number(data.voters) || 0;
+        if (data.voted) return `I just answered: ${question}\n\nHow would you answer? Results show after you vote \u{1F447}`;
+        return n > 9
+            ? `${n.toLocaleString('en-US')} people have answered this so far: ${question}\n\nWhere do you land? \u{1F447}`
+            : `${question}\n\nAdd your vote and see how everyone answered \u{1F447}`;
+    }
+    if (kind === 'bill') {
+        const title = short(data.title || 'this bill', 100);
+        const where = short([data.bill_number, data.jurisdiction].filter(Boolean).join(', '), 60);
+        const stance = { support: 'I support', oppose: 'I oppose', unsure: 'I\u2019m not sure about' }[data.my_stance];
+        return stance
+            ? `${stance} ${title}${where ? ` (${where})` : ''}. Both sides are laid out here.\n\nWhere do you stand? \u{1F447}`
+            : `${title}${where ? ` (${where})` : ''}: what it does, both sides, and where it is now.\n\nWhere do you stand? \u{1F447}`;
     }
     return 'Submit your idea. Change the world.';
 }

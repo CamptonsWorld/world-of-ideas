@@ -26,7 +26,8 @@ Most ideas die as posts. World of Ideas is built so the best ones become real: a
 - **Forks**: anyone can start a new idea from a public one; the link to the original stays. A fork of a ShareAlike idea stays ShareAlike.
 - **Stages** are worked out from the plan, never typed in: spark, shaped, planned (goal + 1 milestone + 3 tasks), active, proven, paused.
 - The idea page has tabs for Details, Plan, Discussion, Contribute, Wiki and Forks.
-- Share links: `/i/<id>` (idea), `/u/<id>` (person), `/c/<id>` (club) show rich previews.
+- **The idea bar** (when switched on): an idea needs a clarity score of 50 out of 100 to post (title, pitch, detail, the problem, how it works, a first step, specifics). Under the bar, the person can add more or post it as a mini idea. Spam signs (lots of links, ad wording, "contact me off the site", copied text) post the idea but keep it out of lists until a moderator checks. Help people write clearly; never pad an idea with filler to game the score.
+- Share links: `/i/<id>` (idea), `/u/<id>` (person), `/c/<id>` (club), `/p/<id>` (poll), `/b/<id>` (bill) show rich previews.
 
 ### Plans, tasks and proof
 - A plan has a goal, "how we'll know it worked", milestones and tasks sized as an hour, a day or a week.
@@ -85,6 +86,9 @@ Each is off, staff-only or on. If a page says a feature isn't open yet, it isn't
 | Opportunities (roles) | 500 (volunteer), 2,000 (paid) | Ideas and clubs post roles; people apply. Paid roles show pay, need Builder Trust or verified identity, first one waits for a moderator, and every post is scanned for scam signs |
 | Sponsors and grants | 2,000 members | Organizations pledge cash, goods or grants in public; pledges move offered, accepted, delivered, fulfilled, confirmed by both sides. Money moves off-site |
 | Coins and plans | 2,000 members | Site credit for tips and boosts. Coins have no cash value and are never paid out |
+| Mini ideas | 50 members | One or two line ideas. Spark them; at 5 people pressing "I'd help grow it" the author is asked to grow it into a full idea, and backers can adopt it after 14 days |
+| Polls | 50 (staff), 250 (all) | Community or world polls (one choice, several, yes/no, agree/disagree). Results after voting; views for everyone, accounts 7+ days old, and by country (a country shows at 10+ voters). Secret ballot |
+| Laws and bills | 250 members | Staff-curated real bills in plain words with the case for and against and sources. Members say support, oppose or not sure, optionally with an anonymous reason. Not an official vote; nonpartisan |
 | Idea Fund | 5,000 members | A public dollar ledger for grants, separate from coins, with council approval. Paused until legal review |
 
 ## 5. Planned, not built yet
@@ -108,6 +112,7 @@ Tell people these are coming; do not describe them as live.
 | Lead locally | Explain clubs (and Local Hubs when they open), the Field Guide chapters on team agreements and burnout, and the volunteer-day safety rules |
 | Run a volunteer day | Public place, 18+ for in person, check-in afterwards; use the organizer kit |
 | Contact officials | Use the Field Guide chapter "Writing to and calling officials". Keep it nonpartisan and factual |
+| Understand a bill | Read its page on Laws and bills (both sides, sources); summarize both sides fairly and let the person decide. Never vote or answer polls for them |
 | Handle a bad actor | Use the report button; don't engage or reveal anything about them. Urgent danger: local emergency services first |
 | Check if a post is a scam | Money, gift cards, crypto, moving to WhatsApp/Telegram, asking for ID or bank details, too-good pay: all red flags |
 

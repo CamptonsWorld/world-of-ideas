@@ -14,6 +14,7 @@
 - [Trust and points](https://worldofideas.earth/explain/trust-and-points.md): impact points, Trust levels, vouches
 - [Clubs and local leaders](https://worldofideas.earth/explain/clubs-and-local-leaders.md): clubs, team spaces, Local Hubs
 - [Missions and volunteer days](https://worldofideas.earth/explain/missions-and-volunteering.md): real-world work and its safety rules
+- [Mini ideas, polls and bills](https://worldofideas.earth/explain/polls-and-bills.md): quick ideas, polls by country, curated bills with both sides
 - [Staying safe](https://worldofideas.earth/explain/staying-safe.md): rules, reports, strikes, raids, scams
 - [Using AI here](https://worldofideas.earth/explain/using-ai.md): how to use AI on World of Ideas the right way
 

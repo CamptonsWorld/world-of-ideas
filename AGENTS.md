@@ -16,7 +16,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Install | `npm install` |
 | Dev server | `npm run dev` |
 | Build | `npm run build` |
-| Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise) |
+| Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise, commons, idea-bar) |
 | Protected names list | `npm run build:protected-names` |
 | Share card previews | `npm run cards:preview` |
 
@@ -39,9 +39,10 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Identity, handles | `src/components/identity/`, `supabase/identity/` | `..._identity_safety.sql` |
 | Founder home, feature switches | `src/founder/`, `src/features.jsx` | `..._founder_home.sql` |
 | Idea Fund | `src/fund/` | `..._idea_fund.sql` |
+| Idea bar, mini ideas, polls, bills | `src/quality/`, `src/civic/` | `..._idea_bar_polls_and_bills.sql` |
 | Field Guide | `src/data/fieldGuide.js`, `src/data/fieldGuideMore.js` | none |
 
-Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`.
+Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/IDEA_BAR_POLLS_BILLS.md`.
 
 ## House rules
 

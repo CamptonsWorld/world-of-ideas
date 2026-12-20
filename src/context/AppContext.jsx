@@ -8,7 +8,7 @@ import { postingBlockedMessage } from '../safety/safetyApi';
 
 const AppContext = createContext();
 // Pages that stay open when signed out (links in emails and notifications land there).
-const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'forum', 'wiki', 'votes', 'top', 'ai-helpers', 'library'];
+const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'forum', 'wiki', 'votes', 'top', 'ai-helpers', 'library', 'mini', 'polls', 'bills'];
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
 const IDEAS_CACHE_KEY = 'woi_cached_ideas_v4'; // Bumped to force a clean ideas refresh
 const IDEAS_CACHE_META_KEY = 'woi_cached_ideas_meta_v1';
@@ -2659,7 +2659,11 @@ export const AppProvider = ({ children }) => {
         if (typeof window !== 'undefined') {
             window.__WOI_LAST_SUBMIT_ERROR__ = null;
         }
-        const { id, created_at, timestamp, votes, forks, views, commentCount, ...rest } = ideaData || {};
+        const { id, created_at, timestamp, votes, forks, views, commentCount, fromMini, ...rest } = ideaData || {};
+        // A full idea grown from a mini idea links back to it once it is saved.
+        const linkMini = (savedId) => {
+            if (fromMini && savedId) supabase.rpc('mini_idea_promote', { p_mini: fromMini, p_idea: savedId }).then(() => { }, () => { });
+        };
         const category = String((Array.isArray(rest.categories) && rest.categories[0]) || rest.type || rest.category || 'invention').toLowerCase();
         const markdownBody = String(rest.body || rest.solution || rest.content || '');
         const explicitTags = toStringArray(rest.tags);
@@ -2796,6 +2800,8 @@ export const AppProvider = ({ children }) => {
                         if (persisted?.id) break;
                     } else {
                         lastInsertError = insertError;
+                        // Under the idea bar: retrying won't help (the form explains what to add).
+                        if (insertError.code === 'P0422' || /Below the idea bar/i.test(String(insertError.message || ''))) break;
                         const missing = extractMissingColumn(insertError);
                         if (missing && Object.prototype.hasOwnProperty.call(payload, missing)) {
                             const next = { ...payload };
@@ -2822,6 +2828,7 @@ export const AppProvider = ({ children }) => {
                 }
 
                 if (persisted?.id) {
+                    linkMini(persisted.id);
                     try {
                         await insertRow('user_action_events', {
                             user_id: user.id,
@@ -2848,6 +2855,7 @@ export const AppProvider = ({ children }) => {
                 // Last chance: one final lookup before failure state.
                 const recovered = await findPersistedRow();
                 if (recovered?.id) {
+                    linkMini(recovered.id);
                     try {
                         await insertRow('user_action_events', {
                             user_id: user.id,
