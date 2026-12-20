@@ -3,7 +3,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useState, lazy, Suspense } from 'react';
-import { Home, Users, Plus, MessageCircle, Bell, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, Library } from 'lucide-react';
+import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, Library } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
 import { LegalModal } from '../components/LegalModal';
@@ -18,6 +18,8 @@ import SiteSearch from '../search/SiteSearch';
 import Onboarding from '../onboarding/Onboarding';
 
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
+const NotifySettings = lazy(() => import('../notify/NotifySettings'));
+import PushSync from '../notify/PushSync';
 import logo from '../assets/logo.png';
 
 const MAIN_NAV = [
@@ -65,11 +67,14 @@ const AppShell = ({ variant, children }) => {
     const { isOn } = useFeatures();
     const mainNav = MAIN_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     const storeOpen = isOn('coin_store');
-    const [sheet, setSheet] = useState(null); // 'create' | 'notifications'
+    const alertsOpen = isOn('phone_app') || isOn('email_digest');
+    const [sheet, setSheet] = useState(null); // 'create' | 'notifications' | 'notify-settings'
     const [authModal, setAuthModal] = useState(null);
     const [legal, setLegal] = useState(null);
     const [notifications, setNotifications] = useState([]);
     const [hidden, setHidden] = useState(false);
+    const userRef = React.useRef(user);
+    userRef.current = user;
 
     useEffect(() => {
         document.body.dataset.variant = variant;
@@ -114,6 +119,17 @@ const AppShell = ({ variant, children }) => {
             const what = e.detail;
             if (what === 'rules' || what === 'policy') setLegal(what);
             if (what === 'login' || what === 'signup') setAuthModal(what);
+            // From email, alert and app-shortcut links (see App.jsx).
+            const needsUser = what === 'notify-settings' || what === 'create-idea' || (typeof what === 'string' && what.startsWith('messages'));
+            if (needsUser && !userRef.current) { setAuthModal('login'); return; }
+            if (what === 'notify-settings') setSheet('notify-settings');
+            if (what === 'create-idea') { setSheet(null); setDraftTitle(''); setIsFormOpen(true); }
+            if (typeof what === 'string' && what.startsWith('messages')) {
+                const id = what.split(':')[1];
+                if (id) setMessagingUserId(id);
+                setSheet(null);
+                setShowMessaging(true);
+            }
         };
         window.addEventListener('woi-shell-open', onOpen);
         return () => window.removeEventListener('woi-shell-open', onOpen);
@@ -229,9 +245,10 @@ const AppShell = ({ variant, children }) => {
 
             {sheet === 'notifications' && (
                 <Sheet title="Notifications" onClose={() => setSheet(null)}
-                    footer={unread > 0 ? (
-                        <div style={{ padding: 12, borderTop: '1px solid var(--line)' }}>
-                            <button type="button" className="ds-btn ds-btn-secondary is-block" onClick={() => { markAllNotificationsRead?.(); setNotifications((p) => p.map((n) => ({ ...n, read: true }))); }}>Mark all read</button>
+                    footer={unread > 0 || alertsOpen ? (
+                        <div style={{ padding: 12, borderTop: '1px solid var(--line)', display: 'flex', gap: 8 }}>
+                            {unread > 0 && <button type="button" className="ds-btn ds-btn-secondary is-block" onClick={() => { markAllNotificationsRead?.(); setNotifications((p) => p.map((n) => ({ ...n, read: true }))); }}>Mark all read</button>}
+                            {alertsOpen && <button type="button" className={`ds-btn ds-btn-ghost${unread > 0 ? '' : ' is-block'}`} onClick={() => setSheet('notify-settings')}><BellRing size={16} /> Alerts and email</button>}
                         </div>
                     ) : null}>
                     {notifications.length === 0
@@ -254,6 +271,11 @@ const AppShell = ({ variant, children }) => {
                         ))}
                 </Sheet>
             )}
+
+            {sheet === 'notify-settings' && (
+                <Suspense fallback={null}><NotifySettings onClose={() => setSheet(null)} /></Suspense>
+            )}
+            <PushSync />
 
             {selectedProfileUserId && (
                 <ProfileScreen userId={selectedProfileUserId} onClose={() => setSelectedProfileUserId(null)} onNavigate={nav} />
