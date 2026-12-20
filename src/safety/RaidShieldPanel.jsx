@@ -3,7 +3,7 @@
 //   * The page's leaders can turn Calm mode on or off (a few times a month).
 //   * Leaders, members with Helper Trust and moderators see how many newcomer
 //     posts are waiting and release them one by one.
-// Database: supabase/migrations/20261229000000_raid_shield_and_follow_through.sql
+// Database: supabase/migrations/20261230100000_raid_shield_and_follow_through.sql
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
