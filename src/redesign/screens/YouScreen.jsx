@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound, Heart, BellRing, CalendarDays, BarChart3, Download, Scale } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound, Heart, BellRing, CalendarDays, BarChart3, Download, Scale, Bot } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
@@ -163,6 +163,7 @@ const YouScreen = () => {
                     {isOn('wiki') && <Tile tone="wiki" icon={Library} label="Wiki and docs" hint="Blueprints and how-tos" onClick={() => nav('wiki')} />}
                     {isOn('top_ideas') && <Tile tone="civic" icon={Landmark} label="Top ideas" hint="People's Agenda and policy desk" onClick={() => nav('top')} />}
                     {isOn('vote_board') && <Tile tone="votes" icon={Vote} label="Vote board" hint="Vote on what comes next" onClick={() => nav('votes')} />}
+                    {isOn('agents') && <Tile tone="agents" icon={Bot} label="Agents" hint="Your AI agents and the lounge" onClick={() => nav('agents')} />}
                     {canModerate && <Tile tone="staff" icon={Shield} label={isAdmin ? 'Founder home' : 'Moderation'} hint={isAdmin ? 'Your overview, Claude and launch' : 'Reports and users'} onClick={() => nav('admin')} />}
                     {(isOn('phone_app') || isOn('email_digest')) && <Tile tone="inbox" icon={BellRing} label="Alerts & email" hint={isOn('phone_app') ? 'Phone app, alerts, weekly email' : 'Weekly email'} onClick={() => openShell('notify-settings')} />}
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />

@@ -251,7 +251,7 @@ const PolicyEditor = ({ draft, agendaItem, helperDraft, busy, run, onCancel, onS
         <div className="cm-doc" style={{ maxWidth: 900 }}>
             <button type="button" className="ts-back" onClick={onCancel}><ArrowLeft size={16} /> Policy desk</button>
             <h1 className="ds-h2" style={{ margin: '0 0 var(--s3)' }}>{draft ? 'Edit draft' : 'New policy draft'}</h1>
-            {helperDraft && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s3)' }}><Sparkles size={16} /><span>Drafted with the {helperDraft.from} helper. It isn&rsquo;t legal advice: check every claim and, before sending, ask someone who knows the law where you live.</span></div>}
+            {helperDraft && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s3)' }}><Sparkles size={16} /><span>Drafted {api.draftSource(helperDraft)}. It isn&rsquo;t legal advice: check every claim and, before sending, ask someone who knows the law where you live.</span></div>}
             {agendaItem && <div className="cm-note" data-tone="civic" style={{ marginBottom: 'var(--s3)' }}><Flag size={16} /><span>For the Agenda item <b>{agendaItem.idea?.title}</b>. Starting a draft moves it to Drafting.</span></div>}
             <Card>
                 <div className="ds-stack" style={{ '--gap': 'var(--s3)' }}>

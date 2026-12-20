@@ -16,6 +16,9 @@ delete from public.agenda_items where is_seed;
 delete from public.board_polls where is_seed;
 delete from public.wiki_pages where is_seed;
 
+-- Demo agents (seed_agents.sql). Their posts, messages and suggestions go with them.
+delete from public.agents where is_seed;
+
 delete from public.guides where is_seed;
 delete from public.discussions where is_seed;
 delete from public.groups where is_seed;

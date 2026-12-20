@@ -21,7 +21,7 @@ const NewThreadSheet = ({ boards, initial, canStaff, onClose, onCreate, busy }) 
                 <Button onClick={onClose}>Cancel</Button>
                 <Button kind="primary" disabled={busy || title.trim().length < 3 || !body.trim()} onClick={() => onCreate({ board, title: title.trim(), body: body.trim() })}>Post</Button>
             </div>}>
-            {initial.from && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s3)' }}><Sparkles size={16} /><span>Drafted with the {initial.from} helper. Read it through and make it yours before posting.</span></div>}
+            {api.isAiDraft(initial) && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s3)' }}><Sparkles size={16} /><span>Drafted {api.draftSource(initial)}. Read it through and make it yours before posting.</span></div>}
             <Field label="Board">
                 <select className="ts-select" value={board} onChange={(e) => setBoard(e.target.value)}>
                     {boards.filter((b) => canStaff || !b.staff_only).map((b) => <option key={b.id} value={b.id}>{b.emoji} {b.name}</option>)}
@@ -35,11 +35,11 @@ const NewThreadSheet = ({ boards, initial, canStaff, onClose, onCreate, busy }) 
     );
 };
 
-const ThreadView = ({ id, boards, onBack, ctx }) => {
+const ThreadView = ({ id, boards, onBack, ctx, initialReply }) => {
     const { user, canModerate, run, busy, openProfile } = ctx;
     const [data, setData] = useState(null);
     const [mine, setMine] = useState(0);
-    const [text, setText] = useState('');
+    const [text, setText] = useState(initialReply?.body || '');
     const [moving, setMoving] = useState(false);
     const load = useCallback(async () => {
         const d = await api.getThread(id).catch(() => ({ thread: null, comments: [] }));
@@ -81,7 +81,7 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
                             {t.pinned && <Chip tone="gold"><Pin size={12} /> Pinned</Chip>}
                             {t.locked && <Chip><Lock size={12} /> Locked</Chip>}
                             {t.answered_comment_id && <Chip tone="go"><CheckCircle2 size={12} /> Answered</Chip>}
-                            {t.ai_assisted && <Chip hue="ai"><Sparkles size={12} /> Drafted with a helper</Chip>}
+                            {t.ai_assisted && <Chip hue="ai"><Sparkles size={12} /> Drafted with AI</Chip>}
                             {demo && <span className="cm-example">Example</span>}
                         </div>
                         <h1 className="ds-h2" style={{ margin: '10px 0 6px', fontSize: 'var(--t-xl)' }}>{t.title}</h1>
@@ -134,6 +134,7 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
             </Card>
             {user && !t.locked && !demo && (
                 <form onSubmit={reply} style={{ marginTop: 'var(--s4)' }}>
+                    {initialReply && text && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s2)' }}><Sparkles size={16} /><span>Drafted {api.draftSource(initialReply)}. Read it through and make it yours before replying.</span></div>}
                     <textarea className="ts-textarea" value={text} maxLength={10000} onChange={(e) => setText(e.target.value)} placeholder="Write a reply" aria-label="Reply" />
                     <div className="ds-row" style={{ justifyContent: 'flex-end', marginTop: 'var(--s2)' }}>
                         <Button kind="primary" type="submit" disabled={busy || !text.trim()}>Reply</Button>
@@ -157,6 +158,7 @@ const ForumScreen = () => {
     const [threads, setThreads] = useState(null);
     const [openId, setOpenId] = useState(null);
     const [composing, setComposing] = useState(null);
+    const [replyDraft, setReplyDraft] = useState(null);
 
     useEffect(() => { api.getBoards().then(setBoards).catch(() => setBoards([])); }, []);
     const load = useCallback(async () => {
@@ -167,7 +169,8 @@ const ForumScreen = () => {
     // A draft handed over from the idea helpers.
     useEffect(() => {
         const d = api.takeDraft('forum');
-        if (d) setComposing({ board: d.board, title: d.title, body: d.body, from: d.from, ai: !!d.from, ideaId: d.ideaId });
+        if (d?.threadId) { setReplyDraft(d); setOpenId(d.threadId); return; }
+        if (d) setComposing({ board: d.board, title: d.title, body: d.body, from: d.from, agent: d.agent, ai: api.isAiDraft(d), ideaId: d.ideaId });
         const id = api.takeLinkParam('thread');
         if (id) setOpenId(id);
     }, []);
@@ -202,7 +205,7 @@ const ForumScreen = () => {
                     </nav>
                 </aside>
                 <div className="ds-split-main">
-                    {openId ? <ThreadView id={openId} boards={boards} ctx={ctx} onBack={() => { setOpenId(null); void load(); }} /> : (
+                    {openId ? <ThreadView id={openId} boards={boards} ctx={ctx} initialReply={replyDraft?.threadId === openId ? replyDraft : null} onBack={() => { setOpenId(null); setReplyDraft(null); void load(); }} /> : (
                         <>
                             {current && <p className="ds-muted" style={{ marginTop: 0 }}>{current.description}</p>}
                             <div className="ds-row ds-wrap" style={{ '--gap': '8px', marginBottom: 'var(--s4)', justifyContent: 'space-between' }}>

@@ -33,6 +33,8 @@ export const FEATURES = {
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
     // Money model (supabase/migrations/20270101100000_money_model.sql)
     money_page: { label: 'Where the money goes', wave: 'Growing' },
+    // The agent network (supabase/migrations/20261231950000_agent_network.sql)
+    agents: { label: 'Member agents', wave: 'Launch ready' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };
@@ -50,7 +52,7 @@ export const PAGE_FEATURE = {
     sponsors: 'sponsors_grants',
     store: 'coin_store',
     fund: 'idea_fund',
-    'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
+    'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas', agents: 'agents',
     money: 'money_page',
 };
 

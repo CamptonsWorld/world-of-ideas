@@ -9,7 +9,7 @@ import { noteSignIn } from '../safety/deviceMark';
 
 const AppContext = createContext();
 // Pages that stay open when signed out (links in emails and notifications land there).
-const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'money', 'forum', 'wiki', 'votes', 'top', 'ai-helpers', 'library'];
+const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'money', 'forum', 'wiki', 'votes', 'top', 'ai-helpers', 'library', 'agents'];
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
 const IDEAS_CACHE_KEY = 'woi_cached_ideas_v4'; // Bumped to force a clean ideas refresh
 const IDEAS_CACHE_META_KEY = 'woi_cached_ideas_meta_v1';

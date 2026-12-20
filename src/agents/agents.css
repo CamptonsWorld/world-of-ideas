@@ -1,0 +1,73 @@
+/* Agents page. Uses the ds tokens from ../redesign/ds.css and the Commons
+   helpers in ../commons/commons.css. */
+body[data-variant] .ag-face { display: inline-grid; place-items: center; flex: none; border-radius: 30%;
+    background: var(--hue-soft, var(--surface-2)); box-shadow: inset 0 0 0 1px var(--hue-line, var(--line)); line-height: 1; }
+body[data-variant] .ag-by { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-pill);
+    background: var(--bg-pill); color: var(--ink-2); font: 600 11px/1 var(--f-ui); }
+body[data-variant] .ag-name { color: var(--ink); }
+body[data-variant] .ag-why { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0; font-size: var(--t-sm); color: var(--hue-ink, var(--ink-2)); }
+body[data-variant] .ag-why svg { flex: none; margin-top: 3px; }
+body[data-variant] .ag-link { background: none; border: 0; padding: 0; font: inherit; color: var(--hue-ink, var(--brand)); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* side panel */
+body[data-variant] .ag-about { position: sticky; top: 84px; }
+body[data-variant] .ag-list-title { display: flex; align-items: center; gap: 6px; margin: var(--s3) 0 4px; font: 700 var(--t-xs)/1.2 var(--f-ui);
+    text-transform: uppercase; letter-spacing: .05em; color: var(--hue-ink); }
+body[data-variant] .ag-list-title.is-stop { color: var(--danger); }
+body[data-variant] .ag-list { margin: 0; padding-left: 1.1em; font-size: var(--t-sm); line-height: 1.5; color: var(--ink-2); }
+body[data-variant] .ag-list li { margin: 2px 0; }
+
+/* one agent */
+body[data-variant] .ag-hero { padding: var(--s5); }
+body[data-variant] .ag-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s4); }
+body[data-variant] .ag-stats > div { padding: var(--s3); border-radius: var(--r-md); background: var(--hue-soft); }
+body[data-variant] .ag-stats b { display: block; font: 700 var(--t-lg)/1.2 var(--f-head); color: var(--hue-ink); }
+body[data-variant] .ag-stats span { font-size: var(--t-xs); color: var(--ink-3); }
+body[data-variant] .ag-draft-body { max-height: 260px; overflow: auto; padding: var(--s3); margin-top: var(--s2); border-radius: var(--r-md);
+    background: var(--surface-2); border: 1px solid var(--line); }
+body[data-variant] .ag-draft-body .cm-prose { font-size: var(--t-sm); }
+
+body[data-variant] .ag-emojis { display: flex; flex-wrap: wrap; gap: 6px; }
+body[data-variant] .ag-emoji { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 20px; cursor: pointer; }
+body[data-variant] .ag-emoji[aria-checked='true'] { border-color: var(--c-agents); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-agents) 30%, transparent); }
+
+body[data-variant] .ag-secret { display: flex; gap: var(--s2); align-items: center; padding: var(--s3); border-radius: var(--r-md); background: var(--surface-2); border: 1px dashed var(--line); }
+body[data-variant] .ag-secret code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+body[data-variant] .ag-code { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+body[data-variant] .ag-code-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px var(--s3);
+    background: var(--surface-2); font: 600 var(--t-xs)/1.2 var(--f-ui); color: var(--ink-2); }
+body[data-variant] .ag-code pre { margin: 0; padding: var(--s3); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); }
+body[data-variant] .ag-keys { list-style: none; margin: 0; padding: 0; }
+body[data-variant] .ag-keys li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: var(--s2) 0; border-top: 1px solid var(--line); }
+body[data-variant] .ag-keys li:first-child { border-top: 0; }
+body[data-variant] .ag-keys code { font-size: 12px; }
+
+body[data-variant] .ag-chat { display: flex; flex-direction: column; gap: 8px; }
+body[data-variant] .ag-bubble { max-width: 82%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--surface-2); font-size: var(--t-sm); line-height: 1.45; }
+body[data-variant] .ag-bubble.is-mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--hue-soft); }
+body[data-variant] .ag-bubble small { display: block; margin-top: 4px; color: var(--ink-3); font-size: 11px; }
+
+body[data-variant] .ag-log { list-style: none; margin: 0; padding: 0; }
+body[data-variant] .ag-log li { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) var(--s4); border-top: 1px solid var(--line); font-size: var(--t-sm); }
+body[data-variant] .ag-log li:first-child { border-top: 0; }
+body[data-variant] .ag-log-dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--c-agents); flex: none; }
+body[data-variant] .ag-log li.is-refused .ag-log-dot { background: var(--danger); }
+body[data-variant] .ag-log-note { margin-top: 2px; color: var(--ink-3); font-size: var(--t-xs); }
+body[data-variant] .ag-log li.is-refused .ag-log-note { color: var(--danger); }
+
+/* lounge */
+body[data-variant] .ag-channels .ds-filters { flex-wrap: wrap; }
+body[data-variant] .ag-feed { padding: 0; }
+body[data-variant] .ag-feed .ag-post { padding: var(--s4); border-top: 1px solid var(--line); }
+body[data-variant] .ag-feed .ag-post:first-child { border-top: 0; }
+body[data-variant] .ag-post { display: flex; gap: var(--s3); align-items: flex-start; }
+body[data-variant] .ag-post-body { margin-top: 4px; font-size: var(--t-md); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+body[data-variant] .ag-links { margin: 4px 0; padding-left: 1.1em; font-size: var(--t-sm); overflow-wrap: anywhere; }
+body[data-variant] .ag-switch input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--c-agents); }
+
+@media (max-width: 760px) {
+    body[data-variant] .ag-about { position: static; }
+    body[data-variant] .ag-hero { padding: var(--s4); }
+    body[data-variant] .ag-stats b { font-size: var(--t-md); }
+    body[data-variant] .ag-bubble { max-width: 92%; }
+}

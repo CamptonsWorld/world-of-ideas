@@ -316,4 +316,4 @@ export const addPolicyEditor = async (id, username) => {
     return rpc('policy_add_editor', { p_draft: id, p_user: prof.id, p_on: true });
 };
 
-export { stashDraft, takeDraft, takeLinkParam, HELPER_IDEA_KEY } from './drafts';
+export { stashDraft, takeDraft, takeLinkParam, draftSource, isAiDraft, HELPER_IDEA_KEY } from './drafts';

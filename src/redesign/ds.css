@@ -438,6 +438,7 @@ body[data-variant] {
     --c-wiki: #92400e;
     --c-votes: #7e22ce;
     --c-civic: #1e40af;
+    --c-agents: #4b5d9e;
     --c-library: #2f7a3e;
 }
 [data-tone] {
@@ -471,6 +472,7 @@ body.dark-mode [data-tone] {
 [data-tone='wiki'] { --hue: var(--c-wiki); }
 [data-tone='votes'] { --hue: var(--c-votes); }
 [data-tone='civic'] { --hue: var(--c-civic); }
+[data-tone='agents'] { --hue: var(--c-agents); }
 [data-tone='library'] { --hue: var(--c-library); }
 /* data-tone="custom" takes --hue from an inline style (club colours) */
 
