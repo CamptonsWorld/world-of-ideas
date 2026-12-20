@@ -8,6 +8,7 @@ import { Hammer, ShieldCheck, TrendingUp, Coins, Lightbulb, Users, UserRound, Me
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
+import { PROGRAM_NAME } from '../../program/name';
 import { useFeatures } from '../../features';
 
 const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? (Array.isArray(u?.[key]) ? u[key].length : 0)) || 0;
@@ -156,6 +157,7 @@ const YouScreen = () => {
                     {isOn('flagship_missions') && <Tile tone="volunteer" icon={Flag} label="Flagship missions" hint="Six big days: cleanups, trees, repair" onClick={() => nav('flagship')} />}
                     {isOn('missions_globe') && <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />}
                     {isOn('open_work') && <Tile tone="volunteer" icon={Hammer} label="Open Work" hint="Good work near you and online" onClick={() => nav('work')} />}
+                    {isOn('volunteer_program') && <Tile tone="volunteer" icon={Sprout} label={PROGRAM_NAME} hint="Good deeds with a crew, and a record that counts" onClick={() => nav('program')} />}
                     {isOn('open_work') && <Tile tone="volunteer" icon={ShieldCheck} label="Listing review" hint="Help keep listings good and safe" onClick={() => nav('listing-review')} />}
                     {isOn('events_calendar') && <Tile tone="clubs" icon={CalendarDays} label="Calendar" hint="Club meetings, volunteer days, deadlines" onClick={() => nav('calendar')} />}
                     {isOn('impact_dashboard') && <Tile tone="ranks" icon={BarChart3} label="Impact" hint="What everyone has done together" onClick={() => nav('impact')} />}

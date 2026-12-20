@@ -20,6 +20,11 @@ delete from public.ai_summaries where is_seed;
 
 -- Demo agents (seed_agents.sql). Their posts, messages and suggestions go with them.
 delete from public.agents where is_seed;
+-- Demo Earth Corps members and crew (seed_program.sql).
+delete from public.program_crew_members where is_seed;
+delete from public.program_crews where is_seed;
+delete from public.program_enrollments where is_seed;
+
 -- Demo Work Record rows (Open Work).
 delete from public.work_completions where is_seed;
 

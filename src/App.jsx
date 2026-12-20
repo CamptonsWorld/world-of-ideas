@@ -47,6 +47,8 @@ const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
 const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard'));
 const OpenWorkPage = lazy(() => import('./openwork/OpenWorkPage'));
 const ListingReviewPage = lazy(() => import('./openwork/ListingReviewPage'));
+const ProgramPage = lazy(() => import('./program/ProgramPage'));
+const HourCheckPage = lazy(() => import('./program/HourCheckPage'));
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const FlagshipPage = lazy(() => import('./components/flagship/FlagshipPage'));
 import FlagshipBanner from './components/flagship/FlagshipBanner';
@@ -91,7 +93,7 @@ const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents'];
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
 // /?create=idea and /?page=<one of these pages>.
-const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'work', 'listing-review', 'flagship'];
+const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'work', 'listing-review', 'flagship', 'program', 'hours-check'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 
@@ -397,6 +399,8 @@ function AppContent() {
             {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
             {currentPage === 'work' && <Gate page feature="open_work"><OpenWorkPage /></Gate>}
             {currentPage === 'listing-review' && <Gate page feature="open_work"><ListingReviewPage /></Gate>}
+            {currentPage === 'program' && <Gate page feature="volunteer_program"><ProgramPage /></Gate>}
+            {currentPage === 'hours-check' && <HourCheckPage />}
             {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
             {currentPage === 'flagship' && <Gate page feature="flagship_missions"><FlagshipPage /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
