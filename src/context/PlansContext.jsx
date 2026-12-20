@@ -88,6 +88,13 @@ export function PlansProvider({ children }) {
 
     const claimTask = useCallback(async (taskId) => unwrap(await supabase.rpc('claim_task', { p_task_id: taskId })), []);
     const releaseTask = useCallback(async (taskId) => unwrap(await supabase.rpc('release_task', { p_task_id: taskId })), []);
+    // Follow-through: 'on_track', 'need_help' or 'let_go' (releases the task).
+    const taskCheckin = useCallback(async (taskId, status, note = '') => unwrap(
+        await supabase.rpc('task_checkin', { p_task_id: taskId, p_status: status, p_note: note || '' })), []);
+    const getFollowThrough = useCallback(async (ideaId) => {
+        const { data, error } = await supabase.rpc('fetch_idea_follow_through', { p_idea_id: ideaId });
+        return error ? null : data;
+    }, []);
     const submitProof = useCallback(async (targetType, targetId, { kind = 'note', url = '', note = '' } = {}) => unwrap(
         await supabase.rpc('submit_proof', {
             p_target_type: targetType, p_target_id: targetId, p_kind: kind, p_url: url || null, p_note: note || '',
@@ -132,11 +139,11 @@ export function PlansProvider({ children }) {
         ageBand, confirmAge,
         getPlan, savePlan, addMilestones, updateMilestone, deleteMilestone,
         addTasks, updateTask, deleteTask,
-        claimTask, releaseTask, submitProof, reviewProof,
+        claimTask, releaseTask, taskCheckin, getFollowThrough, submitProof, reviewProof,
         getCommitments, setCommitment, leaveSpace, reviewCommitment, setMemberLevel,
         getNeedsYou, getMyTasks,
     }), [ageBand, confirmAge, getPlan, savePlan, addMilestones, updateMilestone, deleteMilestone, addTasks, updateTask,
-        deleteTask, claimTask, releaseTask, submitProof, reviewProof, getCommitments, setCommitment, leaveSpace,
+        deleteTask, claimTask, releaseTask, taskCheckin, getFollowThrough, submitProof, reviewProof, getCommitments, setCommitment, leaveSpace,
         reviewCommitment, setMemberLevel, getNeedsYou, getMyTasks]);
 
     return <PlansContext.Provider value={value}>{children}</PlansContext.Provider>;

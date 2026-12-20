@@ -32,6 +32,7 @@ Most ideas die as posts. World of Ideas is built so the best ones become real: a
 - A plan has a goal, "how we'll know it worked", milestones and tasks sized as an hour, a day or a week.
 - A person claims a task, does it, and sends proof (a link, photo or note). **Someone else must confirm it.** Confirmed work can be reversed by moderators if it was false.
 - Idea stewards edit the plan. Task status only changes through the confirm step.
+- **Follow-through.** Claiming a task sets a due date (7 days for an hour task, 14 for a day, 30 for a week). The person doing it can check in: on track, need help (tells the stewards) or let it go (opens it again, no penalty). Halfway and on the due date they get a nudge; 7 quiet days after the due date the task opens up for someone else. An idea with no confirmed work for 21 days nudges its stewards; at 45 days it shows as quiet.
 
 ### Joining: one ladder for everything
 Watch, Support, Contribute, Crew, Steward. The same ladder applies to ideas and clubs. Saving an idea, applying to a role and joining a club all show up here.
@@ -66,6 +67,8 @@ Official guides: team agreements, feedback and conflict, avoiding burnout, how d
 - Self-harm language gets the author private support resources (988, findahelpline.com), never a penalty.
 - Reports: one child-safety report holds a post at once; 2 threat/doxxing or 5 reports from accounts older than 3 days hold it. Brand-new accounts can't report a post into hiding.
 - Report brigades (a burst of reports from new or connected accounts) are detected; staff can protect a post for 30 days.
+- **Raid Shield.** When 10+ accounts younger than 7 days pile onto one idea, discussion, guide or club within 15 minutes (5 times its usual rate), Calm mode turns on there for 24 hours: posts from new accounts wait until a page leader, a member with Helper Trust or a moderator releases them, and everyone can post once every 5 minutes. A page's leaders can also turn Calm mode on themselves (3 times in 30 days). It slows newcomers; it never hides a view or deletes anything. Staff are warned about sign-up surges.
+- Votes on ideas from accounts younger than 7 days are recorded but count 0 in the For You ranking, so a crowd of new accounts can't push or bury ideas.
 - Strikes: warning, 24 hours, 7 days, ban; they expire after 90 days. Appeals within 30 days go to a different moderator. No shadow bans: authors and reporters are always told.
 - A person's standing is at `/safety`; the rules are at `/rules`.
 
@@ -90,8 +93,8 @@ Tell people these are coming; do not describe them as live.
 
 - **Local Hubs and Hub Leads**: one club per city or region, led by a vetted local leader with confirmed work, a hub dashboard, organizer playbooks and an AI helper that drafts (the Lead sends). Leaders are found from confirmed work and peer nominations, start as Acting Leads for 60 days, and can be recalled by a member vote.
 - **Global Efforts**: one idea adopted by many hubs, with a shared counter and map of confirmed work.
-- **Follow-through tracker**: due dates on claimed work, a halfway check-in, release of claims that go quiet, stall nudges for ideas with no confirmed work in 21 days, hub health and monthly hub reports.
-- **Raid Shield**: when a page gets a burst of activity from new accounts or one outside site, new accounts' comments wait for a member to release them, slow mode turns on for 24 hours, and new accounts' votes don't move rankings. Leads can turn on Calm mode for their own page. It slows newcomers; it never hides a view.
+- **Hub health and monthly hub reports**, built on the follow-through numbers.
+- **More raid signals**: noticing when first visits come from one outside site, and "Shield me" (limit replies and messages to your connections for 7 days while you're being piled on).
 - **Open Work**: one job network on the globe (tasks, missions, shifts, roles, gigs) with a portable Work Record.
 - A public read API or MCP server for agents.
 

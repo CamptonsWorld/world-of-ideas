@@ -92,7 +92,7 @@ const CommentItem = ({
                 </div>
             </div>
 
-            {comment.held_at && <HeldLabel style={{ marginLeft: '34px', marginBottom: '0.3rem' }} />}
+            {comment.held_at && <HeldLabel reason={comment.held_reason} style={{ marginLeft: '34px', marginBottom: '0.3rem' }} />}
             {/* Content Body */}
             <div style={{ fontSize: '0.95rem', marginBottom: '0.4rem', paddingLeft: '34px' }}>
                 <Markdown text={comment.text} compact />
