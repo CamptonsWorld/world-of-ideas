@@ -183,9 +183,9 @@ ok('clubs are found with a member count', clubHits[0]?.id === club.id && Number(
 await as(A, () => q(`insert into groups (name, description, is_public, leader_id) values ('Quiet Quokkas', 'private test club', false, $1)`, [A]));
 const [priv] = await q(`select id from groups where name = 'Quiet Quokkas'`);
 await q('insert into group_members (group_id, user_id, role) values ($1, $2, $3) on conflict do nothing', [priv.id, A, 'leader']);
-// Every club is public now (club types and protections), so a club made private shows anyway.
-ok('a club made private comes out public and shows in search', (await as(B, () => search('quokkas', ['club']))).length === 1);
-ok('members of a private club still find it', (await as(A, () => search('quokkas', ['club']))).some((r) => r.id === priv.id));
+// Every club is public (20261231600000_club_types_and_protections.sql).
+ok('every club is public, so outsiders find it too', (await as(B, () => search('quokkas', ['club']))).some((r) => r.id === priv.id));
+ok('members find it', (await as(A, () => search('quokkas', ['club']))).some((r) => r.id === priv.id));
 
 // work
 const [task] = await q(`select t.id, t.title from plan_tasks t join ideas i on i.id = t.idea_id where t.status = 'open' and i.stage <> 'paused' limit 1`);
