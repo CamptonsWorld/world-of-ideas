@@ -15,7 +15,7 @@
 
 **Open Work.** One place for every kind of good work: tasks on ideas, missions, paid gigs, roles on teams and volunteer shifts. Each listing says which good it does and who it helps. Listings that look like scams, recruiting schemes, harmful work or bad taste wait for a check by Listing Stewards (trusted members) or staff.
 
-**Your Work Record.** When work is confirmed by both of you, it lands on your profile's Work Record. People say whether they'd work with you again and pick up to 3 strengths (on time, skilled, kind, clear, safe). There are no star ratings. You can download your record.
+**Your Work Record.** When work is confirmed by both of you, it lands on your profile's Work Record. People say whether they'd work with you again and pick up to 3 strengths (on time, skilled, kind, clear, safe). There are no star ratings. You can download your record. If you block someone, they can't vouch for you or review you, and you can't for them. Notes that may break the rules wait for a moderator before they show.
 
 **Stay safe**
 - In person = public place and 18+. Teens (13 to 17) can do online missions.

@@ -326,5 +326,39 @@ ok('admins hear once a day when a listing waits over 24 hours', (await notes(X, 
 const st = (await as(S1, () => one(`select my_steward_status() s`))).s;
 ok('stewards see their own status', st.status === 'active' && st.accuracy.votes >= 2 && st.checks.jobs_5 === true);
 
+// --- review fixes: blocks and the safety check on notes --------------------------------------
+await as(D, () => q(`select vouch_character($1, 'Great helper, and we know where you live')`, [C]));
+const heldV = await one(`select id, held_at from character_vouches where voucher_id = $1 and user_id = $2`, [D, C]);
+ok('a character vouch note that may break a rule is held', heldV.held_at !== null);
+let rec = (await asAnon(() => one(`select get_work_record($1) r`, [C]))).r;
+ok('a held vouch note stays off the Work Record', !rec.character.recent.some((c) => c.voucher_id === D));
+ok('members can\'t decide held notes', /staff only/.test(await as(A, () => fails(() => db.query(`select decide_held_work_note('character_vouch', $1, true)`, [heldV.id])))));
+await as(M, () => q(`select decide_held_work_note('character_vouch', $1, true)`, [heldV.id]));
+rec = (await asAnon(() => one(`select get_work_record($1) r`, [C]))).r;
+ok('a kept note shows again and the author is told', rec.character.recent.some((c) => c.voucher_id === D)
+  && (await one(`select count(*)::int n from notifications where user_id = $1 and message like 'A moderator checked your note%'`, [D])).n === 1);
+const wBE = (await one(`insert into work_completions (source_type, source_id, ref_id, kind, title, poster_id, worker_id, status, done_at)
+  values ('mission_claim', gen_random_uuid(), gen_random_uuid(), 'mission', 'Sort the coat drive', '${B}', '${E}', 'confirmed', now()) returning id`)).id;
+await as(E, () => q(`select review_work($1, false, '{}', 'Bad organizer. I hope you die')`, [wBE]));
+const heldR = await one(`select id, held_at, would_again from work_reviews where completion_id = $1 and reviewer_id = $2`, [wBE, E]);
+ok('a review note that may break a rule is held, the review stays', heldR.held_at !== null && heldR.would_again === false);
+await db.exec(`update work_reviews set created_at = now() - interval '15 days' where id = '${heldR.id}'`);
+rec = (await asAnon(() => one(`select get_work_record($1) r`, [B]))).r;
+ok('a held review shows without its note', rec.reviews.some((r) => r.id === heldR.id && r.note === null));
+await as(M, () => q(`select decide_held_work_note('work_review', $1, false, 'Threats are not allowed.')`, [heldR.id]));
+ok('a removed review note is gone, the review stays', (await one(`select note, held_at from work_reviews where id = $1`, [heldR.id])).note === null
+  && (await one(`select count(*)::int n from notifications where user_id = $1 and message like 'A moderator removed your review note%'`, [E])).n === 1);
+// C blocks D: D can't vouch for or review C any more, and the words don't say who blocked whom.
+await db.exec(`insert into user_blocks (blocker_id, blocked_id) values ('${C}', '${D}')`);
+ok('someone you blocked can\'t vouch for your skills', /can't vouch for or review this person/.test(await as(D, () => fails(() => db.query(`select vouch_skill($1, 'kindness')`, [C])))));
+await as(D, () => q(`select unvouch_character($1)`, [C]));
+ok('someone you blocked can\'t vouch for your character', /can't vouch for or review this person/.test(await as(D, () => fails(() => db.query(`select vouch_character($1, 'Kind, reliable and always on time.')`, [C])))));
+await db.exec(`update profiles set created_at = now() - interval '30 days' where id = '${C}'`);
+ok('and you can\'t vouch for them either', /can't vouch for or review this person/.test(await as(C, () => fails(() => db.query(`select vouch_character($1, 'Kind, reliable and always on time.')`, [D])))));
+const wCD = (await one(`insert into work_completions (source_type, source_id, ref_id, kind, title, poster_id, worker_id, status, done_at)
+  values ('mission_claim', gen_random_uuid(), gen_random_uuid(), 'mission', 'Count trees on 3rd', '${C}', '${D}', 'confirmed', now()) returning id`)).id;
+ok('someone you blocked can\'t review you', /can't vouch for or review this person/.test(await as(D, () => fails(() => db.query(`select review_work($1, true)`, [wCD])))));
+ok('and you can\'t review them', /can't vouch for or review this person/.test(await as(C, () => fails(() => db.query(`select review_work($1, true)`, [wCD])))));
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);

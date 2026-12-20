@@ -21,6 +21,9 @@ the starter checks are inserted by the migration.
    - `hold`: also hidden from everyone but the author and staff. Only conversation surfaces
      (comments, discussions, club posts, chats, DMs) can be held. Ideas, guides and clubs are
      only flagged.
+     Open Work character vouch notes and review notes are held too: the vouch or review still
+     counts, the words stay off the Work Record until a moderator runs `decide_held_work_note`
+     (see docs/OPEN_WORK.md).
    - `support`: the author gets a private message with 988 and findahelpline.com, at most
      once a day. Self-harm is never a strike.
 2. **Reports** (`reports`). One child-safety report holds the post at once and alerts every
