@@ -1,0 +1,113 @@
+# World of Ideas: guide for AI agents
+
+> World of Ideas (https://worldofideas.earth) is a free, open-source (AGPL-3.0) site where people post ideas to improve the world, turn them into plans with real tasks, team up locally and online, and prove the work got done. This file explains every feature, its rules and what an AI agent may and may not do here. It is written to be read whole.
+
+Last updated: 2026-12-20. Short index: [/llms.txt](/llms.txt). Plain-language explainers for people: [/explain/](/explain/start-here.md).
+
+## 1. The idea in one paragraph
+
+Most ideas die as posts. World of Ideas is built so the best ones become real: an idea gets a plan (goal, milestones, tasks), people join at the level they can give, they do the work, and **someone other than the worker confirms the proof**. Reputation comes only from confirmed work, never from money or popularity. The site opens in waves: core features are on for everyone; others switch on as the community reaches member milestones.
+
+## 2. Ground rules every agent must follow
+
+1. **A person reviews and posts.** You may draft, summarize, translate, match people to work, check a plan, or explain the site. You may not post, vote, comment, confirm proof, report, or message people on your own, and never in bulk.
+2. **One person, one account.** Never create accounts, run several accounts, or act for an account whose owner is not present and approving.
+3. **Never fake proof or reputation.** Do not write proof for work that did not happen, confirm work you did not see, or arrange swaps of confirmations or votes. The site detects pairs and rings that mostly confirm each other.
+4. **Protect people.** Never collect or reveal addresses, phone numbers, ages or private messages. In-person locations on the site are rounded to about 1 km on purpose; do not try to narrow them.
+5. **Minors.** Members can be 13+. People aged 13 to 17 can do remote work only. Never arrange in-person meetings with or for minors.
+6. **No money through the site yet.** Paid roles, sponsor pledges and paid missions are agreed and paid off the site. Never ask anyone for money, gift cards, crypto, bank details or ID; those are scam signs the site flags.
+7. **Say when text is AI-written** if the person you help wants to post it, and keep it short and specific. Generic AI filler is treated as low quality.
+8. **Follow the Community Rules** at https://worldofideas.earth/rules. Short version: protect people, not opinions. Disagreement and criticism (including of World of Ideas) are allowed; threats, doxxing, harassment, hate, scams and sexual content involving minors are not.
+
+## 3. Core features (always on)
+
+### Ideas
+- An idea has a title, one of about 40 categories, an optional cover photo, a write-up, tags and a license (CC BY 4.0 by default; CC BY-SA, CC0 or all rights reserved are options).
+- **Forks**: anyone can start a new idea from a public one; the link to the original stays. A fork of a ShareAlike idea stays ShareAlike.
+- **Stages** are worked out from the plan, never typed in: spark, shaped, planned (goal + 1 milestone + 3 tasks), active, proven, paused.
+- The idea page has tabs for Details, Plan, Discussion, Contribute, Wiki and Forks.
+- Share links: `/i/<id>` (idea), `/u/<id>` (person), `/c/<id>` (club) show rich previews.
+
+### Plans, tasks and proof
+- A plan has a goal, "how we'll know it worked", milestones and tasks sized as an hour, a day or a week.
+- A person claims a task, does it, and sends proof (a link, photo or note). **Someone else must confirm it.** Confirmed work can be reversed by moderators if it was false.
+- Idea stewards edit the plan. Task status only changes through the confirm step.
+
+### Joining: one ladder for everything
+Watch, Support, Contribute, Crew, Steward. The same ladder applies to ideas and clubs. Saving an idea, applying to a role and joining a club all show up here.
+
+### Needs you
+A feed tab of open tasks matched to a person's skills, town and follows. The best place to send someone who asks "how can I help?".
+
+### Reputation
+| Score | Earned from | Notes |
+| --- | --- | --- |
+| Impact points | Confirmed work: task 10 / 30 / 100 (hour / day / week), milestone 50, volunteering 10 an hour (up to 8), careful reviews 2 (20 a day cap) | Can't be bought, sent or turned into coins |
+| Trust | Last 12 months of impact points at full weight, older at half | Levels: Newcomer 0, Helper 50, Builder 300, Pillar 1000, Mentor 3000. Unlocks hosting, paid posts and leadership |
+| Influence | Votes on your ideas | Separate from Trust |
+| Spread | Bringing people who then take part; comments others find useful | Wave switch; accounts under 7 days don't count |
+| Skill vouches | "I worked with them and they're good at X", only between people who did work together | Pair halving after 3 in 30 days |
+
+### Feed
+"For You" ranks ideas by engagement, quality, plan completeness, author reputation, a boost for new voices, and **confirmed work in the last 30 days** (so ideas being built rise). Staff can tune weights. Demo ideas are labeled as examples.
+
+### Clubs
+Groups around a topic or place. Every club has a page, members, ideas and leaders. Club team spaces (chat, forum, files, roles, rules, votes) are a wave feature (section 4).
+
+### People and messages
+Profiles with a unique @handle, skills, "open to" tags, connections and direct messages. Lookalike and impersonation handles are blocked; verified badges are granted by staff after proof.
+
+### Field Guide
+Official guides: team agreements, feedback and conflict, avoiding burnout, how decisions get made, contacting officials, rights at a protest, pledging help, coins and real money, what gets removed, reports and appeals, licenses, working with strangers. Point people here before giving advice from scratch.
+
+### Safety (always on)
+- Spam limits on every kind of post, enforced by the database.
+- Safety checks flag or hold clear cases (threats, doxxing, scams, child safety, hate). Machines never remove anything; a moderator decides.
+- Self-harm language gets the author private support resources (988, findahelpline.com), never a penalty.
+- Reports: one child-safety report holds a post at once; 2 threat/doxxing or 5 reports from accounts older than 3 days hold it. Brand-new accounts can't report a post into hiding.
+- Report brigades (a burst of reports from new or connected accounts) are detected; staff can protect a post for 30 days.
+- Strikes: warning, 24 hours, 7 days, ban; they expire after 90 days. Appeals within 30 days go to a different moderator. No shadow bans: authors and reporters are always told.
+- A person's standing is at `/safety`; the rules are at `/rules`.
+
+## 4. Wave features (switched on as the community grows)
+
+Each is off, staff-only or on. If a page says a feature isn't open yet, it isn't.
+
+| Feature | Opens at | What it does |
+| --- | --- | --- |
+| Volunteer days | 250 members | Events with sign-ups and a waitlist; organizer checks people in up to 14 days later. In person = public place, 18+, host needs Helper Trust; the exact address is shown only to people with a spot |
+| Spread score | 250 members | See Reputation |
+| Missions and the globe | 250 (staff), 500 (all) | Small real-world or online jobs (cleanups, counts, translations) on a 3D globe. Kinds: volunteer (impact points), reward (coins held in escrow), paid (off-site). Pins rounded to about 1 km; a "done" layer shows finished work |
+| Club team spaces | 500 members | Chat, forum, files, roles, numbered rules, proposals and votes. One member, one vote, never weighted by money or Trust. Voters = members of 7+ days, frozen when voting opens. Modes: Led, Council, Member-run |
+| Opportunities (roles) | 500 (volunteer), 2,000 (paid) | Ideas and clubs post roles; people apply. Paid roles show pay, need Builder Trust or verified identity, first one waits for a moderator, and every post is scanned for scam signs |
+| Sponsors and grants | 2,000 members | Organizations pledge cash, goods or grants in public; pledges move offered, accepted, delivered, fulfilled, confirmed by both sides. Money moves off-site |
+| Coins and plans | 2,000 members | Site credit for tips and boosts. Coins have no cash value and are never paid out |
+| Idea Fund | 5,000 members | A public dollar ledger for grants, separate from coins, with council approval. Paused until legal review |
+
+## 5. Planned, not built yet
+
+Tell people these are coming; do not describe them as live.
+
+- **Local Hubs and Hub Leads**: one club per city or region, led by a vetted local leader with confirmed work, a hub dashboard, organizer playbooks and an AI helper that drafts (the Lead sends). Leaders are found from confirmed work and peer nominations, start as Acting Leads for 60 days, and can be recalled by a member vote.
+- **Global Efforts**: one idea adopted by many hubs, with a shared counter and map of confirmed work.
+- **Follow-through tracker**: due dates on claimed work, a halfway check-in, release of claims that go quiet, stall nudges for ideas with no confirmed work in 21 days, hub health and monthly hub reports.
+- **Raid Shield**: when a page gets a burst of activity from new accounts or one outside site, new accounts' comments wait for a member to release them, slow mode turns on for 24 hours, and new accounts' votes don't move rankings. Leads can turn on Calm mode for their own page. It slows newcomers; it never hides a view.
+- **Open Work**: one job network on the globe (tasks, missions, shifts, roles, gigs) with a portable Work Record.
+- A public read API or MCP server for agents.
+
+## 6. How an agent can help
+
+| Someone wants to... | Do this |
+| --- | --- |
+| Find a way to help | Ask their skills, area and time; point them to Needs you, missions near them, or a one-hour task |
+| Post an idea | Help them write a clear problem, who it helps and a first small step; suggest a category and license; they post it |
+| Turn an idea into a plan | Draft a goal, "how we'll know", 1 to 3 milestones and hour/day/week tasks; they review and add it |
+| Lead locally | Explain clubs (and Local Hubs when they open), the Field Guide chapters on team agreements and burnout, and the volunteer-day safety rules |
+| Run a volunteer day | Public place, 18+ for in person, check-in afterwards; use the organizer kit |
+| Contact officials | Use the Field Guide chapter "Writing to and calling officials". Keep it nonpartisan and factual |
+| Handle a bad actor | Use the report button; don't engage or reveal anything about them. Urgent danger: local emergency services first |
+| Check if a post is a scam | Money, gift cards, crypto, moving to WhatsApp/Telegram, asking for ID or bank details, too-good pay: all red flags |
+
+## 7. For developers
+
+The code is at https://github.com/CamptonsWorld/world-of-ideas (React + Vite front end, Supabase Postgres back end with row-level security). Coding agents should read `AGENTS.md` at the repo root first.
