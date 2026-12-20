@@ -5,6 +5,7 @@ import { debugError, debugInfo, debugWarn } from '../debug/runtimeDebug';
 import { buildIdeaLink } from '../utils/deepLinks';
 import { setMonitoringUser } from '../monitoring/sentry';
 import { postingBlockedMessage } from '../safety/safetyApi';
+import { noteSignIn } from '../safety/deviceMark';
 
 const AppContext = createContext();
 // Pages that stay open when signed out (links in emails and notifications land there).
@@ -1737,6 +1738,7 @@ export const AppProvider = ({ children }) => {
                     // Wrap profile verification in timeout to prevent hanging the entire app if DB is slow/unreachable
                     const profile = await withSoftTimeout(ensureProfileForAuthUser(session.user), 4000, null);
                     if (profile) {
+                        void noteSignIn(session.user.id);
                         if (profile.is_banned) {
                             pushAuthDiagnostic('init', 'warn', 'Signed-in account is banned; forcing sign out');
                             await handleBannedSignIn(profile.id);
@@ -1840,6 +1842,7 @@ export const AppProvider = ({ children }) => {
                     if (isStale()) return;
 
                     if (hydratedProfile) {
+                        void noteSignIn(session.user.id);
                         if (hydratedProfile.is_banned) {
                             pushAuthDiagnostic('auth.state', 'warn', 'Banned account attempted sign-in');
                             await handleBannedSignIn(hydratedProfile.id);

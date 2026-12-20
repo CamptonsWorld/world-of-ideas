@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppContext } from '../context/AppContext';
 import { SupportLinks } from './CommunityRules';
-import { OUTCOME_LABELS, categoryLabel, fetchMyStanding, fileAppeal } from './safetyApi';
+import { OUTCOME_LABELS, categoryLabel, explainAccountReview, fetchMyAccountReview, fetchMyStanding, fileAppeal } from './safetyApi';
 
 const fmt = (ts) => new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 const fmtDay = (ts) => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -11,10 +11,12 @@ const fmtDay = (ts) => new Date(ts).toLocaleDateString(undefined, { month: 'shor
 const SafetyCenter = () => {
     const { user, setCurrentPage } = useAppContext();
     const [state, setState] = useState({ loading: true });
+    const [review, setReview] = useState(null);
 
     const load = useCallback(async () => {
         if (!user?.id) { setState({ loading: false }); return; }
-        const res = await fetchMyStanding(user.id);
+        const [res, rev] = await Promise.all([fetchMyStanding(user.id), fetchMyAccountReview()]);
+        setReview(rev.success ? rev.data : null);
         setState({ loading: false, ...res });
     }, [user?.id]);
 
@@ -33,7 +35,9 @@ const SafetyCenter = () => {
 
     return (
         <Page>
-            <StatusCard banned={state.banned} suspendedUntil={state.suspendedUntil} activeCount={state.activeCount} />
+            <StatusCard banned={state.banned} suspendedUntil={state.suspendedUntil} activeCount={state.activeCount}
+                reviewing={!state.banned && !!review?.under_review} />
+            {!state.banned && review?.under_review && <ReviewCard review={review} onChanged={load} />}
             <p style={{ color: 'var(--color-text-muted)' }}>
                 Strikes follow the {rulesLink}: a warning, then 24 hours without posting, then 7 days, then a ban. Each strike expires after 90 days.
                 You can appeal a strike within 30 days, and a different moderator reviews it.
@@ -57,6 +61,48 @@ const SafetyCenter = () => {
     );
 };
 
+// Shown when the account looks linked to a banned one: new posts wait for a
+// moderator. Never says which account.
+const ReviewCard = ({ review, onChanged }) => {
+    const [note, setNote] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const send = async () => {
+        setBusy(true);
+        setError('');
+        const res = await explainAccountReview(note.trim());
+        setBusy(false);
+        if (!res.success) { setError(res.reason); return; }
+        setNote('');
+        void onChanged();
+    };
+    return (
+        <div role="status" style={{ padding: '1rem', borderRadius: '12px', border: '1px solid #f0b37e', background: 'rgba(240, 179, 126, 0.12)', margin: '1rem 0' }}>
+            <b>A moderator checks your new posts before others see them.</b>
+            <p style={{ margin: '0.4rem 0 0' }}>
+                Your account looks linked to an account that was banned, for example through a shared computer or email.
+                This happens to families and housemates too, so a person looks at it, usually within a day. Until then your
+                comments, posts and messages wait for them. Nothing has been removed.
+            </p>
+            {review.note_sent ? (
+                <p style={{ margin: '0.6rem 0 0', color: 'var(--color-text-muted)' }}>Thanks, the moderators have your note.</p>
+            ) : (
+                <>
+                    <label htmlFor="woi-review-note" style={{ display: 'block', marginTop: '0.7rem', fontWeight: 700 }}>Think this is a mistake? Tell the moderators</label>
+                    <textarea id="woi-review-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3}
+                        placeholder="For example: my brother had an account on this laptop."
+                        style={{ width: '100%', boxSizing: 'border-box', marginTop: '0.3rem', padding: '0.5rem 0.7rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'var(--bg-panel)', color: 'var(--color-text-main)', font: 'inherit' }} />
+                    {error && <div role="alert" style={{ color: '#d63031', marginTop: '0.3rem' }}>{error}</div>}
+                    <button type="button" onClick={() => void send()} disabled={busy || note.trim().length < 10}
+                        style={{ marginTop: '0.5rem', padding: '0.45rem 1rem', borderRadius: '999px', border: 'none', background: '#00b894', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                        {busy ? 'Sending…' : 'Send note'}
+                    </button>
+                </>
+            )}
+        </div>
+    );
+};
+
 const Page = ({ children }) => (
     <div className="feed-container" style={{ maxWidth: '720px', margin: '0 auto', padding: '1rem 1rem 4rem', lineHeight: 1.6, color: 'var(--color-text-main)' }}>
         <h1 style={{ fontFamily: 'var(--font-title)' }}>Account standing</h1>
@@ -64,14 +110,15 @@ const Page = ({ children }) => (
     </div>
 );
 
-const StatusCard = ({ banned, suspendedUntil, activeCount }) => {
-    const tone = banned ? '#d63031' : suspendedUntil ? '#e17055' : activeCount ? '#fdcb6e' : '#00b894';
+const StatusCard = ({ banned, suspendedUntil, activeCount, reviewing }) => {
+    const tone = banned ? '#d63031' : suspendedUntil ? '#e17055' : (activeCount || reviewing) ? '#fdcb6e' : '#00b894';
     const title = banned ? 'Your account is banned'
         : suspendedUntil ? `You can't post until ${fmt(suspendedUntil)}`
             : activeCount ? `In good standing, with ${activeCount} active ${activeCount === 1 ? 'strike' : 'strikes'}`
                 : 'In good standing';
     const body = banned ? 'You can still appeal the strike that led to the ban below.'
         : suspendedUntil ? 'You can still read, vote and appeal. Posting comes back on its own when the time is up.'
+            : reviewing ? `${activeCount ? `${activeCount} active ${activeCount === 1 ? 'strike' : 'strikes'}. ` : 'No strikes. '}For now a moderator checks your new posts first (below).`
             : activeCount ? 'Nothing is limited right now. Another strike would mean time without posting.'
                 : 'No strikes. Nothing is limited.';
     return (
