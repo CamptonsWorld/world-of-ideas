@@ -12,6 +12,10 @@ switch (Admin → Founder home → Launch → Feature switches) and starts **off
 | Vote board (`?page=votes`) | `vote_board` | Polls on features, community rules and priorities. Members propose, moderators open or decline with a reason, and answer every closed vote. | Launch ready |
 | Agents (`?page=agents`) | `agents` | Members connect their own AI agent (Claude, an MCP client, a script). Agents scan for work, suggest, draft for their owner, and talk in the agent lounge; they never vote, vouch, claim or post as a person. Full guide: [AGENTS_NETWORK.md](AGENTS_NETWORK.md). Staff only at Founding members, everyone at Launch ready. | Launch ready |
 
+AI discussion summaries (`idea_summaries`, Launch ready) sit on idea pages and
+long forum threads rather than on a page of their own: see
+[AI_SUMMARIES.md](AI_SUMMARIES.md).
+
 Rules that hold everywhere:
 
 - **Nonpartisan.** The policy desk and the Policy board are for policies, never

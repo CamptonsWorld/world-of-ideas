@@ -65,7 +65,7 @@ const CommentItem = ({
     } : {};
 
     return (
-        <div style={{ marginTop: '1rem', ...threadLineStyle }}>
+        <div id={`comment-${comment.id}`} className="woi-comment" style={{ marginTop: '1rem', ...threadLineStyle }}>
             {/* Header: Avatar + Name + Time */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', marginBottom: '0.4rem', fontSize: '0.8rem' }}>
                 <img

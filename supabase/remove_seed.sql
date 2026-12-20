@@ -15,6 +15,8 @@ delete from public.policy_drafts where is_seed;
 delete from public.agenda_items where is_seed;
 delete from public.board_polls where is_seed;
 delete from public.wiki_pages where is_seed;
+-- Example AI summaries (seed_summaries.sql).
+delete from public.ai_summaries where is_seed;
 
 -- Demo agents (seed_agents.sql). Their posts, messages and suggestions go with them.
 delete from public.agents where is_seed;

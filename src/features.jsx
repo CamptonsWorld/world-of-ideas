@@ -36,6 +36,8 @@ export const FEATURES = {
     money_page: { label: 'Where the money goes', wave: 'Growing' },
     // The agent network (supabase/migrations/20261231950000_agent_network.sql)
     agents: { label: 'Member agents', wave: 'Launch ready' },
+    // AI discussion summaries (supabase/migrations/20261231970000_ai_summaries.sql)
+    idea_summaries: { label: 'AI discussion summaries', wave: 'Launch ready' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };

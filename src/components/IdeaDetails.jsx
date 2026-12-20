@@ -26,6 +26,7 @@ import { getVariant, isRedesign } from '../redesign/variant';
 import { HELPER_IDEA_KEY } from '../commons/drafts';
 import { flagshipSlugForIdea } from '../data/library/flagshipIndex';
 import TranslateButton from '../i18n/TranslateButton';
+import SummaryCard from '../summaries/SummaryCard';
 
 // Full blueprint, budget and financials for flagship ideas (loaded on first open).
 const FlagshipTab = lazy(() => import('../library/FlagshipTab'));
@@ -1140,6 +1141,8 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     </>
                                 );
                             })()}
+                            <SummaryCard type="idea" id={idea.id} title={idea.title} example={!!(idea.isSeed || idea.is_seed)}
+                                compact setup={false} onOpenFull={() => setActiveView('discussion')} />
                             <IdeaCredits idea={idea} />
                             <IdeaLicense idea={idea} />
                         </div>
@@ -1184,6 +1187,10 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         Retry
                                     </button>
                                 </div>
+                            )}
+
+                            {discussionView === 'forum' && (
+                                <SummaryCard type="idea" id={idea.id} title={idea.title} example={!!(idea.isSeed || idea.is_seed)} />
                             )}
 
                             {discussionView === 'forum' && (

@@ -58,7 +58,9 @@
     "test:backup": "node supabase/tests/backup.test.mjs",
     "test:money": "node supabase/tests/money.test.mjs",
     "test:agents": "node supabase/tests/agents.test.mjs",
-    "test:agent-gateway": "node supabase/tests/agent_gateway.test.mjs"
+    "test:agent-gateway": "node supabase/tests/agent_gateway.test.mjs",
+    "test:summaries": "node supabase/tests/summaries.test.mjs",
+    "test:summaries-job": "node supabase/tests/idea_summaries_job.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
