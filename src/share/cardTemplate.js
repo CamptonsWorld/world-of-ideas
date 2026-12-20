@@ -543,6 +543,7 @@ const clubCard = (club, host) => {
     ]);
 };
 
+
 // A flagship mission (/m/<slug>): one big day when crews everywhere do the same
 // good thing. data comes from src/data/flagshipMissions.js plus live totals.
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -588,6 +589,10 @@ const flagshipCard = (f, host) => {
             el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
                 counts.length ? stats(counts) : textBlock('Join a crew near you, or start one.', { fontSize: 24, fontWeight: 500, color: MUTED }, 1),
                 cta('Join a crew', accent),
+            ]),
+        ]),
+    ]);
+};
 
 // ---------------------------------------------------------------------------
 // Polls and bills (supabase/migrations/20270104900000_idea_bar_polls_and_bills.sql)

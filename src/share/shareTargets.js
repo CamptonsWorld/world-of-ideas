@@ -53,6 +53,7 @@ export function composePost({ kind, data = {}, isOwner = false }) {
     if (kind === 'flagship') {
         const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : '';
         return `${short(data.share?.line || `${data.name || 'A flagship mission'}: join a crew near you or start one.`, 200)} \u{1F447}${tags}`;
+    }
     if (kind === 'poll') {
         const question = short(data.question || 'a question', 160);
         const n = Number(data.voters) || 0;
