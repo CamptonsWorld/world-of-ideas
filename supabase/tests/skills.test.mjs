@@ -40,7 +40,7 @@ ok('JS and SQL map typed text the same way', agree);
 ok('aliases map to the skill', skillSlug('React') === 'web-development' && skillSlug('figma') === 'ux-design');
 ok('unknown text has no slug', skillSlug('Underwater basket weaving') === null);
 ok('names come back by slug', skillName('grant-writing') === 'Grant writing');
-const list = ['web dev', 'React', 'Grant writing', 'basket weaving', 'b', 'GRANTS'];
+const list = ['web dev', 'React', 'Grant writing', 'basket weaving', ' ', 'GRANTS'];
 const sqlList = (await one('select woi_canonical_skills($1) s', [list])).s;
 ok('canonical list: names, unknown kept, duplicates gone', JSON.stringify(sqlList) === JSON.stringify(['Web development', 'Grant writing', 'basket weaving']), JSON.stringify(sqlList));
 ok('JS canonical list matches SQL', JSON.stringify(canonicalSkills(list)) === JSON.stringify(sqlList));

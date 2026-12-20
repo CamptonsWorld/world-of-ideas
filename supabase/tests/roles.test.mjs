@@ -109,7 +109,8 @@ ok('scan: unreal hourly pay', (await scan('Data entry', 'paid', 250, 'hour')).in
 ok('strangers cannot post roles for an idea', /stewards/.test(await fails(() => post(E))));
 const vol = await post(A);
 ok('stewards post volunteer roles', vol.status === 'open' && vol.kind === 'volunteer');
-ok('skills are cleaned', JSON.stringify(vol.skills) === JSON.stringify(['data', 'mapping']));
+// 'mapping' is an alias on the shared skills list (20261231905000_skills_vocabulary.sql).
+ok('skills are cleaned', JSON.stringify(vol.skills) === JSON.stringify(['data', 'Maps and GIS']), JSON.stringify(vol.skills));
 ok('in-person roles need a city', /city/.test(await fails(() => post(A, { remote: false }))));
 ok('paid roles need Builder Trust or a verified identity', /Builder Trust/.test(await fails(() => post(A, { kind: 'paid', payMin: 25, period: 'hour', currency: 'USD' }))));
 await db.exec(`update profiles set is_verified = true, verified_type = 'person', verified_name = 'Alice' where id = '${A}'`);

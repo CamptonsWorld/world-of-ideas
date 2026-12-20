@@ -55,7 +55,7 @@ returns text[] language sql stable set search_path = public as $$
                       left(trim(regexp_replace(t, '\s+', ' ', 'g')), 40)) as name,
              ord
       from unnest(coalesce(p_skills, '{}')) with ordinality u(t, ord)
-      where length(trim(coalesce(t, ''))) >= 2
+      where trim(coalesce(t, '')) <> ''
     ) named
     group by lower(name)
     order by min(ord)

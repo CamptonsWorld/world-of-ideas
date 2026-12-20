@@ -205,7 +205,7 @@ export const canonicalSkills = (list, max = null) => {
     const seen = new Set();
     for (const raw of Array.isArray(list) ? list : []) {
         const trimmed = String(raw ?? '').replace(/\s+/g, ' ').trim();
-        if (trimmed.length < 2) continue;
+        if (!trimmed) continue;
         const slug = skillSlug(trimmed);
         const name = slug ? skillName(slug) : trimmed.slice(0, 40);
         const k = name.toLowerCase();
