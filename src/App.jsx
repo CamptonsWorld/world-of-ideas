@@ -40,6 +40,8 @@ const VolunteerPage = lazy(() => import('./components/volunteer/VolunteerPage'))
 const OpportunitiesPage = lazy(() => import('./components/roles/OpportunitiesPage'));
 const LegalPage = lazy(() => import('./components/legal/LegalPage'));
 const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
+const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard'));
+const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
@@ -59,6 +61,7 @@ const ITEM_LINKS = {
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
+    cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
 };
 
 // Links from emails, alerts and the installed app's shortcuts:
@@ -336,6 +339,8 @@ function AppContent() {
             {currentPage === 'legal' && <LegalPage />}
             {(currentPage === 'missions' || currentPage === 'map') && <Gate page feature="missions_globe"><MissionsPage /></Gate>}
             {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
+            {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
+            {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
