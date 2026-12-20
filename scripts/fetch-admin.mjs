@@ -8,7 +8,8 @@
 //   src/admin/ already there (a local clone, or not moved out yet) -> use it
 //   ADMIN_REPO_TOKEN set      -> download, and fail the build if that fails,
 //                                so the live site never loses its staff tools
-//   no token                  -> build without staff tools (CI, forks, copies)
+//   no token                  -> build without staff tools (CI, forks, copies),
+//                                except on Vercel Production, which fails
 //
 // Optional: ADMIN_REPO (default CamptonsWorld/world-of-ideas-admin) and
 // ADMIN_REPO_REF (default main).
@@ -32,6 +33,11 @@ if (fs.existsSync(MARKER)) {
 
 const token = process.env.ADMIN_REPO_TOKEN;
 if (!token) {
+  // The live site must never lose its staff tools quietly: fail, and Vercel
+  // keeps serving the last good deployment until the token is back.
+  if (process.env.VERCEL_ENV === 'production') {
+    fail('ADMIN_REPO_TOKEN is not set for Production in Vercel, so this build would have no staff tools. Add it under Settings > Environment Variables, then redeploy.');
+  }
   log('ADMIN_REPO_TOKEN is not set, so this build has no staff tools');
   process.exit(0);
 }
