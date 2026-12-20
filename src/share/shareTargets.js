@@ -50,6 +50,10 @@ export function composePost({ kind, data = {}, isOwner = false }) {
             ? `${members.toLocaleString('en-US')} people are building ideas together in ${name}. Come join us \u{1F447}`
             : `Starting ${name} on World of Ideas. Looking for people to build with \u{1F447}`;
     }
+    if (kind === 'flagship') {
+        const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : '';
+        return `${short(data.share?.line || `${data.name || 'A flagship mission'}: join a crew near you or start one.`, 200)} \u{1F447}${tags}`;
+    }
     return 'Submit your idea. Change the world.';
 }
 

@@ -26,6 +26,7 @@ delete from public.work_completions where is_seed;
 delete from public.guides where is_seed;
 delete from public.discussions where is_seed;
 delete from public.groups where is_seed;
+delete from public.flagship_joins where is_seed;
 delete from public.ideas where is_seed;
 
 -- Removing the auth user removes the profile and everything hanging off it.

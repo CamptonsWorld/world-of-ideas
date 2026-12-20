@@ -167,7 +167,7 @@ do $$
 declare v_jobs text[];
 begin
   select array_agg(distinct j) into v_jobs from (
-    select unnest(array['post_review', 'ask', 'summary', 'feed_review', 'fund_check', 'photo_check', 'photo_review',
+    select unnest(array['post_review', 'ask', 'summary', 'feed_review', 'fund_check', 'idea_summary', 'photo_check', 'photo_review',
                         'marketing_draft', 'marketing_sort', 'marketing_pulse']) j
   ) x;
   alter table public.ai_usage drop constraint if exists ai_usage_job_check;
