@@ -149,6 +149,7 @@ body[data-variant] .ds-shell-main {
     background: var(--surface); border-right: 1px solid var(--line);
     display: flex; flex-direction: column; padding: var(--s4) var(--s3); gap: var(--s1); overflow-y: auto;
 }
+.ds-sidebar > * { flex-shrink: 0; }
 .ds-sidebar .ds-brand { padding: var(--s2) var(--s2) var(--s4); }
 .ds-side-label { font: 600 var(--t-xs)/1 var(--f-ui); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; padding: var(--s4) var(--s2) var(--s2); }
 .ds-side-item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 9px var(--s2); border-radius: var(--r-sm); cursor: pointer; font: 500 var(--t-sm)/1.2 var(--f-ui); color: var(--ink-2); }
@@ -432,6 +433,11 @@ body[data-variant] {
     --c-volunteer: #4d7c0f;
     --c-night: #475569;
     --c-fund: #166534;
+    --c-ai: #a21caf;
+    --c-forum: #0f766e;
+    --c-wiki: #92400e;
+    --c-votes: #7e22ce;
+    --c-civic: #1e40af;
     --c-library: #2f7a3e;
 }
 [data-tone] {
@@ -460,6 +466,11 @@ body.dark-mode [data-tone] {
 [data-tone='volunteer'] { --hue: var(--c-volunteer); }
 [data-tone='night'] { --hue: var(--c-night); }
 [data-tone='fund'] { --hue: var(--c-fund); }
+[data-tone='ai'] { --hue: var(--c-ai); }
+[data-tone='forum'] { --hue: var(--c-forum); }
+[data-tone='wiki'] { --hue: var(--c-wiki); }
+[data-tone='votes'] { --hue: var(--c-votes); }
+[data-tone='civic'] { --hue: var(--c-civic); }
 [data-tone='library'] { --hue: var(--c-library); }
 /* data-tone="custom" takes --hue from an inline style (club colours) */
 

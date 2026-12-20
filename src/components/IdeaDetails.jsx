@@ -8,6 +8,7 @@ import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
 import ShareSheet from '../share/ShareSheet';
 import CommentSection from './CommentSection';
+import RaidShieldPanel from '../safety/RaidShieldPanel';
 import ReportButton from '../moderation/ReportButton';
 import { useIdeaLive, fetchIdeaCounts } from '../realtime/useIdeaLive';
 import RichTextEditor from './RichTextEditor';
@@ -18,6 +19,11 @@ import StageBadge from './plan/StageBadge';
 import { BoostButton, TipButton } from './coins/CoinActions';
 import { IdeaLicense } from './legal/License';
 import IdeaCredits from './rise/IdeaCredits';
+import { BuildButton } from '../build/BuildSpace';
+import { buildShareLink } from '../utils/deepLinks';
+import { useFeature } from '../features';
+import { getVariant, isRedesign } from '../redesign/variant';
+import { HELPER_IDEA_KEY } from '../commons/drafts';
 import { flagshipSlugForIdea } from '../data/library/flagshipIndex';
 import TranslateButton from '../i18n/TranslateButton';
 
@@ -278,6 +284,26 @@ const FeatureChat = ({ ideaId }) => {
                 </button>
             </form>
         </div>
+    );
+};
+
+// Opens the AI idea helpers (src/commons) on this idea, when they're switched on.
+const HelperLaunch = ({ ideaId }) => {
+    const on = useFeature('idea_helpers');
+    const { setCurrentPage, setSelectedIdea } = useAppContext();
+    if (!on || !ideaId || !isRedesign(getVariant())) return null;
+    const open = () => {
+        try { sessionStorage.setItem(HELPER_IDEA_KEY, String(ideaId)); } catch { /* private mode */ }
+        setSelectedIdea(null);
+        setCurrentPage('ai-helpers');
+        window.scrollTo(0, 0);
+    };
+    return (
+        <button type="button" onClick={open} style={{
+            marginTop: '0.6rem', display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 14px', borderRadius: 999,
+            border: '1px solid color-mix(in srgb, #a21caf 35%, transparent)', background: 'color-mix(in srgb, #a21caf 8%, transparent)',
+            color: '#a21caf', font: '600 0.85rem/1 inherit', cursor: 'pointer',
+        }}>✨ Develop with AI helpers</button>
     );
 };
 
@@ -906,9 +932,13 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                         <h1 className="idea-details-title" dir="auto" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontFamily: "'Playfair Display', Georgia, serif", fontWeight: '700', margin: '0', lineHeight: '1.1', color: 'var(--color-text-main)' }}>
                             {idea.title}
                         </h1>
-                        <div style={{ marginTop: '0.8rem' }}>
+                        <div style={{ marginTop: '0.8rem', display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flexWrap: 'wrap' }}>
                             <JoinButton spaceType="idea" spaceId={idea.id} refreshKey={planVersion} onChange={() => setPlanVersion((v) => v + 1)} />
+                            <BuildButton spaceType="idea" spaceId={idea.id} title={idea.title} category={category.id}
+                                about={String(idea.subtitle || idea.body || idea.description || '').replace(/\s+/g, ' ').trim().slice(0, 600)}
+                                source={buildShareLink('idea', idea.id)} />
                         </div>
+                        <HelperLaunch ideaId={idea.id} />
                     </div>
 
                     {/* Tabs stick to the top while reading; the slim bar above them appears once the title is gone. */}
@@ -1154,6 +1184,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         Retry
                                     </button>
                                 </div>
+                            )}
+
+                            {discussionView === 'forum' && (
+                                <RaidShieldPanel
+                                    targetType="idea"
+                                    targetId={idea.id}
+                                    onReleased={() => void refreshDiscussionComments({ force: true, maxAgeMs: 0 })}
+                                />
                             )}
 
                             {discussionView === 'forum' && !commentsLoading && (
@@ -2749,7 +2787,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     onChange={(next) => setWikiDraft(prev => ({ ...prev, content: next }))}
                                     placeholder={wikiDraft.type === 'question' ? 'Describe your question/problem' : 'Write documentation, guide steps, and implementation notes'}
                                     submitLabel="Continue"
-                                    onSubmit={() => { }}
+                                    showSubmit={false}
                                     onImageUpload={async (file) => fileToDataUrl(file)}
                                 />
                             ) : (

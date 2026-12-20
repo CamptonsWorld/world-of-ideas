@@ -178,12 +178,16 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
     const [gate, setGate] = useState(null); // { kind: 'age' | 'safety', task }
     const [birthDate, setBirthDate] = useState('');
     const [safetyRead, setSafetyRead] = useState(false);
+    const [follow, setFollow] = useState(null); // fetch_idea_follow_through
 
     const load = useCallback(async () => {
         if (!ideaId) return;
         try {
-            const [planData, rows] = await Promise.all([plans.getPlan(ideaId), plans.getCommitments('idea', ideaId)]);
+            const [planData, rows, ft] = await Promise.all([
+                plans.getPlan(ideaId), plans.getCommitments('idea', ideaId), plans.getFollowThrough(ideaId),
+            ]);
             setData(planData);
+            setFollow(ft);
             setCommitments(rows);
             onStageChange?.(planData.stage);
             setError('');
@@ -193,7 +197,7 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
             setLoading(false);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ideaId, plans.getPlan, plans.getCommitments]);
+    }, [ideaId, plans.getPlan, plans.getCommitments, plans.getFollowThrough]);
 
     useEffect(() => { void load(); }, [load, refreshKey]);
 
@@ -342,7 +346,22 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
                             <span style={ui.chip}>{SIZE_LABELS[task.size] || task.size}</span>
                             <span style={ui.chip}>{task.is_remote ? 'Remote' : `In person${task.city ? ` · ${task.city}` : ''}`}</span>
                             {(task.skills || []).map((s) => <span key={s} style={ui.chip}>{s}</span>)}
+                            {task.status === 'claimed' && task.due_at && (
+                                <span style={{ ...ui.chip, ...(new Date(task.due_at) < new Date() ? { color: '#9a5b00', background: 'rgba(253,203,110,0.25)' } : {}) }}>
+                                    {new Date(task.due_at) < new Date() ? 'Past due' : 'Due'} {new Date(task.due_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                                </span>
+                            )}
+                            {task.status === 'claimed' && task.checkin_status === 'need_help' && <span style={ui.chip}>Asked for help</span>}
                         </div>
+                        {task.status === 'claimed' && mineTask && (
+                            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap', marginTop: '0.45rem' }}>
+                                <span style={ui.muted}>
+                                    {task.checkin_at ? `Checked in ${new Date(task.checkin_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}. ` : ''}How's it going?
+                                </span>
+                                <button type="button" disabled={busy} onClick={() => run(() => plans.taskCheckin(task.id, 'on_track'), 'Thanks. The team can see you are on track.')} style={ui.btnLink}>On track</button>
+                                <button type="button" disabled={busy} onClick={() => run(() => plans.taskCheckin(task.id, 'need_help'), 'The stewards were asked to help.')} style={ui.btnLink}>Need help</button>
+                            </div>
+                        )}
                     </div>
                     <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
                         {task.status === 'open' && (
@@ -354,7 +373,7 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
                         {task.status === 'claimed' && mineTask && (
                             <>
                                 <button type="button" disabled={busy} onClick={() => setProofFor({ type: 'task', id: task.id })} style={ui.btnPrimary}>Send proof</button>
-                                <button type="button" disabled={busy} onClick={() => run(() => plans.releaseTask(task.id), 'Task given back. Thanks for being upfront.')} style={ui.btnGhost}>Give it back</button>
+                                <button type="button" disabled={busy} onClick={() => run(() => plans.taskCheckin(task.id, 'let_go'), 'Task given back. Thanks for being upfront.')} style={ui.btnGhost}>Let it go</button>
                             </>
                         )}
                         {task.status === 'done' && <span style={ui.muted}>Done by <Person p={task.claimer} /></span>}
@@ -558,6 +577,14 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
                     <div style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0.25rem 0 0.5rem' }}>{plan.goal || 'No goal written yet.'}</div>
                     {plan.success_measure && <div style={ui.muted}><strong>How we'll know it worked:</strong> {plan.success_measure}</div>}
                 </section>
+            )}
+
+            {/* Follow-through: an idea with no confirmed work for 45+ days shows as quiet */}
+            {plan && !plan.paused && follow?.is_quiet && (
+                <div role="status" style={{ ...ui.card, marginBottom: '1rem', borderColor: 'rgba(253,203,110,0.9)', background: 'rgba(253,203,110,0.12)' }}>
+                    <strong>Quiet for {follow.quiet_days} days.</strong>{' '}
+                    <span style={ui.muted}>No work has been confirmed here in a while. Taking one small task below is the fastest way to restart it.</span>
+                </div>
             )}
 
             {/* Next 3 actions */}
