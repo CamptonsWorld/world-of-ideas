@@ -1,9 +1,8 @@
-// Direct messages: the inbox, message requests, who-can-message settings and
-// photos. The rules live in the database
-// (supabase/migrations/20261231720000_dm_requests_and_photo_checks.sql); this
-// file only reads and writes.
+// Direct messages: the inbox, message requests and who-can-message settings.
+// The rules live in the database
+// (supabase/migrations/20261231720000_dm_message_requests.sql); this file
+// only reads and writes.
 import { supabase } from '../supabaseClient';
-import { prepareImage } from '../safety/photoPrep';
 
 const clean = (m) => String(m || 'Something went wrong. Please try again.')
     .replace(/^new row violates row-level security policy.*$/i, 'You can\'t send that.')
@@ -25,7 +24,7 @@ const PROFILE_COLUMNS = 'id, display_name, username, avatar_url, handle, is_veri
 export async function fetchInbox(me, knownPeople = []) {
     const [msgs, perms] = await Promise.all([
         supabase.from('messages')
-            .select('id, from_id, to_id, text, read, created_at, is_request, request_hidden, photo_path, photo_state, held_at')
+            .select('id, from_id, to_id, text, read, created_at, is_request, request_hidden, held_at')
             .or(`from_id.eq.${me},to_id.eq.${me}`)
             .order('created_at', { ascending: true })
             .limit(2000)
@@ -83,37 +82,10 @@ export const markRead = async (me, otherId) => {
         .eq('from_id', otherId).eq('to_id', me).eq('read', false).eq('is_request', false);
 };
 
-export const sendMessage = async (me, otherId, text, photoPath = null) => unwrap(await supabase.from('messages')
-    .insert({ from_id: me, to_id: otherId, text: text || '', photo_path: photoPath })
-    .select('id, from_id, to_id, text, read, created_at, is_request, request_hidden, photo_path, photo_state, held_at')
+export const sendMessage = async (me, otherId, text) => unwrap(await supabase.from('messages')
+    .insert({ from_id: me, to_id: otherId, text })
+    .select('id, from_id, to_id, text, read, created_at, is_request, request_hidden, held_at')
     .single());
-
-// Photos: re-drawn in the browser (no location data), then uploaded to your
-// own folder in the private dm-photos bucket.
-export async function uploadDmPhoto(me, file) {
-    if (!file) throw new Error('Pick a photo first.');
-    if (!/^image\//.test(file.type || '')) throw new Error('Pick a photo (JPEG, PNG, WebP or GIF).');
-    if (file.size > 20 * 1024 * 1024) throw new Error('That photo is too big. Pick one under 20 MB.');
-    const ready = await prepareImage(file, { maxSide: 1600 });
-    if (ready.size > 5 * 1024 * 1024) throw new Error('That photo is too big even after shrinking it. Try another.');
-    const ext = ready.type === 'image/webp' ? 'webp' : ready.type === 'image/png' ? 'png' : ready.type === 'image/gif' ? 'gif' : 'jpg';
-    const rand = (crypto?.randomUUID?.() || `${Date.now()}${Math.random()}`).replace(/[^A-Za-z0-9]/g, '').slice(0, 24);
-    const path = `${me}/${rand}.${ext}`;
-    unwrap(await supabase.storage.from('dm-photos').upload(path, ready, { contentType: ready.type, upsert: false }));
-    return path;
-}
-
-export const discardDmPhoto = async (path) => { await supabase.storage.from('dm-photos').remove([path]); };
-
-const urlCache = new Map();
-export async function dmPhotoUrl(path) {
-    const hit = urlCache.get(path);
-    if (hit && hit.until > Date.now()) return hit.url;
-    const { data, error } = await supabase.storage.from('dm-photos').createSignedUrl(path, 3600);
-    if (error || !data?.signedUrl) return null;
-    urlCache.set(path, { url: data.signedUrl, until: Date.now() + 50 * 60 * 1000 });
-    return data.signedUrl;
-}
 
 export async function fetchSettings(me) {
     const row = await supabase.from('dm_settings').select('allow_from, filter_requests').eq('user_id', me).maybeSingle().then(unwrap);

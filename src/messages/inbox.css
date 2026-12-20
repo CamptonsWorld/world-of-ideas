@@ -84,18 +84,6 @@
 }
 .ib-msg.is-mine .ib-bubble { background: var(--ib-brand); color: #fff; }
 .ib-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ib-ink-3); padding: 0 6px; }
-.ib-photo { position: relative; border-radius: 16px; overflow: hidden; background: var(--ib-soft); max-width: 300px; }
-.ib-photo img { display: block; max-width: 100%; max-height: 360px; object-fit: cover; }
-.ib-photo-ph { width: 220px; height: 160px; }
-.ib-photo.is-blurred img { filter: blur(28px); transform: scale(1.1); }
-.ib-photo-reveal {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    border: 0; background: rgba(0, 0, 0, 0.35); color: #fff; font: inherit; font-size: 13px; cursor: pointer; padding: 12px; text-align: center;
-}
-.ib-photo-reveal b { text-decoration: underline; }
-.ib-photo-flag { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 4px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 12px; }
-.ib-photo-note { padding: 10px 14px; border-radius: 14px; border: 1px dashed var(--ib-line); color: var(--ib-ink-2); font-size: 14px; }
-.ib-photo-wait { font-style: italic; }
 .ib-empty-chat { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--ib-ink-2); text-align: center; padding: 24px; }
 .ib-empty-chat img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
 .ib-empty-chat strong { color: var(--ib-ink); font-size: 18px; }
@@ -129,9 +117,6 @@
     background: var(--ib-brand); color: #fff; cursor: pointer;
 }
 .ib-send:disabled { opacity: 0.4; cursor: default; }
-.ib-compose-photo { position: relative; display: inline-block; margin: 0 0 8px 44px; }
-.ib-compose-photo img { display: block; max-height: 120px; max-width: 200px; border-radius: 12px; }
-.ib-compose-photo .ib-icon { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; background: rgba(0, 0, 0, 0.55); color: #fff; }
 
 .ib-settings-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .ib-radios { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

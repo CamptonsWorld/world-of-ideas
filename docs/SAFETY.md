@@ -51,8 +51,27 @@ the starter checks are inserted by the migration.
   ("seed phrase"), so people can still warn each other. Add any new phrase that must or must not
   match to `supabase/tests/safety.test.mjs`.
 
+## Direct messages
+
+Migration `supabase/migrations/20261231720000_dm_message_requests.sql`, tests `npm run test:dms`,
+screen `src/messages/Inbox.jsx`.
+
+- **Message requests.** A first message from someone you don't know goes to Requests: one
+  message, words only, no links, under 1,000 characters. They can't write again until you accept
+  or reply. Declining is silent (the sender still sees "waiting"); Block is one tap.
+- **Limits.** 10 new people a day (3 for accounts under a day old) and 30 unanswered requests a
+  month.
+- **Hidden requests.** Requests from accounts under 3 days old, accounts with an active strike,
+  a first message a safety check held, or someone writing to 5 or more new people that day go to
+  Hidden requests. Members can turn this filter off.
+- **Who can message you** (Messages > gear): anyone (strangers go to Requests), people I know
+  (follows, connections, fellow club members, people you wrote to), or only my connections.
+- **Under 18.** Teens only hear from adults they're connected with, whatever the setting. The
+  note an adult sees is the same "only takes messages from people they know", so it never
+  reveals anyone's age.
+- Staff can always write; the server's own messages skip requests.
+
 ## Not covered yet
 
 - Ban evasion (a banned person making a new account).
-- Message requests: anyone can DM anyone who hasn't blocked them.
 - Images are not checked; only text.

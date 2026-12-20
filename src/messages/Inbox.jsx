@@ -1,8 +1,8 @@
-// Direct messages: chats, message requests (and hidden requests), who can
-// message you, and photos. The database decides what's allowed; this screen
-// says so before anyone types.
+// Direct messages: chats, message requests (and hidden requests) and who can
+// message you. The database decides what's allowed; this screen says so
+// before anyone types.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Ban, Check, EyeOff, ImagePlus, PenSquare, Search, Send, Settings, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, Ban, Check, PenSquare, Search, Send, Settings, ShieldCheck, X } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
@@ -25,44 +25,7 @@ const when = (iso) => {
 };
 const preview = (m, me) => {
     if (!m) return 'No messages yet';
-    const words = (m.text || '').trim() || (m.photo_path ? '📷 Photo' : '');
-    return `${m.from_id === me ? 'You: ' : ''}${words}`;
-};
-
-// --- one photo in a message ------------------------------------------------------
-const Photo = ({ msg, mine }) => {
-    const [url, setUrl] = useState(null);
-    const [revealed, setRevealed] = useState(false);
-    const state = msg.photo_state || 'unchecked';
-    const waitedOut = state === 'pending' && Date.now() - new Date(msg.created_at).getTime() > 15 * 60 * 1000;
-    const viewable = mine || ['clear', 'sensitive', 'unchecked'].includes(state) || waitedOut;
-    const hiddenForAll = state === 'held' || state === 'removed';
-    useEffect(() => {
-        let live = true;
-        if (msg.photo_path && viewable && (!hiddenForAll || mine)) {
-            api.dmPhotoUrl(msg.photo_path).then((u) => { if (live) setUrl(u); });
-        }
-        return () => { live = false; };
-    }, [msg.photo_path, viewable, hiddenForAll, mine]);
-
-    if (state === 'removed') return <div className="ib-photo-note">Photo removed by a moderator.</div>;
-    if (state === 'held' && !mine) return <div className="ib-photo-note">This photo is hidden while a moderator checks it.</div>;
-    if (state === 'pending' && !mine && !waitedOut) return <div className="ib-photo-note ib-photo-wait">Checking this photo…</div>;
-    const blurred = state === 'sensitive' && !revealed;
-    return (
-        <div className={`ib-photo${blurred ? ' is-blurred' : ''}`}>
-            {url ? <img src={url} alt={mine ? 'Photo you sent' : 'Photo they sent'} loading="lazy" /> : <div className="ib-photo-ph" />}
-            {blurred && (
-                <button type="button" className="ib-photo-reveal" onClick={() => setRevealed(true)}>
-                    <EyeOff size={18} aria-hidden="true" />
-                    <span>This photo may be upsetting.</span>
-                    <b>Show it</b>
-                </button>
-            )}
-            {mine && state === 'held' && <div className="ib-photo-flag">Hidden while a moderator checks it</div>}
-            {mine && state === 'pending' && <div className="ib-photo-flag">Being checked. They'll see it once it passes.</div>}
-        </div>
-    );
+    return `${m.from_id === me ? 'You: ' : ''}${(m.text || '').trim()}`;
 };
 
 // --- who is writing to me ------------------------------------------------------
@@ -113,7 +76,7 @@ const RequestCard = ({ thread, me, onAnswered, onError }) => {
                 {thread.kind === 'hidden'
                     ? 'This request was moved to Hidden requests because it looks like it could be spam. '
                     : ''}
-                They can't send anything else, links or photos until you accept. If you decline, they aren't told.
+                They can't send anything else, or any links, until you accept. If you decline, they aren't told.
             </p>
             <div className="ib-request-actions">
                 <button type="button" className="ib-btn ib-btn-primary" disabled={!!busy} onClick={act('accept')}>
@@ -135,9 +98,7 @@ const Conversation = ({ me, otherId, thread, person, onBack, onChanged, onViewPr
     const [status, setStatus] = useState(null);
     const [text, setText] = useState('');
     const [busy, setBusy] = useState(false);
-    const [photo, setPhoto] = useState(null);   // { path, previewUrl }
     const [error, setError] = useState('');
-    const fileRef = useRef(null);
     const scrollRef = useRef(null);
     const other = thread?.other || person || { id: otherId };
     const messages = useMemo(() => thread?.messages || [], [thread]);
@@ -146,7 +107,7 @@ const Conversation = ({ me, otherId, thread, person, onBack, onChanged, onViewPr
     const refreshStatus = useCallback(() => {
         api.dmStatus(otherId).then(setStatus).catch((e) => setError(e.message));
     }, [otherId]);
-    useEffect(() => { setStatus(null); setText(''); setError(''); setPhoto(null); refreshStatus(); }, [otherId, refreshStatus]);
+    useEffect(() => { setStatus(null); setText(''); setError(''); refreshStatus(); }, [otherId, refreshStatus]);
     const msgCount = thread?.messages?.length || 0;
     const threadKind = thread?.kind;
     useEffect(() => { if (msgCount) refreshStatus(); }, [msgCount, threadKind, refreshStatus]);
@@ -162,26 +123,17 @@ const Conversation = ({ me, otherId, thread, person, onBack, onChanged, onViewPr
         }
     }, [thread?.kind, thread?.unread, me, otherId, onChanged]);
 
-    // Leaving with an unsent photo removes the upload.
-    const photoRef = useRef(null);
-    photoRef.current = photo;
-    useEffect(() => () => {
-        const p = photoRef.current;
-        if (p?.path) { URL.revokeObjectURL(p.previewUrl); void api.discardDmPhoto(p.path); }
-    }, [otherId]);
-
     const state = status?.state;
     const canWrite = state === 'open' || state === 'request';
     const send = async (e) => {
         e?.preventDefault();
         const words = text.trim();
-        if ((!words && !photo) || busy || !canWrite) return;
+        if (!words || busy || !canWrite) return;
         setBusy(true);
         setError('');
         try {
-            await api.sendMessage(me, otherId, words, photo?.path || null);
+            await api.sendMessage(me, otherId, words);
             setText('');
-            if (photo) { URL.revokeObjectURL(photo.previewUrl); setPhoto(null); }
             onChanged();
             refreshStatus();
         } catch (err) {
@@ -190,30 +142,6 @@ const Conversation = ({ me, otherId, thread, person, onBack, onChanged, onViewPr
             setBusy(false);
         }
     };
-    const pickPhoto = async (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
-        setBusy(true);
-        setError('');
-        try {
-            if (photo?.path) await api.discardDmPhoto(photo.path);
-            const path = await api.uploadDmPhoto(me, file);
-            setPhoto({ path, previewUrl: URL.createObjectURL(file) });
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setBusy(false);
-        }
-    };
-    const removePhoto = async () => {
-        if (!photo) return;
-        const p = photo;
-        setPhoto(null);
-        URL.revokeObjectURL(p.previewUrl);
-        await api.discardDmPhoto(p.path);
-    };
-
     return (
         <section className="ib-chat" aria-label={`Conversation with ${nameOf(other)}`}>
             <header className="ib-chat-head">
@@ -250,8 +178,7 @@ const Conversation = ({ me, otherId, thread, person, onBack, onChanged, onViewPr
                     const mine = m.from_id === me;
                     return (
                         <div key={m.id} className={`ib-msg ${mine ? 'is-mine' : ''}`}>
-                            {m.photo_path && <Photo msg={m} mine={mine} />}
-                            {(m.text || '').trim() && <div className="ib-bubble">{m.text}</div>}
+                            <div className="ib-bubble">{m.text}</div>
                             <div className="ib-meta">
                                 <span>{when(m.created_at)}</span>
                                 {mine && m.is_request && <span>· Request</span>}
@@ -270,21 +197,7 @@ const Conversation = ({ me, otherId, thread, person, onBack, onChanged, onViewPr
 
             {!isIncomingRequest && canWrite && (
                 <form className="ib-compose" onSubmit={send}>
-                    {photo && (
-                        <div className="ib-compose-photo">
-                            <img src={photo.previewUrl} alt="Photo to send" />
-                            <button type="button" className="ib-icon" onClick={removePhoto} aria-label="Remove photo"><X size={16} /></button>
-                        </div>
-                    )}
                     <div className="ib-compose-row">
-                        {status?.photos && (
-                            <>
-                                <button type="button" className="ib-icon" disabled={busy} onClick={() => fileRef.current?.click()} aria-label="Add a photo" title="Add a photo">
-                                    <ImagePlus size={20} />
-                                </button>
-                                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={pickPhoto} />
-                            </>
-                        )}
                         <textarea
                             className="ib-input"
                             rows={1}
@@ -295,7 +208,7 @@ const Conversation = ({ me, otherId, thread, person, onBack, onChanged, onViewPr
                             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
                             aria-label={`Message ${nameOf(other)}`}
                         />
-                        <button type="submit" className="ib-send" disabled={busy || (!text.trim() && !photo)} aria-label="Send">
+                        <button type="submit" className="ib-send" disabled={busy || !text.trim()} aria-label="Send">
                             <Send size={18} />
                         </button>
                     </div>
