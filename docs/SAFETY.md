@@ -51,6 +51,13 @@ the starter checks are inserted by the migration.
   ("seed phrase"), so people can still warn each other. Add any new phrase that must or must not
   match to `supabase/tests/safety.test.mjs`.
 
+- **Outside fundraising** (category `fundraising`, migration
+  `20270103000000_outside_fundraising.sql`). Two checks flag crowdfunding, donation and
+  payment-app links and "send money to my Venmo" asks; they never hold. First time: remove the
+  link and send the rule, no strike. Again within 90 days: a strike under Outside fundraising.
+  A fake cause or a fake charity is a scam strike (Severe if people lost money). Personal
+  hardship posts: remove the link kindly and point to 211 (US) or local help.
+
 ## Not covered yet
 
 - Ban evasion (a banned person making a new account).

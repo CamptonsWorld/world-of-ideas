@@ -19,6 +19,7 @@ export const CATEGORY_LABELS = {
     civic: 'Voting information',
     misinformation: 'Misinformation',
     copyright: 'Copyright',
+    fundraising: 'Outside fundraising',
     other: 'Other',
 };
 

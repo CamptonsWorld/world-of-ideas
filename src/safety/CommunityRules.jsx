@@ -48,6 +48,27 @@ const CommunityRules = () => {
                 </ul>
             </Section>
 
+            <Section title="Money and fundraising">
+                <p style={{ marginTop: 0 }}>
+                    Posts can't ask for money outside World of Ideas. We can't check who gets it, scams run on urgent stories,
+                    and money raised that way never shows on a public ledger. Talking about fundraising is fine.
+                </p>
+                <ul>
+                    <li><b>No outside fundraising</b>: no GoFundMe, Kickstarter, Indiegogo, Patreon or Ko-fi links, no "Venmo, Cash App, PayPal or Zelle me", no crypto addresses, no "DM me to donate". This covers ideas, comments, club posts, chats, messages and profiles.</li>
+                    <li><b>Money for an idea goes through the site</b>: apply to the Idea Fund, list a sponsor pledge, gather backing, or post a paid role for real work.</li>
+                    <li><b>No investment offers</b>: no selling shares, tokens or a cut of future profits, and no promised returns.</li>
+                    <li><b>No buying or selling</b> coins, accounts, votes, backing, reviews or badges.</li>
+                    <li><b>Never ask a member under 18</b> for money or payment details.</li>
+                    <li><b>No pay to join</b>: ideas and clubs can't charge entry fees or dues.</li>
+                    <li><b>Say when you're paid</b>: if a company paid for your post, say so.</li>
+                    <li><b>Personal hardship</b>: we can't check personal appeals, so moderators will point you to local help (211 in the US) instead.</li>
+                </ul>
+                <p>
+                    The first time, a moderator removes the link and tells you why, with no strike. Doing it again earns a strike.
+                    A fake cause, or pretending to be a charity, counts as a scam.
+                </p>
+            </Section>
+
             <Section title="If you're struggling">
                 <p>
                     Talking about self-harm or suicide is never against the rules, and it never earns a strike. If a post suggests you might be
