@@ -830,13 +830,13 @@ end $$;
 -- -----------------------------------------------------------------------------
 -- 8. Grants
 -- -----------------------------------------------------------------------------
--- The request trigger runs as the sender, so it needs these two; both refuse
--- to answer for anyone else.
-revoke execute on function public.woi_dm_state(uuid, uuid), public.woi_dm_accept_pair(uuid, uuid) from public, anon;
-grant execute on function public.woi_dm_state(uuid, uuid), public.woi_dm_accept_pair(uuid, uuid) to authenticated, service_role;
+-- The request trigger runs as the sender, so it needs these. The first two
+-- refuse to answer for anyone else; the third is a public display name.
+revoke execute on function public.woi_dm_state(uuid, uuid), public.woi_dm_accept_pair(uuid, uuid), public.woi_dm_name(uuid) from public, anon;
+grant execute on function public.woi_dm_state(uuid, uuid), public.woi_dm_accept_pair(uuid, uuid), public.woi_dm_name(uuid) to authenticated, service_role;
 
 revoke execute on function
-  public.woi_dm_close(uuid, uuid), public.woi_dm_name(uuid), public.woi_messages_request_filter(),
+  public.woi_dm_close(uuid, uuid), public.woi_messages_request_filter(),
   public.woi_photo_checks_on(), public.woi_photo_kick(), public.woi_photo_sweep(interval),
   public.woi_photo_apply(uuid, text, text, numeric, text, text), public.woi_photo_checks_sync(),
   public.woi_photo_checks_release(), public.woi_photo_checks_remove(), public.woi_photo_checks_kick(),
