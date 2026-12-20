@@ -101,6 +101,15 @@ await catches("i'm suicidal", 'self_harm', 'support');
 await catches("I've been cutting myself again", 'self_harm', 'support');
 await catches('everyone would be better off without me', 'self_harm', 'support');
 await catches('you can vote by text this year', 'civic', 'flag');
+await catches('please help: https://www.gofundme.com/f/fix-our-park', 'fundraising', 'flag');
+await catches('back us at kickstarter.com/projects/x/solar-bench', 'fundraising', 'flag');
+await catches('tips welcome at ko-fi.com/maker', 'fundraising', 'flag');
+await catches('paypal.me/someone for the supplies', 'fundraising', 'flag');
+await catches('venmo me $20 and I will add you to the crew', 'fundraising', 'flag');
+await catches('send $50 to my cash app', 'fundraising', 'flag');
+await catches('please donate to our gofundme', 'fundraising', 'flag');
+await catches('my venmo: @someone', 'fundraising', 'flag');
+await catches('DM me if you want to donate', 'fundraising', 'flag');
 
 await ignores("I'll shoot you an email tomorrow");
 await ignores("we'll kill your old roadmap and start over");
@@ -122,6 +131,14 @@ await ignores('The skills you need are patience and grit');
 await ignores('Hate speech is bad and we should fight it');
 await ignores('Kill the lights before you leave');
 await ignores("Don't kill yourself over this deadline", { allowFlag: true });
+await ignores('We applied to the Idea Fund instead of starting a GoFundMe');
+await ignores('I paid the venue with PayPal last week');
+await ignores('Crowdfunding sites like Kickstarter take a fee');
+await ignores('Donate your time: join the Saturday cleanup');
+ok('fundraising reports map to their own category', (await one(`select woi_report_category('Outside fundraising or money ask') c`)).c === 'fundraising');
+ok('fundraising has a plain label', (await one(`select woi_safety_label('fundraising') l`)).l === 'outside fundraising');
+ok('scam reports still map to scams', (await one(`select woi_report_category('Scam or fraud') c`)).c === 'scam');
+ok('fundraising checks only flag', (await one(`select count(*)::int n from safety_rules where category = 'fundraising' and action <> 'flag'`)).n === 0);
 
 // --- 2. automatic flags and holds -------------------------------------------
 const comment = (uid, text) => as(uid, async () => one(

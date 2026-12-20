@@ -15,6 +15,8 @@
 
 **Example.** "Bus stops in our town have no shade" becomes "Shade for 20 bus stops by summer", with a first step: "photograph every stop on Route 4".
 
+**Money for your idea.** Don't post a GoFundMe, Kickstarter or payment-app link. Apply to the Idea Fund, list a sponsor pledge or post a paid role instead, so every dollar is tracked in the open.
+
 **Stay safe.** Don't post anyone's home address, phone number or private details, even your own.
 
 [Back to Start here](start-here.md)
