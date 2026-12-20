@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
+import { useFeature } from '../../features';
 
 // Small coin controls shared by idea pages, cards and comments. All coin moves
 // run in the database (tip_user, boost_idea); these only ask and show the result.
@@ -45,9 +46,13 @@ const Flash = ({ message }) => (message ? (
     </span>
 ) : null);
 
+// Coins open in a later launch wave: every coin control below stays hidden
+// until the "Coins and plans" switch (coin_store) is on. Staff see them when
+// the switch is set to "staff".
 export const CoinBalance = ({ onClick }) => {
     const { user } = useAppContext();
-    if (!user) return null;
+    const coinsOpen = useFeature('coin_store');
+    if (!user || !coinsOpen) return null;
     const balance = Number(user.coins ?? user.cash ?? 0) || 0;
     return (
         <button
@@ -78,8 +83,9 @@ export const TipButton = ({ recipientId, recipientName, compact = false }) => {
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const [message, flash] = useFlash();
+    const coinsOpen = useFeature('coin_store');
 
-    if (!user || !recipientId || recipientId === user.id) return null;
+    if (!coinsOpen || !user || !recipientId || recipientId === user.id) return null;
 
     const send = async (amount) => {
         if (busy) return;
@@ -124,8 +130,9 @@ export const BoostButton = ({ ideaId, compact = false }) => {
     const { user, boostIdea } = useAppContext();
     const [busy, setBusy] = useState(false);
     const [message, flash] = useFlash();
+    const coinsOpen = useFeature('coin_store');
 
-    if (!user || !ideaId || String(ideaId).startsWith('local_')) return null;
+    if (!coinsOpen || !user || !ideaId || String(ideaId).startsWith('local_')) return null;
 
     const boost = async (e) => {
         e.stopPropagation();
