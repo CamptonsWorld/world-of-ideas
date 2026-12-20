@@ -131,3 +131,34 @@ Database: `supabase/migrations/20261230100000_raid_shield_and_follow_through.sql
   automatically; use Founder home's switches.
 - **Tuning:** every number above is a column in `raid_shield_settings` (one row, admins can update it). Set
   `auto_enabled = false` to stop automatic shields.
+
+## Adding a new kind of post to moderation
+
+Migration `supabase/migrations/20270103100000_moderation_targets.sql`, tests `npm run test:moderation`.
+
+Every kind of post moderators can act on has a row in `moderation_targets`: its table, author column,
+whether it can be held (`held_at`/`held_reason`), the word members see ("poll"), and the title and body
+columns the Safety Queue previews. A feature that runs `woi_safety_scan('<type>', ...)` or files reports
+adds its row in its own migration (the `do` block keeps it safe to run before or after the registry
+exists, which matters when PRs merge in a different order than their migration dates):
+
+```sql
+do $$ begin
+  if to_regclass('public.moderation_targets') is not null then
+    insert into public.moderation_targets (target_type, tbl, author_col, holdable, noun, title_col, body_col, remove_fn)
+    values ('agent_post', 'agent_posts', 'author_id', false, 'agent post', null, 'body', null)
+    on conflict (target_type) do nothing;
+  end if;
+end $$;
+```
+
+- `remove_fn` null means Remove deletes the row. If that would break something (history, escrowed coins,
+  votes), write `public.woi_mod_remove_<type>(p_id uuid, p_note text)` and name it there. Wiki edits put
+  back the last good version, polls are declined, Agenda nominations closed, policy drafts and wiki pages
+  archived, missions and roles go through their own review (which refunds bounties).
+- `in_safety_queue = false` keeps member reports out of the Safety Queue for kinds with their own review
+  screen (missions, roles); previews and Remove still work.
+- `npm run test:moderation` fails if a type is scanned but not registered, if a registered column is
+  missing, or if any table in `public` has row-level security off.
+- Members report with `<ReportButton targetType="poll" targetId={id} authorId={authorId} />`; add the
+  word for the new type to `NOUNS` in `src/moderation/ReportButton.jsx`.

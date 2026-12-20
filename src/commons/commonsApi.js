@@ -135,6 +135,7 @@ export const WIKI_KINDS = [
 export const wikiKind = (id) => WIKI_KINDS.find((k) => k.id === id) || WIKI_KINDS[0];
 
 const WIKI_COLS = `id, slug, title, kind, category, idea_id, summary, status, locked, revisions, ai_assisted, is_seed, updated_at, created_by,
+    current_revision_id, last_editor,
     creator:profiles!wiki_pages_created_by_fkey(${PROFILE}), editor:profiles!wiki_pages_last_editor_fkey(${PROFILE})`;
 
 export const listWikiPages = ({ kind = 'all', search = '' } = {}) => withDemo(async () => {

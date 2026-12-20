@@ -8,6 +8,7 @@ import { Page, PageHeader, Card, Button, Chip, Empty, Tabs, timeAgo, compact } f
 import { useToast, useAction, Sheet, Field, nameOf } from '../redesign/club/shared';
 import Markdown from './Markdown';
 import * as api from './commonsApi';
+import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
 
@@ -190,6 +191,7 @@ const PollCard = ({ poll, ctx, onChanged }) => {
                 </div>
             )}
             {(poll.status === 'proposed' || poll.status === 'declined') && poll.creator && <p className="ds-muted ds-small" style={{ marginBottom: 0 }}>Proposed by {nameOf(poll.creator)} {timeAgo(poll.created_at)}</p>}
+            {!demo && <div style={{ display: 'flex', justifyContent: 'flex-end' }}><ReportButton targetType="poll" targetId={poll.id} authorId={poll.created_by} style={{ fontSize: 'var(--t-sm)' }} /></div>}
         </Card>
     );
 };
