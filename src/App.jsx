@@ -162,6 +162,13 @@ function AppContent() {
         setTimeout(() => window.dispatchEvent(new Event(link.event)), 0);
     }, [pendingItemOpen, loading, setCurrentPage, setSelectedIdea, setSelectedProfileUserId]);
 
+    // Clubs are public: a club link (/?club=<id>) opened while signed out shows
+    // the club once start-up (which resets the page when signed out) is done.
+    React.useEffect(() => {
+        if (loading || user || !extractClubIdFromLocation()) return;
+        setCurrentPage('groups');
+    }, [loading, user, setCurrentPage]);
+
     React.useEffect(() => {
         if (!pendingProfileId) return;
         setCurrentPage('home');
