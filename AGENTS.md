@@ -16,7 +16,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Install | `npm install` |
 | Dev server | `npm run dev` |
 | Build | `npm run build` |
-| Database tests | `npm run test:<name>` (db, plans, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise) |
+| Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise) |
 | Protected names list | `npm run build:protected-names` |
 | Share card previews | `npm run cards:preview` |
 
@@ -35,6 +35,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Sponsors | `src/components/sponsors/` | `..._sponsors_and_grants.sql` |
 | Clubs / team spaces | `src/redesign/club/`, `src/team/` | `..._team_spaces.sql` |
 | Safety, reports, strikes | `src/safety/`, `src/moderation/` | `..._moderation_queue.sql`, `..._trust_and_safety.sql`, `..._founder_inbox.sql` |
+| Raid Shield, follow-through | `src/safety/RaidShieldPanel.jsx`, `src/safety/RaidShieldAdmin.jsx`, `src/components/plan/PlanPanel.jsx` | `..._raid_shield_and_follow_through.sql` |
 | Identity, handles | `src/components/identity/`, `supabase/identity/` | `..._identity_safety.sql` |
 | Founder home, feature switches | `src/founder/`, `src/features.jsx` | `..._founder_home.sql` |
 | Idea Fund | `src/fund/` | `..._idea_fund.sql` |

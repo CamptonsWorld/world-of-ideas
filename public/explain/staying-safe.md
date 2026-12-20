@@ -9,7 +9,7 @@
 2. **Machines never delete.** Automatic checks only flag a post or hold a clear-cut one for review.
 3. **Fair strikes.** Warning, then 24 hours off, then 7 days, then a ban. Strikes expire after 90 days. You can appeal within 30 days, and a different moderator decides.
 
-**Raids and pile-ons.** Reports from brand-new accounts count for little or nothing, and a burst of reports from new or connected accounts is marked as a brigade so it can't hide a post. Coming soon: when a page suddenly fills with new accounts from outside, their comments wait for a member to release them, slow mode turns on for a day, and their votes don't move rankings. Leaders can turn on Calm mode for their own page. Nobody's view gets hidden; newcomers just slow down.
+**Raids and pile-ons.** Reports from brand-new accounts count for little or nothing, and a burst of reports from new or connected accounts is marked as a brigade so it can't hide a post. And when a page suddenly fills with brand-new accounts, **Calm mode** turns on there for a day: their comments wait for a member to release them, everyone can post once every 5 minutes, and votes from accounts under a week old never move rankings. Leaders can turn on Calm mode for their own page too. Nobody's view gets hidden; newcomers just slow down.
 
 **Scam red flags.** Anyone asking for money, gift cards, crypto, your ID or bank details, or to move to WhatsApp or Telegram. Report it.
 

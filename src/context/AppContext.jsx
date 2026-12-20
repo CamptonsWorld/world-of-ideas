@@ -4850,7 +4850,8 @@ export const AppProvider = ({ children }) => {
                     time: formatTime(c.created_at || new Date().toISOString()),
                     replies: [],
                     parentId: c.parent_id ?? c.parentId ?? null,
-                    held_at: c.held_at || null
+                    held_at: c.held_at || null,
+                    held_reason: c.held_reason || null
                 };
             });
 
