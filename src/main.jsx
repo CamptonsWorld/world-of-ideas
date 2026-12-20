@@ -4,11 +4,15 @@ import './index.css'
 import { debugError, debugInfo, getDebugSnapshot, installGlobalDebugHooks } from './debug/runtimeDebug'
 import { ErrorBoundary, initMonitoring } from './monitoring/sentry'
 import CrashScreen from './monitoring/CrashScreen'
+import { startVisitTracking } from './monitoring/visits'
 // Keeps the browser's "install app" offer for the Alerts and email sheet.
 import './notify/install'
 
 // Before anything else, so errors during start-up are reported too.
 initMonitoring()
+
+// Cookie-free visit counts for the launch gates (see src/monitoring/visits.js).
+startVisitTracking()
 
 if (typeof window !== 'undefined') {
     // The full-screen debug overlay is for development, or for when the app

@@ -104,6 +104,9 @@ await db.query(`insert into idea_comments (idea_id, user_id, text) values ($1, $
 ok('one credit per person per idea', (await spread(S)) === 3);
 
 await arrive(V, xcode, 'idea', I2);
+// PGlite's clock counts in milliseconds, so two calls in a row can share one
+// timestamp and "latest" becomes a coin toss. Wait so the second link is later.
+await new Promise((r) => setTimeout(r, 5));
 await arrive(V, code, 'idea', I2);
 await db.query(`insert into commitments (user_id, space_type, space_id, level) values ($1, 'idea', $2, 'support')`, [V, I2]);
 ok('joining counts, and the latest link wins', (await spread(S)) === 6 && (await spread(X)) === 0);
