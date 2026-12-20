@@ -110,7 +110,7 @@ test('the build keeps staff code out of every public file', () => {
     const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
     assert.ok(!html.includes('admin-assets'), 'index.html never loads staff files');
     // Text that only the staff screens contain must not be in any public file.
-    const staffOnly = ['Waiting for staff', 'founder_home_snapshot', 'Founder Inbox'];
+    const staffOnly = ['Waiting for staff', 'founder_home_snapshot', 'Founder Inbox', 'founder_oversight', 'team_admin_overview'];
     for (const file of fs.readdirSync(path.join(out, 'assets')).filter((f) => f.endsWith('.js'))) {
       const code = fs.readFileSync(path.join(out, 'assets', file), 'utf8');
       for (const marker of staffOnly) assert.ok(!code.includes(marker), `${file} contains "${marker}"`);

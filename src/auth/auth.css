@@ -1,0 +1,123 @@
+/* Sign-in sheet and "Finish setting up" (src/components/AuthModal.jsx, src/auth/FinishSignup.jsx).
+   Uses the Studio tokens from src/redesign/ds.css, with fallbacks so it also
+   looks right in the old layout (?variant=current). */
+
+.woi-auth-scrim {
+    position: fixed; inset: 0; z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(20, 22, 26, 0.45);
+    animation: woi-auth-fade 0.15s ease;
+}
+.woi-auth {
+    --a-brand: var(--brand, #c44a35);
+    --a-ink: var(--ink, var(--color-text-main, #1f2328));
+    --a-ink-2: var(--ink-2, var(--color-text-muted, #57606a));
+    --a-line: var(--line, var(--color-border, rgba(31, 35, 40, 0.12)));
+    --a-surface: var(--surface, var(--bg-panel, #fff));
+    --a-field: var(--surface, var(--bg-app, #fff));
+    --a-pill: var(--bg-pill, rgba(31, 35, 40, 0.06));
+    position: relative; box-sizing: border-box;
+    width: 100%; max-width: 420px; max-height: calc(100vh - 32px); overflow-y: auto;
+    padding: 28px 24px 22px; border-radius: 20px;
+    background: var(--a-surface); color: var(--a-ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+    font-family: var(--f-ui, 'Inter', system-ui, sans-serif);
+    display: flex; flex-direction: column; gap: 14px;
+}
+@media (max-width: 520px) {
+    .woi-auth-scrim { align-items: flex-end; padding: 0; }
+    .woi-auth { max-width: none; border-radius: 20px 20px 0 0; max-height: 92vh;
+        padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); animation: woi-auth-up 0.2s ease; }
+}
+@keyframes woi-auth-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes woi-auth-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.woi-auth-close {
+    position: absolute; top: 14px; right: 14px; width: 36px; height: 36px;
+    border: 0; border-radius: 999px; background: transparent; color: var(--a-ink-2);
+    font-size: 16px; cursor: pointer;
+}
+.woi-auth-close:hover { background: var(--a-pill); color: var(--a-ink); }
+.woi-auth-title { margin: 0; padding-right: 36px; font: 700 24px/1.2 var(--f-head, 'Lexend', system-ui, sans-serif); color: var(--a-ink); }
+.woi-auth-sub { margin: -6px 0 0; font-size: 14px; line-height: 1.5; color: var(--a-ink-2); }
+
+.woi-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; border-radius: 999px; background: var(--a-pill); }
+.woi-auth-tabs button {
+    height: 34px; border: 0; border-radius: 999px; background: transparent; color: var(--a-ink-2);
+    font-weight: 600; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer;
+}
+.woi-auth-tabs button.is-on { background: var(--a-surface); color: var(--a-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+
+.woi-auth-providers { display: grid; gap: 8px; }
+.woi-auth-provider {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    height: 44px; padding: 0 16px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--a-line); background: var(--a-surface); color: var(--a-ink);
+    font-weight: 600; font-size: 15px; line-height: 1; font-family: inherit;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+.woi-auth-provider:hover:not(:disabled) { background: var(--a-pill); border-color: color-mix(in srgb, var(--a-ink) 22%, transparent); }
+.woi-auth-provider:disabled { opacity: 0.6; cursor: default; }
+/* Apple asks for a black (or white) button. */
+.woi-auth-provider.is-apple { background: #000; color: #fff; border-color: #000; }
+.woi-auth-provider.is-apple:hover:not(:disabled) { background: #222; border-color: #222; }
+body.dark-mode .woi-auth-provider.is-apple { background: #fff; color: #000; border-color: #fff; }
+.woi-auth-providers.is-loading span { display: block; height: 44px; border-radius: 12px; background: var(--a-pill); animation: woi-auth-pulse 1.2s ease-in-out infinite; }
+@keyframes woi-auth-pulse { 50% { opacity: 0.5; } }
+
+.woi-auth-or { display: flex; align-items: center; gap: 10px; color: var(--a-ink-2); font-size: 13px; }
+.woi-auth-or::before, .woi-auth-or::after { content: ''; flex: 1; height: 1px; background: var(--a-line); }
+
+.woi-auth-form { display: flex; flex-direction: column; gap: 12px; }
+.woi-auth-field { display: flex; flex-direction: column; gap: 6px; }
+.woi-auth-field label { font-size: 13px; font-weight: 600; color: var(--a-ink); }
+.woi-auth-field input, .woi-auth-field select, .woi-auth-handle {
+    box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px;
+    border-radius: 10px; border: 1px solid var(--a-line); background: var(--a-field); color: var(--a-ink);
+    font-weight: 400; font-size: 15px; line-height: 1; font-family: inherit;
+}
+.woi-auth-field input:focus, .woi-auth-field select:focus, .woi-auth-handle:focus-within {
+    outline: none; border-color: var(--a-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-brand) 18%, transparent);
+}
+.woi-auth-handle { display: flex; align-items: center; gap: 4px; padding: 0 0 0 12px; }
+.woi-auth-handle span { font-weight: 700; color: var(--a-ink-2); }
+.woi-auth-handle input { border: 0; height: 42px; padding-left: 0; box-shadow: none !important; background: transparent; }
+.woi-auth-hint { font-size: 12px; line-height: 1.45; color: var(--a-ink-2); }
+.woi-auth-hint.is-bad { color: var(--danger, #b42318); }
+.woi-auth-ok { font-size: 12px; color: var(--go, #0b7a5a); font-weight: 600; }
+.woi-auth-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.woi-auth-suggest button { border: 1px solid var(--a-line); background: var(--a-surface); color: var(--a-ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.woi-auth-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--a-ink-2); user-select: none; }
+
+.woi-auth-error {
+    padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45;
+    background: color-mix(in srgb, var(--danger, #b42318) 10%, transparent); color: var(--danger, #b42318);
+}
+.woi-auth-submit {
+    height: 46px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--a-brand); color: #fff; font-weight: 700; font-size: 15px; line-height: 1; font-family: inherit;
+}
+.woi-auth-submit:hover:not(:disabled) { background: color-mix(in srgb, var(--a-brand) 85%, #000); }
+.woi-auth-submit:disabled { opacity: 0.6; cursor: default; }
+.woi-auth-link {
+    align-self: center; border: 0; background: none; padding: 4px; cursor: pointer;
+    color: var(--a-brand); font-weight: 600; font-size: 14px; line-height: 1.3; font-family: inherit;
+}
+.woi-auth-link:hover { text-decoration: underline; }
+.woi-auth-foot { margin: 2px 0 0; text-align: center; font-size: 14px; color: var(--a-ink-2); }
+.woi-auth-foot .woi-auth-link { padding: 0; }
+
+.woi-auth-sent { text-align: center; padding: 8px 4px; }
+.woi-auth-sent-icon { font-size: 36px; }
+.woi-auth-sent h3 { margin: 6px 0; font: 700 18px/1.3 var(--f-head, 'Lexend', system-ui, sans-serif); }
+.woi-auth-sent p { margin: 6px 0; font-size: 14px; line-height: 1.5; color: var(--a-ink-2); }
+
+.woi-auth :focus-visible { outline: 2px solid var(--a-brand); outline-offset: 2px; }
+
+.woi-auth-notice {
+    position: fixed; z-index: 2100; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; gap: 8px; max-width: min(520px, calc(100vw - 24px));
+    padding: 8px 8px 8px 16px; border-radius: 12px; background: #1f2328; color: #fff;
+    font: 500 14px/1.4 var(--f-ui, system-ui, sans-serif); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.woi-auth-notice button { border: 0; background: transparent; color: #fff; width: 32px; height: 32px; cursor: pointer; }
