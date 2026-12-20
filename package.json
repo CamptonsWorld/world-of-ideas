@@ -32,6 +32,8 @@
     "test:library": "node supabase/tests/library.test.mjs",
     "test:showcase": "node supabase/tests/showcase.test.mjs",
     "test:i18n": "node src/i18n/i18n.test.mjs",
+    "test:calendar": "node supabase/tests/calendar.test.mjs",
+    "test:impact-dashboard": "node supabase/tests/impact_dashboard.test.mjs",
     "test:notify": "node supabase/tests/notify.test.mjs",
     "push:keys": "node scripts/make-push-keys.mjs",
     "digest:preview": "node scripts/render-digest-preview.mjs",

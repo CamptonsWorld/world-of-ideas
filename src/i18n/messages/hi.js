@@ -10,6 +10,8 @@ export default {
     'nav.people': 'लोग',
     'nav.fieldguide': 'फ़ील्ड गाइड',
     'nav.leaderboard': 'लीडरबोर्ड',
+    'nav.calendar': 'कैलेंडर',
+    'nav.impact': 'प्रभाव',
     'nav.you': 'आप',
     'nav.yourSpace': 'आपकी जगह',
     'nav.messages': 'संदेश',

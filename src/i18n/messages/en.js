@@ -12,6 +12,8 @@ export default {
     'nav.people': 'People',
     'nav.fieldguide': 'Field Guide',
     'nav.leaderboard': 'Leaderboard',
+    'nav.calendar': 'Calendar',
+    'nav.impact': 'Impact',
     'nav.you': 'You',
     'nav.yourSpace': 'Your space',
     'nav.messages': 'Messages',

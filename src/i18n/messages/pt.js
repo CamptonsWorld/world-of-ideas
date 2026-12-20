@@ -10,6 +10,8 @@ export default {
     'nav.people': 'Pessoas',
     'nav.fieldguide': 'Guia de campo',
     'nav.leaderboard': 'Classificação',
+    'nav.calendar': 'Calendário',
+    'nav.impact': 'Impacto',
     'nav.you': 'Você',
     'nav.yourSpace': 'Seu espaço',
     'nav.messages': 'Mensagens',

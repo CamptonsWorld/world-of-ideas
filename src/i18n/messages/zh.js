@@ -10,6 +10,8 @@ export default {
     'nav.people': '成员',
     'nav.fieldguide': '实用指南',
     'nav.leaderboard': '排行榜',
+    'nav.calendar': '日历',
+    'nav.impact': '影响力',
     'nav.you': '我',
     'nav.yourSpace': '我的空间',
     'nav.messages': '消息',
