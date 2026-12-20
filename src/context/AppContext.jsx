@@ -9,7 +9,7 @@ import { noteSignIn } from '../safety/deviceMark';
 
 const AppContext = createContext();
 // Pages that stay open when signed out (links in emails and notifications land there).
-const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'forum', 'wiki', 'votes', 'top', 'ai-helpers', 'library'];
+const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'money', 'forum', 'wiki', 'votes', 'top', 'ai-helpers', 'library'];
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
 const IDEAS_CACHE_KEY = 'woi_cached_ideas_v4'; // Bumped to force a clean ideas refresh
 const IDEAS_CACHE_META_KEY = 'woi_cached_ideas_meta_v1';
@@ -112,8 +112,8 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    // /?page=fund opens the public Idea Fund directly (it needs no sign-in), and
-    // /?page=forum|wiki|votes|top|ai-helpers a Commons page (anyone can read them).
+    // /?page=fund opens the public Idea Fund directly (it needs no sign-in), /?page=money the
+    // "where the money goes" page, and /?page=forum|wiki|votes|top|ai-helpers a Commons page.
     const [currentPage, setCurrentPage] = useState(() => {
         const linked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;
         return PUBLIC_PAGES.includes(linked) && linked !== 'rules' && linked !== 'safety' ? linked : 'home';

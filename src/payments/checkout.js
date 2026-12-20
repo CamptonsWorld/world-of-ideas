@@ -1,7 +1,7 @@
 import { supabase } from '../supabaseClient';
 
 // Ids must match supabase/functions/_shared/catalog.ts, where the real prices live.
-export const COIN_PACK_IDS = { 100: 'coins_100', 300: 'coins_300', 700: 'coins_700', 2000: 'coins_2000' };
+export const COIN_PACK_IDS = { 300: 'coins_300', 700: 'coins_700', 2000: 'coins_2000' };
 export const PLAN_IDS = { Pro: 'plan_pro', Visionary: 'plan_visionary' };
 
 export const paymentsEnabled = () => String(import.meta.env.VITE_PAYMENTS_ENABLED || '').toLowerCase() === 'true';

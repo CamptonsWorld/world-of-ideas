@@ -3,11 +3,11 @@ import React, { useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { COIN_PACK_IDS, PLAN_IDS, startCheckout } from '../../payments/checkout';
 import { Coins } from 'lucide-react';
-import { Page, PageHeader, Section, Card, Button, Chip, Notice, compact } from '../ui';
+import { Page, PageHeader, Section, Card, Button, Chip, Notice, compact, go } from '../ui';
 import { openShell } from '../AppShell';
+import { useFeatures } from '../../features';
 
 const PACKS = [
-    { amount: 100, price: '$1.79', bonus: 0 },
     { amount: 300, price: '$4.99', bonus: 50, featured: true },
     { amount: 700, price: '$9.99', bonus: 150 },
     { amount: 2000, price: '$24.99', bonus: 500 },
@@ -21,7 +21,8 @@ const PLANS = [
 const PLAN_TONES = { Free: 'night', Pro: 'you', Visionary: 'staff' };
 
 const StoreScreen = () => {
-    const { user } = useAppContext();
+    const { user, setCurrentPage } = useAppContext();
+    const { isOn } = useFeatures();
     const [busy, setBusy] = useState(null);
     const [notice, setNotice] = useState('');
     const buy = async (itemId) => {
@@ -44,9 +45,16 @@ const StoreScreen = () => {
                     <div className="ds-stat-value" style={{ fontSize: 'var(--t-3xl)' }}>{user ? compact(user.coins) : '—'}</div>
                 </div>
                 <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
-                    <Chip hue="you">Tip a person</Chip><Chip hue="needs">Stake on an idea</Chip><Chip hue="ideas">Boost for 5 coins</Chip>
+                    <Chip hue="you">Tip a person</Chip><Chip hue="needs">Back an idea</Chip><Chip hue="ideas">Boost for 5 coins</Chip>
                 </div>
             </Card>
+
+            {isOn('money_page') && (
+                <p className="ds-small" style={{ margin: 'var(--s3) 0 0' }}>
+                    Coins are store credit and can't be cashed out. Each month, part of what members spend on coins goes to the Idea Fund as a gift from World of Ideas.{' '}
+                    <button type="button" className="ds-link" onClick={() => go(setCurrentPage, 'money')}>See where the money goes</button>
+                </p>
+            )}
 
             <Section title="Top up">
                 <div className="ds-grid is-fit" style={{ '--min': '140px' }}>
