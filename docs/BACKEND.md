@@ -25,12 +25,19 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/tests/licenses.test.mjs` | Checks idea licenses and the copyright claim process (`npm run test:licenses`) |
 | `supabase/tests/spread.test.mjs` | Checks Spread: share links, new members, comment upvotes, caps and privacy (`npm run test:spread`) |
 | `supabase/tests/missions.test.mjs` | Checks missions and globe pins: posting rules, bounty escrow, claiming, proof and review, reports, upkeep (`npm run test:missions`) |
+| `supabase/tests/calendar.test.mjs` | Checks the shared events calendar: who can add, in-person rules, private details, RSVPs, repeats, scam holds, reports and the combined feed (`npm run test:calendar`) |
+| `supabase/tests/impact_dashboard.test.mjs` | Checks the public impact dashboard: totals, demo numbers kept apart, city privacy, private clubs and the 10-minute cache (`npm run test:impact-dashboard`) |
 | `supabase/tests/sponsors.test.mjs` | Checks sponsors and grants: who can pledge, asks, the team's answers, moderation, privacy and the wall totals (`npm run test:sponsors`) |
 | `supabase/seed_fund.sql` | Demo Idea Fund entries and grants, labelled Demo on the page (run after `seed_solarpunk.sql`) |
 | `supabase/tests/fund.test.mjs` | Checks the fund ledger, grants, approvals and conflict-of-interest rules (`npm run test:fund`) |
 | `supabase/migrations/20261226100000_team_spaces.sql` | Clubs as team spaces: rules, roles, join requests, channels, forum, files, votes, connections, message requests ([docs/TEAM_SPACES.md](TEAM_SPACES.md)) |
 | `supabase/seed_team_spaces.sql` | Rules, chat, forum threads, links and votes for the demo clubs (run after `seed.sql`) |
+| `supabase/seed_calendar.sql` | Demo club calls (weekly, every 2 weeks, monthly), a workshop, a picnic in a public park, a launch, and kickoff calls for three demo missions, for the shared calendar (run after `seed_team_spaces.sql` and `seed_missions.sql`) |
 | `supabase/tests/team_spaces.test.mjs` | Checks club team spaces, voting, connections and message requests (`npm run test:teams`) |
+| `supabase/migrations/20261231200000_profile_showcase.sql` | Profile links with proof, portfolio work, teammate confirmations and earned badges ([docs/PROFILES.md](PROFILES.md)) |
+| `supabase/seed_showcase.sql` | Links, work, confirmations and badges for the demo people (run after `seed_impact.sql`) |
+| `supabase/tests/showcase.test.mjs` | Checks links, proof, minors, work, confirmations, badges, pins and the profile readers (`npm run test:showcase`) |
+| `supabase/functions/verify-link/` | Edge Function that checks a link or piece of work points back to its owner ([docs/PROFILES.md](PROFILES.md)) |
 | `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
@@ -38,7 +45,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql`, `seed_spread.sql`, `seed_missions.sql`, `seed_sponsors.sql`, `seed_fund.sql` and `seed_team_spaces.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses, Spread, missions, sponsors, the Idea Fund and the demo clubs' team spaces).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql`, `seed_spread.sql`, `seed_missions.sql`, `seed_sponsors.sql`, `seed_fund.sql`, `seed_team_spaces.sql` and `seed_calendar.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses, Spread, missions, sponsors, the Idea Fund, the demo clubs' team spaces and calendar).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.

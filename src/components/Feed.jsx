@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { useT } from '../i18n/index.jsx';
 import IdeaCard from './IdeaCard';
 // The idea page is the biggest screen in the app; it loads the first time an idea opens.
 const IdeaDetails = lazy(() => import('./IdeaDetails'));
 import NeedsYou from './plan/NeedsYou';
+import { ideaViewFor, clearIdeaView } from '../search/useOpenResult';
 import FeaturedIdea from './FeaturedIdea';
 import { CATEGORIES, THEMES, getCategory } from '../data/categories';
 import '../styles/categories.css';
@@ -64,11 +66,14 @@ const FeedTabIcon = ({ type }) => {
 };
 
 const Feed = () => {
+    const t = useT();
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'needs', 'groups', or categoryID
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
     const isCategoryTab = CATEGORIES.some(c => c.id === activeTab);
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
+    // Search can ask for an idea to open on a tab (a task opens on Plan); forget it once the idea closes.
+    useEffect(() => { if (!selectedIdea) clearIdeaView(); }, [selectedIdea]);
     const [searchQuery, setSearchQuery] = useState(''); // Search functionality
     const [showFakeLoading, setShowFakeLoading] = useState(false); // UI transition state
     const [isRetrying, setIsRetrying] = useState(false);
@@ -386,7 +391,7 @@ const Feed = () => {
                     <IdeaDetails
                         idea={mergedIdea}
                         onClose={() => setSelectedIdea(null)}
-                        initialView={initialDetailView}
+                        initialView={ideaViewFor(mergedIdea.id) || initialDetailView}
                     />
                 </Suspense>
             </div>
@@ -445,6 +450,7 @@ const Feed = () => {
                 <button
                     className={`tab-btn feed-primary-tab hot ${activeTab === 'hot' ? 'active' : ''}`}
                     onClick={() => setActiveTab('hot')}
+                    aria-pressed={activeTab === 'hot'}
                     style={activeTab === 'hot' ? {
                         boxShadow: '0 4px 12px rgba(255, 107, 107, 0.4)',
                         transform: 'translateY(-2px)'
@@ -452,13 +458,14 @@ const Feed = () => {
                 >
                     <span className="feed-primary-tab-content">
                         <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="hot" /></span>
-                        <span>For You</span>
+                        <span>{t('feed.forYou')}</span>
                     </span>
                 </button>
                 {user && (
                     <button
                         className={`tab-btn feed-primary-tab ${activeTab === 'following' ? 'active' : ''}`}
                         onClick={() => setActiveTab('following')}
+                        aria-pressed={activeTab === 'following'}
                         style={activeTab === 'following' ? {
                             boxShadow: '0 4px 12px rgba(9, 132, 227, 0.3)',
                             transform: 'translateY(-2px)'
@@ -466,13 +473,14 @@ const Feed = () => {
                     >
                         <span className="feed-primary-tab-content">
                             <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="following" /></span>
-                            <span>Following</span>
+                            <span>{t('feed.following')}</span>
                         </span>
                     </button>
                 )}
                 <button
                     className={`tab-btn feed-primary-tab ${activeTab === 'discover' || isCategoryTab ? 'active' : ''}`}
                     onClick={() => setActiveTab('discover')}
+                    aria-pressed={activeTab === 'discover' || isCategoryTab}
                     style={activeTab === 'discover' || isCategoryTab ? {
                         boxShadow: '0 4px 12px rgba(108, 92, 231, 0.3)',
                         transform: 'translateY(-2px)'
@@ -480,12 +488,13 @@ const Feed = () => {
                 >
                     <span className="feed-primary-tab-content">
                         <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="discover" /></span>
-                        <span>Discover</span>
+                        <span>{t('feed.discover')}</span>
                     </span>
                 </button>
                 <button
                     className={`tab-btn feed-primary-tab ${activeTab === 'needs' ? 'active' : ''}`}
                     onClick={() => setActiveTab('needs')}
+                    aria-pressed={activeTab === 'needs'}
                     style={activeTab === 'needs' ? {
                         boxShadow: '0 4px 12px rgba(0, 184, 148, 0.3)',
                         transform: 'translateY(-2px)'
@@ -493,7 +502,7 @@ const Feed = () => {
                 >
                     <span className="feed-primary-tab-content">
                         <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="needs" /></span>
-                        <span>Needs you</span>
+                        <span>{t('feed.needsYou')}</span>
                     </span>
                 </button>
                 <button
@@ -509,7 +518,7 @@ const Feed = () => {
                 >
                     <span className="feed-primary-tab-content">
                         <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="clubs" /></span>
-                        <span>Clubs</span>
+                        <span>{t('feed.clubs')}</span>
                     </span>
                 </button>
             </div>

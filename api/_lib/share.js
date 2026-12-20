@@ -27,13 +27,38 @@ export const siteOrigin = (req) => {
   return `${proto}://${host}`;
 };
 
+// Badge keys in ?badge= (see badge_catalog in the profile showcase migration).
+export const cleanBadge = (value) => (/^[a-z0-9_]{2,40}$/.test(String(value || '')) ? String(value) : null);
+
+// Profiles come from get_profile_card(): pinned badges, Trust level, featured
+// work and (for ?badge=) one badge they earned. Falls back to the plain row
+// until that migration has run.
+async function fetchProfileCard(base, key, id, badge) {
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/get_profile_card`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_user_id: id, p_badge: badge || null }),
+    });
+    if (!res.ok) return undefined;
+    const card = await res.json();
+    return card && typeof card === 'object' ? card : null;
+  } catch {
+    return undefined;
+  }
+}
+
 // Reads one public row with the anon key, the same access an anonymous
 // visitor has, so row-level security decides what a preview may show.
-export async function fetchRow(kind, id) {
+export async function fetchRow(kind, id, { badge = null } = {}) {
   const spec = KINDS[kind];
   const base = env('SUPABASE_URL') || env('VITE_SUPABASE_URL');
   const key = env('SUPABASE_ANON_KEY') || env('VITE_SUPABASE_ANON_KEY');
   if (!spec || !isValidId(id) || !base || !key) return null;
+  if (kind === 'u') {
+    const card = await fetchProfileCard(base, key, id, cleanBadge(badge));
+    if (card !== undefined) return card;
+  }
   const url = `${base.replace(/\/+$/, '')}/rest/v1/${spec.table}?id=eq.${id}&select=${spec.cols}&limit=1`;
   try {
     const res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' } });
