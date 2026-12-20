@@ -30,6 +30,13 @@ export function composePost({ kind, data = {}, isOwner = false }) {
             ? `I just posted an idea: ${title}\n\nWould you use it? Vote, fork it or tell me why it won't work \u{1F447}`
             : `${title}\n\nFound this idea on World of Ideas. Would you back it? \u{1F447}`;
     }
+    if (kind === 'profile' && data.badge?.key) {
+        const badge = `${short(data.badge.name || 'a badge', 40)}${data.badge.tier_label ? ` (${data.badge.tier_label})` : ''}`;
+        const name = short(data.display_name || data.username || 'Someone', 40);
+        return isOwner
+            ? `I earned the ${badge} badge on World of Ideas. Badges there can't be bought, only earned.\n\nWhat should I build next? \u{1F447}`
+            : `${name} earned the ${badge} badge on World of Ideas \u{1F447}`;
+    }
     if (kind === 'profile') {
         const name = short(data.display_name || data.username || 'This person', 40);
         return isOwner
