@@ -25,24 +25,30 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/tests/licenses.test.mjs` | Checks idea licenses and the copyright claim process (`npm run test:licenses`) |
 | `supabase/tests/spread.test.mjs` | Checks Spread: share links, new members, comment upvotes, caps and privacy (`npm run test:spread`) |
 | `supabase/tests/missions.test.mjs` | Checks missions and globe pins: posting rules, bounty escrow, claiming, proof and review, reports, upkeep (`npm run test:missions`) |
+| `supabase/tests/calendar.test.mjs` | Checks the shared events calendar: who can add, in-person rules, private details, RSVPs, repeats, scam holds, reports and the combined feed (`npm run test:calendar`) |
+| `supabase/tests/impact_dashboard.test.mjs` | Checks the public impact dashboard: totals, demo numbers kept apart, city privacy, private clubs and the 10-minute cache (`npm run test:impact-dashboard`) |
 | `supabase/tests/sponsors.test.mjs` | Checks sponsors and grants: who can pledge, asks, the team's answers, moderation, privacy and the wall totals (`npm run test:sponsors`) |
 | `supabase/seed_fund.sql` | Demo Idea Fund entries and grants, labelled Demo on the page (run after `seed_solarpunk.sql`) |
 | `supabase/tests/fund.test.mjs` | Checks the fund ledger, grants, approvals and conflict-of-interest rules (`npm run test:fund`) |
-| `supabase/migrations/20261226000000_team_spaces.sql` | Clubs as team spaces: rules, roles, join requests, channels, forum, files, votes, connections, message requests ([docs/TEAM_SPACES.md](TEAM_SPACES.md)) |
+| `supabase/migrations/20261226100000_team_spaces.sql` | Clubs as team spaces: rules, roles, join requests, channels, forum, files, votes, connections, message requests ([docs/TEAM_SPACES.md](TEAM_SPACES.md)) |
 | `supabase/seed_team_spaces.sql` | Rules, chat, forum threads, links and votes for the demo clubs (run after `seed.sql`) |
+| `supabase/seed_calendar.sql` | Demo club calls (weekly, every 2 weeks, monthly), a workshop, a picnic in a public park, a launch, and kickoff calls for three demo missions, for the shared calendar (run after `seed_team_spaces.sql` and `seed_missions.sql`) |
 | `supabase/tests/team_spaces.test.mjs` | Checks club team spaces, voting, connections and message requests (`npm run test:teams`) |
-| `sql/legacy/` | The old hand-run patches. History only |
+| `supabase/migrations/20261231200000_profile_showcase.sql` | Profile links with proof, portfolio work, teammate confirmations and earned badges ([docs/PROFILES.md](PROFILES.md)) |
+| `supabase/seed_showcase.sql` | Links, work, confirmations and badges for the demo people (run after `seed_impact.sql`) |
+| `supabase/tests/showcase.test.mjs` | Checks links, proof, minors, work, confirmations, badges, pins and the profile readers (`npm run test:showcase`) |
+| `supabase/functions/verify-link/` | Edge Function that checks a link or piece of work points back to its owner ([docs/PROFILES.md](PROFILES.md)) |
 
 ## Set up a new Supabase project
 
 1. Create a project at supabase.com (the free tier is enough).
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261219000000_initial_schema.sql`, and run it.
 3. Do the same with every later file in `supabase/migrations/`, oldest first.
-4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql`, `seed_spread.sql`, `seed_missions.sql`, `seed_sponsors.sql`, `seed_fund.sql` and `seed_team_spaces.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses, Spread, missions, sponsors, the Idea Fund and the demo clubs' team spaces).
+4. Paste and run `supabase/seed.sql` if you want the demo content (and `seed_plans.sql`, `seed_impact.sql`, `seed_events.sql`, `seed_roles.sql`, `seed_licenses.sql`, `seed_spread.sql`, `seed_missions.sql`, `seed_sponsors.sql`, `seed_fund.sql`, `seed_team_spaces.sql` and `seed_calendar.sql` after `seed_solarpunk.sql` for starter plans, demo progress, events, roles, licenses, Spread, missions, sponsors, the Idea Fund, the demo clubs' team spaces and calendar).
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
-8. Sign up in the app, then make yourself an admin by running this in the SQL editor with your own email:
+8. Sign up in the app, then make yourself an admin by running this in the SQL editor with your own email (or use `supabase/maintenance/make_admin.sql`; see `docs/ADMIN_LOGIN.md` for test accounts):
 
    ```sql
    update public.profiles set role = 'admin'
@@ -152,7 +158,7 @@ Spread is a second score next to impact points, for bringing people to ideas. It
 
 ## Best ideas rise
 
-The "For You" score (`woi_idea_rank_scores`, mirrored in `src/utils/feedRanking.js`) counts confirmed work as well as votes. Everything is in `20261226000000_best_ideas_rise.sql`.
+The "For You" score (`woi_idea_rank_scores`, mirrored in `src/utils/feedRanking.js`) counts confirmed work as well as votes. Everything is in `20261225100000_best_ideas_rise.sql`.
 
 - `progress` (default 4): points per person whose work on the idea someone else confirmed in the last 30 days, up to 10 people. Work means `task_done`, `milestone_done`, `volunteer_hours` or `role_completed` impact events that were not reversed and were confirmed by someone other than the worker. The worker's account must be at least 7 days old and not banned. People are counted, not pieces of work.
 - `work_freshness` (default 1): confirmed work turns back an idea's clock. The age used for time decay moves toward the hours since the latest work by `work_freshness x min(people, 3) / 3`, so it takes 3 or more people to make an idea as fresh as its latest work.
@@ -175,7 +181,9 @@ There are three kinds. **Volunteer** missions pay impact points by effort (hour 
 
 In-person missions are posted and taken by adults, and posting one needs Helper Trust (50), the same bar as hosting an in-person event. Remote volunteer and reward missions are open to 13+. Every post and edit goes through `woi_role_scan` and waits for a moderator when flagged. `report_mission` files a report; three reporters whose accounts are older than three days pause it. Moderators approve or remove with `review_mission`. Five posts a day, five missions in progress and ten new claims a day per person.
 
-`globe_pins` returns everything for the 3D globe in one call: ideas with a place, upcoming in-person events and open in-person missions. Event and mission pins are rounded to two decimal places (about 1 km) and never carry an address. Organizers place an event with `set_event_location`; events without one take their idea's spot when they're in the same city.
+Mission types (`category`): cleanup, planting, water, wildlife, food, repair, build, energy, teach, care, health, animals, civic, outreach, research, design, translate and other. Each maps to one of the site's idea categories in `src/components/missions/api.js`. Posting starts from ready-made missions in `src/components/missions/templates.js` (beach cleanup, tree planting, food drive and more); a template only fills in the form, so the database rules are the same either way.
+
+`globe_pins` returns everything for the 3D globe in one call: ideas with a place, upcoming in-person events and open in-person missions. Ask for `'done'` by name (`globe_pins(array['mission', 'done'])`) to add work already done in the last year: in-person missions with confirmed work and finished volunteer days with people checked in. Done pins carry a headcount ("12 people") and a date, never names. A call with no types still returns only live pins. Event and mission pins are rounded to two decimal places (about 1 km) and never carry an address. Organizers place an event with `set_event_location`; events without one take their idea's spot when they're in the same city.
 
 `woi_mission_housekeeping` expires missions past their deadline, lets go of claims with no proof and returns unused bounty coins. The migration schedules it hourly with pg_cron when the extension is enabled (Supabase: Database > Extensions > pg_cron, then re-run the `do` block at the end of the missions migration); staff can also run it with `run_mission_housekeeping`. Proofs left waiting more than 7 days show up in the moderators' list (`list_missions('review')`).
 

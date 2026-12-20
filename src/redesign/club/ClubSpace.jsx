@@ -1,11 +1,13 @@
-// One club's team space: Home, Chat, Forum, Files, Votes, Members, Rules.
+// One club's team space: Home, Chat, Forum, Files & links, Votes, Members,
+// Governance. Every club is public; who can post depends on the club.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Share2, LogOut } from 'lucide-react';
+import { ArrowLeft, Share2, LogOut, Lock, Megaphone } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import ShareSheet from '../../share/ShareSheet';
 import { Page, Tabs, Button, Chip, Empty } from '../ui';
 import { openShell } from '../AppShell';
 import * as api from '../../team/teamApi';
+import { useClubLive } from '../../realtime/useClubLive';
 import { useToast, useAction, Sheet } from './shared';
 import HomeTab from './HomeTab';
 import ChatTab from './ChatTab';
@@ -14,18 +16,30 @@ import FilesTab from './FilesTab';
 import VotesTab from './VotesTab';
 import MembersTab from './MembersTab';
 import RulesTab from './RulesTab';
+import RaidShieldPanel from '../../safety/RaidShieldPanel';
+import CalendarPage from '../../components/calendar/CalendarPage';
+import ImpactDashboard from '../../components/impact/ImpactDashboard';
+import { useFeatures } from '../../features';
 import './team.css';
 
 const TABS = [
     { id: 'home', label: 'Home' },
     { id: 'chat', label: 'Chat' },
     { id: 'forum', label: 'Forum' },
-    { id: 'files', label: 'Files' },
+    { id: 'files', label: 'Files & links' },
     { id: 'votes', label: 'Votes' },
+    { id: 'calendar', label: 'Calendar' },
+    { id: 'impact', label: 'Impact' },
     { id: 'members', label: 'Members' },
-    { id: 'rules', label: 'Rules' },
+    { id: 'rules', label: 'Governance' },
 ];
 const TAB_KEY = 'woi_club_tab';
+// Chat, forum, files and votes are the club_spaces wave (src/features.jsx).
+const SPACE_TABS = ['chat', 'forum', 'files', 'votes'];
+// The calendar and impact tabs open with their own waves.
+const WAVE_TABS = { calendar: 'events_calendar', impact: 'impact_dashboard' };
+const CalendarTab = ({ ctx }) => <CalendarPage groupId={ctx.club.id} groupName={ctx.club.name} embedded />;
+const ImpactTab = ({ ctx }) => <ImpactDashboard groupId={ctx.club.id} embedded />;
 
 const JoinSheet = ({ club, rules, onClose, onJoin, busy }) => {
     const [message, setMessage] = useState('');
@@ -50,13 +64,15 @@ const JoinSheet = ({ club, rules, onClose, onJoin, busy }) => {
                         placeholder="Why you'd like to join, or what you can help with" />
                 </label>
             )}
-            {!rules.length && !asks && <p className="ds-muted">You'll be able to chat, post, share files and vote.</p>}
+            {!rules.length && !asks && <p className="ds-muted">You&apos;ll be able to post ideas with the club and team up with its members.</p>}
         </Sheet>
     );
 };
 
 const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
     const { user, viewProfile, setMessagingUserId, setShowMessaging } = useAppContext();
+    const { isOn } = useFeatures();
+    const spaces = isOn('club_spaces');
     const [toast, toastNode] = useToast();
     const [run, busy] = useAction(toast);
     const [club, setClub] = useState(null);
@@ -68,6 +84,8 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
     const [tab, setTab] = useState(() => initialTab || (() => { try { return sessionStorage.getItem(`${TAB_KEY}:${clubId}`); } catch { return null; } })() || 'home');
     const [joining, setJoining] = useState(false);
     const [sharing, setSharing] = useState(false);
+    // Live hints counted per kind ('chat', 'files', ...); tabs re-read when theirs changes.
+    const [pulse, setPulse] = useState({});
 
     const reload = useCallback(async () => {
         try {
@@ -83,24 +101,44 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
     }, [clubId, user, toast]);
 
     useEffect(() => { void reload(); }, [reload]);
+    useClubLive(clubId, (kinds) => {
+        setPulse((p) => {
+            const next = { ...p };
+            for (const k of (kinds.has('all') ? ['chat', 'forum', 'files', 'votes', 'members', 'club'] : kinds)) next[k] = (next[k] || 0) + 1;
+            return next;
+        });
+        if (kinds.has('all') || kinds.has('members') || kinds.has('club')) void reload();
+    });
     useEffect(() => { try { sessionStorage.setItem(`${TAB_KEY}:${clubId}`, tab); } catch { /* */ } }, [tab, clubId]);
 
     const me = useMemo(() => members.find((m) => m.user_id === user?.id) || null, [members, user]);
     const role = me?.role || null;
-    const ctx = useMemo(() => ({
-        club, members, rules, user, me, role,
-        isMember: !!me,
-        canLead: role === 'leader' || role === 'co_lead',
-        canModerate: role === 'leader' || role === 'co_lead' || role === 'moderator',
-        reload, toast, run, busy,
-        openProfile: (id) => viewProfile?.(id),
-        message: (id) => { setMessagingUserId?.(id); setShowMessaging?.(true); },
-        goTab: setTab,
-    }), [club, members, rules, user, me, role, reload, toast, run, busy, viewProfile, setMessagingUserId, setShowMessaging]);
+    const startJoin = useCallback(() => { if (!user) { openShell('signup'); return; } setJoining(true); }, [user]);
+    const spaceCtx = useMemo(() => {
+        const canModerate = role === 'leader' || role === 'co_lead' || role === 'moderator';
+        const muted = !!(me?.muted_until && new Date(me.muted_until) > new Date());
+        // Mirrors woi_group_can_post in the database, which has the final say.
+        const posting = club?.posting || 'members';
+        const canPost = !!me && !muted && (posting === 'members' || (posting === 'leads' && canModerate));
+        return {
+            club, members, rules, user, me, role,
+            isMember: !!me,
+            canLead: role === 'leader' || role === 'co_lead',
+            canModerate,
+            canPost,
+            reload, toast, run, busy,
+            openProfile: (id) => viewProfile?.(id),
+            message: (id) => { setMessagingUserId?.(id); setShowMessaging?.(true); },
+            goTab: setTab,
+            startJoin,
+            pulse,
+            spaces,
+        };
+    }, [club, members, rules, user, me, role, reload, toast, run, busy, viewProfile, setMessagingUserId, setShowMessaging, spaces, pulse, startJoin]);
 
     if (missing) {
         return <Page><button type="button" className="ts-back" onClick={onBack}><ArrowLeft size={16} /> Clubs</button>
-            <Empty icon="🔒" title="This club is private or no longer exists" /></Page>;
+            <Empty icon="🔎" title="This club isn't here">It may have been closed or removed, or the link is wrong.</Empty></Page>;
     }
     if (!loaded || !club) return <Page><div className="ds-muted">Loading club…</div></Page>;
 
@@ -116,21 +154,28 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
         if (!window.confirm(`Leave ${club.name}?`)) return;
         if (await run(() => api.leaveClub(club.id, user.id), 'You left the club.')) await reload();
     };
-    const startJoin = () => { if (!user) { openShell('signup'); return; } setJoining(true); };
 
     const color = club.color || '#c44a35';
     const cover = club.banner_url;
     const mode = api.GOVERNANCE[club.governance] || api.GOVERNANCE.led;
     const pending = request?.status === 'pending';
 
+    const kind = api.CLUB_KINDS[club.kind] || api.CLUB_KINDS.cause;
     let joinButton = null;
     if (!me) {
         if (pending) joinButton = <Button onClick={() => run(() => api.withdrawJoinRequest(club.id), 'Request withdrawn.').then(reload)}>Request sent · withdraw</Button>;
+        else if (club.posting === 'closed') joinButton = <Chip>Not taking members</Chip>;
         else if (club.join_policy === 'invite') joinButton = <Chip>Invite only</Chip>;
         else joinButton = <Button kind="go" onClick={startJoin}>{club.join_policy === 'request' ? 'Ask to join' : 'Join club'}</Button>;
     }
 
-    const Tab = { home: HomeTab, chat: ChatTab, forum: ForumTab, files: FilesTab, votes: VotesTab, members: MembersTab, rules: RulesTab }[tab] || HomeTab;
+    const hiddenTab = (id) => (!spaces && SPACE_TABS.includes(id)) || (WAVE_TABS[id] && !isOn(WAVE_TABS[id]));
+    const shownTab = hiddenTab(tab) ? 'home' : tab;
+    const tabs = TABS.filter((t) => !hiddenTab(t.id));
+    const Tab = { home: HomeTab, chat: ChatTab, forum: ForumTab, files: FilesTab, votes: VotesTab, calendar: CalendarTab, impact: ImpactTab, members: MembersTab, rules: RulesTab }[shownTab] || HomeTab;
+    // The forum shows its composer to members; in leads-only and read-only
+    // clubs only people who can post count.
+    const ctx = shownTab === 'forum' ? { ...spaceCtx, isMember: spaceCtx.isMember && spaceCtx.canPost } : spaceCtx;
 
     return (
         <Page>
@@ -142,7 +187,17 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
                     {club.description && <p>{String(club.description).replace(/\[(category|emoji):[^\]]+\]/gi, '').trim()}</p>}
                 </div>
             </div>
+            {club.posting !== 'members' && (
+                <div className={`ts-banner${club.posting === 'closed' ? ' is-closed' : ''}`} role="note">
+                    {club.posting === 'closed' ? <Lock size={16} /> : <Megaphone size={16} />}
+                    <span>{club.posting === 'closed'
+                        ? 'This club is read-only. Everything stays here to read, but nobody can post or join. Members can vote to reopen it.'
+                        : 'Only leads and moderators post here. Members read, upvote and vote.'}</span>
+                </div>
+            )}
             <div className="ts-headbar">
+                <Chip>{kind.icon} {kind.label}</Chip>
+                {club.place && <Chip>📍 {club.place}</Chip>}
                 <Chip tone="brand">{mode.label}</Chip>
                 <Chip>{api.JOIN_POLICY[club.join_policy]?.label || 'Open'}</Chip>
                 <span className="ds-small">{members.length} {members.length === 1 ? 'member' : 'members'}</span>
@@ -152,8 +207,9 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
                 <Button size="sm" onClick={() => setSharing(true)}><Share2 size={14} /> Invite</Button>
                 {me && me.role !== 'leader' && <Button size="sm" kind="ghost" onClick={leave} aria-label="Leave club"><LogOut size={14} /></Button>}
             </div>
-            <Tabs tabs={TABS} value={tab} onChange={setTab} style={{ marginBottom: 'var(--s5)' }} />
-            <Tab ctx={ctx} initialProposal={tab === 'votes' ? initialProposal : undefined} />
+            <Tabs tabs={tabs} value={shownTab} onChange={setTab} style={{ marginBottom: 'var(--s5)' }} />
+            {(shownTab === 'chat' || shownTab === 'forum' || shownTab === 'home') && <RaidShieldPanel targetType="group" targetId={clubId} />}
+            <Tab ctx={ctx} initialProposal={shownTab === 'votes' ? initialProposal : undefined} />
             {joining && <JoinSheet club={club} rules={rules} busy={busy} onClose={() => setJoining(false)} onJoin={join} />}
             {sharing && (
                 <ShareSheet kind="club" id={club.id} title="Invite people to this club"

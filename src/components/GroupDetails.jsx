@@ -120,7 +120,7 @@ const GroupDetails = ({ group, onBack }) => {
                         <div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                                 <h3 style={{ margin: 0 }}>Discussion Board</h3>
-                                <button style={{ background: group.color, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer', fontWeight: 'bold' }}>+ New Topic</button>
+                                <button style={{ background: group.color, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer', fontWeight: 'bold' }}>+ New topic</button>
                             </div>
                             {[1, 2, 3].map(i => (
                                 <div key={i} style={{ padding: '1rem', border: '1px solid #eee', borderRadius: '12px', marginBottom: '1rem', cursor: 'pointer', transition: 'background 0.2s', display: 'flex', alignItems: 'center', gap: '1rem' }}
@@ -141,7 +141,7 @@ const GroupDetails = ({ group, onBack }) => {
                         <div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                                 <h3 style={{ margin: 0 }}>Group Idea Board</h3>
-                                <button style={{ background: group.color, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer', fontWeight: 'bold' }}>+ Submit Idea</button>
+                                <button style={{ background: group.color, color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer', fontWeight: 'bold' }}>+ Add an idea</button>
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem' }}>
                                 {[1, 2, 3, 4].map(i => (

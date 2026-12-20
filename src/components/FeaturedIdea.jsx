@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { getCategory } from '../data/categories';
 
 const FeaturedIdea = ({ onOpen }) => {
     const { ideas, voteIdea, votedIdeaIds, downvotedIdeaIds, getFeaturedIdea, getUser } = useAppContext();
@@ -90,20 +91,9 @@ const FeaturedIdea = ({ onOpen }) => {
         return `${Math.floor(hours / 24)}d ago`;
     };
 
-    // Color mapping (simplified from IdeaCard)
-    const getTypeColor = (type) => {
-        const colors = {
-            policy: '#efaa8d',
-            invention: '#95afc0',
-            infrastructure: '#f7b731',
-            entertainment: '#a55eea',
-            default: '#d1ccc0'
-        };
-        return colors[type] || colors.default;
-    };
-
     const featuredType = (featured?.type || 'default').toLowerCase();
-    const typeColor = getTypeColor(featuredType);
+    const featuredCategory = getCategory(featured?.type || featured?.category);
+    const typeColor = featuredCategory.color;
     const imageUrl = categoryImages[featuredType] || categoryImages.default;
 
     return (
@@ -193,7 +183,7 @@ const FeaturedIdea = ({ onOpen }) => {
                                 className={`tag-badge`}
                                 style={{ background: typeColor, color: '#fff', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px' }}
                             >
-                                {featured.type}
+                                {featuredCategory.label}
                             </span>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
@@ -231,6 +221,7 @@ const FeaturedIdea = ({ onOpen }) => {
                         {/* Title */}
                         <h2
                             className="featured-idea-title"
+                            dir="auto"
                             style={{
                                 fontFamily: "'Quicksand', sans-serif",
                                 fontSize: '2.5rem',
@@ -242,7 +233,7 @@ const FeaturedIdea = ({ onOpen }) => {
                             {featured.title}
                         </h2>
 
-                        <p style={{
+                        <p dir="auto" style={{
                             fontSize: '1.1rem',
                             lineHeight: '1.6',
                             color: 'var(--color-text-muted)',
@@ -335,7 +326,7 @@ const FeaturedIdea = ({ onOpen }) => {
                         <div style={{
                             display: 'flex', alignItems: 'center', gap: '0.25rem',
                             color: 'var(--color-text-muted)', fontSize: '0.8rem', fontWeight: '600',
-                            opacity: 0.7, transform: 'translateY(1px)' // Small alignment adjustment
+                            transform: 'translateY(1px)' // Small alignment adjustment (full opacity keeps AA contrast)
                         }}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>

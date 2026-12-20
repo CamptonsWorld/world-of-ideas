@@ -1,12 +1,25 @@
 // Clubs list: your clubs first, then discover. One clear action per card.
-// Opening or creating a club hands over to the existing club page.
+// Opening a club shows its team space; starting one shows the create form.
+// An open club is in the address bar (?club=<id>), so Back closes it.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Users } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
-import GroupsPage, { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FILTERS, CLUB_CATEGORY_COLORS } from '../../components/GroupsPage';
+import { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FILTERS, CLUB_CATEGORY_COLORS } from '../../components/GroupsPage';
 import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar, Notice } from '../ui';
 import { openShell } from '../AppShell';
 import ClubSpace from '../club/ClubSpace';
+import CreateClub from '../club/CreateClub';
+import { CLUB_KINDS } from '../../team/teamApi';
+import { useFeatures } from '../../features';
+
+const TYPE_FILTERS = ['All types', ...Object.values(CLUB_KINDS).map((k) => k.label)];
+const kindOfLabel = (label) => Object.entries(CLUB_KINDS).find(([, k]) => k.label === label)?.[0];
+const LINK_PARAMS = ['club', 'tab', 'proposal'];
+const urlWithout = (params) => {
+    const url = new URL(window.location.href);
+    params.forEach((p) => url.searchParams.delete(p));
+    return `${url.pathname}${url.search}${url.hash}`;
+};
 
 const OPEN_KEY = 'woi_open_club_id';
 const CREATE_KEY = 'woi_open_club_create';
@@ -24,13 +37,18 @@ const ClubCard = ({ club, members, joined, onOpen, onJoin, busy }) => {
             <div className="ds-club-body">
                 <h3 className="ds-h3">{club.name}</h3>
                 <p className="ds-club-desc">{cleanClubDescription(club) || 'No description yet.'}</p>
-                <div className="ds-row" style={{ '--gap': '6px' }}>{cats.map((c) => <Chip key={c} color={CLUB_CATEGORY_COLORS[c]}>{c}</Chip>)}</div>
+                <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
+                    {club.kind && club.kind !== 'cause' && CLUB_KINDS[club.kind] && <Chip>{CLUB_KINDS[club.kind].icon} {CLUB_KINDS[club.kind].label}{club.place ? ` · ${club.place}` : ''}</Chip>}
+                    {club.posting === 'closed' && <Chip>Read-only</Chip>}
+                    {cats.map((c) => <Chip key={c} color={CLUB_CATEGORY_COLORS[c]}>{c}</Chip>)}
+                </div>
                 <div className="ds-club-foot">
                     <div className="ds-facepile">{members.slice(0, 3).map((m) => <Avatar key={m.id} src={m.avatar} name={m.username} size={22} />)}</div>
                     <span className="ds-small" style={{ flex: 1 }}>{count} {count === 1 ? 'member' : 'members'}</span>
                     {joined
                         ? <Chip tone="go">Joined</Chip>
-                        : <Button kind="go" size="sm" disabled={busy} onClick={(e) => { e.stopPropagation(); onJoin(); }}>Join</Button>}
+                        : club.posting === 'closed' ? null
+                            : <Button kind="go" size="sm" disabled={busy} onClick={(e) => { e.stopPropagation(); onJoin(); }}>Join</Button>}
                 </div>
             </div>
         </article>
@@ -39,30 +57,58 @@ const ClubCard = ({ club, members, joined, onOpen, onJoin, busy }) => {
 
 const ClubsScreen = () => {
     const { user, allUsers, getGroups, joinGroup } = useAppContext();
+    const spaces = useFeatures().isOn('club_spaces');
     const [clubs, setClubs] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [q, setQ] = useState('');
     const [cat, setCat] = useState('All');
+    const [type, setType] = useState('All types');
     const [busy, setBusy] = useState(null);
-    // An open club shows its team space; creating a club still uses the existing form.
+    // An open club shows its team space; "New club" shows the create form.
     const [openId, setOpenId] = useState(() => {
         try { return localStorage.getItem(OPEN_KEY) || null; } catch { return null; }
     });
     const [notice, setNotice] = useState('');
     const [proposalId] = useState(() => new URLSearchParams(window.location.search).get('proposal'));
+    // Links from notifications can name a tab: /?club=<id>&tab=chat.
+    const [linkTab] = useState(() => new URLSearchParams(window.location.search).get('tab'));
     const [hosting, setHosting] = useState(() => {
         try { return Boolean(localStorage.getItem(CREATE_KEY)); } catch { return false; }
     });
     // A deep link (/?club=) can arrive while this screen is already showing.
     useEffect(() => {
-        try { localStorage.removeItem(OPEN_KEY); } catch { /* private mode */ }
+        try { localStorage.removeItem(OPEN_KEY); localStorage.removeItem(CREATE_KEY); } catch { /* private mode */ }
         const t = setInterval(() => {
             try {
                 const id = localStorage.getItem(OPEN_KEY);
                 if (id) { localStorage.removeItem(OPEN_KEY); setHosting(false); setOpenId(id); }
+                if (localStorage.getItem(CREATE_KEY)) { localStorage.removeItem(CREATE_KEY); setOpenId(null); setHosting(true); }
             } catch { /* private mode */ }
         }, 500);
         return () => clearInterval(t);
+    }, []);
+
+    // Keep the open club in the address bar, so Back closes it and the link can be shared.
+    useEffect(() => {
+        if (!openId) return;
+        if (new URLSearchParams(window.location.search).get('club') === openId) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set('club', openId);
+        url.searchParams.delete('tab');
+        url.searchParams.delete('proposal');
+        window.history.pushState({ woiClub: openId }, '', `${url.pathname}${url.search}${url.hash}`);
+    }, [openId]);
+    useEffect(() => {
+        const onPop = () => {
+            const id = new URLSearchParams(window.location.search).get('club');
+            setOpenId((cur) => (id ? cur : null));
+        };
+        window.addEventListener('popstate', onPop);
+        // Leaving the clubs page drops the club from the address bar.
+        return () => {
+            window.removeEventListener('popstate', onPop);
+            if (new URLSearchParams(window.location.search).get('club')) window.history.replaceState(window.history.state, '', urlWithout(LINK_PARAMS));
+        };
     }, []);
 
     const load = async (force = false) => {
@@ -75,26 +121,34 @@ const ClubsScreen = () => {
     const usersById = useMemo(() => new Map((allUsers || []).map((u) => [u.id, u])), [allUsers]);
     const filtered = useMemo(() => {
         const needle = q.trim().toLowerCase();
+        const kind = kindOfLabel(type);
         return clubs.filter((c) => (cat === 'All' || inferClubCategories(c).includes(cat))
-            && (!needle || `${c.name} ${c.description}`.toLowerCase().includes(needle)));
-    }, [clubs, q, cat]);
+            && (!kind || (c.kind || 'cause') === kind)
+            && (!needle || `${c.name} ${c.description} ${c.place || ''}`.toLowerCase().includes(needle)));
+    }, [clubs, q, cat, type]);
     const isMember = (c) => !!user && (c.members || []).includes(user.id);
     const mine = filtered.filter(isMember);
     const others = filtered.filter((c) => !isMember(c));
 
+    const closeClub = () => {
+        if (window.history.state?.woiClub) window.history.back();
+        else window.history.replaceState(window.history.state, '', urlWithout(LINK_PARAMS));
+        setOpenId(null); void load(true); window.scrollTo(0, 0);
+    };
     if (openId) {
-        return <ClubSpace key={openId} clubId={openId} initialTab={proposalId ? 'votes' : undefined} initialProposal={proposalId}
-            onBack={() => { setOpenId(null); void load(true); window.scrollTo(0, 0); }} />;
+        return <ClubSpace key={openId} clubId={openId} initialTab={proposalId ? 'votes' : (linkTab || undefined)} initialProposal={proposalId}
+            onBack={closeClub} />;
     }
     if (hosting) {
-        return <GroupsPage onBack={() => { setHosting(false); void load(true); window.scrollTo(0, 0); }}
-            onCreated={(club) => { setHosting(false); setOpenId(club.id); window.scrollTo(0, 0); }} />;
+        const done = () => setHosting(false);
+        return <CreateClub onBack={() => { done(); void load(true); window.scrollTo(0, 0); }}
+            onOpenClub={(id) => { done(); setOpenId(String(id)); window.scrollTo(0, 0); }}
+            onCreated={(club) => { done(); setOpenId(club.id); window.scrollTo(0, 0); }} />;
     }
 
     const open = (club) => { setOpenId(String(club.id)); window.scrollTo(0, 0); };
     const create = () => {
         if (!user) { openShell('signup'); return; }
-        try { localStorage.setItem(CREATE_KEY, '1'); } catch { /* */ }
         setHosting(true);
     };
     const join = async (club) => {
@@ -115,15 +169,16 @@ const ClubsScreen = () => {
 
     return (
         <Page>
-            <PageHeader icon={Users} title="Clubs" subtitle="Small teams working on the same cause. Each club has chat, a forum, shared files, rules and votes."
+            <PageHeader icon={Users} title="Clubs" subtitle={spaces ? 'Small teams working on the same cause. Each club has chat, a forum, shared files, rules and votes.' : 'Small teams working on the same cause, with their own ideas, members and rules.'}
                 actions={<Button kind="primary" onClick={create}><Plus size={16} /> New club</Button>} />
             <div className="ds-toolbar">
                 <SearchField value={q} onChange={setQ} placeholder="Search clubs" />
             </div>
-            <div style={{ marginBottom: 'var(--s5)' }}><Filters options={CLUB_CATEGORY_FILTERS} value={cat} onChange={setCat} /></div>
+            <div style={{ marginBottom: 'var(--s3)' }}><Filters options={CLUB_CATEGORY_FILTERS} value={cat} onChange={setCat} /></div>
+            <div style={{ marginBottom: 'var(--s5)' }}><Filters options={TYPE_FILTERS} value={type} onChange={setType} /></div>
 
             {!loaded ? <div className="ds-muted">Loading clubs…</div> : filtered.length === 0 ? (
-                <Empty icon="🏠" title={q || cat !== 'All' ? 'No clubs match' : 'No clubs yet'} action={<Button kind="primary" onClick={create}>Start the first one</Button>}>
+                <Empty icon="🏠" title={q || cat !== 'All' || type !== 'All types' ? 'No clubs match' : 'No clubs yet'} action={<Button kind="primary" onClick={create}>Start the first one</Button>}>
                     Clubs are a good way to keep a few people working on one cause.
                 </Empty>
             ) : (

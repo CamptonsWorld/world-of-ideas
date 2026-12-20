@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { categoryLabel } from '../data/categories';
 import ShareSheet from '../share/ShareSheet';
 import { buildProfileLink } from '../utils/deepLinks';
 import IdentityPanel, { IdentityHeaderLine } from './identity/IdentityPanel';
@@ -521,7 +522,7 @@ const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
                                     boxShadow: '0 2px 5px rgba(0,0,0,0.05)'
                                 }}
                             >
-                                Share Profile
+                                Share profile
                             </button>
                             <IdentityPanel profileUser={profileUser} isSelf={isSelf} />
 
@@ -751,7 +752,7 @@ const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
                                                 boxShadow: '0 4px 10px rgba(255, 107, 107, 0.3)'
                                             }}
                                         >
-                                            ⚠️ Moderation Panel
+                                            Moderation
                                         </button>
                                     )}
                                 </div>
@@ -909,7 +910,7 @@ const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
                                             }}
                                             style={{ background: 'var(--bg-panel)', padding: '1.5rem', borderRadius: '16px', border: '1px solid var(--color-border)', boxShadow: '0 4px 6px rgba(0,0,0,0.02)', width: '100%', textAlign: 'left', cursor: 'pointer' }}
                                         >
-                                            <div style={{ fontSize: '0.75rem', color: 'var(--color-accent)', fontWeight: '800', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{idea.type || idea.category || 'idea'}</div>
+                                            <div style={{ fontSize: '0.75rem', color: 'var(--color-accent)', fontWeight: '800', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{categoryLabel(idea.type || idea.category)}</div>
                                             <h4 style={{ margin: '0 0 0.8rem 0', fontSize: '1.1rem', fontWeight: '700', color: 'var(--color-text-main)' }}>{idea.title}</h4>
                                             <div style={{ display: 'flex', gap: '1rem', color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
                                                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><VoteUpIcon size={13} color="#f2994a" /> {idea.votes}</span>
@@ -927,7 +928,7 @@ const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
                                     {savedIdeas.length > 0 ? savedIdeas.map((idea) => (
                                         <div key={idea.id} className="card-hover" style={{ background: 'var(--bg-panel)', padding: '1rem 1.2rem', borderRadius: '14px', border: '1px solid var(--color-border)' }}>
                                             <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-                                                {idea.type || 'idea'}
+                                                {categoryLabel(idea.type || idea.category)}
                                             </div>
                                             <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.6rem', color: 'var(--color-text-main)' }}>
                                                 {idea.title}

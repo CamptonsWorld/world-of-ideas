@@ -1,0 +1,29 @@
+/* "Build it with TribeCode" (src/build/BuildSpace.jsx). TribeCode's ember orange
+   marks the build space wherever it shows, so people learn to spot it. */
+.bw-live { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.bw-pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 1rem; border-radius: 999px; cursor: pointer;
+    font: inherit; font-weight: 700; font-size: 0.85rem; line-height: 1.2; text-decoration: none;
+    color: #b4471a; background: #fff4ec; border: 1px solid #f6b48a;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.bw-pill:hover { background: #ffe8d6; border-color: #f26b1d; }
+.bw-pill:focus-visible { outline: 2px solid #f26b1d; outline-offset: 2px; }
+.bw-pill.is-live { color: #fff; background: #e85d14; border-color: #e85d14; }
+.bw-pill.is-live:hover { background: #cf4f0c; border-color: #cf4f0c; }
+.bw-pill-sub { font-weight: 500; opacity: 0.85; }
+.bw-manage {
+    background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 600;
+    color: var(--color-text-muted, var(--ink-3)); text-decoration: underline;
+}
+[data-theme='dark'] .bw-pill:not(.is-live), .dark .bw-pill:not(.is-live) { color: #ffb68a; background: rgba(242, 107, 29, 0.12); border-color: rgba(242, 107, 29, 0.45); }
+
+.bw-link { display: flex; align-items: center; gap: 6px; }
+.bw-link .ts-input { flex: 1; min-width: 0; }
+.bw-link-root { font-weight: 600; color: var(--ink-2, var(--color-text-muted)); white-space: nowrap; }
+.bw-error { color: var(--danger, #c0392b); font-weight: 600; font-size: 0.85rem; margin: 0 0 var(--s3, 12px); }
+.bw-done { text-align: left; }
+.bw-done-mark { font-size: 2rem; line-height: 1; margin-bottom: 0.5rem; }
+.bw-small-print { margin: var(--s4, 16px) 0 0; color: var(--ink-3, var(--color-text-muted)); }
+.bw-card .ds-btn.is-block { display: flex; justify-content: center; gap: 6px; text-decoration: none; }

@@ -2,12 +2,13 @@
 // with the roles you post, the ones you applied to, and the moderators' queue.
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
-import { CATEGORIES } from '../../data/categories';
+import { CATEGORIES, THEMES, categoriesInTheme } from '../../data/categories';
 import { FieldGuideLink } from '../FieldGuide';
 import { ui } from '../plan/ui';
 import RoleCard from './RoleCard';
 import RoleForm from './RoleForm';
 import { OPEN_ROLE_KEY, SCAN_FLAGS, getRole, listRoles } from './api';
+import { useFeatures } from '../../features';
 
 const Segmented = ({ options, value, onChange, label }) => (
     <div role="tablist" aria-label={label} style={{ display: 'inline-flex', flexWrap: 'wrap', background: 'var(--bg-pill)', borderRadius: '999px', padding: 3, gap: 2 }}>
@@ -29,8 +30,11 @@ const clearOpenRole = () => { try { localStorage.removeItem(OPEN_ROLE_KEY); } ca
 
 export default function OpportunitiesPage() {
     const { user, isModerator } = useAppContext();
+    // Paid roles open in a later wave than volunteer roles (src/features.jsx).
+    const paidOn = useFeatures().isOn('roles_paid');
     const [tab, setTab] = useState('open');
-    const [kind, setKind] = useState('all');
+    const [pickedKind, setKind] = useState('all');
+    const kind = paidOn ? pickedKind : 'volunteer';
     const [where, setWhere] = useState('all');
     const [city, setCity] = useState('');
     const [search, setSearch] = useState('');
@@ -133,14 +137,14 @@ export default function OpportunitiesPage() {
                 <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1rem' }}>
                     <input aria-label="Search roles" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search roles or skills"
                         style={{ ...ui.input, width: '14rem' }} />
-                    <Segmented options={[{ id: 'all', label: 'All' }, { id: 'volunteer', label: 'Volunteer' }, { id: 'paid', label: 'Paid' }]} value={kind} onChange={setKind} label="Type" />
+                    {paidOn && <Segmented options={[{ id: 'all', label: 'All' }, { id: 'volunteer', label: 'Volunteer' }, { id: 'paid', label: 'Paid' }]} value={kind} onChange={setKind} label="Type" />}
                     <Segmented options={[{ id: 'all', label: 'Anywhere' }, { id: 'remote', label: 'Remote' }, { id: 'local', label: 'In person' }]} value={where} onChange={setWhere} label="Where" />
                     {where === 'local' && (
                         <input aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" style={{ ...ui.input, width: '10rem' }} />
                     )}
                     <select aria-label="Cause" value={category} onChange={(e) => setCategory(e.target.value)} style={{ ...ui.input, width: 'auto' }}>
                         <option value="">All causes</option>
-                        {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
+                        {THEMES.map((t) => <optgroup key={t.id} label={t.label}>{categoriesInTheme(t.id).map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}</optgroup>)}
                     </select>
                 </div>
             )}

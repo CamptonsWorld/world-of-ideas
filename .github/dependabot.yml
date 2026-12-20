@@ -1,0 +1,24 @@
+# Weekly pull requests for outdated or vulnerable npm packages.
+# Turn on "Dependabot alerts" and "Dependabot security updates" in the repo's
+# Settings > Code security as well, so urgent fixes arrive the same day.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Phoenix
+    open-pull-requests-limit: 5
+    # Let a new release age a few days before proposing it (guards against
+    # hijacked packages that get pulled within hours).
+    cooldown:
+      default-days: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

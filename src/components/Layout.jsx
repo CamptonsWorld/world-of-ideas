@@ -15,6 +15,8 @@ import MessagingModal from './MessagingModal';
 import { BannedNotice, SuspensionBanner } from '../safety/SafetyCenter';
 import logo from '../assets/logo.png';
 import { debugInfo } from '../debug/runtimeDebug';
+import { useFeatures } from '../features';
+import SiteNotice from '../SiteNotice';
 
 const Layout = ({ children }) => {
     const {
@@ -25,6 +27,8 @@ const Layout = ({ children }) => {
         selectedIdea, ideas,
         isDarkMode, toggleTheme // Theme Control
     } = useAppContext();
+    // Features that have not opened yet (src/features.jsx) stay out of the menu.
+    const { isOn } = useFeatures();
     const [showAbout, setShowAbout] = useState(false);
     const [showPro, setShowPro] = useState(false);
     const [showBuyCoins, setShowBuyCoins] = useState(false);
@@ -134,7 +138,7 @@ const Layout = ({ children }) => {
     const unreadCount = (Array.isArray(notifications) ? notifications : []).filter(n => !n.read).length;
     const safeNotifications = Array.isArray(notifications) ? notifications : [];
     // In-app pages open in place; outside links (help lines) open in a new tab.
-    const IN_APP_PAGES = { '/safety': 'safety', '/rules': 'rules', '/admin': 'admin' };
+    const IN_APP_PAGES = { '/safety': 'safety', '/rules': 'rules', '/admin': 'admin', '/helpers': 'helpers' };
     const openNotificationLink = (link) => {
         if (!link) return;
         if (IN_APP_PAGES[link]) {
@@ -269,7 +273,7 @@ const Layout = ({ children }) => {
                     {user ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
                             {/* Coin balance; opens the coin shop */}
-                            <CoinBalance onClick={() => { setShowBuyCoins(true); setIsMenuOpen(false); }} />
+                            <CoinBalance onClick={() => { if (!isOn('coin_store')) return; setShowBuyCoins(true); setIsMenuOpen(false); }} />
 
                             {/* Create Menu Button (+) */}
                             <div style={{ position: 'relative' }}>
@@ -383,7 +387,7 @@ const Layout = ({ children }) => {
                                             }}
                                             style={{ width: '100%', padding: '0.55rem 0.7rem', textAlign: 'left', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'var(--bg-card)', cursor: 'pointer', fontWeight: 'bold' }}
                                         >
-                                            + Create Club
+                                            + New club
                                         </button>
                                         <div style={{ margin: '0.5rem 0 0.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: 'bold' }}>Joined Clubs</div>
                                         {quickClubs.length === 0 ? (
@@ -569,13 +573,14 @@ const Layout = ({ children }) => {
                     ) : (
                         <div className="auth-buttons" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                             {/* PRO Button Removed */}
-                            <button onClick={() => setAuthModal('login')} className="tab-btn header-btn" style={{ padding: '0.4rem 0.6rem', fontSize: '0.8rem', background: 'transparent' }}>Log In</button>
-                            <button onClick={() => setAuthModal('signup')} className="tab-btn header-btn" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: '20px', fontWeight: 'bold' }}>Sign Up</button>
+                            <button onClick={() => setAuthModal('login')} className="tab-btn header-btn" style={{ padding: '0.4rem 0.6rem', fontSize: '0.8rem', background: 'transparent' }}>Log in</button>
+                            <button onClick={() => setAuthModal('signup')} className="tab-btn header-btn" style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: '20px', fontWeight: 'bold' }}>Sign up</button>
                         </div>
                     )}
                 </div>
             </header>
             <main className="main-content" style={{ paddingTop: '80px' }}>
+                <SiteNotice />
                 <SuspensionBanner />
                 {children}
             </main>
@@ -688,13 +693,14 @@ const Layout = ({ children }) => {
                             <MenuItem icon="📜" label="My Ideas" leftMeta={`${influenceDisplay} ⚡`} badge={myIdeaCount || null} onClick={() => { localStorage.setItem('woi_dashboard_tab', 'my_ideas'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon="👥" label="Find Talent" onClick={() => { setIsMenuOpen(false); setCurrentPage('people'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="🔮" label="Clubs" onClick={() => { setIsMenuOpen(false); setCurrentPage('groups'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🌍" label="Missions map" onClick={() => { setIsMenuOpen(false); setCurrentPage('missions'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🤲" label="Sponsors & grants" onClick={() => { setIsMenuOpen(false); setCurrentPage('sponsors'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🤝" label="Volunteer" onClick={() => { setIsMenuOpen(false); setCurrentPage('volunteer'); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="💼" label="Opportunities" onClick={() => { setIsMenuOpen(false); setCurrentPage('opportunities'); window.scrollTo(0, 0); }} />
+                            {isOn('missions_globe') && <MenuItem icon="🌍" label="Missions map" onClick={() => { setIsMenuOpen(false); setCurrentPage('missions'); window.scrollTo(0, 0); }} />}
+                            {isOn('sponsors_grants') && <MenuItem icon="🤲" label="Sponsors & grants" onClick={() => { setIsMenuOpen(false); setCurrentPage('sponsors'); window.scrollTo(0, 0); }} />}
+                            {isOn('volunteer_days') && <MenuItem icon="🤝" label="Volunteer" onClick={() => { setIsMenuOpen(false); setCurrentPage('volunteer'); window.scrollTo(0, 0); }} />}
+                            {isOn('roles_marketplace') && <MenuItem icon="💼" label="Opportunities" onClick={() => { setIsMenuOpen(false); setCurrentPage('opportunities'); window.scrollTo(0, 0); }} />}
                             <MenuItem icon="📗" label="Field Guide" onClick={() => { setIsMenuOpen(false); setCurrentPage('fieldguide'); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="🙌" label="Help run World of Ideas" onClick={() => { setIsMenuOpen(false); setCurrentPage('helpers'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📊" label="Leaderboard" onClick={() => { setCurrentPage('leaderboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
-                            <MenuItem icon="🌱" label="Idea Fund" onClick={() => { setCurrentPage('fund'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
+                            {isOn('idea_fund') && <MenuItem icon="🌱" label="Idea Fund" onClick={() => { setCurrentPage('fund'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />}
                             <MenuItem icon={<ForkIcon size={18} color="currentColor" />} label="My Forks" onClick={() => { localStorage.setItem('woi_dashboard_tab', 'forks'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon={
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -716,7 +722,7 @@ const Layout = ({ children }) => {
                                     onClick={() => { logout(); setIsMenuOpen(false); }}
                                     style={{ width: '100%', padding: '0.6rem', background: 'transparent', color: '#d63031', border: '1px solid #d63031', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}
                                 >
-                                    🚪 Log Out
+                                    Log out
                                 </button>
                             )}
                         </div>

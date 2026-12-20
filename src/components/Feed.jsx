@@ -1,18 +1,22 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { useT } from '../i18n/index.jsx';
 import IdeaCard from './IdeaCard';
 // The idea page is the biggest screen in the app; it loads the first time an idea opens.
 const IdeaDetails = lazy(() => import('./IdeaDetails'));
 import NeedsYou from './plan/NeedsYou';
+import { ideaViewFor, clearIdeaView } from '../search/useOpenResult';
 import FeaturedIdea from './FeaturedIdea';
-import { CATEGORIES } from '../data/categories';
+import { CATEGORIES, THEMES, getCategory } from '../data/categories';
+import '../styles/categories.css';
+import CategoryRequest from './CategoryRequest';
 import { rankIdeas } from '../utils/feedRanking';
 
 import { debugInfo } from '../debug/runtimeDebug';
 // Stories moved to messaging only
 
 
-const GROUPS = ['All', 'Society', 'Creative', 'Business', 'Tech', 'Lifestyle'];
+const GROUPS = ['All', ...THEMES.map(t => t.label)];
 
 const FeedTabIcon = ({ type }) => {
     if (type === 'hot') {
@@ -29,6 +33,15 @@ const FeedTabIcon = ({ type }) => {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 20c1.7-3.4 4.3-5 8-5s6.3 1.6 8 5" />
+            </svg>
+        );
+    }
+
+    if (type === 'needs') {
+        return (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19.5 12.6 12 20l-7.5-7.4A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 7.5 6.4z" />
+                <path d="m9 12 2 2 4-4" />
             </svg>
         );
     }
@@ -53,10 +66,14 @@ const FeedTabIcon = ({ type }) => {
 };
 
 const Feed = () => {
+    const t = useT();
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
-    const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'groups', or categoryID
+    const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'needs', 'groups', or categoryID
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
+    const isCategoryTab = CATEGORIES.some(c => c.id === activeTab);
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
+    // Search can ask for an idea to open on a tab (a task opens on Plan); forget it once the idea closes.
+    useEffect(() => { if (!selectedIdea) clearIdeaView(); }, [selectedIdea]);
     const [searchQuery, setSearchQuery] = useState(''); // Search functionality
     const [showFakeLoading, setShowFakeLoading] = useState(false); // UI transition state
     const [isRetrying, setIsRetrying] = useState(false);
@@ -222,7 +239,8 @@ const Feed = () => {
                     idea.impact,
                     idea.body,
                     idea.author,
-                    idea.type
+                    idea.type,
+                    getCategory(idea.type || idea.category).label
                 ].filter(Boolean).map(f => f.toLowerCase());
 
                 return searchFields.some(field => field.includes(query));
@@ -292,13 +310,14 @@ const Feed = () => {
 
         // 'Discover' Logic: Show everything else, sorted by newest
         if (activeTab === 'discover') {
+            if (activeGroup !== 'All') filtered = filtered.filter(i => getCategory(i.type || i.category).group === activeGroup);
             return filtered.sort((a, b) => b.timestamp - a.timestamp);
         }
 
         if (activeTab === 'groups') return []; // Handled separately
 
         // Filter by Category
-        filtered = filtered.filter(i => i.type === activeTab);
+        filtered = filtered.filter(i => getCategory(i.type || i.category).id === activeTab);
         return filtered.sort((a, b) => b.votes - a.votes);
     };
 
@@ -356,7 +375,7 @@ const Feed = () => {
 
     // Show Categories/Tags on "For You" (hot) AND "Discover" AND Category Views
     // Logic: Always show unless on 'groups' tab
-    const showCategories = activeTab !== 'groups';
+    const showCategories = activeTab !== 'groups' && activeTab !== 'needs';
 
     // Filter categories based on activeGroup
     const filteredCategories = activeGroup === 'All'
@@ -372,7 +391,7 @@ const Feed = () => {
                     <IdeaDetails
                         idea={mergedIdea}
                         onClose={() => setSelectedIdea(null)}
-                        initialView={initialDetailView}
+                        initialView={ideaViewFor(mergedIdea.id) || initialDetailView}
                     />
                 </Suspense>
             </div>
@@ -398,7 +417,7 @@ const Feed = () => {
                         <input
                             type="text"
                             name="feed_search"
-                            placeholder="Search ideas, tags, or people..."
+                            placeholder={activeTab === 'needs' ? 'Search tasks…' : 'Search ideas, tags, or people…'}
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
                             style={{
@@ -431,6 +450,7 @@ const Feed = () => {
                 <button
                     className={`tab-btn feed-primary-tab hot ${activeTab === 'hot' ? 'active' : ''}`}
                     onClick={() => setActiveTab('hot')}
+                    aria-pressed={activeTab === 'hot'}
                     style={activeTab === 'hot' ? {
                         boxShadow: '0 4px 12px rgba(255, 107, 107, 0.4)',
                         transform: 'translateY(-2px)'
@@ -438,13 +458,14 @@ const Feed = () => {
                 >
                     <span className="feed-primary-tab-content">
                         <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="hot" /></span>
-                        <span>For You</span>
+                        <span>{t('feed.forYou')}</span>
                     </span>
                 </button>
                 {user && (
                     <button
                         className={`tab-btn feed-primary-tab ${activeTab === 'following' ? 'active' : ''}`}
                         onClick={() => setActiveTab('following')}
+                        aria-pressed={activeTab === 'following'}
                         style={activeTab === 'following' ? {
                             boxShadow: '0 4px 12px rgba(9, 132, 227, 0.3)',
                             transform: 'translateY(-2px)'
@@ -452,21 +473,36 @@ const Feed = () => {
                     >
                         <span className="feed-primary-tab-content">
                             <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="following" /></span>
-                            <span>Following</span>
+                            <span>{t('feed.following')}</span>
                         </span>
                     </button>
                 )}
                 <button
-                    className={`tab-btn feed-primary-tab ${activeTab === 'discover' ? 'active' : ''}`}
+                    className={`tab-btn feed-primary-tab ${activeTab === 'discover' || isCategoryTab ? 'active' : ''}`}
                     onClick={() => setActiveTab('discover')}
-                    style={activeTab === 'discover' ? {
+                    aria-pressed={activeTab === 'discover' || isCategoryTab}
+                    style={activeTab === 'discover' || isCategoryTab ? {
                         boxShadow: '0 4px 12px rgba(108, 92, 231, 0.3)',
                         transform: 'translateY(-2px)'
                     } : {}}
                 >
                     <span className="feed-primary-tab-content">
                         <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="discover" /></span>
-                        <span>Discover</span>
+                        <span>{t('feed.discover')}</span>
+                    </span>
+                </button>
+                <button
+                    className={`tab-btn feed-primary-tab ${activeTab === 'needs' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('needs')}
+                    aria-pressed={activeTab === 'needs'}
+                    style={activeTab === 'needs' ? {
+                        boxShadow: '0 4px 12px rgba(0, 184, 148, 0.3)',
+                        transform: 'translateY(-2px)'
+                    } : {}}
+                >
+                    <span className="feed-primary-tab-content">
+                        <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="needs" /></span>
+                        <span>{t('feed.needsYou')}</span>
                     </span>
                 </button>
                 <button
@@ -482,7 +518,7 @@ const Feed = () => {
                 >
                     <span className="feed-primary-tab-content">
                         <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="clubs" /></span>
-                        <span>Clubs</span>
+                        <span>{t('feed.clubs')}</span>
                     </span>
                 </button>
             </div>
@@ -492,100 +528,44 @@ const Feed = () => {
         <div className="feed-container">
             <FeaturedIdea onOpen={handleIdeaOpen} />
 
-            <NeedsYou onOpen={handleIdeaOpen} />
-
             <div className="feed-toolbar">
                 <h2 className="feed-toolbar-title">Idea Feed</h2>
                 {primaryTabs}
                 <div className="feed-toolbar-search">{searchBox}</div>
             </div>
 
-            {/* EXPLORE NAVIGATION (Themes + Tags) - Visible on For You & Discover */}
-            {showCategories && (
-                <div className="feed-explore" style={{ marginBottom: activeTab === 'discover' ? '2rem' : 0 }}>
-
-                    {/* Top Row: Themes */}
-                    {activeTab === 'discover' && (
-                        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-                            {GROUPS.map(group => (
-                                <button
-                                    key={group}
-                                    onClick={() => setActiveGroup(group)}
-                                    style={{
-                                        background: activeGroup === group ? 'var(--color-text-main)' : 'transparent',
-                                        color: activeGroup === group ? 'white' : 'var(--color-text-muted)',
-                                        border: 'none',
-                                        padding: '0.5rem 1rem',
-                                        borderRadius: '20px',
-                                        cursor: 'pointer',
-                                        fontWeight: 'bold',
-                                        fontSize: '0.9rem',
-                                        transition: 'all 0.2s'
-                                    }}
-                                >
-                                    {group}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Bottom Row: Category Cloud (Wrapped) */}
-                    {activeTab === 'discover' && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.8rem', padding: '0 1rem' }}>
-                            {filteredCategories.map(cat => (
-                                <button
-                                    key={cat.id}
-                                    onClick={() => setActiveTab(cat.id)}
-                                    style={{
-                                        padding: '0.6rem 1.2rem',
-                                        background: activeTab === cat.id ? cat.color : 'white',
-                                        color: activeTab === cat.id ? 'white' : 'var(--color-text-main)',
-                                        border: activeTab === cat.id ? 'none' : '1px solid rgba(0,0,0,0.1)',
-                                        borderRadius: '30px',
-                                        cursor: 'pointer',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '0.5rem',
-                                        boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
-                                        transition: 'transform 0.2s, background 0.2s',
-                                        flexGrow: 1, // Make them fill space nicely
-                                        maxWidth: '48%', // Roughly 2 per row on mobile
-                                        justifyContent: 'center'
-                                    }}
-                                >
-                                    <span>{cat.icon}</span>
-                                    <span style={{ fontWeight: '600', fontSize: '0.9rem' }}>{cat.label}</span>
-                                </button>
-                            ))}
-                            {/* NEW: Category Request Button */}
+            {/* EXPLORE: themes, then the categories in the chosen theme. Stays open while a category is picked. */}
+            {showCategories && (activeTab === 'discover' || isCategoryTab) && (
+                <div className="feed-explore cat-explore">
+                    <div className="cat-themes" role="group" aria-label="Themes">
+                        {GROUPS.map(group => (
                             <button
-                                onClick={async () => {
-                                    const name = prompt("Which category would you like to request?");
-                                    if (!name || !name.trim()) return;
-                                    const result = await requestCategory(name.trim());
-                                    if (result?.success) alert("Category request submitted.");
-                                    else alert(`Could not submit request: ${result?.reason || 'Unknown error'}`);
-                                }}
-                                style={{
-                                    padding: '0.6rem 1.2rem',
-                                    background: 'transparent',
-                                    color: 'var(--color-text-muted)',
-                                    border: '1px dashed var(--color-border)',
-                                    borderRadius: '30px',
-                                    cursor: 'pointer',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '0.5rem',
-                                    flexGrow: 1,
-                                    maxWidth: '48%',
-                                    justifyContent: 'center',
-                                    fontWeight: 'bold',
-                                    fontSize: '0.9rem'
-                                }}
+                                key={group}
+                                type="button"
+                                className="cat-theme"
+                                aria-pressed={activeGroup === group}
+                                onClick={() => { setActiveGroup(group); if (isCategoryTab) setActiveTab('discover'); }}
                             >
-                                <span>+</span> Request
+                                {group === 'All' ? 'All themes' : group}
                             </button>
-                        </div>
+                        ))}
+                    </div>
+                    {(activeGroup !== 'All' || isCategoryTab) && (
+                    <div className="cat-chips" role="group" aria-label="Categories">
+                        {filteredCategories.map(cat => (
+                            <button
+                                key={cat.id}
+                                type="button"
+                                className="cat-chip"
+                                style={{ '--cat': cat.color }}
+                                aria-pressed={activeTab === cat.id}
+                                onClick={() => setActiveTab(activeTab === cat.id ? 'discover' : cat.id)}
+                            >
+                                <span aria-hidden="true">{cat.icon}</span>{cat.label}
+                            </button>
+                        ))}
+                        <CategoryRequest />
+                    </div>
                     )}
                 </div>
             )}
@@ -599,7 +579,11 @@ const Feed = () => {
             {/* MAIN CONTENT AREA */}
             <div className="feed-main" style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
 
-                {/* 1. IDEA / DISCUSSION LIST */}
+                {/* "Needs you" tab: open tasks picked for this person, in place of the idea list. */}
+                {activeTab === 'needs' ? (
+                    <NeedsYou onOpen={handleIdeaOpen} query={searchQuery} />
+                ) : (
+                /* 1. IDEA / DISCUSSION LIST */
                 <div className="feed-list">
                     {activeTab === 'groups' ? (
                         <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '2rem' }}>
@@ -608,7 +592,7 @@ const Feed = () => {
                                 onClick={() => setCurrentPage('groups')}
                                 style={{ border: 'none', borderRadius: '999px', padding: '0.8rem 1.2rem', fontWeight: 'bold', cursor: 'pointer', background: 'var(--color-primary)', color: 'white' }}
                             >
-                                Open Clubs
+                                Open clubs
                             </button>
                         </div>
                     ) : isLoading ? (
@@ -643,7 +627,7 @@ const Feed = () => {
                                     }}
                                     style={{ background: 'var(--color-secondary)', color: 'white', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '20px', fontWeight: 'bold', cursor: 'pointer' }}
                                 >
-                                    + New Thread
+                                    + New thread
                                 </button>
                             </div>
 
@@ -739,13 +723,14 @@ const Feed = () => {
                                         }}
                                         className="card-hover"
                                     >
-                                        Load More Ideas
+                                        Load more ideas
                                     </button>
                                 </div>
                             )}
                         </>
                     )}
                 </div>
+                )}
             </div>
 
 
@@ -761,7 +746,8 @@ const DiscussionCard = ({ thread, voteDiscussion, votedDiscussionIds, downvotedD
 
     const isUpvoted = votedDiscussionIds.includes(thread.id);
     const isDownvoted = downvotedDiscussionIds.includes(thread.id);
-    const typeColor = CATEGORIES.find(c => c.id === thread.category)?.color || '#636e72';
+    const threadCategory = getCategory(thread.category);
+    const typeColor = threadCategory.color;
 
     // [CACHE] Fetch Author Profile
     useEffect(() => {
@@ -824,7 +810,7 @@ const DiscussionCard = ({ thread, voteDiscussion, votedDiscussionIds, downvotedD
                     color: typeColor,
                     padding: '4px 8px', borderRadius: '4px'
                 }}>
-                    {thread.category || 'General'}
+                    {thread.category ? threadCategory.label : 'General'}
                 </span>
             </div>
 

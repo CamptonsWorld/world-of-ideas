@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
 import ReportButton from '../moderation/ReportButton';
+import TranslateButton from '../i18n/TranslateButton';
 
 const GuideDetails = ({ guide, onClose }) => {
     const { getGuideComments, addGuideComment, user, voteGuide } = useAppContext();
@@ -101,9 +102,10 @@ const GuideDetails = ({ guide, onClose }) => {
                 {/* Scrollable Content */}
                 <div style={{ flex: 1, overflowY: 'auto', padding: '2rem', paddingBottom: '100px' }}>
                     {/* Content Section */}
-                    <div style={{ fontSize: '1.1rem', lineHeight: '1.7', color: 'var(--color-text-main)', marginBottom: '3rem', whiteSpace: 'pre-wrap' }}>
+                    <div style={{ fontSize: '1.1rem', lineHeight: '1.7', color: 'var(--color-text-main)', marginBottom: '0.5rem', whiteSpace: 'pre-wrap' }}>
                         {guide.content || guide.snippet}
                     </div>
+                    <div style={{ marginBottom: '3rem' }}><TranslateButton text={[guide.title, guide.content || guide.snippet].filter(Boolean).join('\n\n')} /></div>
 
                     {/* Comments Section */}
                     <div>
@@ -141,7 +143,7 @@ const GuideDetails = ({ guide, onClose }) => {
                                     />
                                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
                                         <button type="submit" disabled={!newComment.trim()} style={{ padding: '0.6rem 1.2rem', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: '20px', fontWeight: 'bold', cursor: 'pointer', opacity: !newComment.trim() ? 0.6 : 1 }}>
-                                            Post Comment
+                                            Post comment
                                         </button>
                                     </div>
                                 </div>

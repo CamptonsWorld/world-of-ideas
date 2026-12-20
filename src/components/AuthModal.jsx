@@ -1,247 +1,273 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import TurnstileWidget, { isCaptchaEnabled } from './TurnstileWidget';
+import { signupsPaused } from '../SiteNotice';
+import ProviderIcon from '../auth/ProviderIcon';
+import {
+    PROVIDERS, loadAuthOptions, rememberPendingSignup, sendEmailLink, startProviderSignIn,
+} from '../auth/providers';
+import '../auth/auth.css';
 
+const REMEMBER_ME_KEY = 'woi_remember_me';
+const EPHEMERAL_SESSION_KEY = 'woi_ephemeral_session_v1';
+
+const withTimeout = (promise, timeoutMs = 20000) => {
+    let timer;
+    return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs / 1000}s`)), timeoutMs);
+        })
+    ]).finally(() => clearTimeout(timer));
+};
+
+const UNDER_13 = 'World of Ideas is for people 13 and older. Thanks for your interest, and come back when you can!';
+
+// Sign in or sign up: Google, Apple, GitHub, Discord, X, an email link, or a password.
+// Every way in goes through the same checks: the bot check (Turnstile), the
+// age question on sign-up, and the paused-sign-ups switch. Social sign-ups
+// finish with the "Finish setting up" step (src/auth/FinishSignup.jsx).
 const AuthModal = ({ onClose, initialMode = 'login' }) => {
     const { login, register, user } = useAppContext();
-    const [mode, setMode] = useState(initialMode); // 'login' or 'signup'
-    const [formData, setFormData] = useState({
-        displayName: '',
-        email: '',
-        password: '',
-        ageBand: '',
-        rememberMe: true
-    });
+    const [mode, setMode] = useState(initialMode === 'signup' ? 'signup' : 'login');
+    const [method, setMethod] = useState('link'); // 'link' | 'password'
+    const [form, setForm] = useState({ displayName: '', email: '', password: '', ageBand: '', rememberMe: true });
     const [error, setError] = useState('');
+    const [sentTo, setSentTo] = useState('');
+    const [busy, setBusy] = useState(null); // null | 'email' | provider id
+    const [options, setOptions] = useState({ providers: null, email: true });
     const [captchaToken, setCaptchaToken] = useState(null);
     const captchaRef = useRef(null);
     const captchaRequired = isCaptchaEnabled();
+    const signup = mode === 'signup';
+    const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const withTimeout = (promise, timeoutMs = 20000) => {
-        let timer;
-        return Promise.race([
-            promise,
-            new Promise((_, reject) => {
-                timer = setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs / 1000}s`)), timeoutMs);
-            })
-        ]).finally(() => clearTimeout(timer));
+    useEffect(() => {
+        let alive = true;
+        loadAuthOptions().then((o) => { if (alive) setOptions(o); });
+        return () => { alive = false; };
+    }, []);
+
+    useEffect(() => {
+        // Close once a real signed-in user arrives.
+        if (user && user.id) onClose();
+    }, [user, onClose]);
+
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose]);
+
+    const switchMode = (next) => { setMode(next); setError(''); setSentTo(''); };
+
+    // Checks every sign-up method shares. Returns an error message or null.
+    const preflight = async () => {
+        if (captchaRequired && !captchaToken) return 'Checking you are human… give it a second, then try again.';
+        if (!signup) return null;
+        if (form.ageBand === 'under13') return UNDER_13;
+        if (!form.ageBand) return 'First, tell us your age range.';
+        if (await signupsPaused()) return 'New sign-ups are paused for a short while. Please try again soon.';
+        return null;
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (isSubmitting) return;
-        setError('');
-        if (captchaRequired && !captchaToken) {
-            setError('Checking you are human… give it a second, then try again.');
-            return;
-        }
-
-        setIsSubmitting(true);
+    const rememberChoice = (persistent) => {
         try {
-            if (mode === 'login') {
-                const result = await withTimeout(login(formData.email, formData.password, { rememberMe: formData.rememberMe, captchaToken }));
-                if (result.success) onClose();
-                else {
-                    setError(result.reason || 'Login failed');
-                }
-            } else {
-                if (formData.ageBand === 'under13') {
-                    setError('World of Ideas is for people 13 and older. Thanks for your interest, and come back when you can!');
-                    return;
-                }
-                if (!formData.ageBand) {
-                    setError('Please tell us your age range.');
-                    return;
-                }
-                const result = await withTimeout(register({
-                    email: formData.email,
-                    password: formData.password,
-                    displayName: formData.displayName,
-                    captchaToken,
-                    ageBand: formData.ageBand
-                }));
-                if (result.success) {
-                    onClose();
-                } else if (result.needsEmailConfirmation) {
-                    setError(result.reason || 'Please verify your email, then log in.');
-                    setMode('login');
-                } else {
-                    const failReason = result.reason || 'Registration failed';
+            localStorage.setItem(REMEMBER_ME_KEY, persistent ? '1' : '0');
+            if (persistent) sessionStorage.removeItem(EPHEMERAL_SESSION_KEY);
+            else sessionStorage.setItem(EPHEMERAL_SESSION_KEY, '1');
+        } catch { /* private mode */ }
+    };
 
-                    // Smart Redirect: If user exists, offer to switch to Login
-                    if (failReason.includes('already_exists') || failReason.includes('already registered')) {
-                        setError('Account already exists! Switching to Login...');
-                        setTimeout(() => {
-                            setError('');
-                            setMode('login');
-                        }, 1500);
-                    } else {
-                        setError(failReason);
-                    }
+    const resetCaptcha = () => { if (captchaRequired) captchaRef.current?.reset(); };
+
+    const continueWith = async (provider) => {
+        if (busy) return;
+        setError('');
+        const problem = await preflight();
+        if (problem) { setError(problem); return; }
+        setBusy(provider);
+        rememberChoice(signup ? true : form.rememberMe);
+        if (signup) rememberPendingSignup(form.ageBand);
+        const result = await startProviderSignIn(provider);
+        // On success the browser is already on its way to the provider.
+        if (!result.success) {
+            setBusy(null);
+            setError(result.reason || 'Could not start sign-in.');
+            resetCaptcha();
+        }
+    };
+
+    const submitEmail = async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        setError('');
+        const problem = await preflight();
+        if (problem) { setError(problem); return; }
+        if (signup) {
+            const name = form.displayName.trim();
+            if (!name) { setError('Pick a display name.'); return; }
+            if (name.includes('@')) { setError('Display names can\'t contain "@".'); return; }
+        }
+        setBusy('email');
+        try {
+            if (method === 'link') {
+                rememberChoice(signup ? true : form.rememberMe);
+                const result = await withTimeout(sendEmailLink({
+                    email: form.email.trim(),
+                    createUser: signup,
+                    displayName: form.displayName.trim(),
+                    ageBand: form.ageBand,
+                    captchaToken,
+                }));
+                if (result.success) setSentTo(form.email.trim());
+                else setError(result.reason);
+            } else if (!signup) {
+                const result = await withTimeout(login(form.email, form.password, { rememberMe: form.rememberMe, captchaToken }));
+                if (result.success) onClose();
+                else setError(result.reason || 'Login failed');
+            } else {
+                const result = await withTimeout(register({
+                    email: form.email,
+                    password: form.password,
+                    displayName: form.displayName,
+                    captchaToken,
+                    ageBand: form.ageBand,
+                }));
+                if (result.success) onClose();
+                else if (result.needsEmailConfirmation) setSentTo(form.email.trim());
+                else {
+                    const reason = result.reason || 'Registration failed';
+                    if (/already_exists|already registered|already exists/i.test(reason)) {
+                        setError('That email already has an account. Log in instead.');
+                        setMode('login');
+                    } else setError(reason);
                 }
             }
         } catch (err) {
-            setError(err.message || 'An unexpected error occurred');
+            setError(err.message || 'Something went wrong. Please try again.');
         } finally {
             // A Turnstile token is single-use, so fetch a fresh one for the next try.
-            if (captchaRequired) captchaRef.current?.reset();
-            setIsSubmitting(false);
+            resetCaptcha();
+            setBusy(null);
         }
     };
 
-    useEffect(() => {
-        // Only close if we have a valid user ID (confirmed login)
-        // Prevents closing on transient states or empty objects
-        if (user && user.id) {
-            onClose();
-        }
-    }, [user, onClose]);
+    const providers = options.providers === null ? null : PROVIDERS.filter((p) => options.providers.includes(p.id));
+    const showEmail = options.email !== false;
 
     return (
-        <div className="dimmer-overlay" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000 }}>
-            <div
-                className="auth-modal"
-                onClick={e => e.stopPropagation()}
-                style={{
-                    background: 'var(--bg-panel)', // Improved for dark mode
-                    padding: '3rem',
-                    borderRadius: '24px',
-                    width: '100%',
-                    maxWidth: '500px', // Slightly wider
-                    boxShadow: '0 20px 50px rgba(0,0,0,0.15)',
-                    position: 'relative',
-                    fontFamily: "'Quicksand', sans-serif",
-                    maxHeight: '90vh',
-                    overflowY: 'auto'
-                }}
-            >
-                <button onClick={onClose} style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'var(--color-text-muted)' }}>&times;</button>
-
-                <h2 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>
-                    {mode === 'login' ? 'Welcome Back' : 'Join the Foundry'}
-                </h2>
-                <p style={{ color: 'var(--color-text-muted)', marginBottom: '2rem' }}>
-                    {mode === 'login' ? 'Log in to spark ideas and forge community.' : 'Start sharing your inventions and policies today.'}
+        <div className="woi-auth-scrim" onClick={onClose}>
+            <div className="woi-auth" role="dialog" aria-modal="true" aria-labelledby="woi-auth-title" onClick={(e) => e.stopPropagation()}>
+                <button type="button" className="woi-auth-close" onClick={onClose} aria-label="Close">✕</button>
+                <h2 id="woi-auth-title" className="woi-auth-title">{signup ? 'Join World of Ideas' : 'Welcome back'}</h2>
+                <p className="woi-auth-sub">
+                    {signup ? 'Share ideas, find people to build them with, and make them real.' : 'Log in to vote, comment and build with others.'}
                 </p>
 
-                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-                    {mode === 'signup' && (
-                        <div>
-                            <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--color-text-muted)' }}>Display Name</label>
-                            <input
-                                type="text"
-                                name="displayName"
-                                required
-                                value={formData.displayName}
-                                onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
-                                placeholder="e.g. InnovatorX"
-                                style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px', border: '1px solid var(--color-border)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit', background: 'var(--bg-app)', color: 'var(--color-text-main)' }}
-                            />
-                        </div>
-                    )}
-
-                    <div>
-                        <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--color-text-muted)' }}>Email</label>
-                        <input
-                            type="email"
-                            name="email"
-                            required
-                            value={formData.email}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            placeholder="you@example.com"
-                            style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px', border: '1px solid var(--color-border)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit', background: 'var(--bg-app)', color: 'var(--color-text-main)' }}
-                        />
-                    </div>
-
-                    <div>
-                        <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--color-text-muted)' }}>Password</label>
-                        <input
-                            type="password"
-                            name="password"
-                            required
-                            value={formData.password}
-                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                            placeholder="Min. 6 characters"
-                            style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px', border: '1px solid var(--color-border)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit', background: 'var(--bg-app)', color: 'var(--color-text-main)' }}
-                        />
-                    </div>
-                    {mode === 'signup' && (
-                        <div>
-                            <label htmlFor="auth-age-band" style={{ display: 'block', fontSize: '0.9rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--color-text-muted)' }}>How old are you?</label>
-                            <select
-                                id="auth-age-band"
-                                name="ageBand"
-                                required
-                                value={formData.ageBand}
-                                onChange={(e) => setFormData({ ...formData, ageBand: e.target.value })}
-                                style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px', border: '1px solid var(--color-border)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit', background: 'var(--bg-app)', color: 'var(--color-text-main)' }}
-                            >
-                                <option value="">Choose one</option>
-                                <option value="18+">18 or older</option>
-                                <option value="13-17">13 to 17</option>
-                                <option value="under13">Under 13</option>
-                            </select>
-                            <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
-                                We only keep the range, never your birthday. In-person tasks are for adults.
-                            </div>
-                        </div>
-                    )}
-                    {mode === 'login' && (
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem', color: 'var(--color-text-muted)', userSelect: 'none' }}>
-                            <input
-                                type="checkbox"
-                                checked={!!formData.rememberMe}
-                                onChange={(e) => setFormData({ ...formData, rememberMe: e.target.checked })}
-                            />
-                            Stay logged in
-                        </label>
-                    )}
-
-
-
-                    <TurnstileWidget
-                        key={mode}
-                        ref={captchaRef}
-                        action={mode}
-                        onToken={setCaptchaToken}
-                        onError={setError}
-                    />
-
-                    {error && <div style={{ color: 'var(--color-primary)', fontSize: '0.9rem', fontWeight: '600' }}>{error}</div>}
-
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        style={{
-                            padding: '1rem',
-                            borderRadius: '12px',
-                            background: 'var(--color-secondary)',
-                            color: 'white',
-                            border: 'none',
-                            fontWeight: '800',
-                            fontSize: '1.1rem',
-                            cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                            opacity: isSubmitting ? 0.8 : 1,
-                            marginTop: '0.5rem',
-                            boxShadow: '0 4px 15px rgba(0, 184, 148, 0.2)'
-                        }}
-                    >
-                        {isSubmitting ? 'Please wait…' : (mode === 'login' ? 'Log In' : 'Create Account')}
-                    </button>
-                </form>
-
-                <div style={{ marginTop: '2rem', textAlign: 'center', fontSize: '0.95rem' }}>
-                    <span style={{ color: 'var(--color-text-muted)' }}>
-                        {mode === 'login' ? "Don't have an account? " : "Already have an account? "}
-                    </span>
-                    <button
-                        onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
-                        style={{ background: 'none', border: 'none', color: 'var(--color-secondary)', fontWeight: '800', cursor: 'pointer', padding: 0 }}
-                    >
-                        {mode === 'login' ? 'Sign Up' : 'Log In'}
-                    </button>
+                <div className="woi-auth-tabs" role="tablist">
+                    <button type="button" role="tab" aria-selected={!signup} className={!signup ? 'is-on' : ''} onClick={() => switchMode('login')}>Log in</button>
+                    <button type="button" role="tab" aria-selected={signup} className={signup ? 'is-on' : ''} onClick={() => switchMode('signup')}>Sign up</button>
                 </div>
+
+                {sentTo ? (
+                    <div className="woi-auth-sent" role="status">
+                        <div className="woi-auth-sent-icon" aria-hidden="true">✉️</div>
+                        <h3>Check your email</h3>
+                        <p>We sent a link to <strong>{sentTo}</strong>. Open it on this device to {signup ? 'finish signing up' : 'log in'}.</p>
+                        <p className="woi-auth-hint">No email after a minute? Check spam, or try again.</p>
+                        <button type="button" className="woi-auth-link" onClick={() => setSentTo('')}>Use a different email</button>
+                    </div>
+                ) : (
+                    <>
+                        {signup && (
+                            <div className="woi-auth-field">
+                                <label htmlFor="auth-age-band">How old are you?</label>
+                                <select id="auth-age-band" value={form.ageBand} onChange={(e) => { set({ ageBand: e.target.value }); setError(''); }}>
+                                    <option value="">Choose one</option>
+                                    <option value="18+">18 or older</option>
+                                    <option value="13-17">13 to 17</option>
+                                    <option value="under13">Under 13</option>
+                                </select>
+                                <span className="woi-auth-hint">We only keep the range, never your birthday. In-person tasks are for adults.</span>
+                            </div>
+                        )}
+
+                        {providers === null && <div className="woi-auth-providers is-loading" aria-hidden="true"><span /><span /></div>}
+                        {providers && providers.length > 0 && (
+                            <div className="woi-auth-providers">
+                                {providers.map((p) => (
+                                    <button
+                                        key={p.id}
+                                        type="button"
+                                        className={`woi-auth-provider is-${p.id}`}
+                                        onClick={() => continueWith(p.id)}
+                                        disabled={!!busy}
+                                    >
+                                        <ProviderIcon id={p.id} />
+                                        <span>{busy === p.id ? 'Opening…' : `Continue with ${p.label}`}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {showEmail && (
+                            <>
+                                {providers && providers.length > 0 && <div className="woi-auth-or"><span>or use your email</span></div>}
+                                <form onSubmit={submitEmail} className="woi-auth-form">
+                                    {signup && (
+                                        <div className="woi-auth-field">
+                                            <label htmlFor="auth-name">Display name</label>
+                                            <input id="auth-name" type="text" autoComplete="nickname" value={form.displayName}
+                                                onChange={(e) => set({ displayName: e.target.value })} placeholder="How others will see you" maxLength={50} />
+                                        </div>
+                                    )}
+                                    <div className="woi-auth-field">
+                                        <label htmlFor="auth-email">Email</label>
+                                        <input id="auth-email" type="email" required autoComplete="email" value={form.email}
+                                            onChange={(e) => set({ email: e.target.value })} placeholder="you@example.com" />
+                                    </div>
+                                    {method === 'password' && (
+                                        <div className="woi-auth-field">
+                                            <label htmlFor="auth-password">Password</label>
+                                            <input id="auth-password" type="password" required minLength={6}
+                                                autoComplete={signup ? 'new-password' : 'current-password'} value={form.password}
+                                                onChange={(e) => set({ password: e.target.value })} placeholder="At least 6 characters" />
+                                        </div>
+                                    )}
+                                    {!signup && (
+                                        <label className="woi-auth-check">
+                                            <input type="checkbox" checked={!!form.rememberMe} onChange={(e) => set({ rememberMe: e.target.checked })} />
+                                            Stay logged in
+                                        </label>
+                                    )}
+
+                                    <TurnstileWidget key={mode} ref={captchaRef} action={mode} onToken={setCaptchaToken} onError={setError} />
+
+                                    {error && <div className="woi-auth-error" role="alert">{error}</div>}
+
+                                    <button type="submit" className="woi-auth-submit" disabled={!!busy}>
+                                        {busy === 'email' ? 'Please wait…'
+                                            : method === 'link' ? (signup ? 'Email me a sign-up link' : 'Email me a login link')
+                                                : (signup ? 'Create account' : 'Log in')}
+                                    </button>
+                                    <button type="button" className="woi-auth-link" onClick={() => { setMethod(method === 'link' ? 'password' : 'link'); setError(''); }}>
+                                        {method === 'link' ? 'Use a password instead' : 'Email me a link instead'}
+                                    </button>
+                                </form>
+                            </>
+                        )}
+                        {!showEmail && error && <div className="woi-auth-error" role="alert">{error}</div>}
+                        {!showEmail && <TurnstileWidget key={mode} ref={captchaRef} action={mode} onToken={setCaptchaToken} onError={setError} />}
+                    </>
+                )}
+
+                <p className="woi-auth-foot">
+                    {signup ? 'Already have an account? ' : 'New here? '}
+                    <button type="button" className="woi-auth-link" onClick={() => switchMode(signup ? 'login' : 'signup')}>
+                        {signup ? 'Log in' : 'Create an account'}
+                    </button>
+                </p>
             </div>
         </div>
     );

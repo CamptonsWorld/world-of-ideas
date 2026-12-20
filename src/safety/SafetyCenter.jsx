@@ -188,9 +188,13 @@ export const SuspensionBanner = () => {
 };
 
 // Small label on a post the author can see but others can't yet.
-export const HeldLabel = ({ style = {} }) => (
+// reason 'raid_shield': a new account posted while Calm mode was on; a member releases it.
+export const HeldLabel = ({ style = {}, reason = null }) => (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', fontWeight: 600, color: '#9a5b00', background: 'rgba(253,203,110,0.25)', borderRadius: '8px', padding: '2px 8px', ...style }}>
-        <span aria-hidden="true">⏸</span> Only you and moderators can see this while it's reviewed.
+        <span aria-hidden="true">⏸</span>
+        {reason === 'raid_shield'
+            ? "Calm mode is on here, so posts from new accounts wait for a member to release them. Only you can see this for now."
+            : "Only you and moderators can see this while it's reviewed."}
     </div>
 );
 

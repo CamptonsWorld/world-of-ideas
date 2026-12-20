@@ -3,10 +3,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Vote, MessageSquare, FileText, Users } from 'lucide-react';
 import { Section, Card, Item, List, Chip, Button, Empty, Lead, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
+import { useSafeOpen, linkHost } from './shared';
 import { nameOf, Person, RoleChip } from './shared';
 import { useAppContext } from '../../context/AppContext';
 import { IdeaRow } from '../screens/YouScreen';
 import useOpenIdea from '../useOpenIdea';
+import { BuildCard } from '../../build/BuildSpace';
+import { buildShareLink } from '../../utils/deepLinks';
 
 // Ideas tagged club:<id> (or filed under the club's name) belong to the club.
 const useClubIdeas = (club) => {
@@ -23,7 +26,7 @@ const useClubIdeas = (club) => {
 };
 
 const HomeTab = ({ ctx }) => {
-    const { club, members, rules, isMember, goTab, openProfile, message, user } = ctx;
+    const { club, members, rules, isMember, goTab, openProfile, message, user, spaces = true } = ctx;
     const { setDraftTitle, setDraftData, setIsFormOpen, setCurrentPage } = useAppContext();
     const openIdea = useOpenIdea();
     const clubIdeas = useClubIdeas(club);
@@ -36,16 +39,26 @@ const HomeTab = ({ ctx }) => {
     const [votes, setVotes] = useState([]);
     const [threads, setThreads] = useState([]);
     const [files, setFiles] = useState([]);
+    const [plan, setPlan] = useState(null);
+    const [openLink, leaveNode] = useSafeOpen();
+    useEffect(() => {
+        let live = true;
+        if (club.kind !== 'idea_team' || !club.idea_id) { setPlan(null); return undefined; }
+        api.getIdeaPlan(club.idea_id).then((p) => { if (live) setPlan(p); }).catch(() => {});
+        return () => { live = false; };
+    }, [club.kind, club.idea_id]);
 
     useEffect(() => {
         let live = true;
+        // Chat, forum, files and votes open in a later wave (src/features.jsx).
+        if (!spaces) return undefined;
         Promise.all([
             api.getProposals(club.id).catch(() => []),
             api.getThreads(club.id).catch(() => []),
             api.getFiles(club.id).catch(() => []),
         ]).then(([p, t, f]) => { if (live) { setVotes(p); setThreads(t); setFiles(f); } });
         return () => { live = false; };
-    }, [club.id]);
+    }, [club.id, spaces]);
 
     const open = votes.filter((p) => p.status === 'open' || p.status === 'sponsoring');
     const teammates = members.filter((m) => m.user_id !== user?.id && (m.profile?.open_to || []).length > 0).slice(0, 6);
@@ -54,7 +67,7 @@ const HomeTab = ({ ctx }) => {
     return (
         <div className="ts-layout">
             <div>
-                <Section title="Open votes" action={open.length ? 'All votes' : null} onAction={() => goTab('votes')} style={{ marginTop: 0 }}>
+                {spaces && <Section title="Open votes" action={open.length ? 'All votes' : null} onAction={() => goTab('votes')} style={{ marginTop: 0 }}>
                     {open.length === 0 ? (
                         <Card quiet><span className="ds-muted">No open votes. {isMember ? 'Members can propose changes on the Votes tab.' : ''}</span></Card>
                     ) : (
@@ -69,9 +82,9 @@ const HomeTab = ({ ctx }) => {
                             ))}
                         </List>
                     )}
-                </Section>
+                </Section>}
 
-                <Section title="Forum" action="Open forum" onAction={() => goTab('forum')}>
+                {spaces && <Section title="Forum" action="Open forum" onAction={() => goTab('forum')}>
                     {threads.length === 0 ? (
                         <Empty icon="💬" title="No threads yet" action={isMember ? <Button kind="primary" onClick={() => goTab('forum')}>Start one</Button> : null}>
                             Ask a question, share a plan, or post an event.
@@ -86,9 +99,9 @@ const HomeTab = ({ ctx }) => {
                             ))}
                         </List>
                     )}
-                </Section>
+                </Section>}
 
-                <Section title="Club ideas" action={isMember ? 'Post an idea' : null} onAction={postIdea}>
+                <Section title="Club ideas" action={isMember ? 'Post an idea' : null} onAction={postIdea} style={spaces ? undefined : { marginTop: 0 }}>
                     {clubIdeas.length === 0 ? (
                         <Card quiet><span className="ds-muted">No ideas filed under this club yet.{isMember ? ' Ideas you post from here are tagged to the club.' : ''}</span></Card>
                     ) : (
@@ -96,7 +109,7 @@ const HomeTab = ({ ctx }) => {
                     )}
                 </Section>
 
-                {files.length > 0 && (
+                {spaces && files.length > 0 && (
                     <Section title="Latest files" action="All files" onAction={() => goTab('files')}>
                         <List>
                             {files.slice(0, 3).map((f) => (
@@ -110,11 +123,47 @@ const HomeTab = ({ ctx }) => {
             </div>
 
             <aside>
+                {plan?.idea && (
+                    <Card style={{ marginBottom: 'var(--s4)' }}>
+                        <h3 className="ds-h3" style={{ marginTop: 0 }}>💡 Our idea</h3>
+                        <button type="button" className="ds-link" style={{ fontWeight: 600, textAlign: 'left' }} onClick={() => openIdea?.(plan.idea.id)}>{plan.idea.title}</button>
+                        {plan.plan?.goal && <p className="ds-small" style={{ marginBottom: 6 }}><b>Goal:</b> {plan.plan.goal}</p>}
+                        {plan.total > 0 ? (
+                            <>
+                                <div className="ts-tally" style={{ marginTop: 8 }} aria-label={`${plan.done} of ${plan.total} tasks done`}>
+                                    <span className="yes" style={{ width: `${(plan.done / plan.total) * 100}%` }} />
+                                </div>
+                                <p className="ds-small" style={{ marginBottom: 0 }}>{plan.done} of {plan.total} tasks done · {plan.open} open to pick up</p>
+                            </>
+                        ) : <p className="ds-small" style={{ marginBottom: 0 }}>No plan yet. Open the idea to add steps and tasks.</p>}
+                    </Card>
+                )}
+                {spaces && files.some((f) => f.pinned) && (
+                    <Card style={{ marginBottom: 'var(--s4)' }}>
+                        <div className="ds-section-head" style={{ marginBottom: 'var(--s2)' }}>
+                            <h3 className="ds-h3" style={{ margin: 0 }}>Links</h3>
+                            <button type="button" className="ds-link" onClick={() => goTab('files')}>All</button>
+                        </div>
+                        <div className="ds-stack" style={{ '--gap': '6px' }}>
+                            {files.filter((f) => f.pinned).map((f) => (
+                                <button key={f.id} type="button" className="ts-pinned-link" onClick={() => openLink(f.url)}>
+                                    <span aria-hidden="true">{api.LINK_KINDS[f.link_kind]?.icon || '🔗'}</span>
+                                    <span className="ts-pinned-name">{f.name}</span>
+                                    <span className="ds-small">{linkHost(f.url)}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </Card>
+                )}
+                {leaveNode}
                 <Card>
                     <h3 className="ds-h3" style={{ marginTop: 0 }}>About</h3>
                     <p className="ds-small" style={{ whiteSpace: 'pre-wrap' }}>{club.charter || 'No charter yet.'}</p>
                     <p className="ds-small" style={{ marginBottom: 0 }}><b>{api.GOVERNANCE[club.governance]?.label}:</b> {api.GOVERNANCE[club.governance]?.says}</p>
                 </Card>
+                <BuildCard spaceId={club.id} title={club.name} isMember={isMember}
+                    about={String(club.charter || club.description || '').replace(/\[(category|emoji):[^\]]+\]/gi, '').replace(/\s+/g, ' ').trim().slice(0, 600)}
+                    source={buildShareLink('club', club.id)} />
                 <Card style={{ marginTop: 'var(--s4)' }}>
                     <div className="ds-section-head" style={{ marginBottom: 'var(--s2)' }}>
                         <h3 className="ds-h3" style={{ margin: 0 }}>Rules</h3>

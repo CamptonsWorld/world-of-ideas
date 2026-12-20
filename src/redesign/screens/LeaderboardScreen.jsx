@@ -1,11 +1,13 @@
 // Leaderboard: a podium for the top three, a plain ranked list for the rest.
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
+import { categoryLabel } from '../../data/categories';
 import { Trophy, Lightbulb } from 'lucide-react';
 import { Page, PageHeader, Tabs, List, Item, Avatar, Empty, Lead, compact } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import Scoreboard from '../../components/impact/Scoreboard';
 import SpreadBoard from '../../components/impact/SpreadBoard';
+import { useFeatures } from '../../features';
 
 // /?board=spread (from Spread notifications) opens a tab here.
 const BOARD_KEY = 'woi_open_board';
@@ -41,7 +43,10 @@ const LeaderboardScreen = () => {
     const { getLeaderboard, viewProfile, setCurrentPage } = useAppContext();
     const openIdea = useOpenIdea();
     const [data, setData] = useState(null);
-    const [tab, setTab] = useState(() => takeBoard() || 'impact');
+    const [pickedTab, setTab] = useState(() => takeBoard() || 'impact');
+    // The Spread tab stays hidden until its wave opens (src/features.jsx).
+    const spreadOn = useFeatures().isOn('spread_score');
+    const tab = pickedTab === 'spread' && !spreadOn ? 'impact' : pickedTab;
 
     useEffect(() => {
         clearBoard();
@@ -60,7 +65,7 @@ const LeaderboardScreen = () => {
     const rows = !data ? [] : tab === 'people'
         ? data.topUsers.map((u) => ({ key: u.id, lead: <Avatar src={u.avatar} name={u.username} size={40} />, title: u.username, meta: u.vibe || u.location || '', value: compact(u.influence), unit: 'influence', onClick: () => viewProfile(u.id) }))
         : tab === 'ideas'
-            ? data.topIdeas.map((i) => ({ key: i.id, lead: <Lead tone="ideas" icon={Lightbulb} />, title: i.title, meta: i.category || i.type || '', value: compact(i.votes), unit: 'votes', onClick: () => openIdea(i.id) }))
+            ? data.topIdeas.map((i) => ({ key: i.id, lead: <Lead tone="ideas" icon={Lightbulb} />, title: i.title, meta: (i.category || i.type) ? categoryLabel(i.category || i.type) : '', value: compact(i.votes), unit: 'votes', onClick: () => openIdea(i.id) }))
             : data.topGroups.map((g) => ({ key: g.id, lead: <Lead tone="clubs" icon={g.badge || '🏠'} />, title: g.name, meta: `${(g.members || []).length} members`, value: compact((g.members || []).length), unit: 'members', onClick: () => { try { localStorage.setItem('woi_open_club_id', String(g.id)); } catch { /* */ } setCurrentPage('groups'); } }));
 
     return (
@@ -68,7 +73,7 @@ const LeaderboardScreen = () => {
             <PageHeader icon={Trophy} title="Leaderboard" subtitle="The people, ideas and clubs moving things forward." />
             <Tabs value={tab} onChange={setTab} style={{ marginBottom: 'var(--s4)' }} tabs={[
                 { id: 'impact', label: 'Doing good' },
-                { id: 'spread', label: 'Spreading ideas' },
+                ...(spreadOn ? [{ id: 'spread', label: 'Spreading ideas' }] : []),
                 { id: 'people', label: 'People' }, { id: 'ideas', label: 'Ideas' }, { id: 'clubs', label: 'Clubs' },
             ]} />
             {tab === 'impact' ? <Scoreboard /> : tab === 'spread' ? <SpreadBoard /> : !data ? <div className="ds-muted">Loading…</div> : rows.length === 0 ? <Empty icon="🏆" title="Nothing ranked yet" /> : (

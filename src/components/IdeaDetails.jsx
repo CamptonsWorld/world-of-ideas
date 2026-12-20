@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { safeUrl } from '../utils/safeUrl';
 import { categoryImage } from '../utils/categoryImage';
+import { getCategory, THEMES, categoriesInTheme } from '../data/categories';
 import '../styles/idea-page.css';
 import { useAppContext } from '../context/AppContext';
 import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
 import ShareSheet from '../share/ShareSheet';
 import CommentSection from './CommentSection';
+import RaidShieldPanel from '../safety/RaidShieldPanel';
 import ReportButton from '../moderation/ReportButton';
 import { useIdeaLive, fetchIdeaCounts } from '../realtime/useIdeaLive';
 import RichTextEditor from './RichTextEditor';
@@ -17,6 +19,16 @@ import StageBadge from './plan/StageBadge';
 import { BoostButton, TipButton } from './coins/CoinActions';
 import { IdeaLicense } from './legal/License';
 import IdeaCredits from './rise/IdeaCredits';
+import { BuildButton } from '../build/BuildSpace';
+import { buildShareLink } from '../utils/deepLinks';
+import { useFeature } from '../features';
+import { getVariant, isRedesign } from '../redesign/variant';
+import { HELPER_IDEA_KEY } from '../commons/drafts';
+import { flagshipSlugForIdea } from '../data/library/flagshipIndex';
+import TranslateButton from '../i18n/TranslateButton';
+
+// Full blueprint, budget and financials for flagship ideas (loaded on first open).
+const FlagshipTab = lazy(() => import('../library/FlagshipTab'));
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -275,9 +287,31 @@ const FeatureChat = ({ ideaId }) => {
     );
 };
 
+// Opens the AI idea helpers (src/commons) on this idea, when they're switched on.
+const HelperLaunch = ({ ideaId }) => {
+    const on = useFeature('idea_helpers');
+    const { setCurrentPage, setSelectedIdea } = useAppContext();
+    if (!on || !ideaId || !isRedesign(getVariant())) return null;
+    const open = () => {
+        try { sessionStorage.setItem(HELPER_IDEA_KEY, String(ideaId)); } catch { /* private mode */ }
+        setSelectedIdea(null);
+        setCurrentPage('ai-helpers');
+        window.scrollTo(0, 0);
+    };
+    return (
+        <button type="button" onClick={open} style={{
+            marginTop: '0.6rem', display: 'inline-flex', alignItems: 'center', gap: 6, height: 36, padding: '0 14px', borderRadius: 999,
+            border: '1px solid color-mix(in srgb, #a21caf 35%, transparent)', background: 'color-mix(in srgb, #a21caf 8%, transparent)',
+            color: '#a21caf', font: '600 0.85rem/1 inherit', cursor: 'pointer',
+        }}>✨ Develop with AI helpers</button>
+    );
+};
+
 const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     // const onClose = onBack;
     const { voteIdea, voteRedTeamAnalysis, answeredAMAQuestions, getRedTeamAnalyses, getAMAQuestions, getResources, getApplications, getForksOf, user, votedIdeaIds, downvotedIdeaIds, viewProfile, allUsers, addRedTeamAnalysis, askAMAQuestion, answerAMAQuestion, pledgeResource, applyForRole, forkIdea, addNotification, setIsFormOpen, setDraftData, setDraftTitle, setSelectedIdea, updateResourceStatus, getIdeaComments, addIdeaComment, updateApplicationStatus, incrementIdeaViews, incrementIdeaShares, getUser, getIdeaWikiEntries, addIdeaWikiEntry, saveIdea, savedIdeaIds, applyLiveIdeaCounts } = useAppContext();
+    const { setCurrentPage } = useAppContext();
+    const flagship = React.useMemo(() => flagshipSlugForIdea(idea), [idea]);
     const [authorProfile, setAuthorProfile] = useState(null);
 
     // [FIX] Load author profile to resolve authorProfile reference
@@ -506,7 +540,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                 }
                 return;
             }
-            if (activeView === 'plan') return; // PlanPanel loads its own data
+            if (activeView === 'plan' || activeView === 'blueprint') return; // these load their own data
 
             setViewDataLoading(true);
             setViewDataError('');
@@ -711,19 +745,9 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     const groupName = idea.group || "";
     // const avatarUrl = `https://ui-avatars.com/api/?name=${authorName}&background=random&color=fff`; // This line is now replaced by authorAvatar
 
-    // Category color mapping (matching IdeaCard)
-    const getTypeColor = (type) => {
-        const colors = {
-            policy: '#efaa8d',
-            invention: '#95afc0',
-            infrastructure: '#f7b731',
-            entertainment: '#a55eea',
-            ecology: '#00b894',
-            default: '#d1ccc0'
-        };
-        return colors[type] || colors.default;
-    };
-    const typeColor = getTypeColor(idea.type);
+    // Category colour comes from its theme (same as the idea card), readable on white.
+    const category = getCategory(idea.type || idea.category);
+    const typeColor = category.color;
     const bgGradient = `linear-gradient(135deg, var(--bg-panel) 0%, ${typeColor}15 100%)`; // Dark mode friendly
 
     // Find author for badges
@@ -900,17 +924,21 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                     {/* Title & Tags */}
                     <div className="detail-title-section" ref={titleRef} style={{ padding: '0.5rem 1.5rem 1rem 1.5rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
-                            <span className={`card-type type-${idea.type}`} style={{ fontSize: '0.7rem', padding: '4px 8px', borderRadius: '6px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center' }}>
-                                {idea.type}
+                            <span className="idea-category-chip" style={{ '--cat': typeColor }}>
+                                <span aria-hidden="true">{category.icon}</span>{category.label}
                             </span>
                             <StageBadge stage={liveStage || idea.stage} />
                         </div>
-                        <h1 className="idea-details-title" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontFamily: "'Playfair Display', Georgia, serif", fontWeight: '700', margin: '0', lineHeight: '1.1', color: 'var(--color-text-main)' }}>
+                        <h1 className="idea-details-title" dir="auto" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontFamily: "'Playfair Display', Georgia, serif", fontWeight: '700', margin: '0', lineHeight: '1.1', color: 'var(--color-text-main)' }}>
                             {idea.title}
                         </h1>
-                        <div style={{ marginTop: '0.8rem' }}>
+                        <div style={{ marginTop: '0.8rem', display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flexWrap: 'wrap' }}>
                             <JoinButton spaceType="idea" spaceId={idea.id} refreshKey={planVersion} onChange={() => setPlanVersion((v) => v + 1)} />
+                            <BuildButton spaceType="idea" spaceId={idea.id} title={idea.title} category={category.id}
+                                about={String(idea.subtitle || idea.body || idea.description || '').replace(/\s+/g, ' ').trim().slice(0, 600)}
+                                source={buildShareLink('idea', idea.id)} />
                         </div>
+                        <HelperLaunch ideaId={idea.id} />
                     </div>
 
                     {/* Tabs stick to the top while reading; the slim bar above them appears once the title is gone. */}
@@ -950,6 +978,11 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 label: 'Plan',
                                 icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
                             },
+                            ...(flagship ? [{
+                                id: 'blueprint',
+                                label: 'Blueprint',
+                                icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+                            }] : []),
                             {
                                 id: 'discussion',
                                 label: `Discussion (${idea.commentCount || 0})`,
@@ -1025,7 +1058,10 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             {/* Note: Staking moved to Resources tab, Skills moved to Roles tab */}
 
                             {idea.body ? (
-                                <div style={{ whiteSpace: 'pre-wrap' }}>{idea.body}</div>
+                                <>
+                                    <div dir="auto" style={{ whiteSpace: 'pre-wrap' }}>{idea.body}</div>
+                                    <TranslateButton text={[idea.title, idea.body].filter(Boolean).join('\n\n')} />
+                                </>
                             ) : idea.isPilot ? (
                                 <>
                                     <div style={{ background: 'var(--bg-pilot)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--bg-pilot-border)', marginBottom: '2rem' }}>
@@ -1079,11 +1115,15 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 if (validSections.length === 0) {
                                     return <p className="text-dim">No additional details have been added for this idea yet.</p>;
                                 }
+                                const translateText = [idea.title, ...validSections.map((section) => `${section.title}\n${section.value}`)].filter(Boolean).join('\n\n');
                                 if (isMobileViewport) {
                                     return (
-                                        <p style={{ marginTop: '0.6rem' }}>
-                                            {validSections.map((section) => `${section.title}: ${section.value}`).join(' ')}
-                                        </p>
+                                        <>
+                                            <p style={{ marginTop: '0.6rem' }}>
+                                                {validSections.map((section) => `${section.title}: ${section.value}`).join(' ')}
+                                            </p>
+                                            <TranslateButton text={translateText} />
+                                        </>
                                     );
                                 }
                                 return (
@@ -1096,6 +1136,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                 </p>
                                             </React.Fragment>
                                         ))}
+                                        <TranslateButton text={translateText} />
                                     </>
                                 );
                             })()}
@@ -1105,6 +1146,15 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                     )}
 
                     {/* PLAN VIEW: goal, milestones, tasks, proof and crew */}
+                    {activeView === 'blueprint' && flagship && (
+                        <Suspense fallback={<p style={{ opacity: 0.7 }}>Loading the plan…</p>}>
+                            <FlagshipTab slug={flagship} onOpenInLibrary={() => {
+                                window.history.replaceState({}, '', `/?page=library&plan=${flagship}`);
+                                onClose?.();
+                                setCurrentPage('library');
+                            }} />
+                        </Suspense>
+                    )}
                     {activeView === 'plan' && (
                         <PlanPanel
                             idea={idea}
@@ -1136,6 +1186,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 </div>
                             )}
 
+                            {discussionView === 'forum' && (
+                                <RaidShieldPanel
+                                    targetType="idea"
+                                    targetId={idea.id}
+                                    onReleased={() => void refreshDiscussionComments({ force: true, maxAgeMs: 0 })}
+                                />
+                            )}
+
                             {discussionView === 'forum' && !commentsLoading && (
                                 <CommentSection
                                     ideaId={idea.id}
@@ -1159,7 +1217,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                     setActiveModal('pledge');
                                                 }}
                                                 style={{ background: '#2d3436', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer' }}
-                                            >+ Pledge Resource</button>
+                                            >+ Pledge a resource</button>
                                         </div>
 
                                         {/* PLEDGE FORM */}
@@ -1217,7 +1275,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                 <h4 style={{ margin: 0 }}>Project Wiki</h4>
                                                 <p style={{ margin: '0.5rem 0' }}>Formal documentation, whitepapers, and technical specs.</p>
                                             </div>
-                                            <button onClick={() => setActiveModal('wiki')} style={{ padding: '0.8rem 1.5rem', background: 'white', border: '1px solid #dfe6e9', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>View Wiki</button>
+                                            <button onClick={() => setActiveModal('wiki')} style={{ padding: '0.8rem 1.5rem', background: 'white', border: '1px solid #dfe6e9', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>View wiki</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1282,7 +1340,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                             <button
                                                 onClick={() => setActiveModal('role')}
                                                 style={{ padding: '0.5rem 1rem', background: 'var(--color-secondary)', color: 'white', border: 'none', borderRadius: '20px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem' }}
-                                            >+ Add Role</button>
+                                            >+ Add a role</button>
                                         ) : (
                                             <button
                                                 onClick={() => {
@@ -1290,7 +1348,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                     setActiveModal('suggest_role');
                                                 }}
                                                 style={{ padding: '0.5rem 1rem', background: 'transparent', color: 'var(--color-primary)', border: '1px solid var(--color-primary)', borderRadius: '20px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem' }}
-                                            >💡 Suggest Role</button>
+                                            >Suggest a role</button>
                                         )}
                                     </div>
 
@@ -1320,7 +1378,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                         setModalData({});
                                                     }}
                                                     style={{ padding: '0.4rem 1rem', borderRadius: '8px', border: 'none', background: 'var(--color-primary)', color: 'white', cursor: 'pointer' }}
-                                                >Add Role</button>
+                                                >Add role</button>
                                             </div>
                                         </div>
                                     )}
@@ -1377,7 +1435,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                             setModalData({ role: (typeof role === 'string' ? role : role.title), ideaTitle: idea.title });
                                                         }}
                                                         style={{ width: '100%', padding: '0.6rem', background: 'var(--bg-pill)', color: 'var(--color-text-main)', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', transition: 'background 0.2s' }}
-                                                    >Apply Now</button>
+                                                    >Apply</button>
                                                 </div>
                                             ))
                                         ) : (
@@ -1499,7 +1557,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                 alert("Resource pledged! Thank you for your contribution.");
                                             }}
                                             style={{ padding: '0.6rem 1.2rem', background: '#00b894', color: 'white', border: 'none', borderRadius: '30px', fontWeight: 'bold', cursor: 'pointer' }}
-                                        >+ Pledge Resource</button>
+                                        >+ Pledge a resource</button>
                                     </div>
 
                                     {/* Resource Type Categories */}
@@ -1753,7 +1811,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                 boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
                                             }}
                                         >
-                                            Submit Critique
+                                            Post critique
                                         </button>
                                     </div>
                                 </div>
@@ -1889,7 +1947,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                         onMouseDown={e => e.currentTarget.style.transform = 'scale(0.98)'}
                                                         onMouseUp={e => e.currentTarget.style.transform = 'scale(1)'}
                                                     >
-                                                        Accept Candidate
+                                                        Accept
                                                     </button>
                                                     <button
                                                         onClick={async () => {
@@ -1938,7 +1996,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                             onClick={() => setActiveModal('wiki_submit')}
                                             style={{ padding: '0.7rem 1rem', borderRadius: '10px', border: 'none', background: 'var(--color-primary)', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
                                         >
-                                            + Submit to Wiki
+                                            + Add to wiki
                                         </button>
                                     </div>
                                 </div>
@@ -2197,7 +2255,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                                     getAMAQuestions(idea.id).then(setAmaQuestions);
                                                                 }}
                                                                 style={{ background: '#00b894', color: 'white', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}
-                                                            >Submit Answer</button>
+                                                            >Post answer</button>
                                                         </div>
                                                     </div>
                                                 ) : (
@@ -2236,7 +2294,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                             boxShadow: '0 4px 15px rgba(102, 126, 234, 0.4)'
                                         }}
                                     >
-                                        🔀 Fork This Idea
+                                        Fork this idea
                                     </button>
                                 </div>
 
@@ -2603,7 +2661,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         alert('✅ Application submitted! The idea creator will review it.');
                                     }}
                                     style={{ flex: 2, padding: '0.8rem', borderRadius: '12px', border: 'none', background: 'var(--color-secondary)', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
-                                >Submit Application</button>
+                                >Send application</button>
                             </div>
                         </div>
                     </div>
@@ -2729,7 +2787,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     onChange={(next) => setWikiDraft(prev => ({ ...prev, content: next }))}
                                     placeholder={wikiDraft.type === 'question' ? 'Describe your question/problem' : 'Write documentation, guide steps, and implementation notes'}
                                     submitLabel="Continue"
-                                    onSubmit={() => { }}
+                                    showSubmit={false}
                                     onImageUpload={async (file) => fileToDataUrl(file)}
                                 />
                             ) : (
@@ -2750,7 +2808,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     }}
                                     style={{ padding: '0.55rem 0.85rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'var(--bg-surface)', color: 'var(--color-text-main)', fontWeight: 700, cursor: 'pointer' }}
                                 >
-                                    Suggest Tags
+                                    Suggest tags
                                 </button>
                                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                                     <button
@@ -2765,7 +2823,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         onClick={handleWikiSubmit}
                                         style={{ padding: '0.6rem 1rem', borderRadius: '8px', border: 'none', background: 'var(--color-primary)', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
                                     >
-                                        Submit to Wiki
+                                        Add to wiki
                                     </button>
                                 </div>
                             </div>
@@ -2859,7 +2917,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         <div style={{ background: 'var(--bg-pill)', padding: '1rem', borderRadius: '12px', textAlign: 'center' }}>
                                             <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>🏷️</div>
                                             <div style={{ fontWeight: 'bold', color: 'var(--color-text-main)' }}>Category</div>
-                                            <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>{idea.type || 'General'}</div>
+                                            <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>{category.label}</div>
                                         </div>
                                         <div style={{ background: 'var(--bg-pill)', padding: '1rem', borderRadius: '12px', textAlign: 'center' }}>
                                             <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>👥</div>
@@ -2922,7 +2980,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         fontWeight: 'bold',
                                         cursor: 'pointer'
                                     }}
-                                >✏️ Edit Wiki</button>
+                                >Edit wiki</button>
                             </div>
                         </div>
                     </div>
@@ -3041,7 +3099,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         <button
                                             onClick={() => setForkData(prev => ({ ...prev, step: 1 }))}
                                             style={{ flex: 2, padding: '1rem', borderRadius: '50px', border: 'none', background: 'var(--color-primary)', color: 'white', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer' }}
-                                        >Next: Edit Content →</button>
+                                        >Next: edit content →</button>
                                     </div>
                                 </>
                             )}
@@ -3071,9 +3129,13 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                             onChange={e => setForkData(prev => ({ ...prev, category: e.target.value }))}
                                             style={{ width: '100%', padding: '0.8rem', borderRadius: '10px', border: '1px solid var(--color-border)', fontSize: '1rem', background: 'var(--bg-panel)' }}
                                         >
-                                            <option value="">Select Category</option>
-                                            {['invention', 'ecology', 'education', 'health', 'infrastructure', 'policy', 'business', 'entertainment', 'spiritual', 'arts', 'philosophy', 'apps', 'philanthropy', 'offgrid', 'gaming'].map(cat => (
-                                                <option key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</option>
+                                            <option value="">Choose a category</option>
+                                            {THEMES.map(theme => (
+                                                <optgroup key={theme.id} label={theme.label}>
+                                                    {categoriesInTheme(theme.id).map(cat => (
+                                                        <option key={cat.id} value={cat.id}>{cat.label}</option>
+                                                    ))}
+                                                </optgroup>
                                             ))}
                                         </select>
                                     </div>
@@ -3096,7 +3158,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         <button
                                             onClick={() => setForkData(prev => ({ ...prev, step: 2 }))}
                                             style={{ flex: 2, padding: '1rem', borderRadius: '50px', border: 'none', background: 'var(--color-primary)', color: 'white', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer' }}
-                                        >Next: Team & Resources →</button>
+                                        >Next: team and resources →</button>
                                     </div>
                                 </>
                             )}
@@ -3306,7 +3368,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                 setForkData(prev => ({ ...prev, launched: true }));
                                             }}
                                             style={{ flex: 2, padding: '1rem', borderRadius: '50px', border: 'none', background: 'var(--color-secondary)', color: 'white', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', boxShadow: '0 5px 15px rgba(0,184,148,0.3)' }}
-                                        >🚀 Launch Fork</button>
+                                        >Post fork</button>
                                     </div>
                                 </>
                             )}
@@ -3343,7 +3405,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                 setForkData({ step: 0, evolutionType: 'refinement', mutationNote: '', title: '', body: '', category: '', peopleNeeded: [], resourcesNeeded: [], customRoleInput: '', customResourceInput: '', forkedIdea: null, launched: false });
                                             }}
                                             style={{ padding: '1rem 2rem', borderRadius: '50px', border: 'none', background: 'var(--color-primary)', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
-                                        >Go to Post →</button>
+                                        >Go to post →</button>
                                     </div>
                                 </div>
                             )}

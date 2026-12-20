@@ -1,5 +1,6 @@
 // Club team spaces and connections: talks to the tables and functions in
-// supabase/migrations/20261226000000_team_spaces.sql (see docs/TEAM_SPACES.md).
+// supabase/migrations/20261226100000_team_spaces.sql and
+// 20261231600000_club_types_and_protections.sql (see docs/TEAM_SPACES.md).
 import { supabase } from '../supabaseClient';
 
 const PROFILE = 'id, display_name, username, avatar_url, skills, location, open_to';
@@ -26,6 +27,30 @@ export const JOIN_POLICY = {
     open: { label: 'Open', says: 'Anyone can join.' },
     request: { label: 'Request to join', says: 'Leads approve new members.' },
     invite: { label: 'Invite only', says: 'Only invited people can join.' },
+};
+// Club types (groups.kind). Rules for each are checked by the database.
+export const CLUB_KINDS = {
+    idea_team: { label: 'Idea team', icon: '💡', says: 'Runs one idea from plan to done. Started by the person who posted the idea.' },
+    cause: { label: 'Cause', icon: '🌱', says: 'People working on the same cause or interest.' },
+    local: { label: 'Local', icon: '📍', says: 'Neighbours in one town, city or area.' },
+    org: { label: 'Organization', icon: '🏛️', says: 'A school, nonprofit, company or group. Needs a verified account.' },
+    official: { label: 'Official', icon: '✅', says: 'Run by the World of Ideas team.' },
+};
+// Who can post (groups.posting).
+export const POSTING = {
+    members: { label: 'Members post', says: 'Members chat, post, add files and propose. Anyone can read.' },
+    leads: { label: 'Leads post', says: 'Only leads and moderators post. Members read, upvote and vote. Good for announcements.' },
+    closed: { label: 'Read-only', says: 'Nobody posts or joins; everything stays readable. Members can still vote to reopen.' },
+};
+export const LINK_KINDS = {
+    website: { label: 'Website', icon: '🌐' },
+    code: { label: 'Code', icon: '💻' },
+    docs: { label: 'Docs', icon: '📄' },
+    chat: { label: 'Chat', icon: '💬' },
+    meeting: { label: 'Meeting', icon: '📅' },
+    map: { label: 'Map', icon: '🗺️' },
+    social: { label: 'Social', icon: '📣' },
+    other: { label: 'Link', icon: '🔗' },
 };
 export const ROLE_LABEL = { leader: 'Leader', co_lead: 'Co-lead', moderator: 'Moderator', member: 'Member' };
 export const ROLE_RANK = { leader: 4, co_lead: 3, moderator: 2, member: 1 };
@@ -80,6 +105,40 @@ export const getMembers = async (groupId) => {
         .sort((a, b) => (ROLE_RANK[b.role] || 0) - (ROLE_RANK[a.role] || 0) || String(a.joined_at).localeCompare(String(b.joined_at)));
 };
 
+// Checks a club name and type before creating it: { problem, similar: [{ id, name, kind }] }.
+export const checkNewClub = (name, kind = 'cause', ideaId = null, place = null) => rpc('club_creation_check', {
+    p_name: name, p_kind: kind, p_idea_id: ideaId || null, p_place: place || null,
+});
+export const createClub = async (userId, { name, description = '', kind = 'cause', ideaId = null, place = null, badge = '🏠', color = '#7d5fff', category = 'Community', posting, joinPolicy }) => {
+    const row = {
+        name: String(name || '').trim(), description: String(description || '').trim(), kind, leader_id: userId,
+        idea_id: kind === 'idea_team' ? ideaId : null, place: place ? String(place).trim() : null,
+        badge, color, category,
+    };
+    if (posting) row.posting = posting;
+    if (joinPolicy) row.join_policy = joinPolicy;
+    const club = unwrap(await supabase.from('groups').insert(row).select().single());
+    await supabase.from('group_members').upsert({ group_id: club.id, user_id: userId, role: 'leader' }, { onConflict: 'group_id,user_id' });
+    return club;
+};
+// The ideas someone posted, for starting an idea team.
+export const getMyIdeas = async (userId) => unwrap(await supabase.from('ideas')
+    .select('id, title').eq('author_id', userId).order('created_at', { ascending: false }).limit(50)) || [];
+// The plan behind an idea team: goal, and how many tasks are done.
+export const getIdeaPlan = async (ideaId) => {
+    const [idea, plan, tasks] = await Promise.all([
+        supabase.from('ideas').select('id, title').eq('id', ideaId).maybeSingle(),
+        supabase.from('plans').select('goal, target_date, paused').eq('idea_id', ideaId).maybeSingle(),
+        supabase.from('plan_tasks').select('id, status').eq('idea_id', ideaId),
+    ]);
+    const list = unwrap(tasks) || [];
+    return {
+        idea: unwrap(idea), plan: unwrap(plan),
+        open: list.filter((t) => t.status === 'open').length,
+        done: list.filter((t) => t.status === 'done').length,
+        total: list.length,
+    };
+};
 export const updateClub = async (groupId, patch) => unwrap(await supabase.from('groups').update(patch).eq('id', groupId).select().single());
 export const joinClub = (groupId, message = '') => rpc('request_to_join_club', { p_group_id: groupId, p_message: message });
 export const withdrawJoinRequest = (groupId) => rpc('withdraw_club_join_request', { p_group_id: groupId });
@@ -162,9 +221,10 @@ export const getFiles = async (groupId) => {
         .eq('group_id', groupId).order('folder').order('created_at', { ascending: false }));
     return (rows || []).map((r) => ({ ...r, uploader: one(r.uploader) }));
 };
-export const addLink = async (groupId, { name, url, folder = '', description = '', isPublic = false }) => unwrap(await supabase.from('group_files')
-    .insert({ group_id: groupId, kind: 'link', name, url, folder, description, is_public: isPublic }).select().single());
-export const uploadFile = async (groupId, file, { folder = '', description = '', isPublic = false } = {}) => {
+export const addLink = async (groupId, { name, url, folder = '', description = '', linkKind = 'other', pinned = false }) => unwrap(await supabase.from('group_files')
+    .insert({ group_id: groupId, kind: 'link', name, url, folder, description, link_kind: linkKind, pinned }).select().single());
+export const pinLink = async (fileId, pinned) => unwrap(await supabase.from('group_files').update({ pinned }).eq('id', fileId).select().single());
+export const uploadFile = async (groupId, file, { folder = '', description = '' } = {}) => {
     if (!FILE_TYPES[file.type]) throw new Error('That file type isn\u2019t allowed. Use PDF, images, Office files, CSV, text or Markdown.');
     if (file.size > MAX_FILE_BYTES) throw new Error('Files can be up to 10 MB.');
     const safe = String(file.name || 'file').replace(/[^\w.-]+/g, '_').slice(-80);
@@ -173,7 +233,7 @@ export const uploadFile = async (groupId, file, { folder = '', description = '',
     try {
         return unwrap(await supabase.from('group_files').insert({
             group_id: groupId, kind: 'file', name: file.name, storage_path: key, mime_type: file.type,
-            size_bytes: file.size, folder, description, is_public: isPublic,
+            size_bytes: file.size, folder, description,
         }).select().single());
     } catch (e) {
         await supabase.storage.from(FILE_BUCKET).remove([key]);
@@ -197,6 +257,20 @@ export const removeContent = (type, id, ruleId, note = '') => rpc('remove_club_c
 export const getLog = async (groupId, limit = 60) => unwrap(await supabase.from('group_audit_log')
     .select(`*, actor:profiles!group_audit_log_actor_id_fkey(${PROFILE})`)
     .eq('group_id', groupId).order('id', { ascending: false }).limit(limit));
+
+// The whole log, oldest first, with the fields the browser check needs
+// (src/team/logCheck.js). Up to 5,000 entries.
+export const getLogForCheck = async (groupId) => {
+    const out = [];
+    for (let from = 0; from < 5000; from += 1000) {
+        const rows = unwrap(await supabase.from('group_audit_log')
+            .select('id, seq, group_id, actor_id, action, target_id, detail_text:detail::text, created_at, prev_hash, hash')
+            .eq('group_id', groupId).order('seq').range(from, from + 999)) || [];
+        out.push(...rows);
+        if (rows.length < 1000) break;
+    }
+    return out;
+};
 
 // --------------------------------------------------------------- votes ----
 export const getProposals = async (groupId) => {

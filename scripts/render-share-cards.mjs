@@ -13,7 +13,7 @@ const fonts = CARD_FONTS.map(({ name, weight, style, file }) => ({ name, weight,
 const dataUri = (path, mime) => `data:${mime};base64,${readFileSync(new URL(path, import.meta.url)).toString('base64')}`;
 const photo = dataUri('../src/assets/map_bg.png', 'image/jpeg');
 const face = dataUri('../src/assets/founder.png', 'image/png');
-const origin = 'https://worldofideas.net';
+const origin = 'https://worldofideas.earth';
 
 const samples = {
     'idea-with-image': { kind: 'idea', data: {
@@ -32,7 +32,21 @@ const samples = {
     profile: { kind: 'profile', data: {
         display_name: 'Campton Wilkins', job: 'Founder', location: 'Austin, TX', avatar_url: face,
         bio: 'Building World of Ideas, a place where anyone can post an idea and find the people to make it real.',
-        submissions: 37, followers_count: 2480, influence: 9150, border_color: '#7d5fff' } },
+        submissions: 37, ideas: 37, followers_count: 2480, influence: 9150, impact_points: 640, border_color: '#7d5fff',
+        is_verified: true, trust_level: 'builder', member_number: 1, featured_work: 'Solar canopies over every parking lot',
+        badges: [
+            { key: 'founder', name: 'Founder', icon: 'crown', tone: 'coins', tier: 1 },
+            { key: 'finisher', name: 'Finisher', icon: 'check-circle', tone: 'needs', tier: 2, tier_label: 'Silver' },
+            { key: 'trusted', name: 'Trusted', icon: 'shield-check', tone: 'ranks', tier: 2, tier_label: 'Builder' },
+        ] } },
+    'profile-plain': { kind: 'profile', data: {
+        display_name: 'Ada Rivers', job: 'Community organizer', location: 'Tucson, AZ',
+        bio: 'Tool libraries, bike repair nights and anything that gets neighbours fixing things together.',
+        ideas: 3, followers_count: 41, impact_points: 120, border_color: '#0f7f61' } },
+    'profile-badge': { kind: 'profile', data: {
+        display_name: 'Campton Wilkins', avatar_url: face, border_color: '#7d5fff',
+        badge: { key: 'finisher', name: 'Finisher', icon: 'check-circle', tone: 'needs', tier: 2, tier_label: 'Silver', tier_count: 3,
+            description: 'Finished tasks that a teammate confirmed.', progress: 12, unit: 'tasks', earned_at: '2026-12-20T00:00:00Z' } } },
     club: { kind: 'club', data: {
         name: 'Climate Builders', category: 'Technology', color: '#1DD1A1', member_count: 1204,
         description: 'Engineers, policy nerds and tinkerers shipping real climate fixes, one idea at a time.' } },
