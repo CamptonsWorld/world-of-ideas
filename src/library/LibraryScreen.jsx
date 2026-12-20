@@ -62,6 +62,17 @@ export default function LibraryScreen() {
     const [shown, setShown] = useState(18);
     const [notice, setNotice] = useState('');
 
+    // Site search opens a plan or item while this page may already be showing.
+    useEffect(() => {
+        const onOpen = () => {
+            const slug = readParam('plan');
+            const id = readParam('item');
+            if (slug && getFlagship(slug)) { setItemId(null); setPlanSlug(slug); api.markOpened(`plan:${slug}`); window.scrollTo(0, 0); } else if (id) { setPlanSlug(null); setItemId(id); api.markOpened(id); }
+        };
+        window.addEventListener('woi-open-library', onOpen);
+        return () => window.removeEventListener('woi-open-library', onOpen);
+    }, []);
+
     useEffect(() => {
         let live = true;
         api.loadPrefs(user?.id).then((p) => live && setPrefs(p));
