@@ -7,11 +7,20 @@ import { useAppContext } from '../context/AppContext';
 import { Page, PageHeader, Card, Button, Chip, Empty, Filters, SearchField, timeAgo, compact } from '../redesign/ui';
 import { useToast, useAction, Sheet, Field, Person, nameOf } from '../redesign/club/shared';
 import Markdown from './Markdown';
+import RichTextEditor from '../components/RichTextEditor';
 import * as api from './commonsApi';
 import '../redesign/club/team.css';
 import './commons.css';
 
+// Photos go to our own storage (the same uploader as idea and club posts), so
+// they show inline; signed-out visitors get no photo button.
+const usePostImages = () => {
+    const { user, uploadPostImage } = useAppContext();
+    return user?.id && uploadPostImage ? uploadPostImage : null;
+};
+
 const NewThreadSheet = ({ boards, initial, canStaff, onClose, onCreate, busy }) => {
+    const imageUpload = usePostImages();
     const [board, setBoard] = useState(initial.board || 'general');
     const [title, setTitle] = useState(initial.title || '');
     const [body, setBody] = useState(initial.body || '');
@@ -28,15 +37,19 @@ const NewThreadSheet = ({ boards, initial, canStaff, onClose, onCreate, busy }) 
                 </select>
             </Field>
             <Field label="Title"><input className="ts-input" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} /></Field>
-            <Field label="Post" hint="Markdown works: **bold**, lists, links and tables.">
-                <textarea className="ts-textarea" style={{ minHeight: 180 }} value={body} maxLength={20000} onChange={(e) => setBody(e.target.value)} />
-            </Field>
+            {/* Not a <label>: the toolbar buttons inside would steal its clicks. */}
+            <div className="ts-field">
+                <span>Post</span>
+                <RichTextEditor value={body} onChange={setBody} maxLength={20000} minRows={6} label="Post"
+                    placeholder="Say what you need or what you found. Add photos, lists, links or a table." onImageUpload={imageUpload} />
+            </div>
         </Sheet>
     );
 };
 
 const ThreadView = ({ id, boards, onBack, ctx }) => {
     const { user, canModerate, run, busy, openProfile } = ctx;
+    const imageUpload = usePostImages();
     const [data, setData] = useState(null);
     const [mine, setMine] = useState(0);
     const [text, setText] = useState('');
@@ -62,7 +75,8 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
         if (r) { setMine(r[0]?.my_vote ?? 0); setData((d) => ({ ...d, thread: { ...d.thread, votes: r[0]?.net_votes ?? d.thread.votes } })); }
     };
     const reply = async (e) => {
-        e.preventDefault();
+        e?.preventDefault?.();
+        if (!text.trim()) return;
         if (await run(() => api.replyToThread(t.id, user.id, text.trim()))) { setText(''); await load(); }
     };
     const mod = (action, b) => run(() => api.moderateThread(t.id, action, b), 'Done.').then(load);
@@ -133,12 +147,10 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
                 })}
             </Card>
             {user && !t.locked && !demo && (
-                <form onSubmit={reply} style={{ marginTop: 'var(--s4)' }}>
-                    <textarea className="ts-textarea" value={text} maxLength={10000} onChange={(e) => setText(e.target.value)} placeholder="Write a reply" aria-label="Reply" />
-                    <div className="ds-row" style={{ justifyContent: 'flex-end', marginTop: 'var(--s2)' }}>
-                        <Button kind="primary" type="submit" disabled={busy || !text.trim()}>Reply</Button>
-                    </div>
-                </form>
+                <div style={{ marginTop: 'var(--s4)' }}>
+                    <RichTextEditor value={text} onChange={setText} maxLength={10000} minRows={2} label="Reply"
+                        placeholder="Write a reply" submitLabel="Reply" busy={busy} onSubmit={reply} onImageUpload={imageUpload} />
+                </div>
             )}
             {t.locked && <p className="ds-muted ds-small">This thread is locked.</p>}
             {!user && <p className="ds-muted">Log in to reply.</p>}
