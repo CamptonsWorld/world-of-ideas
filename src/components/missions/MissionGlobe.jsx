@@ -4,6 +4,7 @@
 // stays out of the main bundle. Pins are built with textContent only: titles
 // come from users.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLessMotion } from '../../a11y/settings';
 import Globe from 'react-globe.gl';
 import earthDay from '../../assets/earth-day.jpg'; // NASA Blue Marble, via the three-globe examples
 import { PIN_COLORS, MISSION_KINDS, MISSION_CATEGORIES } from './api';
@@ -109,7 +110,8 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
     const [picked, setPicked] = useState(null); // a cluster too tight to split: list its pins
     const touched = useRef(false);
     const listening = useRef(false);
-    const still = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
+    // No spinning for people who asked for less motion, here or on their device.
+    const still = useLessMotion();
 
     useEffect(() => {
         const measure = () => { if (boxRef.current) setWidth(boxRef.current.clientWidth); };
