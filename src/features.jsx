@@ -19,6 +19,7 @@ export const FEATURES = {
     missions_globe: { label: 'The missions map', wave: 'Launch ready' },
     open_work: { label: 'Open Work and the Work Record', wave: 'Launch ready' },
     flagship_missions: { label: 'Flagship missions', wave: 'Founding builders' },
+    open_work_outside: { label: 'Open Work: work from other sites', wave: 'Launch ready' },
     impact_dashboard: { label: 'Impact dashboard', wave: 'Founding members' },
     events_calendar: { label: 'Events calendar', wave: 'Founding members' },
     club_spaces: { label: 'Club chat, forum, files and votes', wave: 'Launch ready' },

@@ -1,12 +1,12 @@
 // "My work": say Done on work the poster confirmed (and, for paid work, whether
 // you were paid), and review the people you worked with. No stars: would you
 // work together again, up to 3 strengths, a short note, and a private safety
-// box that only moderators see.
+// box that only moderators see. Also the member's work alerts (saved searches).
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, MessageSquareHeart } from 'lucide-react';
+import { CheckCircle2, MessageSquareHeart, Bell, Trash2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { Section, Card, Button, Empty, List, Item, Lead, Sheet, Filters, timeAgo } from '../redesign/ui';
-import { STRENGTHS, kindInfo, myWorkTodo, confirmWorkDone, reviewWork } from './api';
+import { STRENGTHS, WORK_KINDS, kindInfo, themeInfo, myWorkTodo, confirmWorkDone, reviewWork, myWorkAlerts, deleteWorkAlert } from './api';
 import { Msg, useRun } from './parts';
 
 function ConfirmRow({ w, onDone }) {
@@ -81,6 +81,41 @@ function ReviewSheet({ w, onClose, onDone }) {
     );
 }
 
+const alertMeta = (a) => [
+    a.kinds?.length ? a.kinds.map((k) => WORK_KINDS[k]?.plural || k).join(', ') : 'All work',
+    a.theme ? themeInfo(a.theme)?.label : null,
+    a.place === 'remote' ? 'Remote' : a.place === 'local' ? 'In person' : null,
+    a.near_lat != null ? `within ${a.radius_km} km` : null,
+    a.words ? `“${a.words}”` : null,
+    a.last_sent_at ? `last note ${timeAgo(a.last_sent_at)}` : null,
+].filter(Boolean).join(' · ');
+
+function Alerts() {
+    const [alerts, setAlerts] = useState(null);
+    const { busy, msg, run } = useRun();
+    const load = useCallback(async () => { try { setAlerts(await myWorkAlerts()); } catch { setAlerts([]); } }, []);
+    useEffect(() => { void load(); }, [load]);
+    if (!alerts) return null;
+    return (
+        <Section title="Work alerts" tone="volunteer">
+            {alerts.length ? (
+                <List>
+                    {alerts.map((a) => (
+                        <Item key={a.id} lead={<Lead tone="volunteer" icon={Bell} />} title={a.name} meta={alertMeta(a)}
+                            trailing={(
+                                <Button kind="ghost" size="sm" disabled={busy} aria-label={`Delete alert ${a.name}`}
+                                    onClick={async () => { if (await run(() => deleteWorkAlert(a.id))) load(); }}>
+                                    <Trash2 size={14} aria-hidden="true" />
+                                </Button>
+                            )} />
+                    ))}
+                </List>
+            ) : <Card quiet><Empty icon="🔔" title="No alerts yet">Search or filter in Find work, then press Alert me. You get one note a day at most.</Empty></Card>}
+            <Msg tone={msg?.tone}>{msg?.text}</Msg>
+        </Section>
+    );
+}
+
 export default function MyWork({ user }) {
     const { viewProfile } = useAppContext();
     const [todo, setTodo] = useState(null);
@@ -108,6 +143,7 @@ export default function MyWork({ user }) {
                     </List>
                 ) : <Card quiet><Empty icon="🤝" title="All caught up">Reviews open for 30 days after the work.</Empty></Card>}
             </Section>
+            <Alerts />
             <Button kind="secondary" onClick={() => viewProfile(user.id)}><CheckCircle2 size={16} aria-hidden="true" /> See your Work Record</Button>
             {reviewing && <ReviewSheet w={reviewing} onClose={() => setReviewing(null)} onDone={load} />}
         </>

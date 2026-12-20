@@ -22,6 +22,7 @@
     "test:missions": "node supabase/tests/missions.test.mjs",
     "test:open-work": "node supabase/tests/open_work.test.mjs",
     "test:flagship": "node supabase/tests/flagship.test.mjs",
+    "test:open-work-outside": "node supabase/tests/open_work_outside.test.mjs",
     "test:sponsors": "node supabase/tests/sponsors.test.mjs",
     "test:fund": "node supabase/tests/fund.test.mjs",
     "test:teams": "node supabase/tests/team_spaces.test.mjs",
