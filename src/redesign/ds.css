@@ -438,6 +438,7 @@ body[data-variant] {
     --c-wiki: #92400e;
     --c-votes: #7e22ce;
     --c-civic: #1e40af;
+    --c-library: #2f7a3e;
 }
 [data-tone] {
     --hue-ink: color-mix(in srgb, var(--hue) 82%, #000);
@@ -470,6 +471,7 @@ body.dark-mode [data-tone] {
 [data-tone='wiki'] { --hue: var(--c-wiki); }
 [data-tone='votes'] { --hue: var(--c-votes); }
 [data-tone='civic'] { --hue: var(--c-civic); }
+[data-tone='library'] { --hue: var(--c-library); }
 /* data-tone="custom" takes --hue from an inline style (club colours) */
 
 /* page background: a wash of the section colour that fades into the canvas */

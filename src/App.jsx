@@ -43,6 +43,7 @@ const LegalPage = lazy(() => import('./components/legal/LegalPage'));
 const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
+const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
 const HelpersPage = lazy(() => import('./team/HelpersPage'));
@@ -325,6 +326,7 @@ function AppContent() {
             {v2 && currentPage === 'wiki' && <Gate page feature="wiki"><WikiScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
+            {currentPage === 'library' && <LibraryScreen />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
             <FinishSignup />

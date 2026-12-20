@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound, Heart } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
@@ -142,10 +142,12 @@ const YouScreen = () => {
                 <div className="ds-tiles">
                     <Tile tone="you" icon={UserRound} label="Profile" hint="How others see you" onClick={() => viewProfile(user.id)} />
                     <Tile tone="inbox" icon={MessageCircle} label="Messages" hint="Chats and stories" onClick={() => setShowMessaging(true)} />
+                    <Tile tone="ideas" icon={Heart} label="Your interests" hint="What you care about, how you help" onClick={() => window.dispatchEvent(new Event('woi-open-welcome'))} />
                     {isOn('coin_store') && <Tile tone="coins" icon={Coins} label="Coins & plans" hint={`${compact(user.coins)} coins`} onClick={() => nav('store')} />}
                     <Tile tone="needs" icon={HeartHandshake} label="Needs you" hint="Tasks you can pick up" onClick={() => nav('needs')} />
                     <Tile tone="people" icon={Compass} label="People" hint="Find collaborators" onClick={() => nav('people')} />
                     <Tile tone="ranks" icon={Trophy} label="Leaderboard" hint="Top people and ideas" onClick={() => nav('leaderboard')} />
+                    <Tile tone="library" icon={Library} label="Library" hint="Flagship plans, inventions, guides" onClick={() => nav('library')} />
                     <Tile tone="guide" icon={BookOpen} label="Field Guide" hint="How it works, staying safe" onClick={() => nav('fieldguide')} />
                     {isOn('volunteer_days') && <Tile tone="volunteer" icon={Sparkles} label="Volunteer" hint="Events and shifts near you" onClick={() => nav('quests')} />}
                     {isOn('idea_fund') && <Tile tone="fund" icon={Sprout} label="Idea Fund" hint="Every dollar in and out" onClick={() => nav('fund')} />}

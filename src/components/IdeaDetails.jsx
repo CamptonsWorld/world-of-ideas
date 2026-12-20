@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { safeUrl } from '../utils/safeUrl';
 import { categoryImage } from '../utils/categoryImage';
 import { getCategory, THEMES, categoriesInTheme } from '../data/categories';
@@ -24,6 +24,10 @@ import { buildShareLink } from '../utils/deepLinks';
 import { useFeature } from '../features';
 import { getVariant, isRedesign } from '../redesign/variant';
 import { HELPER_IDEA_KEY } from '../commons/drafts';
+import { flagshipSlugForIdea } from '../data/library/flagshipIndex';
+
+// Full blueprint, budget and financials for flagship ideas (loaded on first open).
+const FlagshipTab = lazy(() => import('../library/FlagshipTab'));
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -305,6 +309,8 @@ const HelperLaunch = ({ ideaId }) => {
 const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     // const onClose = onBack;
     const { voteIdea, voteRedTeamAnalysis, answeredAMAQuestions, getRedTeamAnalyses, getAMAQuestions, getResources, getApplications, getForksOf, user, votedIdeaIds, downvotedIdeaIds, viewProfile, allUsers, addRedTeamAnalysis, askAMAQuestion, answerAMAQuestion, pledgeResource, applyForRole, forkIdea, addNotification, setIsFormOpen, setDraftData, setDraftTitle, setSelectedIdea, updateResourceStatus, getIdeaComments, addIdeaComment, updateApplicationStatus, incrementIdeaViews, incrementIdeaShares, getUser, getIdeaWikiEntries, addIdeaWikiEntry, saveIdea, savedIdeaIds, applyLiveIdeaCounts } = useAppContext();
+    const { setCurrentPage } = useAppContext();
+    const flagship = React.useMemo(() => flagshipSlugForIdea(idea), [idea]);
     const [authorProfile, setAuthorProfile] = useState(null);
 
     // [FIX] Load author profile to resolve authorProfile reference
@@ -533,7 +539,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                 }
                 return;
             }
-            if (activeView === 'plan') return; // PlanPanel loads its own data
+            if (activeView === 'plan' || activeView === 'blueprint') return; // these load their own data
 
             setViewDataLoading(true);
             setViewDataError('');
@@ -971,6 +977,11 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 label: 'Plan',
                                 icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
                             },
+                            ...(flagship ? [{
+                                id: 'blueprint',
+                                label: 'Blueprint',
+                                icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+                            }] : []),
                             {
                                 id: 'discussion',
                                 label: `Discussion (${idea.commentCount || 0})`,
@@ -1126,6 +1137,15 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                     )}
 
                     {/* PLAN VIEW: goal, milestones, tasks, proof and crew */}
+                    {activeView === 'blueprint' && flagship && (
+                        <Suspense fallback={<p style={{ opacity: 0.7 }}>Loading the plan…</p>}>
+                            <FlagshipTab slug={flagship} onOpenInLibrary={() => {
+                                window.history.replaceState({}, '', `/?page=library&plan=${flagship}`);
+                                onClose?.();
+                                setCurrentPage('library');
+                            }} />
+                        </Suspense>
+                    )}
                     {activeView === 'plan' && (
                         <PlanPanel
                             idea={idea}
