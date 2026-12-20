@@ -11,6 +11,10 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { FLAGSHIPS } from '../../src/data/library/flagships.js';
+
+// Ideas with a full flagship plan (blueprint, budget, financials) in the Library.
+const FLAGSHIP_BY_TITLE = Object.fromEntries(FLAGSHIPS.map((f) => [f.ideaTitle, f.slug]));
 
 const AUTHORS = {
   nova: '5eed0000-0000-4000-8000-000000000001',
@@ -970,6 +974,7 @@ function body(idea) {
     section('FIRST 90 DAYS', idea.first90.map((f) => `• ${f}`).join('\n')),
     section('HOW WE KNOW IT\'S WORKING', idea.metrics),
     section('HOW IT\'S FUNDED', idea.funding),
+    ...(FLAGSHIP_BY_TITLE[idea.title] ? [section('FULL PLAN', 'This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.')] : []),
   ].join('\n\n');
 }
 
@@ -988,6 +993,7 @@ function rowSql(idea, n) {
     problem: idea.problem,
     isLocal: Boolean(idea.city),
     starterSet: 'solarpunk',
+    ...(FLAGSHIP_BY_TITLE[idea.title] ? { flagship: FLAGSHIP_BY_TITLE[idea.title] } : {}),
     ...(idea.city ? { location: { city: idea.city, lat: idea.lat, lng: idea.lng } } : {}),
   };
   const tags = `array[${[idea.category, 'solarpunk', ...idea.tags].map(q).join(', ')}]`;
