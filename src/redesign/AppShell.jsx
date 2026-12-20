@@ -228,16 +228,16 @@ const AppShell = ({ variant, children }) => {
                     {mainNav.map(({ id, label, icon, tone: tn }) => (
                         <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
-                    {commonsNav.length > 0 && <div className="ds-side-label">Commons</div>}
-                    {commonsNav.map(({ id, label, icon, tone: t }) => (
-                        <SideItem key={id} icon={icon} label={label} tone={t} current={sidePage === id} onClick={() => nav(id)} />
+                    {commonsNav.length > 0 && <div className="ds-side-label">{t('nav.commons')}</div>}
+                    {commonsNav.map(({ id, label, icon, tone: tn }) => (
+                        <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
                     <div className="ds-side-label">{t('nav.you')}</div>
                     <SideItem icon={UserRound} label={t('nav.yourSpace')} tone="you" current={sidePage === 'you'} onClick={needUser(() => nav('you'))} />
                     <SideItem icon={MessageCircle} label={t('nav.messages')} tone="inbox" onClick={openInbox} />
                     {storeOpen && <SideItem icon={Coins} label={t('nav.coins')} tone="coins" current={sidePage === 'store'} onClick={() => nav('store')} />}
                     {isOn('idea_fund') && <SideItem icon={Sprout} label={t('nav.fund')} tone="fund" current={sidePage === 'fund'} onClick={() => nav('fund')} />}
-                    <SideItem icon={UsersRound} label="Help run it" tone="people" current={sidePage === 'helpers'} onClick={() => nav('helpers')} />
+                    <SideItem icon={UsersRound} label={t('nav.helpers')} tone="people" current={sidePage === 'helpers'} onClick={() => nav('helpers')} />
                     {canModerate && (
                         <>
                             <div className="ds-side-label">{t('nav.staff')}</div>

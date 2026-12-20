@@ -25,6 +25,16 @@ export default {
     'nav.moderation': 'Moderation',
     'nav.lightMode': 'Light mode',
     'nav.darkMode': 'Dark mode',
+    'nav.commons': 'Commons',
+    'nav.forum': 'Forum',
+    'nav.wiki': 'Wiki and docs',
+    'nav.ai-helpers': 'Idea helpers',
+    'nav.top': 'Top ideas and Agenda',
+    'nav.votes': 'Vote board',
+    'nav.helpers': 'Help run it',
+    'nav.agents': 'Agents',
+    'nav.work': 'Open Work',
+    'nav.flagship': 'Flagship missions',
 
     // Top bar and shell
     'shell.create': 'Create',
