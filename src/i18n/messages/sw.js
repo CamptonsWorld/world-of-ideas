@@ -43,6 +43,7 @@ export default {
     'notes.markAll': 'Weka zote kuwa zimesomwa',
     'notes.emptyTitle': 'Umeona kila kitu',
     'notes.empty': 'Majibu, wafuasi wapya na habari za vilabu zitaonekana hapa.',
+    'notes.alerts': 'Arifa na barua pepe',
 
     'common.close': 'Funga',
     'common.dismiss': 'Ondoa',

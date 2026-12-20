@@ -43,6 +43,7 @@ export default {
     'notes.markAll': 'Tandai semua sudah dibaca',
     'notes.emptyTitle': 'Semua sudah terbaca',
     'notes.empty': 'Balasan, pengikut baru, dan kabar klub akan muncul di sini.',
+    'notes.alerts': 'Peringatan dan email',
 
     'common.close': 'Tutup',
     'common.dismiss': 'Abaikan',

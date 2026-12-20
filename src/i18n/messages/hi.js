@@ -43,6 +43,7 @@ export default {
     'notes.markAll': 'सभी को पढ़ा हुआ मानें',
     'notes.emptyTitle': 'सब देख लिया',
     'notes.empty': 'जवाब, नए फ़ॉलोअर और क्लब की खबरें यहाँ दिखेंगी।',
+    'notes.alerts': 'अलर्ट और ईमेल',
 
     'common.close': 'बंद करें',
     'common.dismiss': 'हटाएँ',

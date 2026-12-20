@@ -43,6 +43,7 @@ export default {
     'notes.markAll': 'Alle als gelesen markieren',
     'notes.emptyTitle': 'Du bist auf dem neuesten Stand',
     'notes.empty': 'Antworten, neue Follower und Club-Neuigkeiten erscheinen hier.',
+    'notes.alerts': 'Hinweise und E-Mail',
 
     'common.close': 'Schließen',
     'common.dismiss': 'Ausblenden',
