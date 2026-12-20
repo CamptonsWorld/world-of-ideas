@@ -22,6 +22,12 @@ export const FEATURES = {
     sponsors_grants: { label: 'Sponsors and grants', wave: 'Growing' },
     coin_store: { label: 'Coins and plans', wave: 'Growing' },
     idea_fund: { label: 'The Idea Fund', wave: 'Viral moment' },
+    // The Commons (supabase/migrations/20261231500000_commons.sql)
+    forum: { label: 'Forum', wave: 'Founding builders' },
+    wiki: { label: 'Wiki and docs', wave: 'Founding builders' },
+    top_ideas: { label: 'Top ideas and policy desk', wave: 'Founding members' },
+    idea_helpers: { label: 'AI idea helpers', wave: 'Launch ready' },
+    vote_board: { label: 'Vote board', wave: 'Launch ready' },
 };
 
 // The wave plan's starting point: everything above starts off.
@@ -35,6 +41,7 @@ export const PAGE_FEATURE = {
     sponsors: 'sponsors_grants',
     store: 'coin_store',
     fund: 'idea_fund',
+    helpers: 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
 };
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };
