@@ -19,6 +19,7 @@ import { BoostButton, TipButton } from './coins/CoinActions';
 import { IdeaLicense } from './legal/License';
 import IdeaCredits from './rise/IdeaCredits';
 import { flagshipSlugForIdea } from '../data/library/flagshipIndex';
+import TranslateButton from '../i18n/TranslateButton';
 
 // Full blueprint, budget and financials for flagship ideas (loaded on first open).
 const FlagshipTab = lazy(() => import('../library/FlagshipTab'));
@@ -902,7 +903,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             </span>
                             <StageBadge stage={liveStage || idea.stage} />
                         </div>
-                        <h1 className="idea-details-title" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontFamily: "'Playfair Display', Georgia, serif", fontWeight: '700', margin: '0', lineHeight: '1.1', color: 'var(--color-text-main)' }}>
+                        <h1 className="idea-details-title" dir="auto" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontFamily: "'Playfair Display', Georgia, serif", fontWeight: '700', margin: '0', lineHeight: '1.1', color: 'var(--color-text-main)' }}>
                             {idea.title}
                         </h1>
                         <div style={{ marginTop: '0.8rem' }}>
@@ -1027,7 +1028,10 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             {/* Note: Staking moved to Resources tab, Skills moved to Roles tab */}
 
                             {idea.body ? (
-                                <div style={{ whiteSpace: 'pre-wrap' }}>{idea.body}</div>
+                                <>
+                                    <div dir="auto" style={{ whiteSpace: 'pre-wrap' }}>{idea.body}</div>
+                                    <TranslateButton text={[idea.title, idea.body].filter(Boolean).join('\n\n')} />
+                                </>
                             ) : idea.isPilot ? (
                                 <>
                                     <div style={{ background: 'var(--bg-pilot)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--bg-pilot-border)', marginBottom: '2rem' }}>
@@ -1081,11 +1085,15 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                 if (validSections.length === 0) {
                                     return <p className="text-dim">No additional details have been added for this idea yet.</p>;
                                 }
+                                const translateText = [idea.title, ...validSections.map((section) => `${section.title}\n${section.value}`)].filter(Boolean).join('\n\n');
                                 if (isMobileViewport) {
                                     return (
-                                        <p style={{ marginTop: '0.6rem' }}>
-                                            {validSections.map((section) => `${section.title}: ${section.value}`).join(' ')}
-                                        </p>
+                                        <>
+                                            <p style={{ marginTop: '0.6rem' }}>
+                                                {validSections.map((section) => `${section.title}: ${section.value}`).join(' ')}
+                                            </p>
+                                            <TranslateButton text={translateText} />
+                                        </>
                                     );
                                 }
                                 return (
@@ -1098,6 +1106,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                 </p>
                                             </React.Fragment>
                                         ))}
+                                        <TranslateButton text={translateText} />
                                     </>
                                 );
                             })()}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { prefersLessMotion } from '../a11y/settings';
 import Globe from 'react-globe.gl';
 import { useAppContext } from '../context/AppContext';
 import { CATEGORIES } from '../data/categories';
@@ -31,7 +32,7 @@ const IdeaGlobe = ({ onSelectIdea }) => {
     // Auto-rotate
     useEffect(() => {
         if (globeEl.current) {
-            globeEl.current.controls().autoRotate = true;
+            globeEl.current.controls().autoRotate = !prefersLessMotion();
             globeEl.current.controls().autoRotateSpeed = 0.6;
         }
     }, []);
@@ -156,7 +157,7 @@ const IdeaGlobe = ({ onSelectIdea }) => {
                             if (globeEl.current) globeEl.current.controls().autoRotate = false;
                         };
                         el.onmouseleave = () => {
-                            if (globeEl.current) globeEl.current.controls().autoRotate = true;
+                            if (globeEl.current) globeEl.current.controls().autoRotate = !prefersLessMotion();
                         };
                     }
                     // 2. PIN RENDERING (Single Idea)
@@ -260,7 +261,7 @@ const IdeaGlobe = ({ onSelectIdea }) => {
                             tooltip.style.transform = 'translateX(-50%)';
                             el.style.zIndex = 'auto';
                             // Resume rotation
-                            if (globeEl.current) globeEl.current.controls().autoRotate = true;
+                            if (globeEl.current) globeEl.current.controls().autoRotate = !prefersLessMotion();
                         };
                     }
 

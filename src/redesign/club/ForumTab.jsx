@@ -4,6 +4,7 @@ import { ArrowUp, ArrowLeft, Pin, Lock, CheckCircle2, ShieldAlert, Trash2, Plus 
 import { Card, Button, Chip, Empty, Filters, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
 import { nameOf, Person, RemoveSheet, Field, Sheet } from './shared';
+import TranslateButton from '../../i18n/TranslateButton';
 
 const catLabel = (id) => api.THREAD_CATEGORIES.find((c) => c.id === id)?.label || 'General';
 
@@ -69,11 +70,12 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
                             {post.locked && <Chip><Lock size={12} /> Locked</Chip>}
                             {post.answered_reply_id && <Chip tone="go"><CheckCircle2 size={12} /> Answered</Chip>}
                         </div>
-                        <h2 className="ds-h2" style={{ margin: '8px 0' }}>{post.title}</h2>
+                        <h2 className="ds-h2" dir="auto" style={{ margin: '8px 0' }}>{post.title}</h2>
                         <div className="ds-row ds-small" style={{ '--gap': '8px' }}>
                             <Person profile={post.author} size={22} onClick={() => ctx.openProfile(post.author_id)} /> · {timeAgo(post.created_at)}
                         </div>
-                        <p className="ts-prose">{post.body}</p>
+                        <p className="ts-prose" dir="auto">{post.body}</p>
+                        <TranslateButton text={[post.title, post.body].filter(Boolean).join('\n\n')} />
                         {canModerate && (
                             <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
                                 <Button size="sm" onClick={() => mod(post.pinned ? 'unpin' : 'pin')}><Pin size={14} /> {post.pinned ? 'Unpin' : 'Pin'}</Button>
@@ -100,7 +102,8 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
                                         <Person profile={r.author} size={22} onClick={() => ctx.openProfile(r.author_id)} /> · {timeAgo(r.created_at)}
                                         {isAnswer && <Chip tone="go"><CheckCircle2 size={12} /> Answer</Chip>}
                                     </div>
-                                    <p className="ts-prose" style={{ margin: '6px 0' }}>{r.body}</p>
+                                    <p className="ts-prose" dir="auto" style={{ margin: '6px 0' }}>{r.body}</p>
+                                    <TranslateButton text={r.body} />
                                     <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
                                         {(asker || canModerate) && post.category === 'question' && (
                                             <Button size="sm" kind="ghost" onClick={() => run(() => api.moderateThread(post.id, 'answer', isAnswer ? null : r.id)).then(load)}>
