@@ -113,7 +113,7 @@ const ForkSheet = ({ c, onClose, onDone, run, busy }) => {
                 Staff look at each new town before it goes live.
             </p>
             <Field label="Town or city"><input className="ts-input" value={place} maxLength={60} onChange={(e) => setPlace(e.target.value)} /></Field>
-            <Field label="Title (optional)" hint={`Leave empty for "${c.title} in ${place || 'your town'}".`}>
+            <Field label="Title (optional)" hint={`Leave empty for "${c.action_label.charAt(0).toUpperCase()}${c.action_label.slice(1)} in ${place || 'your town'}".`}>
                 <input className="ts-input" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
             </Field>
             <Field label={`Local goal in ${c.unit} (optional)`} hint="Leave empty for a goal sized to one town.">

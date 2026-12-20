@@ -453,7 +453,8 @@ begin
   end if;
   insert into public.cause_campaigns (owner_id, parent_id, cause, title, goal, action_label, unit, target, place,
                                       starts_on, ends_on, status, flagship_slug, how_to, safety_note)
-  values (v_me, par.id, par.cause, coalesce(nullif(trim(p_title), ''), left(par.title, 100) || ' in ' || v_place),
+  values (v_me, par.id, par.cause, -- "Meals shared in Tucson": the parent's title often carries its own target.
+          coalesce(nullif(trim(p_title), ''), left(upper(left(par.action_label, 1)) || substr(par.action_label, 2) || ' in ' || v_place, 120)),
           coalesce(nullif(trim(p_goal), ''), par.goal), par.action_label, par.unit,
           greatest(1, coalesce(p_target, greatest(1, par.target / 20))), v_place,
           public.woi_phoenix_today(), coalesce(p_ends_on, par.ends_on), 'review', par.flagship_slug, par.how_to, par.safety_note)
@@ -736,8 +737,8 @@ begin
       select coalesce(sum(amount), 0) into v_done from public.cause_actions where campaign_id = c.id and is_simulated;
       insert into public.cause_updates (campaign_id, agent_key, kind, body, status, is_simulation, source)
       values (c.id, c.agent_key, 'update',
-              format('Example update: day %s, %s of %s %s so far. Thank you to everyone who %s this week. Want to bring this to your town? Fork it.',
-                     public.woi_phoenix_today() - c.starts_on + 1, v_done, c.target, c.unit, c.action_label),
+              format('Example update: day %s, %s of %s %s so far. Thank you to everyone who pitched in this week. Want to bring this to your town? Fork it.',
+                     public.woi_phoenix_today() - c.starts_on + 1, to_char(v_done, 'FM999,999,999'), to_char(c.target, 'FM999,999,999'), c.unit),
               'proposed', true, 'sim');
       v_updates := v_updates + 1;
     end if;

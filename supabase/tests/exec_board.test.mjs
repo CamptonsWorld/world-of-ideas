@@ -420,6 +420,7 @@ const C = async (title) => one(`select * from cause_campaigns where title = $1`,
   ok('ten questions a day', !!(await as(MEMBER, () => fails(() => q(`select ask_category_lead('lead_civic', 'One too many')`)))));
   await as(ADMIN, () => q(`select set_feature('cause_campaigns', 'off')`));
   ok('with the switch off, members see no leads', (await as(MEMBER, () => one(`select lead_directory() d`))).d.length === 0);
+  ok('with the switch off, staff still see the leads', (await as(ADMIN, () => one(`select lead_staff_overview() o`))).o.leads.length === 9);
   ok('with the switch off, agents cannot ask', !!(await asServer(() => fails(() => q(`select lead_gateway($1, $2, 'leads')`, [FRIEND, AGENT])))));
   await as(ADMIN, () => q(`select set_feature('cause_campaigns', 'on')`));
 }

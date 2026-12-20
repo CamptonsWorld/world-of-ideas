@@ -288,7 +288,9 @@ end $$;
 create function public.lead_directory()
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin
-  if auth.role() <> 'service_role' and not public.woi_feature_on('cause_campaigns', auth.uid()) then
+  -- Staff always see the leads (Founder home > Causes), even with the switch off.
+  if auth.role() <> 'service_role' and not public.woi_feature_on('cause_campaigns', auth.uid())
+     and not public.woi_is_admin_or_moderator(auth.uid()) then
     return '[]'::jsonb;
   end if;
   return coalesce((select jsonb_agg(jsonb_build_object(
