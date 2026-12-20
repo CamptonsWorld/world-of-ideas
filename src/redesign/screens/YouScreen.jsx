@@ -81,7 +81,7 @@ const YouScreen = () => {
 
             <div className="ds-stats">
                 <Stat tone="ranks" icon={TrendingUp} label="Influence" value={compact(user.influence)} hint="From votes on your ideas" />
-                <Stat tone="coins" icon={Coins} label="Coins" value={compact(user.coins)} hint="Tip, stake and boost" onClick={isOn('coin_store') ? () => nav('store') : undefined} />
+                {isOn('coin_store') && <Stat tone="coins" icon={Coins} label="Coins" value={compact(user.coins)} hint="Tip, stake and boost" onClick={() => nav('store')} />}
                 <Stat tone="ideas" icon={Lightbulb} label="Ideas" value={mine.length} hint={forks.length ? `${forks.length} forks` : 'Posted by you'} />
                 <Stat tone="clubs" icon={Users} label="Followers" value={compact(countOf(user, 'followers'))} hint={`Following ${compact(countOf(user, 'following'))}`} onClick={() => viewProfile(user.id)} />
             </div>
