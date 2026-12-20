@@ -19,8 +19,6 @@ import { useI18n } from '../i18n/index.jsx';
 import SettingsSheet from '../a11y/SettingsSheet';
 import SiteSearch from '../search/SiteSearch';
 import Onboarding from '../onboarding/Onboarding';
-import { useI18n } from '../i18n/index.jsx';
-import SettingsSheet from '../a11y/SettingsSheet';
 
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
 const NotifySettings = lazy(() => import('../notify/NotifySettings'));
