@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { ImageResponse } from '@vercel/og';
-import { KINDS, fetchRow, isValidId, siteOrigin } from './_lib/share.js';
+import { KINDS, cleanBadge, fetchRow, isValidId, siteOrigin } from './_lib/share.js';
 import { buildCardTree, CARD_FONTS, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
 
 // Node.js runtime, not edge: @vercel/og's image engine (resvg + yoga wasm) is
@@ -55,7 +55,8 @@ export async function GET(req) {
   // Optional look overrides (?colorway=, ?type=); cardTemplate.js picks the defaults.
   const colorway = url.searchParams.get('colorway') || undefined;
   const type = url.searchParams.get('type') || undefined;
-  const row = KINDS[kind] && isValidId(id) ? await fetchRow(kind, id) : null;
+  const badge = kind === 'u' ? cleanBadge(url.searchParams.get('badge')) : null;
+  const row = KINDS[kind] && isValidId(id) ? await fetchRow(kind, id, { badge }) : null;
 
   const fonts = await loadFonts(origin);
   const template = row ? KINDS[kind].template : 'site';
