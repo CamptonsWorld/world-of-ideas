@@ -98,15 +98,26 @@ test('only /admin-assets goes through the check', async () => {
   assert.deepEqual(config.matcher, ['/admin-assets/:path*']);
 });
 
+// With src/admin/ (cloned from the private repo, or downloaded on Vercel) the
+// staff screens must land in admin-assets; without it (CI, public copies) the
+// build must use the stand-in and have no admin-assets at all.
+const HAS_STAFF_CODE = fs.existsSync(path.join(ROOT, 'src', 'admin', 'AdminScreen.jsx'));
+
 test('the build keeps staff code out of every public file', () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'woi-build-'));
   try {
     execFileSync(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], {
       cwd: ROOT, stdio: 'pipe', env: { ...process.env },
     });
-    const adminFiles = fs.readdirSync(path.join(out, 'admin-assets'));
-    assert.ok(adminFiles.some((f) => f.startsWith('AdminScreen-') && f.endsWith('.js')), 'AdminScreen is in admin-assets');
-    assert.ok(adminFiles.some((f) => f.endsWith('.css')), 'staff styles are in admin-assets');
+    if (HAS_STAFF_CODE) {
+      const adminFiles = fs.readdirSync(path.join(out, 'admin-assets'));
+      assert.ok(adminFiles.some((f) => f.startsWith('AdminScreen-') && f.endsWith('.js')), 'AdminScreen is in admin-assets');
+      assert.ok(adminFiles.some((f) => f.endsWith('.css')), 'staff styles are in admin-assets');
+    } else {
+      assert.ok(!fs.existsSync(path.join(out, 'admin-assets')), 'no admin-assets without staff code');
+      const assets = fs.readdirSync(path.join(out, 'assets'));
+      assert.ok(assets.some((f) => f.startsWith('AdminUnavailable-')), '/admin uses the stand-in');
+    }
     const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
     assert.ok(!html.includes('admin-assets'), 'index.html never loads staff files');
     // Text that only the staff screens contain must not be in any public file.

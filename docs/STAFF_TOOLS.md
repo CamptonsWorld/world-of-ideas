@@ -22,17 +22,26 @@ read and write itself (admin-only functions and row-level security).
 
 ## In the repository
 
-Staff code is moving to a private repository, `CamptonsWorld/world-of-ideas-admin`,
-whose top level is the contents of `src/admin/`. Once it has moved:
+Staff code lives in a private repository, `CamptonsWorld/world-of-ideas-admin`,
+whose top level is the contents of `src/admin/`. The public repository's history
+was rewritten on 20 Dec 2026 so no past version holds it either.
 
 - `src/admin/` is ignored by git here.
 - On Vercel, `ADMIN_REPO_TOKEN` (a fine-grained GitHub token that can only read
   that repository) lets `scripts/fetch-admin.mjs` download it at build time. If
-  the token is set and the download fails, the build fails, so the live site
-  keeps its last good version.
+  the token is set and the download fails, or the token is missing on
+  Production, the build fails, so the live site keeps its last good version.
 - Without the token (CI, forks, local copies), the site builds without staff
   tools and `/admin` shows `src/AdminUnavailable.jsx`.
-- To work on staff tools locally: `git clone <private repo> src/admin`.
+- To work on staff tools locally:
+  `git clone https://github.com/CamptonsWorld/world-of-ideas-admin.git src/admin`.
+  Commit staff changes there, not here.
+
+## After the history rewrite
+
+Every commit ID changed. Old clones must be re-cloned, or each branch reset with
+`git fetch origin && git reset --hard origin/<branch>`. Never merge or pull from
+an old clone: CI fails any change that brings the old history back.
 
 ## Tests
 
