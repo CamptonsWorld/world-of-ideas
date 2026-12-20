@@ -37,7 +37,8 @@
     "test:notify": "node supabase/tests/notify.test.mjs",
     "push:keys": "node scripts/make-push-keys.mjs",
     "digest:preview": "node scripts/render-digest-preview.mjs",
-    "test:search": "node supabase/tests/search_onboarding.test.mjs"
+    "test:search": "node supabase/tests/search_onboarding.test.mjs",
+    "test:account": "node supabase/tests/account.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
