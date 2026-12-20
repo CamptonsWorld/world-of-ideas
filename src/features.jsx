@@ -17,6 +17,8 @@ export const FEATURES = {
     volunteer_days: { label: 'Volunteer days', wave: 'Founding members' },
     spread_score: { label: 'Spread score', wave: 'Founding members' },
     missions_globe: { label: 'The missions map', wave: 'Launch ready' },
+    impact_dashboard: { label: 'Impact dashboard', wave: 'Founding members' },
+    events_calendar: { label: 'Events calendar', wave: 'Founding members' },
     club_spaces: { label: 'Club chat, forum, files and votes', wave: 'Launch ready' },
     roles_marketplace: { label: 'Opportunities', wave: 'Launch ready' },
     roles_paid: { label: 'Paid roles', wave: 'Growing' },
@@ -38,6 +40,8 @@ export const WAVE_DEFAULTS = Object.fromEntries(Object.keys(FEATURES).map((k) =>
 export const PAGE_FEATURE = {
     volunteer: 'volunteer_days', quests: 'volunteer_days',
     missions: 'missions_globe', map: 'missions_globe',
+    impact: 'impact_dashboard',
+    calendar: 'events_calendar',
     opportunities: 'roles_marketplace',
     sponsors: 'sponsors_grants',
     store: 'coin_store',

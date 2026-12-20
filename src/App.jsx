@@ -44,6 +44,8 @@ const VolunteerPage = lazy(() => import('./components/volunteer/VolunteerPage'))
 const OpportunitiesPage = lazy(() => import('./components/roles/OpportunitiesPage'));
 const LegalPage = lazy(() => import('./components/legal/LegalPage'));
 const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
+const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard'));
+const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
@@ -345,6 +347,8 @@ function AppContent() {
             {currentPage === 'legal' && <LegalPage />}
             {(currentPage === 'missions' || currentPage === 'map') && <Gate page feature="missions_globe"><MissionsPage /></Gate>}
             {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
+            {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
+            {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}

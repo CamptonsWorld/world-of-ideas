@@ -26,12 +26,18 @@ const TABS = [
     { id: 'forum', label: 'Forum' },
     { id: 'files', label: 'Files & links' },
     { id: 'votes', label: 'Votes' },
+    { id: 'calendar', label: 'Calendar' },
+    { id: 'impact', label: 'Impact' },
     { id: 'members', label: 'Members' },
     { id: 'rules', label: 'Governance' },
 ];
 const TAB_KEY = 'woi_club_tab';
 // Chat, forum, files and votes are the club_spaces wave (src/features.jsx).
 const SPACE_TABS = ['chat', 'forum', 'files', 'votes'];
+// The calendar and impact tabs open with their own waves.
+const WAVE_TABS = { calendar: 'events_calendar', impact: 'impact_dashboard' };
+const CalendarTab = ({ ctx }) => <CalendarPage groupId={ctx.club.id} groupName={ctx.club.name} embedded />;
+const ImpactTab = ({ ctx }) => <ImpactDashboard groupId={ctx.club.id} embedded />;
 
 const JoinSheet = ({ club, rules, onClose, onJoin, busy }) => {
     const [message, setMessage] = useState('');
@@ -63,7 +69,8 @@ const JoinSheet = ({ club, rules, onClose, onJoin, busy }) => {
 
 const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
     const { user, viewProfile, setMessagingUserId, setShowMessaging } = useAppContext();
-    const spaces = useFeatures().isOn('club_spaces');
+    const { isOn } = useFeatures();
+    const spaces = isOn('club_spaces');
     const [toast, toastNode] = useToast();
     const [run, busy] = useAction(toast);
     const [club, setClub] = useState(null);
