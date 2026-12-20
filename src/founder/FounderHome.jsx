@@ -3,6 +3,8 @@ import FounderInbox from './FounderInbox';
 import { AskPanel, NotesPanel, LibraryPanel, PitchPanel, SuggestionsPanel, Markdownish, QuickNote, AskBox } from './HomePanels';
 import LaunchPanel from './LaunchPanel';
 import AiPanel from './AiPanel';
+import TeamPanel from './TeamPanel';
+import OversightPanel from './OversightPanel';
 import { dollars, fetchSnapshot } from './homeApi';
 import './founder.css';
 import './home.css';
@@ -10,6 +12,8 @@ import './home.css';
 const TABS = [
     { id: 'today', label: 'Today' },
     { id: 'yes', label: 'Waiting for your yes' },
+    { id: 'oversight', label: 'Oversight' },
+    { id: 'team', label: 'Team' },
     { id: 'ask', label: 'Ask Claude' },
     { id: 'ideas', label: 'My ideas' },
     { id: 'library', label: 'Library' },
@@ -26,8 +30,18 @@ const greeting = () => {
 // The overseer screen for admins: today's picture, the feed of everything
 // waiting, Claude's suggestions, the ask box, private notes, the docs library,
 // the pitch, launch controls and AI spend. Claude suggests; people decide.
+// Links like /?founder=team (from a notification) open a tab here.
+export const OPEN_FOUNDER_TAB_KEY = 'woi_open_founder_tab';
+const takeOpenTab = () => {
+    try {
+        const t = localStorage.getItem(OPEN_FOUNDER_TAB_KEY);
+        localStorage.removeItem(OPEN_FOUNDER_TAB_KEY);
+        return TABS.some((x) => x.id === t) ? t : null;
+    } catch { return null; }
+};
+
 const FounderHome = ({ onOpenTab, openableTabs = [], name, initialTab = 'today' }) => {
-    const [tab, setTab] = useState(() => (TABS.some((t) => t.id === initialTab) ? initialTab : 'today'));
+    const [tab, setTab] = useState(() => takeOpenTab() || (TABS.some((t) => t.id === initialTab) ? initialTab : 'today'));
     const [snap, setSnap] = useState(null);
     const [error, setError] = useState('');
 
@@ -36,9 +50,16 @@ const FounderHome = ({ onOpenTab, openableTabs = [], name, initialTab = 'today' 
         if (res.success) { setSnap(res.data); setError(''); } else setError(res.reason);
     }, []);
     useEffect(() => { void load(); }, [load]);
+    useEffect(() => {
+        const onOpen = () => { const t = takeOpenTab(); if (t) { setTab(t); window.scrollTo?.(0, 0); } };
+        window.addEventListener('woi-open-founder-tab', onOpen);
+        return () => window.removeEventListener('woi-open-founder-tab', onOpen);
+    }, []);
 
     const pending = Number(snap?.ai?.pending || 0);
-    const counts = { yes: pending, ideas: Number(snap?.notes_open || 0) };
+    const offers = Number(snap?.team?.new || 0);
+    const checksDue = Number(snap?.checks_due || 0);
+    const counts = { yes: pending, team: offers, oversight: checksDue, ideas: Number(snap?.notes_open || 0) };
     const go = (t) => { setTab(t); window.scrollTo?.(0, 0); };
 
     return (
@@ -78,6 +99,16 @@ const FounderHome = ({ onOpenTab, openableTabs = [], name, initialTab = 'today' 
                                 <strong>{pending} suggestion{pending === 1 ? '' : 's'} from Claude</strong> waiting for your yes. Review them
                             </button>
                         )}
+                        {offers > 0 && (
+                            <button type="button" className="fh-nudge" onClick={() => go('team')}>
+                                <strong>{offers} {offers === 1 ? 'person' : 'people'} offered to help</strong> run World of Ideas. Answer them
+                            </button>
+                        )}
+                        {checksDue > 0 && (
+                            <button type="button" className="fh-nudge fh-nudge-calm" onClick={() => go('oversight')}>
+                                <strong>{checksDue} contingency check{checksDue === 1 ? '' : 's'}</strong> due, like access reviews and backup tests. Open the checklist
+                            </button>
+                        )}
                         <FounderInbox embedded isAdmin openableTabs={openableTabs} onOpenTab={onOpenTab} />
                     </div>
                     <aside className="fh-side" aria-label="Quick tools">
@@ -95,6 +126,8 @@ const FounderHome = ({ onOpenTab, openableTabs = [], name, initialTab = 'today' 
                 </div>
             )}
             {tab === 'yes' && <SuggestionsPanel onChanged={load} onOpenTab={onOpenTab} rankingPending={snap?.ai?.ranking_pending} />}
+            {tab === 'oversight' && <OversightPanel snap={snap} go={go} onOpenTab={onOpenTab} openableTabs={openableTabs} onChanged={load} />}
+            {tab === 'team' && <TeamPanel onChanged={load} />}
             {tab === 'ask' && <AskPanel onAsked={load} />}
             {tab === 'ideas' && <NotesPanel onChanged={load} />}
             {tab === 'library' && <LibraryPanel />}
