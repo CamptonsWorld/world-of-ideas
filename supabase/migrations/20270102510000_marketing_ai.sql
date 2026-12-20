@@ -223,7 +223,7 @@ end $$;
 -- -----------------------------------------------------------------------------
 -- 5. Server calls (Edge Functions, service role only)
 -- -----------------------------------------------------------------------------
-create function public.woi_require_server()
+create or replace function public.woi_require_server()
 returns void language plpgsql stable as $$
 begin
   if auth.role() <> 'service_role' then raise exception 'forbidden: server only'; end if;
