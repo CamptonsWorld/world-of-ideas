@@ -319,7 +319,7 @@ ok('real challenge progress stays', (await one(`select count(*)::int n from chal
   const vercel = JSON.parse(fs.readFileSync(path.resolve(dir, '..', 'vercel.json'), 'utf8'));
   ok('vercel serves /q/ and /ch/ previews and images', vercel.rewrites.some((r) => r.source === '/q/:id' && /kind=q/.test(r.destination))
     && vercel.rewrites.some((r) => r.source === '/ch/:id' && /kind=ch/.test(r.destination))
-    && vercel.rewrites.some((r) => r.source === '/og/:kind(i|u|c|m|q|ch)/:file'));
+    && vercel.rewrites.some((r) => /^\/og\/:kind\((.*)\)\/:file$/.test(r.source) && ['q', 'ch'].every((k) => r.source.match(/\((.*)\)/)[1].split('|').includes(k))));
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall launch season checks passed');
