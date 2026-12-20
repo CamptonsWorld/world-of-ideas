@@ -1,6 +1,6 @@
 // Checks club types, public clubs, read-only mode, the links area, creation
 // protections, the checkable governance log, mentions, announcements and live
-// update hints (supabase/migrations/20261231500000_club_types_and_protections.sql).
+// update hints (supabase/migrations/20261231600000_club_types_and_protections.sql).
 // Applies every migration and seed to an in-process Postgres (PGlite).
 //   npm run test:clubs
 import { PGlite } from '@electric-sql/pglite';
