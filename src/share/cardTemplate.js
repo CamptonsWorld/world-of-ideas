@@ -614,6 +614,7 @@ export function buildShareMeta({ kind, data } = {}) {
         const name = plain(data.display_name || data.username || 'Someone');
         return {
             title: `${name} on ${SITE_NAME}`,
+            imageAlt: `${name}'s profile card on ${SITE_NAME}`,
             description: clip(data.bio || `See the ideas ${name} is building on ${SITE_NAME}.`, 200),
         };
     }
@@ -621,6 +622,7 @@ export function buildShareMeta({ kind, data } = {}) {
         const name = plain(data.name || 'A club');
         return {
             title: `${name}, a club on ${SITE_NAME}`,
+            imageAlt: `${name}, a club on ${SITE_NAME}`,
             description: clip(data.description || `Join ${name} and build ideas together.`, 200),
         };
     }
