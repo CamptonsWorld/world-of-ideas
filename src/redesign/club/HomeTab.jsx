@@ -8,6 +8,8 @@ import { nameOf, Person, RoleChip } from './shared';
 import { useAppContext } from '../../context/AppContext';
 import { IdeaRow } from '../screens/YouScreen';
 import useOpenIdea from '../useOpenIdea';
+import { BuildCard } from '../../build/BuildSpace';
+import { buildShareLink } from '../../utils/deepLinks';
 
 // Ideas tagged club:<id> (or filed under the club's name) belong to the club.
 const useClubIdeas = (club) => {
@@ -159,6 +161,9 @@ const HomeTab = ({ ctx }) => {
                     <p className="ds-small" style={{ whiteSpace: 'pre-wrap' }}>{club.charter || 'No charter yet.'}</p>
                     <p className="ds-small" style={{ marginBottom: 0 }}><b>{api.GOVERNANCE[club.governance]?.label}:</b> {api.GOVERNANCE[club.governance]?.says}</p>
                 </Card>
+                <BuildCard spaceId={club.id} title={club.name} isMember={isMember}
+                    about={String(club.charter || club.description || '').replace(/\[(category|emoji):[^\]]+\]/gi, '').replace(/\s+/g, ' ').trim().slice(0, 600)}
+                    source={buildShareLink('club', club.id)} />
                 <Card style={{ marginTop: 'var(--s4)' }}>
                     <div className="ds-section-head" style={{ marginBottom: 'var(--s2)' }}>
                         <h3 className="ds-h3" style={{ margin: 0 }}>Rules</h3>

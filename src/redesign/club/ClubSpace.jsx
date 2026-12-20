@@ -16,6 +16,7 @@ import FilesTab from './FilesTab';
 import VotesTab from './VotesTab';
 import MembersTab from './MembersTab';
 import RulesTab from './RulesTab';
+import RaidShieldPanel from '../../safety/RaidShieldPanel';
 import CalendarPage from '../../components/calendar/CalendarPage';
 import ImpactDashboard from '../../components/impact/ImpactDashboard';
 import { useFeatures } from '../../features';
@@ -207,6 +208,7 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
                 {me && me.role !== 'leader' && <Button size="sm" kind="ghost" onClick={leave} aria-label="Leave club"><LogOut size={14} /></Button>}
             </div>
             <Tabs tabs={tabs} value={shownTab} onChange={setTab} style={{ marginBottom: 'var(--s5)' }} />
+            {(shownTab === 'chat' || shownTab === 'forum' || shownTab === 'home') && <RaidShieldPanel targetType="group" targetId={clubId} />}
             <Tab ctx={ctx} initialProposal={shownTab === 'votes' ? initialProposal : undefined} />
             {joining && <JoinSheet club={club} rules={rules} busy={busy} onClose={() => setJoining(false)} onJoin={join} />}
             {sharing && (

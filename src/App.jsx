@@ -20,6 +20,7 @@ import { getVariant, isRedesign, variantChosen } from './redesign/variant';
 import AppShell, { VariantSwitch } from './redesign/AppShell';
 import { PageLoading } from './redesign/PageBoundary';
 import { Gate } from './features';
+import FinishSignup from './auth/FinishSignup';
 
 // Home and the shell load first; every other screen (and the old layout) loads
 // when someone opens it, so the first visit downloads far less code.
@@ -50,6 +51,12 @@ const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
+const HelpersPage = lazy(() => import('./team/HelpersPage'));
+const HelpersScreen = lazy(() => import('./commons/HelpersScreen'));
+const ForumScreen = lazy(() => import('./commons/ForumScreen'));
+const WikiScreen = lazy(() => import('./commons/WikiScreen'));
+const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
+const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
@@ -64,14 +71,20 @@ const ITEM_LINKS = {
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
+    helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },
+    founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
 };
+// /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
+// own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
 
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
 // /?create=idea and /?page=<one of these pages>.
 const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 
 // Inner component to access context
 function AppContent() {
@@ -84,6 +97,7 @@ function AppContent() {
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
     const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
+    const [commonsLink, setCommonsLink] = React.useState(0);
     const [pendingPage, setPendingPage] = React.useState(null);
     const [pendingShell, setPendingShell] = React.useState(null);
     const formReopenBlockedUntilRef = React.useRef(0);
@@ -107,11 +121,16 @@ function AppContent() {
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
             }
-            // /rules and /safety (links in emails and notifications).
+            // /rules, /safety and /helpers (links in emails, notifications and posts).
             const pagePath = window.location.pathname.replace(/\/+$/, '');
-            if (pagePath === '/rules' || pagePath === '/safety') {
+            if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers') {
                 setCurrentPage(pagePath.slice(1));
                 window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+            }
+            const linkedPage = new URLSearchParams(window.location.search).get('page');
+            if (COMMONS_PAGES.includes(linkedPage)) {
+                setCurrentPage(linkedPage);
+                setCommonsLink((n) => n + 1);
             }
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
@@ -355,11 +374,18 @@ function AppContent() {
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
+            {currentPage === 'helpers' && <HelpersPage />}
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
+            {v2 && currentPage === 'ai-helpers' && <Gate page feature="idea_helpers"><HelpersScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'forum' && <Gate page feature="forum"><ForumScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'wiki' && <Gate page feature="wiki"><WikiScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
             {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
+            <FinishSignup />
         </Shell>
         </Suspense>
     );

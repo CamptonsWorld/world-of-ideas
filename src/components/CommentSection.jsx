@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import RichTextEditor from './RichTextEditor';
+import Markdown from './editor/markdown';
 import { TipButton } from './coins/CoinActions';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
@@ -18,7 +19,8 @@ const CommentItem = ({
     onReplySubmit,
     onProfileClick,
     onDelete = null,
-    reportType = 'idea_comment'
+    reportType = 'idea_comment',
+    onImageUpload = null
 }) => {
     const { getUser, allUsers, user } = useAppContext();
     const t = useT();
@@ -62,29 +64,6 @@ const CommentItem = ({
         marginLeft: depth > 1 ? '0.5rem' : '0',
     } : {};
 
-    const renderText = (text) => {
-        const parts = text.split(/(\[\[.*?\]\])/g);
-        return parts.map((part, index) => {
-            if (part.startsWith('[[') && part.endsWith(']]')) {
-                const content = part.slice(2, -2);
-                return (
-                    <span key={index} style={{
-                        color: 'var(--color-primary)',
-                        fontWeight: 'bold',
-                        cursor: 'pointer',
-                        textDecoration: 'underline'
-                    }}
-                        title={`Link to idea: ${content}`}
-                        onClick={() => alert(`Navigating to idea: ${content}`)}
-                    >
-                        {content}
-                    </span>
-                );
-            }
-            return part;
-        });
-    };
-
     return (
         <div style={{ marginTop: '1rem', ...threadLineStyle }}>
             {/* Header: Avatar + Name + Time */}
@@ -116,10 +95,10 @@ const CommentItem = ({
                 </div>
             </div>
 
-            {comment.held_at && <HeldLabel style={{ marginLeft: '34px', marginBottom: '0.3rem' }} />}
+            {comment.held_at && <HeldLabel reason={comment.held_reason} style={{ marginLeft: '34px', marginBottom: '0.3rem' }} />}
             {/* Content Body */}
             <div dir="auto" style={{ fontSize: '0.95rem', lineHeight: '1.5', marginBottom: '0.4rem', paddingLeft: '34px', color: 'var(--color-text-main)' }}>
-                {renderText(comment.text)}
+                <Markdown text={comment.text} compact />
             </div>
             <div style={{ paddingLeft: '34px' }}><TranslateButton text={comment.text} /></div>
 
@@ -189,15 +168,17 @@ const CommentItem = ({
             {/* Inline Reply Box */}
             {activeReplyId === comment.id && (
                 <div style={{ marginTop: '1rem', marginLeft: '34px', animation: 'fadeIn 0.2s ease' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                        <span>Replying to {displayAuthor}</span>
-                        <span style={{ cursor: 'pointer', color: 'var(--color-text-main)', textDecoration: 'underline' }} onClick={() => setActiveReplyId(null)}>Cancel</span>
-                    </div>
                     <RichTextEditor
                         value={replyText}
                         onChange={setReplyText}
-                        placeholder={`Reply to ${displayAuthor}...`}
+                        placeholder={`Reply to ${displayAuthor}…`}
+                        label={`Reply to ${displayAuthor}`}
                         submitLabel="Reply"
+                        minRows={2}
+                        autoFocus
+                        maxLength={10000}
+                        onImageUpload={onImageUpload}
+                        onCancel={() => setActiveReplyId(null)}
                         onSubmit={() => onReplySubmit(comment.id, replyText)}
                     />
                 </div>
@@ -220,6 +201,7 @@ const CommentItem = ({
                             onProfileClick={onProfileClick}
                             onDelete={onDelete}
                             reportType={reportType}
+                            onImageUpload={onImageUpload}
                         />
                     ))}
                 </div>
@@ -229,7 +211,8 @@ const CommentItem = ({
 };
 
 const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteComment = null, reportType = 'idea_comment' }) => {
-    const { user, allUsers, voteIdeaComment, deleteIdeaComment } = useAppContext();
+    const { user, voteIdeaComment, deleteIdeaComment, uploadPostImage } = useAppContext();
+    const imageUpload = user?.id && uploadPostImage ? uploadPostImage : null;
     // Only idea comments can be deleted for now (discussions pass no ideaId).
     const deleteFn = ideaId ? deleteIdeaComment : null;
     const [localComments, setLocalComments] = useState(Array.isArray(comments) ? comments : []);
@@ -356,14 +339,17 @@ const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteC
     return (
         <div className="comments-section" style={{ marginTop: '1rem' }}>
             <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#a29bfe', overflow: 'hidden', flexShrink: 0, border: '2px solid white', boxShadow: '0 2px 5px rgba(0,0,0,0.1)' }}>
+                <div className="cs-composer-avatar" style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#a29bfe', overflow: 'hidden', flexShrink: 0, border: '2px solid white', boxShadow: '0 2px 5px rgba(0,0,0,0.1)' }}>
                     <img src={user?.avatar || `https://ui-avatars.com/api/?name=${user?.username || 'Guest'}&background=random&color=fff`} alt="User" style={{ width: '100%', height: '100%' }} />
                 </div>
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                     <RichTextEditor
                         value={newComment}
                         onChange={setNewComment}
-                        placeholder="Add to the discussion..."
+                        placeholder={user ? 'Add to the discussion…' : 'Sign in to join the discussion'}
+                        label="Add to the discussion"
+                        maxLength={10000}
+                        onImageUpload={imageUpload}
                         onSubmit={async () => {
                             if (!newComment.trim()) return;
                             if (onAddComment) {
@@ -403,6 +389,7 @@ const CommentSection = ({ ideaId, comments = [], onAddComment, onAddReply, voteC
                         onProfileClick={handleProfileClick}
                         onDelete={deleteFn ? handleDelete : null}
                         reportType={reportType}
+                        onImageUpload={imageUpload}
                     />
                 ))}
             </div>

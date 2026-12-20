@@ -49,7 +49,7 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 5. In **Project Settings > API**, copy the project URL and the anon (publishable) key.
 6. Copy `.env.example` to `.env` and paste those two values in.
 7. `npm install`, then `npm run dev`.
-8. Sign up in the app, then make yourself an admin by running this in the SQL editor with your own email:
+8. Sign up in the app, then make yourself an admin by running this in the SQL editor with your own email (or use `supabase/maintenance/make_admin.sql`; see `docs/ADMIN_LOGIN.md` for test accounts):
 
    ```sql
    update public.profiles set role = 'admin'
