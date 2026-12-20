@@ -6,6 +6,8 @@
 
 **Laws and bills.** Staff pick real bills and explain them in plain words, with the case for and the case against side by side and links to the sources. Say **Support**, **Oppose** or **Not sure**, add a reason if you like (shown without your name), and see where others stand once you've answered. Follow a bill to hear when it moves. This isn't an official vote: to change the outcome, contact the people who vote on it. The bill page links to your representative and gives you a short letter to fill in.
 
+**What rises.** Clear, fair questions and mini ideas that say who they help rank higher, and votes from accounts at least a week old count most. A quick or vague poll still posts and shows in New and on its link, but not in Trending until it's clearer. If that happens to yours, you'll see why and what to add. Featured shows staff picks and the ranking's top picks.
+
 **Three steps to start**
 1. Post one mini idea, or spark three you like.
 2. Answer a world poll and share it: the link shows a card, and results stay hidden until people vote.

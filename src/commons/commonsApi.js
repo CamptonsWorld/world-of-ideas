@@ -295,8 +295,18 @@ export const searchIdeas = (text) => withDemo(async () =>
 
 const POLICY_COLS = `id, agenda_item_id, idea_id, title, kind, scope, place, summary, status, version, signatures, ai_assisted, is_seed, updated_at, created_at, author_id, staff_note, sent_to,
     author:profiles!policy_drafts_author_id_fkey(${PROFILE})`;
-export const listPolicies = () => withDemo(async () =>
-    unwrap(await supabase.from('policy_drafts').select(POLICY_COLS).order('updated_at', { ascending: false }).limit(60)), demo.DEMO_POLICIES);
+// Ranked: fuller drafts with more signatures first, thin ones lower (see
+// policy_drafts_ranked in supabase/migrations/20270104950000_civic_ranking.sql).
+// Before that migration runs, the newest edits come first as before.
+export const listPolicies = () => withDemo(async () => {
+    const [rows, ranked] = await Promise.all([
+        supabase.from('policy_drafts').select(POLICY_COLS).order('updated_at', { ascending: false }).limit(60).then(unwrap),
+        supabase.rpc('policy_drafts_ranked', { p_limit: 200 }).then(({ data, error }) => (error ? [] : data || [])),
+    ]);
+    if (!ranked.length) return rows;
+    const place = new Map(ranked.map((r, i) => [r.id, i]));
+    return [...rows].sort((a, b) => (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity));
+}, demo.DEMO_POLICIES);
 export const getPolicy = (id, userId) => withDemo(async () => {
     const [draft, editors, versions, mine, signers] = await Promise.all([
         supabase.from('policy_drafts').select(`${POLICY_COLS}, body`).eq('id', id).maybeSingle().then(unwrap),

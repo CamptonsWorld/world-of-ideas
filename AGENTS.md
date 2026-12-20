@@ -18,6 +18,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Build | `npm run build` |
 | Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, flagship, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise) |
 | Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise, commons, idea-bar) |
+| Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise, commons, idea-bar, civic-ranking) |
 | Protected names list | `npm run build:protected-names` |
 | Share card previews | `npm run cards:preview` |
 
@@ -41,7 +42,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Identity, handles | `src/components/identity/`, `supabase/identity/` | `..._identity_safety.sql` |
 | Founder home, feature switches | `src/founder/`, `src/features.jsx` | `..._founder_home.sql` |
 | Idea Fund | `src/fund/` | `..._idea_fund.sql` |
-| Idea bar, mini ideas, polls, bills | `src/quality/`, `src/civic/` | `..._idea_bar_polls_and_bills.sql` |
+| Idea bar, mini ideas, polls, bills | `src/quality/`, `src/civic/` | `..._idea_bar_polls_and_bills.sql`, `..._civic_ranking.sql` |
 | Field Guide | `src/data/fieldGuide.js`, `src/data/fieldGuideMore.js` | none |
 
 Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/VOLUNTEER_PROGRAM.md`.

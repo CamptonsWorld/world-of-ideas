@@ -4,6 +4,7 @@ Migration: `supabase/migrations/20270104900000_idea_bar_polls_and_bills.sql`
 (run it in the Supabase SQL editor). Demo rows: `supabase/seed_civic.sql`
 (removed by `supabase/remove_seed.sql`). Tests: `npm run test:idea-bar`.
 Staff screens: Admin > Idea Bar, Polls & Bills (private admin repo, `civic/`).
+Ranking for these places: section 6 (migration `20270104950000_civic_ranking.sql`).
 
 All four parts sit behind switches that start **off** (Admin > Founder home > Launch):
 
@@ -118,11 +119,44 @@ reasons that were held by the checks or by reports. Release or remove (with a
 reason the author sees). Moderators can also feature, unfeature, take down and
 reopen polls on the Polls page itself.
 
-## 6. Code
+## 6. Ranking: low effort gets less room
+
+Migration: `supabase/migrations/20270104950000_civic_ranking.sql` (run it after
+the one above). Tests: `npm run test:civic-ranking`.
+
+Polls, mini ideas and policy drafts get a quality score out of 100, like the idea
+bar, and bills get a write-up completeness score. Every list then ranks with the
+same kind of formula as the idea feed, and every number is a row in
+`feed_ranking_weights`, so Admin > Feed Ranking tunes them (groups **Polls**,
+**Mini ideas**, **Laws and policy**).
+
+| What | Quality check | What a low score does |
+| --- | --- | --- |
+| Polls | A clear question (5 to 30 words, a question mark), context, fair choices (3+, with "Not sure" or "Other"; "A" and "B" don't count), a topic, neutral wording, no shouting or spam | Ranks lower. Under 40 it stays out of Trending, World, Closing soon and Featured, but keeps New and its link |
+| Mini ideas | 8+ words, who it helps or why, a topic, own words, no spam | Ranks lower. Under 35 it stays out of Hot, but keeps New |
+| Policy drafts | Summary, detail, sections, a place, the problem, cost or enforcement, own words | Ranks lower on the policy desk |
+| Bills (staff) | Long summary, key points, 2+ points each way, 2+ sources, contact link, next step | A thin write-up ranks lower; a vote in the next 14 days ranks higher |
+
+No shadow bans: the asker sees "Only in New for now", their score and what to add.
+The poll form shows a live question check, and the mini idea box gives a tip.
+
+**Votes from accounts 7+ days old count most** (new accounts count a quarter),
+so a wave of new accounts can't lift a poll or a bill.
+
+**Top picks.** Featured shows staff picks first, then up to 6 polls the ranking
+picks: question score 70+, 20+ voters with accounts 7+ days old, and no answer
+where everyone and 7+ day accounts differ by more than 15 points.
+
+**Staff controls:** Admin > Idea Bar, Polls & Bills > Ranking shows every item's
+score and its parts, best first, with boost, demote, pin (not polls; use
+Feature), keep out of Trending/Hot, and reset.
+
+## 7. Code
 
 | Part | Code |
 | --- | --- |
 | Score, lanes and tips | `src/quality/ideaQuality.js`, `src/quality/IdeaBar.jsx`, `src/components/SubmissionForm.jsx` |
+| Poll, mini idea and policy checks | `src/quality/civicQuality.js`, `src/quality/QualityMeter.jsx` |
 | Pages | `src/civic/MiniIdeasScreen.jsx`, `PollsScreen.jsx`, `BillsScreen.jsx` |
 | API and example data | `src/civic/civicApi.js`, `src/civic/demoData.js` |
 | Share cards | `src/share/cardTemplate.js` (poll, bill), `api/_lib/share.js` (kinds `p`, `b`) |

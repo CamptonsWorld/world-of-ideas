@@ -115,3 +115,4 @@ body[data-variant] .cv-timeline li > span { color: var(--ink-3); font-size: var(
 .ib-score small { font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); }
 .ib-hint { margin: 14px 0 0; font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.45; }
 .ib-checks li.is-full small { display: none; }
+.ib-meter > i[data-mark]::after { content: attr(data-mark); white-space: nowrap; }

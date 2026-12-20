@@ -10,6 +10,7 @@ import { useToast, useAction, Sheet, Field } from '../redesign/club/shared';
 import useOpenIdea from '../redesign/useOpenIdea';
 import { takeLinkParam } from '../commons/drafts';
 import * as api from './civicApi';
+import { scoreMini, MINI_FLOOR, MINI_CHECK_INFO, tipsFor } from '../quality/civicQuality';
 import '../redesign/club/team.css';
 import '../commons/commons.css';
 import './civic.css';
@@ -22,6 +23,9 @@ const Compose = ({ user, onPosted, run, busy }) => {
     const [topic, setTopic] = useState('general');
     const left = MAX - body.length;
     const ok = body.trim().length >= 10 && body.trim().split(/\s+/).length >= 3 && left >= 0;
+    // Under the floor it still posts, but shows in New and not in Hot.
+    const clarity = useMemo(() => scoreMini({ body, topic }), [body, topic]);
+    const tip = tipsFor(clarity.checks, MINI_CHECK_INFO)[0];
     const post = async () => {
         if (!user) { needLogin(); return; }
         const m = await run(() => api.postMini(body.trim(), topic), null);
@@ -44,6 +48,11 @@ const Compose = ({ user, onPosted, run, busy }) => {
                 </div>
                 <Button kind="primary" disabled={busy || !ok} onClick={post}><Zap size={15} /> Post mini idea</Button>
             </div>
+            {ok && clarity.score < MINI_FLOOR && tip && (
+                <p className="ds-small" style={{ margin: 0, color: 'var(--ink-2)' }} aria-live="polite">
+                    <Lightbulb size={13} style={{ verticalAlign: -2 }} /> This will show in New, but not in Hot yet. {tip.tip}
+                </p>
+            )}
         </Card>
     );
 };
@@ -72,6 +81,11 @@ const MiniCard = ({ mini, ctx, onOpen }) => {
                 {ready && <Chip tone="go">Ready to grow</Chip>}
                 {mini.promoted_idea_id && <Chip tone="brand">Grew into an idea</Chip>}
                 {mini.held_at && <Chip tone="gold">Waiting for a quick check</Chip>}
+                {mine && mini.limited && !mini.held_at && (
+                    <span title={`Scored ${mini.quality ?? 0} of 100 on the clarity check. It shows in New and on its link; clearer mini ideas also show in Hot.`}>
+                        <Chip tone="gold">Only in New</Chip>
+                    </span>
+                )}
                 {demo && <span className="cm-example">Example</span>}
             </div>
             <p className="cv-mini-body" role="button" tabIndex={0} onClick={() => onOpen(mini)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(mini); }}>{mini.body}</p>
@@ -251,7 +265,9 @@ const MiniIdeasScreen = () => {
         setIsFormOpen(true);
     };
     const posted = (m) => {
-        toast(m.held_at ? 'Posted. A moderator will take a quick look before others see it.' : 'Posted! People can spark it now.');
+        toast(m.held_at ? 'Posted. A moderator will take a quick look before others see it.'
+            : m.quality_score != null && m.quality_score < MINI_FLOOR ? 'Posted to New. Clearer mini ideas also show in Hot: say who it helps or why.'
+                : 'Posted! People can spark it now.');
         if (tab !== 'new' && tab !== 'mine') setTab('new'); else void load();
     };
     const ctx = { user, canModerate, run, busy, react, openIdea, toast };
