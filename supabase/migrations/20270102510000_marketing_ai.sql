@@ -174,7 +174,7 @@ begin
   execute format('alter table public.ai_usage add constraint ai_usage_job_check check (job = any (%L::text[]))', v_jobs);
 end $$;
 update public.ai_settings set
-  models = models || '{"marketing_draft":"claude-opus-5-5","marketing_sort":"claude-haiku-5-5","marketing_pulse":"claude-opus-5-5"}'::jsonb,
+  models = models || '{"marketing_draft":"claude-opus-5-5","marketing_sort":"claude-opus-5-5","marketing_pulse":"claude-opus-5-5"}'::jsonb,
   jobs   = jobs || '{"marketing_draft":true,"marketing_sort":true,"marketing_pulse":true}'::jsonb
 where id = 1;
 
