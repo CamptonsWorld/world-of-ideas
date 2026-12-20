@@ -20,11 +20,30 @@ import {
     TRIBECODE_SITE, slugify, isTribeName, tribeUrl, tribeHost, tribeNameFromLink, buildWording,
     checkTribeName, createTribe, getBuildSpaces, addBuildSpace, chooseBuildSpace, removeBuildSpace,
 } from './tribecode';
+import { fetchProgress, progressLine } from './progress';
 import '../redesign/club/team.css';
 import './build.css';
 
 const FEATURE = 'tribecode_builds';
 const nameOf = (p) => p?.display_name || p?.username || 'Someone';
+
+// How the build is going (src/build/progress.js): the counts the tribe shares, or nothing at all.
+const useTribeProgress = (name) => {
+    const [p, setP] = useState(null);
+    useEffect(() => {
+        let alive = true;
+        setP(null);
+        if (name) fetchProgress(name).then((x) => { if (alive) setP(x); });
+        return () => { alive = false; };
+    }, [name]);
+    return p;
+};
+const BuildProgress = ({ name, block = false }) => {
+    const p = useTribeProgress(name);
+    if (!p) return null;
+    const line = progressLine(p);
+    return <span className={`bw-progress${block ? ' is-block' : ''}`} title="Shared by the tribe on TribeCode: counts only">{line}</span>;
+};
 
 // Loads the build spaces this person can see, and whether they decide.
 const useBuildSpaces = (spaceType, spaceId) => {
@@ -310,6 +329,8 @@ const BuildSheet = ({ spaceType, spaceId, title, category, about, source, canMan
                 <p className="ds-small bw-small-print">
                     <a href={TRIBECODE_SITE} target="_blank" rel="noopener noreferrer">TribeCode</a> is World of Ideas&apos; sister project:
                     free and open source. Your tribe&apos;s chat, files and code live in TribeCode; World of Ideas only keeps the link.
+                    A tribe started here shows a few counts on this page (people, tasks done, when it was last active), never names
+                    or messages, and its host can turn that off in TribeCode.
                 </p>
             )}
         </Sheet>
@@ -341,6 +362,7 @@ export const BuildButton = ({ spaceType = 'idea', spaceId, title, category, abou
                     {canManage && <button type="button" className="bw-manage" onClick={() => setOpen(true)}>
                         Manage{suggested.length ? ` · ${suggested.length} suggested` : ''}
                     </button>}
+                    <BuildProgress name={live.tribe_name} />
                 </span>
             ) : !teen && (
                 <span className="bw-live">
@@ -380,6 +402,7 @@ export const BuildCard = ({ spaceId, title, about = '', source = '', isMember })
             {live ? (
                 <>
                     <p className="ds-small" style={{ marginTop: 0 }}><b>{summary}</b> on TribeCode, where the club builds with its AI helpers.</p>
+                    <BuildProgress name={live.tribe_name} block />
                     <a className="ds-btn ds-btn-primary is-block" href={tribeUrl(live.tribe_name)} target="_blank" rel="noopener noreferrer">
                         <span aria-hidden="true">🔥</span> Open the build space
                     </a>
