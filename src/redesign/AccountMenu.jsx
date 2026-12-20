@@ -3,7 +3,7 @@
 // It is a menu button: Enter, Space or a click opens it, arrow keys move,
 // Escape or a click outside closes it and puts focus back on the picture.
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { UserRound, LayoutDashboard, MessageCircle, Coins, Shield, Languages, BellRing, Moon, Sun, LifeBuoy, LogOut, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Download, MessageCircle, Coins, Shield, Languages, BellRing, Moon, Sun, LifeBuoy, LogOut, ChevronRight } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useI18n } from '../i18n/index.jsx';
 import { Avatar } from './ui';
@@ -89,6 +89,9 @@ const AccountMenu = ({ nav, openInbox, openSettings, openNotify, storeOpen, aler
                     <div className="ds-acct-sep" role="separator" />
                     <Row icon={Languages} tone="night" label={t('settings.title')} onClick={pick(openSettings)} />
                     {alertsOpen && <Row icon={BellRing} tone="inbox" label={t('account.alerts', null, 'Alerts and email')} onClick={pick(openNotify)} />}
+                    {/* Download your data or delete your account (src/account/AccountSheet.jsx, opened by the shell). */}
+                    <Row icon={Download} tone="night" label={t('account.yourData', null, 'Your data')} hint={t('account.yourDataHint', null, 'Download or delete')}
+                        onClick={pick(() => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'account' })))} />
                     <Row icon={isDarkMode ? Sun : Moon} tone="night" label={isDarkMode ? t('nav.lightMode') : t('nav.darkMode')} onClick={() => { toggleTheme(); }} />
                     <Row icon={LifeBuoy} tone="guide" label={t('account.help', null, 'Help and safety')} onClick={pick(() => nav('safety'))} />
                     <div className="ds-acct-sep" role="separator" />
