@@ -59,7 +59,7 @@ the starter checks are inserted by the migration.
 
 ## Raid Shield (Calm mode)
 
-Database: `supabase/migrations/20261229000000_raid_shield_and_follow_through.sql`. Tests: `npm run test:raids`.
+Database: `supabase/migrations/20261230100000_raid_shield_and_follow_through.sql`. Tests: `npm run test:raids`.
 
 - **Automatic.** `woi_detect_raids()` runs every 5 minutes (pg_cron). When 10+ accounts younger than 7 days act on one
   idea, discussion, guide or club within 15 minutes, at 5 times its usual rate, Calm mode turns on there for 24 hours.
