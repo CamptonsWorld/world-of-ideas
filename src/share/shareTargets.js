@@ -54,6 +54,14 @@ export function composePost({ kind, data = {}, isOwner = false }) {
         const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : '';
         return `${short(data.share?.line || `${data.name || 'A flagship mission'}: join a crew near you or start one.`, 200)} \u{1F447}${tags}`;
     }
+    if (kind === 'question') {
+        const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : ' #DailyQuestion';
+        return `${short(data.share?.line || `${data.question || 'Today\u2019s question'} Tap your answer:`, 220)} \u{1F447}${tags}`;
+    }
+    if (kind === 'challenge') {
+        const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : '';
+        return `${short(data.share?.line || `I\u2019m doing ${data.title || 'a challenge'}. Do it with me:`, 200)} \u{1F447}${tags}`;
+    }
     return 'Submit your idea. Change the world.';
 }
 

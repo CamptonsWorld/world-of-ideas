@@ -48,6 +48,10 @@ const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard')
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const FlagshipPage = lazy(() => import('./components/flagship/FlagshipPage'));
 import FlagshipBanner from './components/flagship/FlagshipBanner';
+const StartHerePage = lazy(() => import('./launch/StartHerePage'));
+const ChallengesPage = lazy(() => import('./launch/ChallengesPage'));
+const QuestionPage = lazy(() => import('./launch/QuestionPage'));
+const DailyQuestionCard = lazy(() => import('./launch/DailyQuestionCard'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
@@ -61,7 +65,7 @@ const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
-import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, isSharePath } from './utils/deepLinks';
+import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
 // id is left for it, and the window event that tells an already-open page.
@@ -77,6 +81,8 @@ const ITEM_LINKS = {
     founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
     flagship: { page: 'flagship', key: 'woi_open_flagship', event: 'woi-open-flagship' },
+    question: { page: 'question', key: 'woi_open_question', event: 'woi-open-question' },
+    challenge: { page: 'challenges', key: 'woi_open_challenge', event: 'woi-open-challenge' },
 };
 // /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
 // own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
@@ -85,7 +91,7 @@ const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
 // /?create=idea and /?page=<one of these pages>.
-const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'flagship'];
+const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'flagship', 'start', 'challenges', 'question'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 
@@ -141,6 +147,21 @@ function AppContent() {
                 if (flagshipSlug) {
                     try { localStorage.setItem(ITEM_LINKS.flagship.key, flagshipSlug); } catch { /* private mode */ }
                     setPendingItemOpen('flagship');
+                }
+            }
+            // /q/<id>: a daily question's share link. /ch/<slug>: a challenge's.
+            if (/^\/q\//i.test(window.location.pathname)) {
+                const questionId = extractQuestionIdFromLocation();
+                if (questionId) {
+                    try { localStorage.setItem(ITEM_LINKS.question.key, questionId); } catch { /* private mode */ }
+                    setPendingItemOpen('question');
+                }
+            }
+            if (/^\/ch\//i.test(window.location.pathname)) {
+                const challengeSlug = extractChallengeSlugFromLocation();
+                if (challengeSlug) {
+                    try { localStorage.setItem(ITEM_LINKS.challenge.key, challengeSlug); } catch { /* private mode */ }
+                    setPendingItemOpen('challenge');
                 }
             }
             const deepLinkedClubId = extractClubIdFromLocation();
@@ -358,6 +379,11 @@ function AppContent() {
 
                         </>
                     )}
+                    {!selectedIdea && (
+                        <Gate feature="daily_question">
+                            <Suspense fallback={null}><DailyQuestionCard compact onMore={() => setCurrentPage('question')} /></Suspense>
+                        </Gate>
+                    )}
                     <FlagshipBanner />
                     <Feed />
 
@@ -384,6 +410,9 @@ function AppContent() {
             {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
             {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
             {currentPage === 'flagship' && <Gate page feature="flagship_missions"><FlagshipPage /></Gate>}
+            {currentPage === 'start' && <Gate page feature="get_going"><StartHerePage /></Gate>}
+            {currentPage === 'challenges' && <Gate page feature="challenges"><ChallengesPage /></Gate>}
+            {currentPage === 'question' && <Gate page feature="daily_question"><QuestionPage /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}

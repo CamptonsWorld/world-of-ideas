@@ -1,10 +1,11 @@
-// Share links use short paths: /i/<idea>, /u/<profile>, /c/<club>, /m/<flagship mission>.
+// Share links use short paths: /i/<idea>, /u/<profile>, /c/<club>, /m/<flagship mission>,
+// /q/<daily question>, /ch/<challenge>.
 // The server answers those paths with index.html plus the og:/twitter: tags
 // for that item, so the link unfurls as a rich card on X, LinkedIn, iMessage,
 // Discord and so on. The app then opens the item itself (see App.jsx).
 // Older links (/?idea=, /idea/<id>, #idea=) keep working.
 
-export const SHARE_PATHS = { idea: 'i', profile: 'u', club: 'c', flagship: 'm' };
+export const SHARE_PATHS = { idea: 'i', profile: 'u', club: 'c', flagship: 'm', question: 'q', challenge: 'ch' };
 
 const getOrigin = () => (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
     ? window.location.origin
@@ -67,7 +68,7 @@ export const extractClubIdFromLocation = (href = null) => extractIdFromLocation(
 // App.jsx swaps for "/" once it has read the id, so closing the item and
 // reloading does not reopen it.
 export const isSharePath = (pathname = (typeof window !== 'undefined' ? window.location.pathname : '')) => (
-    /^\/(i|u|c|m|idea|profile|club)\/[^/]+\/?$/i.test(pathname || '')
+    /^\/(i|u|c|m|q|ch|idea|profile|club)\/[^/]+\/?$/i.test(pathname || '')
 );
 
 // /m/<slug> (a flagship mission share link) or /?flagship=<slug>.
@@ -76,6 +77,30 @@ export const extractFlagshipSlugFromLocation = (href = null) => {
         const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
         const url = new URL(href || (typeof window !== 'undefined' ? window.location.href : base), base);
         const slug = url.searchParams.get('flagship') || (url.pathname.match(/^\/m\/([^/?#]+)\/?$/i) || [])[1] || '';
+        return /^[a-z0-9-]{3,40}$/.test(slug) ? slug : null;
+    } catch {
+        return null;
+    }
+};
+
+// /q/<uuid> (a daily question share link) or /?question=<uuid>.
+export const extractQuestionIdFromLocation = (href = null) => {
+    try {
+        const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+        const url = new URL(href || (typeof window !== 'undefined' ? window.location.href : base), base);
+        const id = url.searchParams.get('question') || (url.pathname.match(/^\/q\/([^/?#]+)\/?$/i) || [])[1] || '';
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id.toLowerCase() : null;
+    } catch {
+        return null;
+    }
+};
+
+// /ch/<slug> (a challenge share link) or /?challenge=<slug>.
+export const extractChallengeSlugFromLocation = (href = null) => {
+    try {
+        const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+        const url = new URL(href || (typeof window !== 'undefined' ? window.location.href : base), base);
+        const slug = url.searchParams.get('challenge') || (url.pathname.match(/^\/ch\/([^/?#]+)\/?$/i) || [])[1] || '';
         return /^[a-z0-9-]{3,40}$/.test(slug) ? slug : null;
     } catch {
         return null;
