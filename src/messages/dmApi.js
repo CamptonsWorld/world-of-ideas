@@ -1,6 +1,6 @@
 // Direct messages: the inbox, message requests and who-can-message settings.
 // The rules live in the database
-// (supabase/migrations/20261231720000_dm_message_requests.sql); this file
+// (supabase/migrations/20261231900000_dm_message_requests.sql); this file
 // only reads and writes.
 import { supabase } from '../supabaseClient';
 

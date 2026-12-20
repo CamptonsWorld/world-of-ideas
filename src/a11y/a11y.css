@@ -1,0 +1,117 @@
+/*
+ * Accessibility: the skip link, screen-reader-only text, and the choices in
+ * Language and accessibility (src/a11y/settings.js puts them on <html>).
+ * Works for the Studio layout and the old one.
+ */
+
+/* Screen-reader-only text: read aloud, not shown. */
+.woi-sr-only {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* "Skip to main content": the first thing a keyboard user reaches. Hidden until focused. */
+.woi-skip {
+    position: fixed; top: 8px; inset-inline-start: 8px; z-index: 3000;
+    padding: 10px 16px; border-radius: 10px; background: #1f2328; color: #fff;
+    font: 600 15px/1.2 'Inter', system-ui, sans-serif; text-decoration: none;
+    transform: translateY(-200%); transition: transform 0.1s ease;
+}
+.woi-skip:focus, .woi-skip:focus-visible { transform: none; outline: 3px solid #f0b429; outline-offset: 2px; }
+/* Focus moves to the main area after changing page; it doesn't need a ring. */
+#main-content:focus { outline: none; }
+
+/* Every focusable thing gets a visible ring with the keyboard, not only buttons. */
+body[data-variant] input:focus-visible,
+body[data-variant] select:focus-visible,
+body[data-variant] textarea:focus-visible,
+body[data-variant] summary:focus-visible,
+body[data-variant] [tabindex]:not([tabindex='-1']):focus-visible {
+    outline: 2px solid var(--hue, var(--brand, #c44a35));
+    outline-offset: 2px;
+}
+
+/* ---------- Text size ---------- */
+html[data-text-size='large'] { font-size: 112.5%; }
+html[data-text-size='larger'] { font-size: 125%; }
+html[data-text-size='large'] body[data-variant] {
+    --t-xs: 13.5px; --t-sm: 15.75px; --t-md: 18px; --t-lg: 20.25px; --t-xl: 24.75px; --t-2xl: 31.5px; --t-3xl: 38px;
+}
+html[data-text-size='larger'] body[data-variant] {
+    --t-xs: 15px; --t-sm: 17.5px; --t-md: 20px; --t-lg: 22.5px; --t-xl: 27.5px; --t-2xl: 35px; --t-3xl: 42px;
+}
+
+/* ---------- Less motion (the device setting, or the choice in the app) ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *:not(.ds-spinner), *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+    }
+}
+html[data-motion='reduce'] *:not(.ds-spinner),
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
+html[data-motion='reduce'] .ds-spinner { animation-duration: 2.4s !important; }
+
+/* ---------- Stronger contrast ---------- */
+html[data-contrast='more'] body[data-variant] {
+    --ink: #000; --ink-2: #24292f; --ink-3: #3d444d; --line: rgba(0, 0, 0, 0.32);
+    --brand-ink: #8a2e1e;
+    --color-text-main: #000; --color-text-muted: #24292f;
+}
+html[data-contrast='more'] body.dark-mode[data-variant] {
+    --ink: #fff; --ink-2: #e6edf3; --ink-3: #c9d1d9; --line: rgba(255, 255, 255, 0.4);
+    --brand-ink: #ffb4a6;
+    --color-text-main: #fff; --color-text-muted: #e6edf3;
+}
+html[data-contrast='more'] body:not([data-variant]) { --color-text-main: #000; --color-text-muted: #2d3436; }
+html[data-contrast='more'] body.dark-mode:not([data-variant]) { --color-text-main: #fff; --color-text-muted: #e6edf3; }
+html[data-contrast='more'] a,
+html[data-contrast='more'] .ds-link,
+html[data-contrast='more'] .woi-tr-btn { text-decoration: underline !important; text-underline-offset: 2px; }
+html[data-contrast='more'] :focus-visible { outline: 3px solid currentColor !important; outline-offset: 2px !important; }
+html[data-contrast='more'] .ds-card,
+html[data-contrast='more'] .ds-item,
+html[data-contrast='more'] .ds-sheet { border-color: var(--line); }
+
+/* ---------- Language and accessibility sheet ---------- */
+.woi-settings { padding: var(--s4, 16px); display: grid; gap: var(--s5, 24px); }
+.woi-settings fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.woi-settings legend { font: 600 var(--t-md, 16px)/1.3 var(--f-head, inherit); color: var(--ink, inherit); margin-bottom: 4px; padding: 0; }
+.woi-settings .woi-hint { margin: 0 0 10px; font-size: var(--t-sm, 14px); line-height: 1.45; color: var(--ink-2, #57606a); }
+.woi-langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.woi-choice {
+    position: relative; display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; min-height: 44px; justify-content: center;
+    border: 1px solid var(--line, rgba(0, 0, 0, 0.12)); border-radius: var(--r-md, 12px); cursor: pointer;
+    background: var(--surface, #fff); color: var(--ink, inherit);
+}
+.woi-choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.woi-choice:has(input:checked) { border-color: var(--brand, #c44a35); box-shadow: inset 0 0 0 1px var(--brand, #c44a35); background: var(--brand-soft, #fbe9e4); }
+.woi-choice:has(input:focus-visible) { outline: 2px solid var(--brand, #c44a35); outline-offset: 2px; }
+.woi-choice-main { font-weight: 600; font-size: var(--t-sm, 14px); }
+.woi-choice-sub { font-size: var(--t-xs, 12px); color: var(--ink-2, #57606a); }
+.woi-sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.woi-sizes .woi-choice { align-items: center; text-align: center; }
+.woi-sizes .woi-sample { font-weight: 700; line-height: 1; }
+.woi-toggle {
+    display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; cursor: pointer;
+    border: 1px solid var(--line, rgba(0, 0, 0, 0.12)); border-radius: var(--r-md, 12px); background: var(--surface, #fff);
+}
+.woi-toggle + .woi-toggle { margin-top: 6px; }
+.woi-toggle input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand, #c44a35); flex: none; }
+.woi-toggle-text { display: grid; gap: 2px; }
+.woi-toggle-text b { font-size: var(--t-sm, 14px); color: var(--ink, inherit); }
+.woi-toggle-text span { font-size: var(--t-xs, 12px); line-height: 1.4; color: var(--ink-2, #57606a); }
+.woi-note { margin: 0; font-size: var(--t-xs, 12px); color: var(--ink-2, #57606a); }
+
+/* The globe button in the top bar shows the language code beside the icon on wide screens. */
+.ds-lang-btn { display: inline-flex; align-items: center; gap: 4px; width: auto !important; padding: 0 8px; font: 600 12px/1 var(--f-ui, inherit); letter-spacing: 0.04em; }
+@media (max-width: 760px) { .ds-lang-btn .ds-lang-code { display: none; } }
+.ds-sheet:focus { outline: none; }
+
+/* The chosen feed tab: white text on its colour (it was dark text on coral, 3.3:1). */
+body[data-variant] .feed-primary-tab.active { color: #fff; }
+body[data-variant] .feed-primary-tab.active:not(.hot) { background: #0c7a5d; border-color: #0c7a5d; }

@@ -7,6 +7,7 @@ import { useAppContext } from '../context/AppContext';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
 import { useInboxLive } from '../realtime/useClubLive';
+import TranslateButton from '../i18n/TranslateButton';
 import * as api from './dmApi';
 import './inbox.css';
 
@@ -178,7 +179,8 @@ const Conversation = ({ me, otherId, thread, person, onBack, onChanged, onViewPr
                     const mine = m.from_id === me;
                     return (
                         <div key={m.id} className={`ib-msg ${mine ? 'is-mine' : ''}`}>
-                            <div className="ib-bubble">{m.text}</div>
+                            <div className="ib-bubble" dir="auto">{m.text}</div>
+                            {!mine && <TranslateButton text={m.text} />}
                             <div className="ib-meta">
                                 <span>{when(m.created_at)}</span>
                                 {mine && m.is_request && <span>· Request</span>}

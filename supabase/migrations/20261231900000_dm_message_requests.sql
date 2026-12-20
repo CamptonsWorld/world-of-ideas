@@ -9,6 +9,8 @@
 --      Declining is silent and no longer marks the message read.
 --   3. dm_status() tells the composer what will happen before anyone types;
 --      message_request_context() tells the receiver who is writing to them.
+--   4. Phone alerts: a request says it's a request; hidden requests never
+--      buzz a phone.
 --
 -- Safe to run on a database without pg_net or realtime (local tests).
 -- =============================================================================
@@ -250,7 +252,26 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
 
 -- -----------------------------------------------------------------------------
--- 4. Live updates
+-- 4. Phone alerts (replaces the one in 20261231830000_digest_and_push.sql)
+-- -----------------------------------------------------------------------------
+-- Who wrote, never what they wrote. Likely spam stays silent.
+create or replace function public.woi_push_from_message()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  -- Held by the safety check, a hidden request, or from a banned account: no alert.
+  if new.from_id = new.to_id or new.held_at is not null or new.request_hidden then return null; end if;
+  if exists (select 1 from public.profiles where id = new.from_id and is_banned) then return null; end if;
+  perform public.woi_push_enqueue(new.to_id, new.from_id, 'messages',
+                                  case when new.is_request then 'Message request' else 'New message' end,
+                                  coalesce(public.woi_name_of(new.from_id), 'Someone')
+                                    || case when new.is_request then ' wants to send you a message' else ' sent you a message' end,
+                                  '/?messages=' || new.from_id, 'dm-' || new.from_id, 'message', new.id::text);
+  return null;
+end $$;
+revoke execute on function public.woi_push_from_message() from public, anon, authenticated;
+
+-- -----------------------------------------------------------------------------
+-- 5. Live updates
 -- -----------------------------------------------------------------------------
 -- Both inboxes hear when a request is accepted, so the sender's composer
 -- opens up without a reload.
@@ -278,7 +299,7 @@ create trigger trg_messages_live after insert or update of read, is_request on p
   for each row execute function public.woi_dm_broadcast();
 
 -- -----------------------------------------------------------------------------
--- 5. Grants
+-- 6. Grants
 -- -----------------------------------------------------------------------------
 -- The request trigger runs as the sender, so it needs these. The first two
 -- refuse to answer for anyone else; the third is a public display name.

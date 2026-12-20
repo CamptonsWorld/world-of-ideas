@@ -53,7 +53,7 @@ the starter checks are inserted by the migration.
 
 ## Direct messages
 
-Migration `supabase/migrations/20261231720000_dm_message_requests.sql`, tests `npm run test:dms`,
+Migration `supabase/migrations/20261231900000_dm_message_requests.sql`, tests `npm run test:dms`,
 screen `src/messages/Inbox.jsx`.
 
 - **Message requests.** A first message from someone you don't know goes to Requests: one
@@ -69,6 +69,8 @@ screen `src/messages/Inbox.jsx`.
 - **Under 18.** Teens only hear from adults they're connected with, whatever the setting. The
   note an adult sees is the same "only takes messages from people they know", so it never
   reveals anyone's age.
+- **Phone alerts.** A request alert says "<name> wants to send you a message", never the words;
+  hidden requests send no alert.
 - Staff can always write; the server's own messages skip requests.
 
 ## Not covered yet

@@ -1,5 +1,5 @@
 // Checks message requests and who-can-message settings
-// (supabase/migrations/20261231720000_dm_message_requests.sql).
+// (supabase/migrations/20261231900000_dm_message_requests.sql).
 // Applies every migration and seed to an in-process Postgres (PGlite), with a
 // small stand-in for Supabase Realtime.
 //   npm run test:dms
@@ -172,6 +172,25 @@ await db.exec(`delete from realtime.sent`);
 await as(A, () => db.query(`select answer_message_request($1, true)`, [D]));
 ok('accepting tells the sender live too', (await q(`select 1 from realtime.sent where topic = $1`, [`user:${D}`])).length === 1
    && (await one(`select is_request from messages where id = $1`, [r3.id])).is_request === false);
+
+// --- phone alerts ------------------------------------------------------------------------
+await db.exec(`update feature_flags set state = 'on' where key = 'phone_app'`);
+for (const u of [A, people[1]]) {
+  await db.query(`insert into push_subscriptions (user_id, endpoint, p256dh, auth_secret) values ($1, $2, $3, $4)`,
+    [u, `https://fcm.googleapis.com/fcm/send/${u}`, 'B'.repeat(87), 'a'.repeat(22)]);
+}
+const P = '88888888-0000-4000-8000-000000000088';
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${P}', 'pia@t.dev', '{"display_name":"Pia"}'); update profiles set created_at = now() - interval '60 days' where id = '${P}';`);
+await send(P, A, 'Hi Ada, I saw your talk.');
+const alert = await one(`select title, body from push_queue where user_id = $1 order by created_at desc limit 1`, [A]);
+ok('a request alert says it is a request, without the words', alert?.title === 'Message request' && /Pia wants to send you a message/.test(alert.body)
+   && !/talk/.test(alert.body), JSON.stringify(alert));
+const N2 = '99999999-0000-4000-8000-000000000099';
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${N2}', 'n2@t.dev', '{"display_name":"Newbie"}')`);
+const before = (await one(`select count(*)::int n from push_queue where user_id = $1`, [people[1]])).n;
+const hid = await send(N2, people[1], 'Earn money fast, write back');
+ok('a hidden request never buzzes a phone', hid.request_hidden === true
+   && (await one(`select count(*)::int n from push_queue where user_id = $1`, [people[1]])).n === before);
 
 ok('RLS on every table', (await q(`select tablename from pg_tables where schemaname = 'public' and not rowsecurity`)).length === 0);
 
