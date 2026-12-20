@@ -161,6 +161,7 @@ const YouScreen = () => {
                     {isOn('top_ideas') && <Tile tone="civic" icon={Landmark} label="Top ideas" hint="People's Agenda and policy desk" onClick={() => nav('top')} />}
                     {isOn('vote_board') && <Tile tone="votes" icon={Vote} label="Vote board" hint="Vote on what comes next" onClick={() => nav('votes')} />}
                     {canModerate && <Tile tone="staff" icon={Shield} label={isAdmin ? 'Founder home' : 'Moderation'} hint={isAdmin ? 'Your overview, Claude and launch' : 'Reports and users'} onClick={() => nav('admin')} />}
+                    {(isOn('phone_app') || isOn('email_digest')) && <Tile tone="inbox" icon={BellRing} label="Alerts & email" hint={isOn('phone_app') ? 'Phone app, alerts, weekly email' : 'Weekly email'} onClick={() => openShell('notify-settings')} />}
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
                     <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
                     <Tile tone="people" icon={Lock} label="Terms & privacy" hint="Terms, privacy, IP and copyright" onClick={() => nav('legal')} />
