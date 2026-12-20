@@ -126,7 +126,7 @@ ok('repeats need an end', /repeats stop/.test(await fails(() => add(A, { repeat:
 ok('repeats run up to 6 months', /6 months/.test(await fails(() => add(A, { repeat: 'weekly', until: iso(now + 300 * DAY).slice(0, 10) }))));
 const call = await add(A, { repeat: 'weekly', until: iso(now + 60 * DAY).slice(0, 10) });
 ok('a lead adds a weekly call', call.status === 'scheduled' && call.repeat_rule === 'weekly');
-ok('club members told', (await notes(B, 'calendar')) === 1 && (await notes(C, 'calendar')) === 0);
+ok('club members told', (await notes(B, 'club_calendar')) === 1 && (await notes(C, 'club_calendar')) === 0);
 ok('host is going', (await one(`select status from calendar_rsvps where event_id = $1 and user_id = $2`, [call.id, A])).status === 'going');
 await as(C, async () => {
   ok('cannot write entries directly', !!(await fails(() => db.query(`insert into calendar_events (group_id, host_id, title, starts_at, ends_at) values ($1, $2, 'x x x', now(), now())`, [club, C]))));
@@ -177,10 +177,10 @@ await as(A, async () => {
   await db.query(`select update_calendar_event($1, 'Creek walk', 'Bring water', 'social', $2, $3, false, 'America/Chicago', false, 'Austin', 'Shoal Creek trailhead', 2, 'none', null, '123 Example St', null)`,
     [meetup.id, iso(now + 5 * DAY), iso(now + 5 * DAY + 7200e3)]);
 });
-ok('time change tells RSVPs', (await notes(C, 'calendar')) === 1);
+ok('time change tells RSVPs', (await notes(C, 'club_calendar')) === 1);
 ok('strangers cannot change or cancel', /only the host/.test(await fails(() => as(C, () => db.query(`select cancel_calendar_event($1)`, [meetup.id])))));
 await as(A, async () => { await db.query(`select cancel_calendar_event($1, 'Rain')`, [meetup.id]); });
-ok('cancel tells RSVPs', (await notes(C, 'calendar')) === 2);
+ok('cancel tells RSVPs', (await notes(C, 'club_calendar')) === 2);
 ok('cancelled entries leave the calendar', (await feed(now, now + 10 * DAY)).every((r) => r.source_id !== meetup.id));
 ok('no RSVPs after cancelling', /isn't open|not found/.test(await fails(() => rsvp(C, meetup.id, 'going'))));
 

@@ -24,6 +24,8 @@ export const FEATURES = {
     sponsors_grants: { label: 'Sponsors and grants', wave: 'Growing' },
     coin_store: { label: 'Coins and plans', wave: 'Growing' },
     idea_fund: { label: 'The Idea Fund', wave: 'Viral moment' },
+    email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
+    phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };
 
 // The wave plan's starting point: everything above starts off.
