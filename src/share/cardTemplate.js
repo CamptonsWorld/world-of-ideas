@@ -588,6 +588,143 @@ const flagshipCard = (f, host) => {
             el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
                 counts.length ? stats(counts) : textBlock('Join a crew near you, or start one.', { fontSize: 24, fontWeight: 500, color: MUTED }, 1),
                 cta('Join a crew', accent),
+
+// ---------------------------------------------------------------------------
+// Polls and bills (supabase/migrations/20270104900000_idea_bar_polls_and_bills.sql)
+// ---------------------------------------------------------------------------
+const POLL_ACCENT = '#E11D48';
+const WORLD_ACCENT = '#2563EB';
+const BILL_ACCENT = '#5B8CFF';
+
+// One result row: a bar filled to the share, the label and the percent.
+const resultRow = (label, pct, accent, lead) => el('div', {
+    position: 'relative', display: 'flex', alignItems: 'center', height: 54, width: CARD_WIDTH - PAD_X * 2,
+    borderRadius: 14, backgroundColor: LOOK === 'cream' ? '#00000010' : '#FFFFFF12', overflow: 'hidden',
+}, [
+    el('div', {
+        position: 'absolute', top: 0, left: 0, height: 54, display: 'flex', borderRadius: 14,
+        width: Math.max(0, Math.round(((CARD_WIDTH - PAD_X * 2) * Math.min(100, Number(pct) || 0)) / 100)),
+        backgroundColor: lead ? accent : `${accent}88`,
+    }, []),
+    el('div', { position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: CARD_WIDTH - PAD_X * 2 - 44, padding: '0 22px' }, [
+        el('div', { display: 'flex', fontSize: 25, fontWeight: lead ? 800 : 500, color: INK, whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 820 }, clip(label, 48)),
+        el('div', { display: 'flex', fontSize: 26, fontWeight: 800, color: INK }, `${Math.round(Number(pct) || 0)}%`),
+    ]),
+]);
+
+// A choice people haven't seen results for: an outlined row.
+const choiceRow = (label, accent) => el('div', {
+    display: 'flex', alignItems: 'center', height: 50, width: CARD_WIDTH - PAD_X * 2 - 44, padding: '0 22px', gap: 16,
+    borderRadius: 14, border: `2px solid ${accent}77`,
+}, [
+    el('div', { display: 'flex', width: 20, height: 20, borderRadius: 999, border: `3px solid ${accent}` }, []),
+    el('div', { display: 'flex', fontSize: 25, fontWeight: 500, color: INK, whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 880 }, clip(label, 52)),
+]);
+
+// Agree/disagree polls: one bar in three parts.
+const scaleBar = (options, accent) => {
+    const pct = (i) => Number(options[i]?.pct) || 0;
+    const parts = [
+        ['Disagree', pct(0) + pct(1), '#94A3B8'],
+        ['Not sure', pct(2), '#64748B'],
+        ['Agree', pct(3) + pct(4), accent],
+    ];
+    const width = CARD_WIDTH - PAD_X * 2;
+    const total = Math.max(1, parts.reduce((a, [, v]) => a + v, 0));
+    return el('div', { display: 'flex', flexDirection: 'column', gap: 16 }, [
+        el('div', { display: 'flex', width, height: 40, borderRadius: 999, overflow: 'hidden' },
+            parts.map(([, v, color]) => el('div', { display: 'flex', height: 40, width: Math.round((width * v) / total), backgroundColor: color }, []))),
+        el('div', { display: 'flex', justifyContent: 'space-between', width },
+            parts.map(([label, v, color]) => el('div', { display: 'flex', alignItems: 'baseline', gap: 10 }, [
+                el('div', { display: 'flex', fontSize: 40, fontWeight: 800, color: color === '#64748B' ? MUTED : INK }, `${Math.round((v * 100) / total)}%`),
+                el('div', { display: 'flex', fontSize: 22, fontWeight: 500, color: MUTED }, label),
+            ]))),
+    ]);
+};
+
+const pollCard = (poll, host) => {
+    const world = poll.scope === 'world';
+    const accent = CATEGORY_COLORS[String(poll.topic || '').toLowerCase()] || (world ? WORLD_ACCENT : POLL_ACCENT);
+    usePalette(accent);
+    const question = clip(poll.question || 'A question for everyone', 140);
+    const options = Array.isArray(poll.options) ? poll.options : [];
+    const show = !!poll.show_results && options.some((o) => o.pct !== null && o.pct !== undefined);
+    const voters = Number(poll.voters) || 0;
+    const top = show ? Math.max(...options.map((o) => Number(o.pct) || 0)) : -1;
+    const isScale = poll.kind === 'scale';
+    const rows = isScale ? null : options.slice(0, show ? 4 : 3);
+    const qSize = question.length <= 50 ? 58 : question.length <= 90 ? 48 : 40;
+    const facts = [[voters, voters === 1 ? 'vote' : 'votes']];
+    if (world && Number(poll.countries) > 1) facts.push([Number(poll.countries), 'countries']);
+    const closed = poll.status === 'closed';
+
+    return frame(accent, [
+        el('div', { position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', ...PADDED }, [
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                brand(accent, host),
+                pill(closed ? 'Results' : world ? 'World poll' : 'Poll', accent),
+            ]),
+            el('div', { display: 'flex', flexDirection: 'column', gap: 22 }, [
+                textBlock(question, titleStyle(qSize), 2),
+                isScale
+                    ? (show ? scaleBar(options, accent) : el('div', { display: 'flex', gap: 10 }, options.map((o) => el('div', {
+                        display: 'flex', padding: '10px 16px', borderRadius: 999, border: `2px solid ${accent}77`, fontSize: 20, fontWeight: 500, color: INK,
+                    }, clip(o.label, 20)))))
+                    : el('div', { display: 'flex', flexDirection: 'column', gap: 10 },
+                        rows.map((o) => (show ? resultRow(o.label, o.pct, accent, Number(o.pct) === top) : choiceRow(o.label, accent)))),
+            ]),
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                stats(facts),
+                cta(closed ? 'See the results' : show ? 'Add your vote' : 'Vote to see the results', accent),
+            ]),
+        ]),
+    ]);
+};
+
+const BILL_STEPS = [
+    ['introduced', 'Introduced'], ['committee', 'Committee'], ['floor', 'Vote'], ['passed', 'Passed'], ['law', 'Law'],
+];
+const billStep = (stage) => ({
+    introduced: 0, committee: 1, floor: 2, ballot: 2, passed_one: 3, passed_both: 3, signed: 4, enacted: 4,
+}[stage] ?? -1);
+
+const billCard = (bill, host) => {
+    const accent = CATEGORY_COLORS[String(bill.topic || '').toLowerCase()] || BILL_ACCENT;
+    usePalette(accent);
+    const title = clip(bill.title || 'A bill', 110);
+    const where = clip([bill.bill_number, bill.jurisdiction].filter(Boolean).join(' \u00b7 '), 40);
+    const step = billStep(bill.stage);
+    const ended = ['vetoed', 'failed', 'withdrawn'].includes(bill.stage);
+    const voters = Number(bill.voters) || 0;
+    const width = CARD_WIDTH - PAD_X * 2;
+
+    return frame(accent, [
+        el('div', { position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', ...PADDED }, [
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                brand(accent, host),
+                pill(where || 'Bill', accent),
+            ]),
+            el('div', { display: 'flex', flexDirection: 'column', gap: 26 }, [
+                textBlock(title, titleStyle(title.length <= 40 ? 64 : title.length <= 80 ? 52 : 44), 2),
+                ended
+                    ? el('div', { display: 'flex', fontSize: 30, fontWeight: 800, color: MUTED }, clip(bill.stage_label || bill.stage, 30))
+                    : el('div', { display: 'flex', alignItems: 'center', width }, BILL_STEPS.map(([, label], i) => el('div', {
+                        display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10, width: Math.floor(width / BILL_STEPS.length),
+                    }, [
+                        el('div', { display: 'flex', alignItems: 'center', width: Math.floor(width / BILL_STEPS.length) }, [
+                            el('div', {
+                                display: 'flex', width: 26, height: 26, borderRadius: 999,
+                                backgroundColor: i <= step ? accent : 'transparent', border: `3px solid ${i <= step ? accent : `${MUTED}88`}`,
+                                boxShadow: i === step ? `0 0 0 8px ${accent}44` : 'none',
+                            }, []),
+                            ...(i < BILL_STEPS.length - 1 ? [el('div', { display: 'flex', height: 4, flexGrow: 1, marginLeft: 6, marginRight: 6, backgroundColor: i < step ? accent : `${MUTED}55` }, [])] : []),
+                        ]),
+                        el('div', { display: 'flex', fontSize: 20, fontWeight: i === step ? 800 : 500, color: i === step ? INK : MUTED }, label),
+                    ]))),
+            ]),
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                stats([[voters, voters === 1 ? 'person weighed in' : 'people weighed in'], [Number(bill.followers) || 0, 'following']]),
+                cta('Where do you stand?', accent),
             ]),
         ]),
     ]);
@@ -628,6 +765,8 @@ export function buildCardTree({ kind, data, origin, colorway = DEFAULT_COLORWAY,
     if (kind === 'profile') return data.badge?.key ? badgeCard(data, host) : profileCard(data, host);
     if (kind === 'club') return clubCard(data, host);
     if (kind === 'flagship') return flagshipCard(data, host);
+    if (kind === 'poll') return pollCard(data, host);
+    if (kind === 'bill') return billCard(data, host);
     return fallbackCard(host);
 }
 
@@ -683,6 +822,22 @@ export function buildShareMeta({ kind, data } = {}) {
             title: `${name}, a club on ${SITE_NAME}`,
             imageAlt: `${name}, a club on ${SITE_NAME}`,
             description: clip(data.description || `Join ${name} and build ideas together.`, 200),
+        };
+    }
+    if (kind === 'poll') {
+        const n = Number(data.voters) || 0;
+        return {
+            title: clip(data.question || 'A poll', 100),
+            imageAlt: `Poll: ${clip(data.question || '', 120)}`,
+            description: clip(`${n ? `${n.toLocaleString('en-US')} ${n === 1 ? 'person has' : 'people have'} voted. ` : ''}${data.show_results ? 'See how people answered and add your vote' : 'Vote to see how everyone answered'} on ${SITE_NAME}.`, 200),
+        };
+    }
+    if (kind === 'bill') {
+        const where = plain([data.bill_number, data.jurisdiction].filter(Boolean).join(', '));
+        return {
+            title: clip(`${data.title || 'A bill'}${where ? ` (${where})` : ''}`, 110),
+            imageAlt: `${plain(data.title || 'A bill')}: ${plain(data.stage_label || '')}`,
+            description: clip(`${data.summary || ''} Where do you stand? Support, oppose or not sure, on ${SITE_NAME}.`, 200),
         };
     }
     return buildShareMeta({});

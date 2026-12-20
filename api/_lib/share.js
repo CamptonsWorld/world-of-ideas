@@ -14,6 +14,10 @@ export const KINDS = {
        cols: 'id,name,description,badge,category,color,banner_url,is_public' },
   // Flagship missions are words in src/data/flagshipMissions.js plus live totals.
   m: { template: 'flagship', app: (id) => `/?flagship=${id}` },
+  // Polls and bills come from card functions that decide what a preview may
+  // show (a poll's results stay hidden on its card until they are public).
+  p: { rpc: 'get_poll_card', arg: 'p_poll', template: 'poll', app: (id) => `/?page=polls&poll=${id}` },
+  b: { rpc: 'get_bill_card', arg: 'p_bill', template: 'bill', app: (id) => `/?page=bills&bill=${id}` },
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +58,21 @@ async function fetchProfileCard(base, key, id, badge) {
   }
 }
 
+async function fetchCard(base, key, spec, id) {
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/${spec.rpc}`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ [spec.arg]: id }),
+    });
+    if (!res.ok) return null;
+    const card = await res.json();
+    return card && typeof card === 'object' && card.id ? card : null;
+  } catch {
+    return null;
+  }
+}
+
 // Reads one public row with the anon key, the same access an anonymous
 // visitor has, so row-level security decides what a preview may show.
 export async function fetchRow(kind, id, { badge = null } = {}) {
@@ -66,6 +85,7 @@ export async function fetchRow(kind, id, { badge = null } = {}) {
     const card = await fetchProfileCard(base, key, id, cleanBadge(badge));
     if (card !== undefined) return card;
   }
+  if (spec.rpc) return fetchCard(base, key, spec, id);
   const url = `${base.replace(/\/+$/, '')}/rest/v1/${spec.table}?id=eq.${id}&select=${spec.cols}&limit=1`;
   try {
     const res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' } });

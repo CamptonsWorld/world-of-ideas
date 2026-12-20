@@ -68,7 +68,8 @@
     "test:summaries": "node supabase/tests/summaries.test.mjs",
     "test:summaries-job": "node supabase/tests/idea_summaries_job.test.mjs",
     "test:moderation": "node supabase/tests/moderation_targets.test.mjs",
-    "test:sitemap": "node --test test/sitemap.test.mjs"
+    "test:sitemap": "node --test test/sitemap.test.mjs",
+    "test:idea-bar": "node supabase/tests/idea_bar.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",

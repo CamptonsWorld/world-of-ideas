@@ -13,6 +13,7 @@ import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import './styles/home-layout.css';
 import './redesign/ds.css';
+import './civic/tones.css';
 import './a11y/a11y.css';
 import './a11y/settings';
 import { I18nProvider, useT } from './i18n/index.jsx';
@@ -64,11 +65,14 @@ const HelpersScreen = lazy(() => import('./commons/HelpersScreen'));
 const ForumScreen = lazy(() => import('./commons/ForumScreen'));
 const WikiScreen = lazy(() => import('./commons/WikiScreen'));
 const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
+const MiniIdeasScreen = lazy(() => import('./civic/MiniIdeasScreen'));
+const PollsScreen = lazy(() => import('./civic/PollsScreen'));
+const BillsScreen = lazy(() => import('./civic/BillsScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
 const AgentsScreen = lazy(() => import('./agents/AgentsScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
-import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, isSharePath } from './utils/deepLinks';
+import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
 // id is left for it, and the window event that tells an already-open page.
@@ -86,9 +90,10 @@ const ITEM_LINKS = {
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
     flagship: { page: 'flagship', key: 'woi_open_flagship', event: 'woi-open-flagship' },
 };
-// /?page=forum|wiki|votes|top|ai-helpers|agents opens a Commons page; the page
-// reads its own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
-const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents'];
+// /?page=forum|wiki|votes|top|ai-helpers|agents|mini|polls|bills opens a Commons page;
+// the page reads its own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=,
+// ?mini=, ?poll=, ?bill=). Share links /p/<poll> and /b/<bill> land here too.
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 'mini', 'polls', 'bills'];
 
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
@@ -144,6 +149,17 @@ function AppContent() {
             if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers' || pagePath === '/apply') {
                 setCurrentPage(pagePath.slice(1));
                 window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+            }
+            // /p/<poll> and /b/<bill> share links open that poll or bill.
+            {
+                const pollId = extractPollPath();
+                const billId = extractBillPath();
+                if (pollId || billId) {
+                    const linkUrl = new URL(window.location.href);
+                    linkUrl.searchParams.set('page', pollId ? 'polls' : 'bills');
+                    linkUrl.searchParams.set(pollId ? 'poll' : 'bill', pollId || billId);
+                    window.history.replaceState({}, '', `/${linkUrl.search}${linkUrl.hash}`);
+                }
             }
             const linkedPage = new URLSearchParams(window.location.search).get('page');
             if (COMMONS_PAGES.includes(linkedPage)) {
@@ -416,6 +432,9 @@ function AppContent() {
             {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
             {currentPage === 'money' && <Gate page feature="money_page"><MoneyPage /></Gate>}
             {v2 && currentPage === 'agents' && <Gate page feature="agents"><AgentsScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'mini' && <Gate page feature="mini_ideas"><MiniIdeasScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'polls' && <Gate page feature="polls"><PollsScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'bills' && <Gate page feature="bills"><BillsScreen key={commonsLink} /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
             {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>

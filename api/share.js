@@ -1,4 +1,4 @@
-// Serves /i/<id>, /u/<id>, /c/<id> and /m/<slug> (see vercel.json rewrites).
+// Serves /i/<id>, /u/<id>, /c/<id>, /m/<slug>, /p/<id> and /b/<id> (see vercel.json rewrites).
 // Social sites (X, Facebook, LinkedIn, iMessage, Discord...) do not run
 // JavaScript, so a single-page app shows them a blank preview. This returns
 // the normal app page with that item's title, description and image already in
@@ -52,7 +52,9 @@ export default async function handler(req) {
   // ?v= changes when the title changes, so X re-fetches the picture then (and only then).
   // Profiles also change picture when their pinned badges or a shared badge's tier do.
   const badgeLabel = kind === 'u' && row ? `${(Array.isArray(row.badges) ? row.badges : []).map((b) => `${b.key}${b.tier}`).join(',')}${shownBadge ? `:${shownBadge}${row.badge.tier}` : ''}` : '';
-  const label = row ? String(row.title || row.name || row.display_name || '') + (kind === 'm' ? `:${row.people}:${row.crews}` : '') + badgeLabel : '';
+  // Polls change picture when they close and as the vote count grows (1, 2, 4, 8... votes).
+  const pollLabel = kind === 'p' && row ? `:${row.status}:${row.show_results ? 1 : 0}:${Math.floor(Math.log2((Number(row.voters) || 0) + 1))}` : '';
+  const label = row ? String(row.title || row.name || row.display_name || row.question || '') + (kind === 'm' ? `:${row.people}:${row.crews}` : '') + badgeLabel + pollLabel : '';
   let hash = 0;
   for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) | 0;
   const version = (hash >>> 0).toString(36);

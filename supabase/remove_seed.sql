@@ -10,6 +10,11 @@ begin;
 delete from public.fund_entries where is_seed;
 delete from public.fund_grants where is_seed;
 
+-- Demo mini ideas, polls and example bills (seed_civic.sql).
+delete from public.polls where is_seed;
+delete from public.bills where is_seed;
+delete from public.mini_ideas where is_seed;
+
 -- Demo Commons content (seed_commons.sql).
 delete from public.policy_drafts where is_seed;
 delete from public.agenda_items where is_seed;

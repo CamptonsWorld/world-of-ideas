@@ -22,6 +22,14 @@
       "destination": "/api/share?kind=m&id=:id"
     },
     {
+      "source": "/p/:id",
+      "destination": "/api/share?kind=p&id=:id"
+    },
+    {
+      "source": "/b/:id",
+      "destination": "/api/share?kind=b&id=:id"
+    },
+    {
       "source": "/idea/:id",
       "destination": "/api/share?kind=i&id=:id"
     },
@@ -34,7 +42,7 @@
       "destination": "/api/share?kind=c&id=:id"
     },
     {
-      "source": "/og/:kind(i|u|c|m)/:file",
+      "source": "/og/:kind(i|u|c|m|p|b)/:file",
       "destination": "/api/og?kind=:kind&id=:file"
     },
     {

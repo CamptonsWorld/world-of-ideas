@@ -1,10 +1,11 @@
-// Share links use short paths: /i/<idea>, /u/<profile>, /c/<club>, /m/<flagship mission>.
+// Share links use short paths: /i/<idea>, /u/<profile>, /c/<club>,
+// /m/<flagship mission>, /p/<poll> and /b/<bill>.
 // The server answers those paths with index.html plus the og:/twitter: tags
 // for that item, so the link unfurls as a rich card on X, LinkedIn, iMessage,
 // Discord and so on. The app then opens the item itself (see App.jsx).
 // Older links (/?idea=, /idea/<id>, #idea=) keep working.
 
-export const SHARE_PATHS = { idea: 'i', profile: 'u', club: 'c', flagship: 'm' };
+export const SHARE_PATHS = { idea: 'i', profile: 'u', club: 'c', flagship: 'm', poll: 'p', bill: 'b' };
 
 const getOrigin = () => (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
     ? window.location.origin
@@ -33,6 +34,8 @@ const PATH_ALIASES = {
     idea: ['i', 'idea'],
     profile: ['u', 'profile'],
     club: ['c', 'club'],
+    poll: ['p'],
+    bill: ['b'],
 };
 
 const extractIdFromLocation = (kind, href = null) => {
@@ -62,12 +65,15 @@ const extractIdFromLocation = (kind, href = null) => {
 export const extractIdeaIdFromLocation = (href = null) => extractIdFromLocation('idea', href);
 export const extractProfileIdFromLocation = (href = null) => extractIdFromLocation('profile', href);
 export const extractClubIdFromLocation = (href = null) => extractIdFromLocation('club', href);
+// Only the /p/<id> and /b/<id> paths: the pages read ?poll= and ?bill= themselves.
+export const extractPollPath = (pathname = (typeof window !== 'undefined' ? window.location.pathname : '')) => (/^\/p\/([0-9a-f-]{36})\/?$/i.exec(pathname || '') || [])[1] || null;
+export const extractBillPath = (pathname = (typeof window !== 'undefined' ? window.location.pathname : '')) => (/^\/b\/([0-9a-f-]{36})\/?$/i.exec(pathname || '') || [])[1] || null;
 
 // True when the current path is a share path (/i/..., /idea/..., ...), which
 // App.jsx swaps for "/" once it has read the id, so closing the item and
 // reloading does not reopen it.
 export const isSharePath = (pathname = (typeof window !== 'undefined' ? window.location.pathname : '')) => (
-    /^\/(i|u|c|m|idea|profile|club)\/[^/]+\/?$/i.test(pathname || '')
+    /^\/(i|u|c|m|p|b|idea|profile|club)\/[^/]+\/?$/i.test(pathname || '')
 );
 
 // /m/<slug> (a flagship mission share link) or /?flagship=<slug>.
