@@ -31,6 +31,8 @@ export const FEATURES = {
     top_ideas: { label: 'Top ideas and policy desk', wave: 'Founding members' },
     idea_helpers: { label: 'AI idea helpers', wave: 'Launch ready' },
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
+    email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
+    phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };
 
 // The wave plan's starting point: everything above starts off.

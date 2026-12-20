@@ -97,7 +97,7 @@ const CommentItem = ({
 
             {comment.held_at && <HeldLabel reason={comment.held_reason} style={{ marginLeft: '34px', marginBottom: '0.3rem' }} />}
             {/* Content Body */}
-            <div style={{ fontSize: '0.95rem', marginBottom: '0.4rem', paddingLeft: '34px' }}>
+            <div dir="auto" style={{ fontSize: '0.95rem', lineHeight: '1.5', marginBottom: '0.4rem', paddingLeft: '34px', color: 'var(--color-text-main)' }}>
                 <Markdown text={comment.text} compact />
             </div>
             <div style={{ paddingLeft: '34px' }}><TranslateButton text={comment.text} /></div>

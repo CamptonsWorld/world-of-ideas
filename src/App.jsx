@@ -57,6 +57,8 @@ const ForumScreen = lazy(() => import('./commons/ForumScreen'));
 const WikiScreen = lazy(() => import('./commons/WikiScreen'));
 const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
+const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
+import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
@@ -71,6 +73,7 @@ const ITEM_LINKS = {
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
     helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },
     founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
+    cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
 };
 // /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
 // own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
@@ -94,6 +97,8 @@ function AppContent() {
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
     const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
     const [commonsLink, setCommonsLink] = React.useState(0);
+    const [pendingPage, setPendingPage] = React.useState(null);
+    const [pendingShell, setPendingShell] = React.useState(null);
     const formReopenBlockedUntilRef = React.useRef(0);
     const t = useT();
 
@@ -218,6 +223,21 @@ function AppContent() {
         if (loading || user || !extractClubIdFromLocation()) return;
         setCurrentPage('groups');
     }, [loading, user, setCurrentPage]);
+    // Pages and sheets from email, alert and app-shortcut links, once start-up is done.
+    React.useEffect(() => {
+        if (loading || (!pendingPage && !pendingShell)) return;
+        if (pendingPage) {
+            setSelectedIdea(null);
+            setSelectedProfileUserId(null);
+            setCurrentPage(pendingPage);
+            setPendingPage(null);
+        }
+        if (pendingShell) {
+            const what = pendingShell;
+            setPendingShell(null);
+            setTimeout(() => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: what })), 0);
+        }
+    }, [pendingPage, pendingShell, loading, setCurrentPage, setSelectedIdea, setSelectedProfileUserId]);
 
     React.useEffect(() => {
         if (!pendingProfileId) return;

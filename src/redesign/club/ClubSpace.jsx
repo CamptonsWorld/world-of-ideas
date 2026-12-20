@@ -17,6 +17,8 @@ import VotesTab from './VotesTab';
 import MembersTab from './MembersTab';
 import RulesTab from './RulesTab';
 import RaidShieldPanel from '../../safety/RaidShieldPanel';
+import CalendarPage from '../../components/calendar/CalendarPage';
+import ImpactDashboard from '../../components/impact/ImpactDashboard';
 import { useFeatures } from '../../features';
 import './team.css';
 
@@ -167,9 +169,10 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
         else joinButton = <Button kind="go" onClick={startJoin}>{club.join_policy === 'request' ? 'Ask to join' : 'Join club'}</Button>;
     }
 
-    const shownTab = !spaces && SPACE_TABS.includes(tab) ? 'home' : tab;
-    const tabs = spaces ? TABS : TABS.filter((t) => !SPACE_TABS.includes(t.id));
-    const Tab = { home: HomeTab, chat: ChatTab, forum: ForumTab, files: FilesTab, votes: VotesTab, members: MembersTab, rules: RulesTab }[shownTab] || HomeTab;
+    const hiddenTab = (id) => (!spaces && SPACE_TABS.includes(id)) || (WAVE_TABS[id] && !isOn(WAVE_TABS[id]));
+    const shownTab = hiddenTab(tab) ? 'home' : tab;
+    const tabs = TABS.filter((t) => !hiddenTab(t.id));
+    const Tab = { home: HomeTab, chat: ChatTab, forum: ForumTab, files: FilesTab, votes: VotesTab, calendar: CalendarTab, impact: ImpactTab, members: MembersTab, rules: RulesTab }[shownTab] || HomeTab;
     // The forum shows its composer to members; in leads-only and read-only
     // clubs only people who can post count.
     const ctx = shownTab === 'forum' ? { ...spaceCtx, isMember: spaceCtx.isMember && spaceCtx.canPost } : spaceCtx;

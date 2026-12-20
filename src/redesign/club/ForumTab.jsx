@@ -12,6 +12,7 @@ const usePostImages = () => {
     const { user, uploadPostImage } = useAppContext();
     return user?.id && uploadPostImage ? uploadPostImage : null;
 };
+import TranslateButton from '../../i18n/TranslateButton';
 
 const catLabel = (id) => api.THREAD_CATEGORIES.find((c) => c.id === id)?.label || 'General';
 
@@ -90,6 +91,7 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
                             <Person profile={post.author} size={22} onClick={() => ctx.openProfile(post.author_id)} /> · {timeAgo(post.created_at)}
                         </div>
                         {post.body && <Markdown className="ts-md" text={post.body} />}
+                        <TranslateButton text={[post.title, post.body].filter(Boolean).join('\n\n')} />
                         {canModerate && (
                             <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
                                 <Button size="sm" onClick={() => mod(post.pinned ? 'unpin' : 'pin')}><Pin size={14} /> {post.pinned ? 'Unpin' : 'Pin'}</Button>
@@ -117,6 +119,7 @@ const ThreadView = ({ ctx, postId, onBack, myVotes, toggleVote }) => {
                                         {isAnswer && <Chip tone="go"><CheckCircle2 size={12} /> Answer</Chip>}
                                     </div>
                                     <Markdown className="ts-md" text={r.body} compact />
+                                    <TranslateButton text={r.body} />
                                     <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
                                         {(asker || canModerate) && post.category === 'question' && (
                                             <Button size="sm" kind="ghost" onClick={() => run(() => api.moderateThread(post.id, 'answer', isAnswer ? null : r.id)).then(load)}>

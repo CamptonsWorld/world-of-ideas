@@ -4,6 +4,7 @@ import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
 import { answerMessageRequest } from '../team/teamApi';
 import { useInboxLive } from '../realtime/useClubLive';
+import TranslateButton from '../i18n/TranslateButton';
 
 const MessagingModal = ({ onClose, initialUserId }) => {
     const { user, allUsers, sendDirectMessage, getDirectMessages } = useAppContext();
