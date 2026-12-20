@@ -8,6 +8,7 @@ import { useGlobe } from '../context/GlobeContext';
 import ShareCard from './ShareCard';
 import ShareSheet from '../share/ShareSheet';
 import CommentSection from './CommentSection';
+import RaidShieldPanel from '../safety/RaidShieldPanel';
 import ReportButton from '../moderation/ReportButton';
 import { useIdeaLive, fetchIdeaCounts } from '../realtime/useIdeaLive';
 import RichTextEditor from './RichTextEditor';
@@ -1125,6 +1126,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         Retry
                                     </button>
                                 </div>
+                            )}
+
+                            {discussionView === 'forum' && (
+                                <RaidShieldPanel
+                                    targetType="idea"
+                                    targetId={idea.id}
+                                    onReleased={() => void refreshDiscussionComments({ force: true, maxAgeMs: 0 })}
+                                />
                             )}
 
                             {discussionView === 'forum' && !commentsLoading && (

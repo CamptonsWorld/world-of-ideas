@@ -13,7 +13,7 @@
 
 **Example.** Goal: "Shade at 20 bus stops." Milestone: "City approves 5 test stops." Tasks: "Photograph Route 4 stops (hour)", "Draft the letter to the council (day)".
 
-**Coming soon.** Claimed tasks will get a due date and a quick halfway check-in, and ideas with no confirmed work for 3 weeks will get a nudge, so work doesn't quietly stop.
+**Keeping work moving.** A task you take gets a due date (a week for an hour task, two weeks for a day, a month for a week). Tap *On track*, *Need help* or *Let it go* any time. If a task goes quiet a week past its due date, it opens up for someone else, with no penalty. Ideas with no confirmed work for 3 weeks get a nudge, so work doesn't quietly stop.
 
 **Stay safe.** Never confirm work you didn't see, and never trade confirmations. The site notices when the same few people only confirm each other.
 
