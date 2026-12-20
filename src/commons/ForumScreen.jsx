@@ -10,6 +10,7 @@ import Markdown from './Markdown';
 import * as api from './commonsApi';
 import '../redesign/club/team.css';
 import './commons.css';
+import SummaryCard from '../summaries/SummaryCard';
 
 const NewThreadSheet = ({ boards, initial, canStaff, onClose, onCreate, busy }) => {
     const [board, setBoard] = useState(initial.board || 'general');
@@ -106,13 +107,15 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
                 </div>
             </Card>
 
+            <SummaryCard type="thread" id={t.id} title={t.title} compact example={demo} />
+
             <h2 className="ds-h3" style={{ margin: 'var(--s5) 0 var(--s2)' }}>{comments.length} {comments.length === 1 ? 'reply' : 'replies'}</h2>
             <Card>
                 {ordered.length === 0 && <span className="ds-muted">No replies yet. Be the first to help.</span>}
                 {ordered.map((r) => {
                     const isAnswer = r.id === t.answered_comment_id;
                     return (
-                        <div key={r.id} className={`cm-reply${isAnswer ? ' is-answer' : ''}`}>
+                        <div key={r.id} id={`comment-${r.id}`} className={`cm-reply woi-comment${isAnswer ? ' is-answer' : ''}`}>
                             <div className="cm-meta">
                                 <Person profile={r.author_profile} size={22} onClick={() => openProfile(r.user_id)} /> <span>· {timeAgo(r.created_at)}</span>
                                 {isAnswer && <Chip tone="go"><CheckCircle2 size={12} /> Answer</Chip>}

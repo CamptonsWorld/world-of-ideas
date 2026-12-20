@@ -31,6 +31,8 @@ export const FEATURES = {
     top_ideas: { label: 'Top ideas and policy desk', wave: 'Founding members' },
     idea_helpers: { label: 'AI idea helpers', wave: 'Launch ready' },
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
+    // AI discussion summaries (supabase/migrations/20261231970000_ai_summaries.sql)
+    idea_summaries: { label: 'AI discussion summaries', wave: 'Launch ready' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
 };

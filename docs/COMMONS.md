@@ -11,6 +11,10 @@ switch (Admin → Founder home → Launch → Feature switches) and starts **off
 | Idea helpers (`?page=ai-helpers`) | `idea_helpers` | Members develop ideas with Claude (see below). Staff only at Founding members, everyone at Launch ready. | Launch ready |
 | Vote board (`?page=votes`) | `vote_board` | Polls on features, community rules and priorities. Members propose, moderators open or decline with a reason, and answer every closed vote. | Launch ready |
 
+AI discussion summaries (`idea_summaries`, Launch ready) sit on idea pages and
+long forum threads rather than on a page of their own: see
+[AI_SUMMARIES.md](AI_SUMMARIES.md).
+
 Rules that hold everywhere:
 
 - **Nonpartisan.** The policy desk and the Policy board are for policies, never
