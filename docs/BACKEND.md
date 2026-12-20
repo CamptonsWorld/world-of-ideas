@@ -31,7 +31,6 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/migrations/20261226100000_team_spaces.sql` | Clubs as team spaces: rules, roles, join requests, channels, forum, files, votes, connections, message requests ([docs/TEAM_SPACES.md](TEAM_SPACES.md)) |
 | `supabase/seed_team_spaces.sql` | Rules, chat, forum threads, links and votes for the demo clubs (run after `seed.sql`) |
 | `supabase/tests/team_spaces.test.mjs` | Checks club team spaces, voting, connections and message requests (`npm run test:teams`) |
-| `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
 
