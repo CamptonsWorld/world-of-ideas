@@ -22,6 +22,7 @@ import Onboarding from '../onboarding/Onboarding';
 
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
 const NotifySettings = lazy(() => import('../notify/NotifySettings'));
+const AccountSheet = lazy(() => import('../account/AccountSheet'));
 import PushSync from '../notify/PushSync';
 import logo from '../assets/logo.png';
 
@@ -144,9 +145,10 @@ const AppShell = ({ variant, children }) => {
             if (what === 'rules' || what === 'policy') setLegal(what);
             if (what === 'login' || what === 'signup') setAuthModal(what);
             // From email, alert and app-shortcut links (see App.jsx).
-            const needsUser = what === 'notify-settings' || what === 'create-idea' || (typeof what === 'string' && what.startsWith('messages'));
+            const needsUser = what === 'notify-settings' || what === 'account' || what === 'create-idea' || (typeof what === 'string' && what.startsWith('messages'));
             if (needsUser && !userRef.current) { setAuthModal('login'); return; }
             if (what === 'notify-settings') setSheet('notify-settings');
+            if (what === 'account') setSheet('account');
             if (what === 'create-idea') { setSheet(null); setDraftTitle(''); setIsFormOpen(true); }
             if (typeof what === 'string' && what.startsWith('messages')) {
                 const id = what.split(':')[1];
@@ -331,6 +333,9 @@ const AppShell = ({ variant, children }) => {
             {sheet === 'settings' && <SettingsSheet onClose={() => setSheet(null)} />}
             {sheet === 'notify-settings' && (
                 <Suspense fallback={null}><NotifySettings onClose={() => setSheet(null)} /></Suspense>
+            )}
+            {sheet === 'account' && (
+                <Suspense fallback={null}><AccountSheet onClose={() => setSheet(null)} /></Suspense>
             )}
             <PushSync />
 
