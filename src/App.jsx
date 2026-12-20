@@ -85,11 +85,6 @@ const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
 const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Links from emails, alerts and the installed app's shortcuts:
-// /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
-// /?create=idea and /?page=<one of these pages>.
-const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you'];
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Inner component to access context
 function AppContent() {
