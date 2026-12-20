@@ -2,7 +2,7 @@
 
 One place for every kind of good work, one Work Record per person, and members who help keep listings good.
 
-Plan: the "Open Work: the job network on the globe" doc. Migration: `supabase/migrations/20270102000000_open_work.sql`. Tests: `npm run test:open-work`.
+Plan: the "Open Work: the job network on the globe" doc. Migrations: `supabase/migrations/20270102000000_open_work.sql`, then `20270102100000_open_work_outside.sql` (work from other sites and alerts). Tests: `npm run test:open-work`, `npm run test:open-work-outside`.
 
 ## Turning it on
 
@@ -40,6 +40,57 @@ Plan: the "Open Work: the job network on the globe" doc. Migration: `supabase/mi
 - `resolve_work_dispute(id, 'confirmed' | 'voided', note)`.
 - Hourly upkeep (`woi_open_work_housekeeping`, pg_cron `woi-open-work-housekeeping`): confirms quiet work after 7 days and tells admins, at most once a day, when a held listing has waited over 24 hours. Staff can run it by hand with `run_open_work_housekeeping()`.
 - The staff screen for these lives with the admin code (`src/admin/openwork/`), not in the public app. Held listings can also be decided from the existing Missions and Opportunities moderator queues.
+
+## Work from other sites (switch `open_work_outside`)
+
+Volunteer work and missions published by other good sites show in Open Work, in our list and on the globe, each with its credit ("From Zooniverse") and an "Open on …" link back. People apply on the other site. Only work done here counts on the Work Record.
+
+**Turning it on**
+
+1. Run `20270102100000_open_work_outside.sql`. The switch starts **off** and every source starts **off**.
+2. Deploy the importer: `supabase functions deploy open-work-import --no-verify-jwt`.
+3. Pick a long random secret. Set it twice: `supabase secrets set IMPORT_CRON_SECRET=...` and, in the SQL editor, `select vault.create_secret('<same value>', 'outside_import_secret');` plus `select vault.create_secret('https://<project>.supabase.co/functions/v1/open-work-import', 'outside_import_url');`.
+4. For each source you want: read its terms, then (as an admin) `select set_outside_source('<key>', true, '<what their terms allow>');`. The note and who checked are saved. Turning a source off takes its listings down at once.
+5. Set the switch to staff, look, then on. Runs every 6 hours (pg_cron `woi-outside-import`); `select run_outside_import();` runs it now.
+
+**Sources (all off until an admin checks the terms)**
+
+| Key | What | Needs |
+| --- | --- | --- |
+| `zooniverse` | People-powered research projects you do from home | Nothing |
+| `reliefweb_jobs` | Humanitarian jobs (UN OCHA). Their terms limit reuse: we keep title, organization, place, closing date and the link, no full text | An appname approved by ReliefWeb, as the `RELIEFWEB_APPNAME` secret |
+| `hot_tasks` | Remote disaster mapping (HOT Tasking Manager) | `config.api_base` = the current Tasking Manager API address |
+| `github_good_first` | Good first issues from civic, climate and humanitarian repos you list | `config.repos` (`["owner/repo", …]`); `GITHUB_TOKEN` optional |
+| `partner_feeds` | Organizations that publish an Open Work feed and agreed to be listed | `config.urls` |
+| `rss_feeds` | RSS or Atom feeds from organizations that agreed to be listed | `config.urls` |
+| `manual` | One listing at a time, added by staff (`add_outside_listing`) with a credit and link | Nothing |
+
+Change config with `select set_outside_source('github_good_first', true, null, '{"repos": ["ushahidi/platform"]}');`. Idealist and VolunteerMatch only share listings through paid partner agreements, so they are not here.
+
+**Open Work feed format** (for partners): JSON at an https address.
+
+```json
+{ "org": "Valley Food Bank", "items": [
+  { "id": "a1", "title": "Pack food boxes", "summary": "Saturday mornings", "url": "https://example.org/shifts/a1",
+    "kind": "shift", "theme": "community", "remote": false, "city": "Phoenix", "lat": 33.45, "lng": -112.07,
+    "starts_at": "2027-01-10T09:00:00Z", "ends_at": null, "paid": false, "skills": ["lifting"] } ] }
+```
+
+`kind` is task, mission, shift, role or gig; `theme` is one of the nine themes. Every field but id, title and url is optional.
+
+**Safety**
+
+- Every listing goes through the same scam scan as ours (`woi_role_scan`). A flag holds it for staff (`held_outside_listings`, `decide_outside_listing`). Tags are stripped; links must be https.
+- Three reports from accounts older than 3 days hold a listing (`report_outside_listing`). Staff decisions stick across imports: a hidden listing stays hidden.
+- Pins are rounded to about 1 km. A listing the source drops is marked gone. A source that fails keeps its listings and shows the error (`outside_sources_admin`).
+- The staff screen for sources and held listings lives with the admin code (`src/admin/openwork/`).
+
+## Finding work
+
+- **Search** across titles, summaries, places, organizations and skills.
+- **Near me** sorts by distance. The browser asks for location once; it stays on the device.
+- **Fits my skills** sorts by the skills on your profile.
+- **Alert me** saves the current search (kinds, theme, place, words, and "near me" rounded to about 10 km). Up to 10 alerts; one notification a day at most per alert, only for new work (pg_cron `woi-work-alerts`, hourly). Members manage them in My work.
 
 ## Not in wave 1
 

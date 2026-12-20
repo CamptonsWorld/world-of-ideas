@@ -1,5 +1,6 @@
 // Open Work: every kind of good work in one place, the Work Record, and
-// Listing Stewards. Talks to supabase/migrations/20270102000000_open_work.sql.
+// Listing Stewards. Talks to supabase/migrations/20270102000000_open_work.sql,
+// and 20270102100000_open_work_outside.sql for work from other sites and alerts.
 import { supabase } from '../supabaseClient';
 import { THEMES, getTheme } from '../data/categories';
 
@@ -82,6 +83,46 @@ export const leaveStewards = async () => unwrap(await supabase.rpc('leave_listin
 export const stewardQueue = async () => unwrap(await supabase.rpc('steward_queue', { p_limit: 20 })) || [];
 export const stewardVote = async (type, id, choice, note) =>
     unwrap(await supabase.rpc('steward_vote', { p_type: type, p_id: id, p_choice: choice, p_note: note || null }));
+
+// --- work from other sites (switch: open_work_outside) ----------------------------
+// Outside listings carry outside: true, their credit and the link back.
+export const listOutsideWork = async ({ kind = null, theme = null, remote = null, limit = 300 } = {}) =>
+    (await softRead(supabase.rpc('list_outside_work', { p_kind: kind, p_theme: theme, p_remote: remote, p_limit: limit }), []))
+        .map((w) => ({ ...w, outside: true, deadline: w.ends_at, reward: w.paid ? 'Paid, on their site' : 'Volunteer', poster_name: w.org_name || w.credit }));
+export const reportOutside = async (id, reason, details) =>
+    unwrap(await supabase.rpc('report_outside_listing', { p_id: id, p_reason: reason, p_details: details || null }));
+
+// --- work alerts (saved searches) ----------------------------------------------------
+export const myWorkAlerts = async () => softRead(supabase.rpc('my_work_alerts'), []);
+export const saveWorkAlert = async ({ name, kinds = [], theme = null, place = 'any', words = null, near = null, radiusKm = 50 }) =>
+    unwrap(await supabase.rpc('save_work_alert', {
+        p_name: name, p_kinds: kinds, p_theme: theme, p_place: place, p_words: words || null,
+        p_near_lat: near?.lat ?? null, p_near_lng: near?.lng ?? null, p_radius_km: radiusKm,
+    }));
+export const deleteWorkAlert = async (id) => unwrap(await supabase.rpc('delete_work_alert', { p_id: id }));
+
+// --- finding work ------------------------------------------------------------------
+// Distance on Earth in km (for "Near me").
+export const kmBetween = (a, b) => {
+    const r = (d) => (d * Math.PI) / 180;
+    const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(h));
+};
+// Words typed in the search box: every word must appear somewhere in the listing.
+export const matchesWords = (w, query) => {
+    const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const hay = [w.title, w.summary, w.helps, w.city, w.country, w.org_name, w.poster_name, ...(w.skills || [])].join(' ').toLowerCase();
+    return words.every((x) => hay.includes(x));
+};
+// How many of a member's skills a listing asks for (or mentions).
+export const skillMatches = (w, mySkills = []) => {
+    const mine = (mySkills || []).map((s) => String(s).toLowerCase().trim()).filter((s) => s.length >= 2);
+    if (!mine.length) return 0;
+    const tags = (w.skills || []).map((s) => String(s).toLowerCase());
+    const text = `${w.title} ${w.summary || ''}`.toLowerCase();
+    return mine.filter((s) => tags.includes(s) || text.includes(s)).length;
+};
 
 export const reportListing = async (kind, id, reason, details) => (kind === 'role'
     ? unwrap(await supabase.rpc('report_role', { p_role_id: id, p_reason: reason, p_details: details || null }))
