@@ -37,6 +37,9 @@ delete from public.guides where is_seed;
 delete from public.discussions where is_seed;
 delete from public.groups where is_seed;
 delete from public.flagship_joins where is_seed;
+-- Demo daily answers and challenge progress (seed_launch.sql). The question bank is real content and stays.
+delete from public.daily_answers where is_seed;
+delete from public.challenge_joins where is_seed;
 delete from public.ideas where is_seed;
 
 -- Removing the auth user removes the profile and everything hanging off it.

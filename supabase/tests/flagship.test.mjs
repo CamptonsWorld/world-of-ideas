@@ -52,7 +52,7 @@ const { FLAGSHIP_MISSIONS, FLAGSHIP_UNITS, flagshipPhase, flagshipsInOrder } = a
 
 // --- the six days ---------------------------------------------------------------------
 const rows = await q(`select slug, title, starts_on::text s, ends_on::text e, unit from flagship_missions order by sort`);
-ok('six flagship days', rows.length === 6 && FLAGSHIP_MISSIONS.length === 6);
+ok('the flagship days (six, plus launch season\'s three)', rows.length === FLAGSHIP_MISSIONS.length && rows.length >= 6);
 ok('database and site list the same days in the same order', rows.map((r) => r.slug).join() === FLAGSHIP_MISSIONS.map((m) => m.slug).join());
 for (const m of FLAGSHIP_MISSIONS) {
   const r = rows.find((x) => x.slug === m.slug) || {};

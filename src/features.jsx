@@ -21,6 +21,10 @@ export const FEATURES = {
     flagship_missions: { label: 'Flagship missions', wave: 'Founding builders' },
     open_work_outside: { label: 'Open Work: work from other sites', wave: 'Launch ready' },
     volunteer_program: { label: 'Earth Corps (volunteer program)', wave: 'Launch ready' },
+    // Launch season (supabase/migrations/20270105300000_launch_season.sql)
+    daily_question: { label: 'Daily question', wave: 'Founding builders' },
+    challenges: { label: 'Starter challenges', wave: 'Founding builders' },
+    get_going: { label: 'Start here page', wave: 'Founding builders' },
     impact_dashboard: { label: 'Impact dashboard', wave: 'Founding members' },
     events_calendar: { label: 'Events calendar', wave: 'Founding members' },
     club_spaces: { label: 'Club chat, forum, files and votes', wave: 'Launch ready' },
@@ -64,6 +68,7 @@ export const PAGE_FEATURE = {
     missions: 'missions_globe', map: 'missions_globe',
     work: 'open_work', 'listing-review': 'open_work', flagship: 'flagship_missions',
     program: 'volunteer_program',
+    question: 'daily_question', challenges: 'challenges', start: 'get_going',
     impact: 'impact_dashboard',
     calendar: 'events_calendar',
     opportunities: 'roles_marketplace',

@@ -17,7 +17,19 @@ export const FLAGSHIP_UNITS = {
     trees: { one: 'tree', many: 'trees', ask: 'How many trees did you plant or care for?' },
     items: { one: 'thing fixed', many: 'things fixed', ask: 'How many things got fixed?' },
     hours: { one: 'hour given', many: 'hours given', ask: 'How many hours did you give?' },
+    people: { one: 'person came', many: 'people came', ask: 'How many people came?' },
+    ideas: { one: 'idea posted', many: 'ideas posted', ask: 'How many ideas did your team post or improve?' },
 };
+
+// How people take part, by kind of day. Service days have crews; meetups add
+// "join online"; online days have teams. The database checks the same list
+// (woi_flagship_way_ok in supabase/migrations/20270105300000_launch_season.sql).
+export const FLAGSHIP_WAYS = {
+    service: ['crew', 'host', 'own'],
+    meetup: ['crew', 'host', 'online'],
+    online: ['crew', 'host', 'own'],
+};
+export const flagshipKind = (m) => m?.kind || 'service';
 
 // What every crew needs, whichever day it is. Each mission adds its own on top.
 export const FLAGSHIP_ROLES = [
@@ -38,6 +50,7 @@ export const FLAGSHIP_SAFETY = [
 export const FLAGSHIP_MISSIONS = [
     {
         slug: 'day-of-service',
+        kind: 'service',
         emoji: '🤝',
         color: '#c0392b',
         name: 'Neighbor Day of Service',
@@ -83,6 +96,7 @@ export const FLAGSHIP_MISSIONS = [
     },
     {
         slug: 'forest-day',
+        kind: 'service',
         emoji: '🌳',
         color: '#2e7d32',
         name: 'Plant and Care for Trees',
@@ -128,6 +142,7 @@ export const FLAGSHIP_MISSIONS = [
     },
     {
         slug: 'earth-day',
+        kind: 'service',
         emoji: '🌍',
         color: '#1e8449',
         featured: true,
@@ -168,13 +183,71 @@ export const FLAGSHIP_MISSIONS = [
             line: 'Earth Week: I\u2019m cleaning my block with my neighbors. Join my crew or start one where you live:',
             tags: ['#EarthDay', '#CleanYourBlock'],
         },
+        // Rally day: the every-state moment of Earth Week.
+        rally: {
+            when: 'Saturday, April 24, 2027, in the afternoon',
+            what: 'After the morning cleanups, crews in each state meet at one park for a picnic, a group photo and the state\u2019s count. Goal: a rally in all 50 states and DC.',
+            steps: [
+                'One host per state posts the rally as a crew, at a big public park in the state\u2019s largest city or capital.',
+                'Ask the parks department early: many parks need a permit for large groups.',
+                'Crews bring their counts; the host adds them up and posts the state total.',
+                'Keep it about what neighbors did: no candidates, parties or march routes.',
+            ],
+        },
         sources: [
             { label: 'EARTHDAY.ORG: Earth Day 2027', url: 'https://www.earthday.org/earth-day-2027/' },
             { label: 'EARTHDAY.ORG: The Great Global Cleanup', url: 'https://earthday.org/campaign/cleanup/' },
         ],
     },
     {
+        slug: 'idea-jam',
+        kind: 'online',
+        emoji: '💡',
+        color: '#6c5ce7',
+        name: 'Fix Your City Idea Jam',
+        hook: 'Three days to fix one thing in your city.',
+        day: 'World Creativity and Innovation Day (UN)',
+        dateLabel: 'April 19 to 21, 2027 (World Creativity and Innovation Day is Wednesday, April 21)',
+        startsOn: '2027-04-19',
+        endsOn: '2027-04-21',
+        mainDay: '2027-04-21',
+        where: 'Online, from anywhere. Teams of 2 to 6, near each other or not.',
+        unit: 'ideas',
+        goal: 'A plan to fix one thing in 100 cities',
+        templateIds: ['idea-jam-team'],
+        summary: 'Spot one problem on your block, team up, and turn it into a plan people can join: who does what, by when, and the first small win. It runs in Earth Week, so the best plans can have a crew by Saturday.',
+        why: [
+            'The UN marks April 21 as World Creativity and Innovation Day, to encourage creative thinking about shared problems.',
+            'Most city fixes start with one person noticing something and a few neighbors agreeing to try.',
+            'A plan with a first small win is easier to join than a big idea with no next step.',
+        ],
+        learn: [
+            { title: 'Start with what you saw', body: 'Write the problem as something you saw, where and when: \u201cthe bus stop on 5th has no shade at 3 pm\u201d. Specific problems get specific fixes.' },
+            { title: 'Find the first small win', body: 'Pick a step your team can finish in a week without anyone\u2019s permission: a count, a photo map, a talk with the shop owner. Bigger asks come after.' },
+            { title: 'Ask who already works on it', body: 'A neighborhood group, a library or a city office may already be on it. Join forces before you start fresh.' },
+        ],
+        bring: ['A phone for photos', 'A notes app', 'Two hours across the three days', 'One friend'],
+        steps: {
+            before: ['Say you\u2019re in, or host a jam team.', 'Invite one to five people: neighbors, classmates or friends anywhere.', 'Walk your block once and note three things that could be better.'],
+            day: ['Day 1: pick one problem and write down what you saw.', 'Day 2: write the plan with the plan builder: the goal, three tasks and the first small win.', 'Day 3: post the idea and pick a date for the first crew.'],
+            after: ['Log how many ideas your team posted or improved.', 'Share your idea with your link.', 'Bring it to Earth Day Saturday as a crew if it fits.'],
+        },
+        partner: {
+            name: 'World Creativity and Innovation Day (UN)',
+            url: 'https://www.un.org/en/observances/creativity-and-innovation-day',
+            how: 'There is nothing to sign up for: post your idea here and share it on the day.',
+        },
+        share: {
+            line: 'Three days to fix one thing in my city. Join my Idea Jam team or start one:',
+            tags: ['#FixYourCity', '#IdeaJam'],
+        },
+        sources: [
+            { label: 'United Nations: World Creativity and Innovation Day', url: 'https://www.un.org/en/observances/creativity-and-innovation-day' },
+        ],
+    },
+    {
         slug: 'oceans-day',
+        kind: 'service',
         emoji: '🌊',
         color: '#0277bd',
         name: 'Every Drain Leads to the Sea',
@@ -220,7 +293,55 @@ export const FLAGSHIP_MISSIONS = [
         ],
     },
     {
+        slug: 'big-meetup',
+        kind: 'meetup',
+        emoji: '🎉',
+        color: '#d63384',
+        name: 'The Big Meetup',
+        hook: 'One night, every city.',
+        day: 'International Day of Friendship (UN)',
+        dateLabel: 'Friday, July 30, 2027, 6 to 8 pm local time (weekend meetups through August 1 count too)',
+        startsOn: '2027-07-30',
+        endsOn: '2027-08-01',
+        mainDay: '2027-07-30',
+        where: 'Everywhere: a caf\u00e9, a library room or a park near you. No meetup nearby? Join online.',
+        unit: 'people',
+        goal: 'Meetups in all 50 states, and 100 cities worldwide',
+        templateIds: ['meetup-host'],
+        summary: 'The same evening, small meetups everywhere: people from World of Ideas meet the people near them, pick one local idea, and set one next date before they leave. Hosts get a simple agenda; everyone else just shows up.',
+        why: [
+            'The UN made July 30 the International Day of Friendship in 2011, to bring people and communities together.',
+            'Most lasting local groups start with a few people in one room deciding to try something.',
+            'A short agenda and one next date turn a nice evening into a crew.',
+        ],
+        learn: [
+            { title: 'Keep it small and public', body: 'A caf\u00e9 table, a library room or a picnic spot in a park. Five to thirty people. Public places only, never a home.' },
+            { title: 'Use the three-part agenda', body: 'Ten minutes of hellos (name, street, one thing you care about). Pick one local idea from the site. Set one next date before anyone leaves.' },
+            { title: 'Make coming back easy', body: 'Turn the meetup into a club on the site so the next date takes one tap, and ask one person to co-host next time.' },
+        ],
+        bring: ['Name stickers and a pen', 'Your phone with the site open', 'Three local ideas to pick from', 'Snacks, if the place allows'],
+        steps: {
+            before: ['Pick a public place and check it is OK for a group.', 'Post your meetup here (adults host in-person meetups).', 'Invite five people and one local group.'],
+            day: ['Greet people at the door and hand out name stickers.', 'Run the three-part agenda and keep it under two hours.', 'Take a group photo, with everyone\u2019s OK.'],
+            after: ['Log how many people came.', 'Share the photo with your link.', 'Post the next date as a crew or a club meeting.'],
+        },
+        partner: {
+            name: 'International Day of Friendship (UN)',
+            url: 'https://www.un.org/en/observances/international-day-friendship',
+            how: 'Nothing to sign up for. Meeting the people near you is the point of the day.',
+        },
+        share: {
+            line: 'One night, every city: I\u2019m going to The Big Meetup on July 30. Come to mine or find one near you:',
+            tags: ['#TheBigMeetup', '#FriendshipDay'],
+        },
+        sources: [
+            { label: 'United Nations: International Day of Friendship', url: 'https://www.un.org/en/observances/international-day-friendship' },
+            { label: 'UN General Assembly resolution 65/275', url: 'https://digitallibrary.un.org/record/708162' },
+        ],
+    },
+    {
         slug: 'cleanup-weekend',
+        kind: 'service',
         emoji: '🧹',
         color: '#00897b',
         name: 'World Cleanup Weekend',
@@ -268,6 +389,7 @@ export const FLAGSHIP_MISSIONS = [
     },
     {
         slug: 'repair-day',
+        kind: 'service',
         emoji: '🔧',
         color: '#e67e22',
         name: 'Fix It, Don\u2019t Toss It',
@@ -310,6 +432,52 @@ export const FLAGSHIP_MISSIONS = [
         sources: [
             { label: 'National Day Calendar: International Repair Day', url: 'https://www.nationaldaycalendar.com/national-day/international-repair-day-third-saturday-in-october' },
             { label: 'Repair Caf\u00e9: about', url: 'https://www.repaircafe.org/en/about/' },
+        ],
+    },
+    {
+        slug: 'thank-you-weekend',
+        kind: 'meetup',
+        emoji: '🙏',
+        color: '#b8860b',
+        name: 'Thank-You Weekend',
+        hook: 'Thank the people who showed up.',
+        day: 'International Volunteer Day (UN)',
+        dateLabel: 'December 3 to 5, 2027 (International Volunteer Day is Sunday, December 5)',
+        startsOn: '2027-12-03',
+        endsOn: '2027-12-05',
+        mainDay: '2027-12-05',
+        where: 'Thank-you potlucks in public places everywhere, or online.',
+        unit: 'people',
+        goal: 'A thank-you in every city that had a crew this year',
+        templateIds: ['meetup-host', 'food-drive'],
+        summary: 'End the year by thanking the people who did the work: crew leads, fixers, the librarian who lent the room. Hold a potluck, write thank-you notes, share your Year in Good, and pick the first date of next year.',
+        why: [
+            'The UN General Assembly made December 5 International Volunteer Day in 1985.',
+            'People come back when they know their help mattered. Saying so in public is the simplest way to keep a crew going.',
+            'A first date for next year, picked before the holidays, beats starting from zero in January.',
+        ],
+        learn: [
+            { title: 'Name what people did', body: 'A good thank-you is specific: \u201cMaya ran three cleanups and brought the gloves every time.\u201d Ask first before naming anyone in public.' },
+            { title: 'Thank the hosts too', body: 'The library that lent a room, the shop that gave water, the parks team that picked up bags. A card from the crew goes a long way.' },
+            { title: 'Look ahead', body: 'Pick the first big day of next year together and post it before everyone leaves.' },
+        ],
+        bring: ['A dish to share', 'Thank-you cards and pens', 'Your crew\u2019s photos from the year', 'Your phone for the next date'],
+        steps: {
+            before: ['Book a free room or a park shelter, or host online.', 'Post your thank-you potluck here and invite everyone you crewed with.', 'Ask each person to bring one photo or one story from the year.'],
+            day: ['Share the photos and stories.', 'Write thank-you cards to the people and places that helped.', 'Pick the first date of next year.'],
+            after: ['Log how many people came.', 'Share your Year in Good card.', 'Post next year\u2019s first date as a crew.'],
+        },
+        partner: {
+            name: 'International Volunteer Day (UN)',
+            url: 'https://www.un.org/en/observances/volunteer-day',
+            how: 'Nothing to sign up for. Thank your volunteers, and say so with the day\u2019s hashtag if you like.',
+        },
+        share: {
+            line: 'Thank-You Weekend: we\u2019re thanking everyone who showed up this year. Come to our potluck or start one where you live:',
+            tags: ['#IVD', '#ThankYouWeekend'],
+        },
+        sources: [
+            { label: 'United Nations: International Volunteer Day', url: 'https://www.un.org/en/observances/volunteer-day' },
         ],
     },
 ];

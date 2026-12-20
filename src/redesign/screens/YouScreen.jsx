@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { Hammer, ShieldCheck, TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound, Heart, BellRing, CalendarDays, BarChart3, Download, Scale, Bot, Flag } from 'lucide-react';
+import { Hammer, ShieldCheck, TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound, Heart, BellRing, CalendarDays, BarChart3, Download, Scale, Bot, Flag, Rocket, ListChecks, MessageCircleQuestion } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
@@ -154,7 +154,10 @@ const YouScreen = () => {
                     {isOn('idea_fund') && <Tile tone="fund" icon={Sprout} label="Idea Fund" hint="Every dollar in and out" onClick={() => nav('fund')} />}
                     {isOn('money_page') && <Tile tone="fund" icon={Scale} label="Where the money goes" hint="Site money, month by month" onClick={() => nav('money')} />}
                     {isOn('roles_marketplace') && <Tile tone="people" icon={Briefcase} label="Opportunities" hint={isOn('roles_paid') ? 'Volunteer and paid roles' : 'Volunteer roles on ideas'} onClick={() => nav('opportunities')} />}
-                    {isOn('flagship_missions') && <Tile tone="volunteer" icon={Flag} label="Flagship missions" hint="Six big days: cleanups, trees, repair" onClick={() => nav('flagship')} />}
+                    {isOn('get_going') && <Tile tone="needs" icon={Rocket} label="Start here" hint="Your first week, in five-minute steps" onClick={() => nav('start')} />}
+                    {isOn('flagship_missions') && <Tile tone="volunteer" icon={Flag} label="Flagship missions" hint="Nine big days: cleanups, meetups, an idea jam" onClick={() => nav('flagship')} />}
+                    {isOn('challenges') && <Tile tone="volunteer" icon={ListChecks} label="Challenges" hint="Meet 5 Neighbors, Fix One Thing and more" onClick={() => nav('challenges')} />}
+                    {isOn('daily_question') && <Tile tone="votes" icon={MessageCircleQuestion} label="Daily question" hint="One tap a day, see how your state answered" onClick={() => nav('question')} />}
                     {isOn('missions_globe') && <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />}
                     {isOn('open_work') && <Tile tone="volunteer" icon={Hammer} label="Open Work" hint="Good work near you and online" onClick={() => nav('work')} />}
                     {isOn('volunteer_program') && <Tile tone="volunteer" icon={Sprout} label={PROGRAM_NAME} hint="Good deeds with a crew, and a record that counts" onClick={() => nav('program')} />}

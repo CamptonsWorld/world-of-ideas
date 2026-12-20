@@ -3,7 +3,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Hammer, Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, MessagesSquare, Library, Vote, Landmark, UsersRound, Languages, CalendarDays, BarChart3, Bot, Flag, ClipboardList, Zap, PieChart, Scale, GalleryVerticalEnd, LayoutGrid } from 'lucide-react';
+import { Hammer, Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, MessagesSquare, Library, Vote, Landmark, UsersRound, Languages, CalendarDays, BarChart3, Bot, Flag, ClipboardList, Zap, PieChart, Scale, GalleryVerticalEnd, LayoutGrid, Rocket, ListChecks, MessageCircleQuestion } from 'lucide-react';
 import { stashDraft } from '../commons/drafts';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
@@ -31,9 +31,12 @@ import { PROGRAM_NAME } from '../program/name';
 const MAIN_NAV = [
     { id: 'home', label: 'Home', icon: Home, tone: 'ideas' },
     { id: 'swipe', label: 'Swipe', icon: GalleryVerticalEnd, tone: 'ideas' },
+    { id: 'start', label: 'Start here', icon: Rocket, tone: 'needs' },
     { id: 'library', label: 'Library', icon: Library, tone: 'library' },
     { id: 'needs', label: 'Needs you', icon: HeartHandshake, tone: 'needs' },
     { id: 'flagship', label: 'Flagship missions', icon: Flag, tone: 'volunteer' },
+    { id: 'challenges', label: 'Challenges', icon: ListChecks, tone: 'volunteer' },
+    { id: 'question', label: 'Daily question', icon: MessageCircleQuestion, tone: 'votes' },
     { id: 'missions', label: 'Missions map', icon: Globe2, tone: 'volunteer' },
     { id: 'work', label: 'Open Work', icon: Hammer, tone: 'volunteer' },
     { id: 'program', label: PROGRAM_NAME, icon: Sprout, tone: 'volunteer' },
@@ -67,6 +70,7 @@ export const TONE_BY_PAGE = {
     'ai-helpers': 'ai', forum: 'forum', wiki: 'wiki', votes: 'votes', top: 'civic', agents: 'agents',
     calendar: 'clubs', impact: 'ranks', money: 'fund', work: 'volunteer', 'listing-review': 'volunteer', program: 'volunteer', 'hours-check': 'volunteer',
     mini: 'mini', polls: 'polls', bills: 'civic',
+    start: 'needs', challenges: 'volunteer', question: 'votes',
 };
 
 // Names for the browser tab title and the screen reader announcement when the page changes.
@@ -275,7 +279,7 @@ const AppShell = ({ variant, children }) => {
                     </button>
                     <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label={t('nav.main')}>
                         {mainNav.map(({ id, label, tone: tn }) => (
-                            <button key={id} type="button" data-tone={tn} className={['leaderboard', 'opportunities', 'missions', 'work', 'flagship', 'program', 'swipe'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
+                            <button key={id} type="button" data-tone={tn} className={['leaderboard', 'opportunities', 'missions', 'work', 'flagship', 'program', 'swipe', 'challenges', 'question'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
                         ))}
                     </nav>
                     <SiteSearch />

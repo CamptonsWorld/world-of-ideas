@@ -556,11 +556,14 @@ const flagshipCard = (f, host) => {
     const people = Number(f.people) || 0;
     const crews = Number(f.crews) || 0;
     const cities = Number(f.cities) || 0;
+    const states = Number(f.states) || 0;
     const counts = [
         ...(people ? [[people, people === 1 ? 'person in' : 'people in']] : []),
+        ...(states ? [[states, states === 1 ? 'state lit' : 'states lit']] : []),
         ...(crews ? [[crews, crews === 1 ? 'crew' : 'crews']] : []),
         ...(cities ? [[cities, cities === 1 ? 'city' : 'cities']] : []),
     ];
+    const action = f.kind === 'meetup' ? 'Find one near you' : f.kind === 'online' ? 'Join a team' : 'Join a crew';
     return frame(accent, [
         el('div', {
             position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
@@ -587,8 +590,85 @@ const flagshipCard = (f, host) => {
                 ]),
             ]),
             el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
-                counts.length ? stats(counts) : textBlock('Join a crew near you, or start one.', { fontSize: 24, fontWeight: 500, color: MUTED }, 1),
-                cta('Join a crew', accent),
+                counts.length ? stats(counts) : textBlock(f.kind === 'meetup' ? 'Go to one near you, host one, or join online.'
+                    : f.kind === 'online' ? 'Join a team, or start one.' : 'Join a crew near you, or start one.', { fontSize: 24, fontWeight: 500, color: MUTED }, 1),
+                cta(action, accent),
+            ]),
+        ]),
+    ]);
+};
+
+// The daily question (/q/<id>): the question and its answers, never the
+// results, so the card makes people want to tap through and answer.
+const QUESTION_THEMES = {
+    neighbors: ['Neighbors', '#E67E22'], planet: ['Planet', '#2E7D32'], city: ['Your city', '#0984E3'],
+    ideas: ['Ideas', '#8B7BFF'], fun: ['Just for fun', '#D63384'], learning: ['Learning', '#00A8A8'],
+    work: ['Work and helping', '#B8860B'], civic: ['Local government', '#5B6EE1'],
+};
+const questionCard = (q, host) => {
+    const [themeLabel, themeColor] = QUESTION_THEMES[q.theme] || QUESTION_THEMES.fun;
+    const accent = accentFor(themeColor);
+    usePalette(accent);
+    const question = clip(q.question || 'Today\u2019s question', 160);
+    const choices = (Array.isArray(q.choices) ? q.choices : []).slice(0, 4).map((c) => clip(c, 40));
+    const answers = Number(q.answers) || 0;
+    return frame(accent, [
+        el('div', { position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', ...PADDED }, [
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                brand(accent, host),
+                pill(`Daily question \u00b7 ${themeLabel}`, accent),
+            ]),
+            el('div', { display: 'flex', flexDirection: 'column', gap: 22 }, [
+                textBlock(question, titleStyle(question.length > 90 ? 48 : question.length > 50 ? 58 : 68), 3),
+                el('div', { display: 'flex', flexWrap: 'wrap', gap: 14 }, choices.map((c) => el('div', {
+                    display: 'flex', alignItems: 'center', gap: 12, padding: '12px 22px', borderRadius: 18,
+                    border: `2px solid ${accent}99`, backgroundColor: `${accent}1f`, color: INK, fontSize: 24, fontWeight: 700,
+                }, [
+                    el('div', { display: 'flex', width: 20, height: 20, borderRadius: 999, border: `3px solid ${accent}` }, []),
+                    el('div', { display: 'flex' }, c),
+                ]))),
+            ]),
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                answers >= 3 ? stats([[answers, answers === 1 ? 'answer so far' : 'answers so far']])
+                    : textBlock('Tap an answer, then see how your state answered.', { fontSize: 24, fontWeight: 500, color: MUTED }, 1),
+                cta('Answer it', accent),
+            ]),
+        ]),
+    ]);
+};
+
+// A starter challenge (/ch/<slug>): the title, the hook and the first steps.
+const challengeCard = (c, host) => {
+    const accent = accentFor(c.color);
+    usePalette(accent);
+    const title = clip(c.title || 'A challenge', 50);
+    const steps = (Array.isArray(c.steps) ? c.steps : []).slice(0, 3).map((t) => clip(t, 70));
+    const people = Number(c.people) || 0;
+    const finished = Number(c.finished) || 0;
+    const counts = [
+        ...(people ? [[people, people === 1 ? 'person started' : 'people started']] : []),
+        ...(finished ? [[finished, 'finished']] : []),
+    ];
+    const nSteps = Array.isArray(c.steps) ? c.steps.length : 0;
+    return frame(accent, [
+        el('div', { position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', ...PADDED }, [
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                brand(accent, host),
+                pill(`Challenge \u00b7 ${nSteps} steps \u00b7 ${Number(c.days) || nSteps} days`, accent),
+            ]),
+            el('div', { display: 'flex', flexDirection: 'column', gap: 14 }, [
+                textBlock(title, titleStyle(title.length > 24 ? 62 : 76), 1),
+                textBlock(clip(c.hook || '', 90), { fontSize: 30, fontWeight: 700, color: INK }, 1),
+                el('div', { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }, steps.map((t) => el('div', {
+                    display: 'flex', alignItems: 'center', gap: 14, fontSize: 23, fontWeight: 500, color: MUTED,
+                }, [
+                    el('div', { display: 'flex', width: 24, height: 24, borderRadius: 6, border: `3px solid ${accent}`, flexShrink: 0 }, []),
+                    textBlock(t, { fontSize: 23, fontWeight: 500, color: MUTED }, 1),
+                ]))),
+            ]),
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                counts.length ? stats(counts) : textBlock('Start today. Bring a friend.', { fontSize: 24, fontWeight: 500, color: MUTED }, 1),
+                cta('Do it with me', accent),
             ]),
         ]),
     ]);
@@ -751,7 +831,7 @@ const fallbackCard = (host) => (usePalette(DEFAULT_ACCENT), frame(DEFAULT_ACCENT
 
 /**
  * Build the satori element tree for a share card.
- * @param {{ kind: 'idea'|'profile'|'club'|'flagship'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
+ * @param {{ kind: 'idea'|'profile'|'club'|'flagship'|'question'|'challenge'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
  *   data is the raw Supabase row (ideas, profiles or groups); the app's
  *   camelCase objects work too. origin is the site URL.
  *   colorway: 'deep' (default, a dark shade of the category color),
@@ -772,6 +852,8 @@ export function buildCardTree({ kind, data, origin, colorway = DEFAULT_COLORWAY,
     if (kind === 'flagship') return flagshipCard(data, host);
     if (kind === 'poll') return pollCard(data, host);
     if (kind === 'bill') return billCard(data, host);
+    if (kind === 'question') return questionCard(data, host);
+    if (kind === 'challenge') return challengeCard(data, host);
     return fallbackCard(host);
 }
 
@@ -819,6 +901,23 @@ export function buildShareMeta({ kind, data } = {}) {
             title: `${name}: ${plain(data.day || 'a flagship mission')} on ${SITE_NAME}`,
             imageAlt: `${name}, ${plain(data.dateLabel || '')}`,
             description: clip(`${data.hook || ''} ${data.summary || ''}`.trim() || `Join a crew near you, or start one.`, 200),
+        };
+    }
+    if (kind === 'question') {
+        const q = plain(data.question || 'Today\u2019s question');
+        const choices = (Array.isArray(data.choices) ? data.choices : []).map(plain).join(', ');
+        return {
+            title: clip(`${q} | Daily question on ${SITE_NAME}`, 110),
+            imageAlt: clip(`Daily question: ${q} Answers: ${choices}`, 200),
+            description: clip(`${choices ? `${choices}? ` : ''}Tap your answer, then see how everyone and your state answered.`, 200),
+        };
+    }
+    if (kind === 'challenge') {
+        const title = plain(data.title || 'A challenge');
+        return {
+            title: `${title}: a challenge on ${SITE_NAME}`,
+            imageAlt: `${title}, ${Array.isArray(data.steps) ? data.steps.length : 0} steps`,
+            description: clip(`${data.hook || ''} ${data.why || ''}`.trim() || 'Short steps you can start today.', 200),
         };
     }
     if (kind === 'club') {

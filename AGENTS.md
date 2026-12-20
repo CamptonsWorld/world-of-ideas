@@ -19,6 +19,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, flagship, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise) |
 | Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise, commons, idea-bar) |
 | Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise, commons, idea-bar, civic-ranking) |
+| Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, flagship, launch, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise) |
 | Protected names list | `npm run build:protected-names` |
 | Share card previews | `npm run cards:preview` |
 
@@ -34,7 +35,8 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Volunteer days | `src/components/volunteer/` | `..._volunteer_events.sql` |
 | Roles | `src/components/roles/` | `..._roles_marketplace.sql` |
 | Missions and globe | `src/components/missions/` | `..._missions_and_globe.sql`, `..._mission_categories_and_done_pins.sql` |
-| Flagship missions (big days) | `src/components/flagship/`, words in `src/data/flagshipMissions.js` | `..._flagship_missions.sql` |
+| Flagship missions (big days) | `src/components/flagship/`, words in `src/data/flagshipMissions.js` | `..._flagship_missions.sql`, `..._launch_season.sql` |
+| Launch season: state boards, daily question, challenges, Start here | `src/launch/`, words in `src/data/challenges.js`, `src/data/usStates.js` | `..._launch_season.sql` |
 | Sponsors | `src/components/sponsors/` | `..._sponsors_and_grants.sql` |
 | Clubs / team spaces | `src/redesign/club/`, `src/team/` | `..._team_spaces.sql` |
 | Safety, reports, strikes | `src/safety/`, `src/moderation/` | `..._moderation_queue.sql`, `..._trust_and_safety.sql`, `..._founder_inbox.sql` |
@@ -47,6 +49,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 
 Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/VOLUNTEER_PROGRAM.md`.
 Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/IDEA_BAR_POLLS_BILLS.md`.
+Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/LAUNCH_SEASON.md`.
 
 ## House rules
 
