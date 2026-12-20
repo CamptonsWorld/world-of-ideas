@@ -13,7 +13,7 @@ const fonts = CARD_FONTS.map(({ name, weight, style, file }) => ({ name, weight,
 const dataUri = (path, mime) => `data:${mime};base64,${readFileSync(new URL(path, import.meta.url)).toString('base64')}`;
 const photo = dataUri('../src/assets/map_bg.png', 'image/jpeg');
 const face = dataUri('../src/assets/founder.png', 'image/png');
-const origin = 'https://worldofideas.net';
+const origin = 'https://worldofideas.earth';
 
 const samples = {
     'idea-with-image': { kind: 'idea', data: {
