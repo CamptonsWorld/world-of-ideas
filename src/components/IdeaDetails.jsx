@@ -19,6 +19,8 @@ import StageBadge from './plan/StageBadge';
 import { BoostButton, TipButton } from './coins/CoinActions';
 import { IdeaLicense } from './legal/License';
 import IdeaCredits from './rise/IdeaCredits';
+import { BuildButton } from '../build/BuildSpace';
+import { buildShareLink } from '../utils/deepLinks';
 
 const VerifiedBadge = ({ size = 16, style = {} }) => (
     <span className="verified-badge" title="Verified" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, marginLeft: '4px', verticalAlign: 'middle', ...style }}>
@@ -900,8 +902,11 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                         <h1 className="idea-details-title" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', fontFamily: "'Playfair Display', Georgia, serif", fontWeight: '700', margin: '0', lineHeight: '1.1', color: 'var(--color-text-main)' }}>
                             {idea.title}
                         </h1>
-                        <div style={{ marginTop: '0.8rem' }}>
+                        <div style={{ marginTop: '0.8rem', display: 'flex', alignItems: 'flex-start', gap: '0.6rem', flexWrap: 'wrap' }}>
                             <JoinButton spaceType="idea" spaceId={idea.id} refreshKey={planVersion} onChange={() => setPlanVersion((v) => v + 1)} />
+                            <BuildButton spaceType="idea" spaceId={idea.id} title={idea.title} category={category.id}
+                                about={String(idea.subtitle || idea.body || idea.description || '').replace(/\s+/g, ' ').trim().slice(0, 600)}
+                                source={buildShareLink('idea', idea.id)} />
                         </div>
                     </div>
 

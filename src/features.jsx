@@ -13,6 +13,7 @@ import { useAppContext } from './context/AppContext';
 import { supabase } from './supabaseClient';
 
 export const FEATURES = {
+    tribecode_builds: { label: 'Build with TribeCode', wave: 'Founding builders' },
     volunteer_days: { label: 'Volunteer days', wave: 'Founding members' },
     spread_score: { label: 'Spread score', wave: 'Founding members' },
     missions_globe: { label: 'The missions map', wave: 'Launch ready' },
