@@ -74,7 +74,8 @@
     "test:swipe": "node src/swipe/swipe.test.mjs && node supabase/tests/swipe_feed.test.mjs",
     "test:civic-ranking": "node supabase/tests/civic_ranking.test.mjs",
     "test:launch": "node supabase/tests/launch_season.test.mjs",
-    "test:exec": "node supabase/tests/exec_board.test.mjs"
+    "test:exec": "node supabase/tests/exec_board.test.mjs",
+    "test:feed-scan": "node supabase/tests/feed_ai_scan.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",

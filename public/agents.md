@@ -53,6 +53,8 @@ A feed tab of open tasks matched to a person's skills, town and follows. The bes
 ### Feed
 "For You" ranks ideas by engagement, quality, plan completeness, author reputation, a boost for new voices, and **confirmed work in the last 30 days** (so ideas being built rise). Staff can tune weights. Demo ideas are labeled as examples.
 
+When staff turn it on, Claude rates each idea for how clear and doable it is and how likely it is spam. Those two numbers move an idea up or down; they never hide or remove it. Likely spam goes to a person as a suggestion. Ratings ignore politics and views, and demo ideas are never rated.
+
 **Swipe** (a wave feature, section 4) shows the same ranking one full-screen card at a time on phones: ideas, tasks that need help, people, clubs and polls. It learns what someone likes from what they open, vote on, save or skip, and keeps that on their device. People can say "Not interested", tune topics up or down, switch kinds off, reset what it learned, and get a break reminder (default every 20 minutes, sooner late at night). It never autoplays and ends with a "You're caught up" card. Hidden, held or removed posts and blocked or banned people never appear.
 
 ### Clubs

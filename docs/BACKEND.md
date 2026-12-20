@@ -173,6 +173,16 @@ The "For You" score (`woi_idea_rank_scores`, mirrored in `src/utils/feedRanking.
 
 Everything from `seed.sql` is flagged `is_seed = true`. Demo ideas, threads and guides keep their starting vote counts in `base_votes`, and real votes are added on top. The four demo accounts have no password and cannot be signed in to. Run `supabase/remove_seed.sql` to remove all of it.
 
+## Claude's feed scan
+
+The For You score has two AI parts in `idea_ai_signals`: quality (0 to 1, times the "AI quality" weight) and spam risk (cuts up to the "Spam penalty" share). The post review fills them for ideas in their first 3 days; the feed scan (`founder-ai` job `feed_scan`, `20270104750000_feed_ai_scan.sql`) fills them for every other live idea and re-reads any idea whose words change.
+
+- Off until an admin ticks "Feed scan" in Founder home > Claude. Runs hourly at :45 (`woi_feed_scan_kick`), 30 ideas a run in batches of 10.
+- Its own monthly limit in `ai_job_caps` ($5 to start, `set_ai_job_cap`), inside the main AI cap.
+- `founder_ai_feed_scan_queue` lists ideas with no rating or changed words (never demo, staff-hidden, or child-safety-reported ideas); `founder_ai_record_feed_scan` saves a rating only while the idea still has the words Claude read, and keeps the post review's abuse flags.
+- If the scan model is cheaper than the post review model, a spam rating of 0.5 or more is checked again by the post review model before it counts. Spam risk of 0.9 or more queues a "hide" suggestion in `ranking_review_queue`; nothing is hidden by the scan.
+- The prompt and answer checks are in `supabase/functions/_shared/feedScan.mjs`. Test: `npm run test:feed-scan`.
+
 ## Changing the database
 
 Add a new dated file next to the first migration (for example `supabase/migrations/20270105120000_add_bookmarks.sql`) instead of editing the first one, run it in the SQL editor, and add a check to the test. Run `npm run test:db` before committing.

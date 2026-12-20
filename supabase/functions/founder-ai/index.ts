@@ -1,7 +1,7 @@
 // founder-ai: the only place World of Ideas talks to Claude.
 //
 // POST { job: 'ask', question, history? }       an admin's question (their session token)
-// POST { job: 'post_review' | 'summary' | 'feed_review' | 'fund_check' | 'idea_summary' }
+// POST { job: 'post_review' | 'summary' | 'feed_review' | 'fund_check' | 'idea_summary' | 'feed_scan' }
 //      from pg_cron (header x-founder-ai-cron) or from an admin's "Run now"
 // POST { job: 'marketing_draft', count?, idea_id?, channel?, community?, hint? }
 // POST { job: 'marketing_sort', item_id?, pasted? }   (pasted: replies copied from a post)
@@ -17,10 +17,11 @@
 // values every Edge Function gets).
 import Anthropic from 'npm:@anthropic-ai/sdk@1.23.0';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { BATCH_SIZE, BATCHES_PER_RUN, FEED_SCAN_SCHEMA, FEED_SCAN_SYSTEM, RECHECKS_PER_RUN, batchMessage, chunk, cleanScores, needsRecheck } from '../_shared/feedScan.mjs';
 
 type Job = 'ask' | 'post_review' | 'summary' | 'feed_review' | 'fund_check'
-  | 'marketing_draft' | 'marketing_sort' | 'marketing_pulse' | 'idea_summary';
-const JOBS: Job[] = ['ask', 'post_review', 'summary', 'feed_review', 'fund_check', 'marketing_draft', 'marketing_sort', 'marketing_pulse', 'idea_summary'];
+  | 'marketing_draft' | 'marketing_sort' | 'marketing_pulse' | 'idea_summary' | 'feed_scan';
+const JOBS: Job[] = ['ask', 'post_review', 'summary', 'feed_review', 'fund_check', 'marketing_draft', 'marketing_sort', 'marketing_pulse', 'idea_summary', 'feed_scan'];
 type Json = Record<string, unknown>;
 
 class HttpError extends Error {
@@ -581,6 +582,89 @@ async function feedReview() {
 }
 
 // ---------------------------------------------------------------------------
+// Feed scan: quality and spam risk for every live idea, a few at a time.
+// The post review only reads ideas in their first 3 days; this reads the rest,
+// and any idea whose text changed, so every idea is rated the same way.
+// Off until an admin turns it on, with its own monthly limit (ai_job_caps).
+// It saves two numbers per idea; a hide only ever waits for a person.
+// ---------------------------------------------------------------------------
+async function feedScan() {
+  const b = await budget();
+  if (!b.enabled || b.jobs?.feed_scan !== true) return { skipped: 'the feed scan is off' };
+  const { data: due, error } = await service.rpc('founder_ai_feed_scan_queue', { p_limit: BATCH_SIZE * BATCHES_PER_RUN });
+  if (error) throw error;
+  if (due?.skip) return { skipped: String(due.skip) };
+  const items = (due?.items || []) as Json[];
+  if (!items.length) return { scanned: 0, waiting: 0 };
+  const model = b.models?.feed_scan || 'claude-opus-5-5';
+  const main = b.models?.post_review || 'claude-opus-5-5';
+  const tally = { scanned: 0, stale: 0, unrated: 0, failed: 0, rechecked: 0, hide_suggested: 0 };
+  const save = async (scores: Json[], servedBy: string) => {
+    if (!scores.length) return;
+    const { data: out, error: e } = await service.rpc('founder_ai_record_feed_scan', { p_scores: scores, p_model: servedBy });
+    if (e) throw e;
+    tally.scanned += Number(out?.saved) || 0;
+    tally.unrated += Number(out?.unrated) || 0;
+    tally.stale += Number(out?.stale) || 0;
+    tally.hide_suggested += Number(out?.hide_suggested) || 0;
+  };
+  const rate = (list: Json[], m: string, maxTokens = 6000) => callClaude({
+    job: 'feed_scan', model: m, system: FEED_SCAN_SYSTEM, effort: 'low', maxTokens, schema: FEED_SCAN_SCHEMA,
+    messages: [{ role: 'user', content: batchMessage(list) }],
+  });
+
+  // Batches of ideas. If Claude can't answer for a batch (it declined, say),
+  // each idea is tried on its own once, so one post can't sink the others.
+  const queue: Json[][] = chunk(items, BATCH_SIZE);
+  let singles = 0;
+  while (queue.length) {
+    const batch = queue.shift()!;
+    let res;
+    try {
+      res = await rate(batch, model, batch.length > 1 ? 6000 : 2000);
+    } catch (e) {
+      if (e instanceof HttpError) throw e; // over a cap or rate limited: stop this run
+      console.error('feed scan call failed', e);
+      tally.failed += batch.length;
+      continue;
+    }
+    const servedBy = res.model || model;
+    let scores: Json[] = cleanScores(parsed(res), batch);
+    if (!scores.length) {
+      if (batch.length > 1 && singles < BATCH_SIZE) {
+        const room = BATCH_SIZE - singles;
+        singles += Math.min(room, batch.length);
+        queue.unshift(...batch.slice(0, room).map((it) => [it]));
+        tally.failed += Math.max(batch.length - room, 0);
+      } else if (batch.length === 1) {
+        // Not rated: it counts as unrated until its text changes.
+        await save([{ idea_id: String(batch[0].id), hash: String(batch[0].hash || ''), unrated: true,
+          reason: res.stop_reason === 'refusal' ? 'Claude declined to rate this idea. A person may want to look at it.' : 'Claude could not rate this idea.' }], servedBy);
+      } else tally.failed += batch.length;
+      continue;
+    }
+    // A high spam rating from a cheaper model is read again by the main one
+    // before it counts. One that can't be read again this run waits for the next.
+    const unconfirmed = new Set<string>();
+    for (const sc of scores.filter((x) => needsRecheck(x, servedBy, main))) {
+      if (tally.rechecked >= RECHECKS_PER_RUN) { unconfirmed.add(String(sc.idea_id)); continue; }
+      const item = batch.find((it) => String(it.id) === sc.idea_id)!;
+      tally.rechecked++;
+      try {
+        const [second] = cleanScores(parsed(await rate([item], main, 2000)), [item]);
+        if (second) Object.assign(sc, second); else unconfirmed.add(String(sc.idea_id));
+      } catch (e) {
+        if (e instanceof HttpError) throw e;
+        unconfirmed.add(String(sc.idea_id));
+      }
+    }
+    scores = scores.filter((x) => !unconfirmed.has(String(x.idea_id)));
+    await save(scores, servedBy);
+  }
+  return { ...tally, waiting: Math.max(Number(due?.waiting || 0) - tally.scanned - tally.unrated, 0) };
+}
+
+// ---------------------------------------------------------------------------
 // Idea Fund checks
 // ---------------------------------------------------------------------------
 const FUND_SCHEMA = {
@@ -862,7 +946,7 @@ Deno.serve(async (req) => {
     const run = {
       post_review: postReview, summary, feed_review: feedReview, fund_check: fundCheck,
       marketing_draft: () => marketingDraft(body, !!user), marketing_sort: () => marketingSort(body),
-      marketing_pulse: marketingPulse, idea_summary: ideaSummaries,
+      marketing_pulse: marketingPulse, idea_summary: ideaSummaries, feed_scan: feedScan,
     }[job as Exclude<Job, 'ask'>];
     return json(await run(), 200, headers);
   } catch (err) {
