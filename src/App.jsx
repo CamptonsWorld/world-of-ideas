@@ -44,6 +44,11 @@ const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
+const HelpersScreen = lazy(() => import('./commons/HelpersScreen'));
+const ForumScreen = lazy(() => import('./commons/ForumScreen'));
+const WikiScreen = lazy(() => import('./commons/WikiScreen'));
+const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
+const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
@@ -57,6 +62,9 @@ const ITEM_LINKS = {
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
 };
+// /?page=forum|wiki|votes|top|helpers opens a Commons page; the page reads its
+// own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'helpers'];
 
 // Inner component to access context
 function AppContent() {
@@ -69,6 +77,7 @@ function AppContent() {
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
     const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
+    const [commonsLink, setCommonsLink] = React.useState(0);
     const formReopenBlockedUntilRef = React.useRef(0);
 
     React.useEffect(() => {
@@ -94,6 +103,11 @@ function AppContent() {
             if (pagePath === '/rules' || pagePath === '/safety') {
                 setCurrentPage(pagePath.slice(1));
                 window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+            }
+            const linkedPage = new URLSearchParams(window.location.search).get('page');
+            if (COMMONS_PAGES.includes(linkedPage)) {
+                setCurrentPage(linkedPage);
+                setCommonsLink((n) => n + 1);
             }
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
@@ -294,6 +308,11 @@ function AppContent() {
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
+            {v2 && currentPage === 'helpers' && <Gate page feature="idea_helpers"><HelpersScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'forum' && <Gate page feature="forum"><ForumScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'wiki' && <Gate page feature="wiki"><WikiScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
         </Shell>

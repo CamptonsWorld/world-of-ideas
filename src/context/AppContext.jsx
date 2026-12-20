@@ -7,6 +7,8 @@ import { setMonitoringUser } from '../monitoring/sentry';
 import { postingBlockedMessage } from '../safety/safetyApi';
 
 const AppContext = createContext();
+// Pages that stay open when signed out (links in emails and notifications land there).
+const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'forum', 'wiki', 'votes', 'top', 'helpers'];
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
 const IDEAS_CACHE_KEY = 'woi_cached_ideas_v4'; // Bumped to force a clean ideas refresh
 const IDEAS_CACHE_META_KEY = 'woi_cached_ideas_meta_v1';
@@ -109,10 +111,12 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    // /?page=fund opens the public Idea Fund directly (it needs no sign-in).
-    const [currentPage, setCurrentPage] = useState(() => (
-        typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('page') === 'fund' ? 'fund' : 'home'
-    ));
+    // /?page=fund opens the public Idea Fund directly (it needs no sign-in), and
+    // /?page=forum|wiki|votes|top|helpers a Commons page (anyone can read them).
+    const [currentPage, setCurrentPage] = useState(() => {
+        const linked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;
+        return PUBLIC_PAGES.includes(linked) && linked !== 'rules' && linked !== 'safety' ? linked : 'home';
+    });
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [draftTitle, setDraftTitle] = useState('');
     const [draftData, setDraftData] = useState(null);
@@ -164,7 +168,7 @@ export const AppProvider = ({ children }) => {
     const clearAuthClientState = () => {
         setUser(null);
         // Public pages stay open when signed out (rules and account standing links in emails land there).
-        setCurrentPage((page) => (page === 'rules' || page === 'safety' || page === 'fund' ? page : 'home'));
+        setCurrentPage((page) => (PUBLIC_PAGES.includes(page) ? page : 'home'));
         setVotedIdeaIds([]);
         setDownvotedIdeaIds([]);
         setSavedIdeaIds([]);
