@@ -26,6 +26,21 @@ const WORK_PAGES = {
 };
 
 export const LIBRARY_OPEN_EVENT = 'woi-open-library';
+// App.jsx remounts the Commons page on this event so it reads ?thread= / ?wiki=
+// from the address, the same way it does for a link from a notification.
+export const COMMONS_LINK_EVENT = 'woi-commons-link';
+// The Field Guide and the Guides page open the article or guide kept under these keys.
+export const FIELD_GUIDE_KEY = 'woi_open_field_guide';
+export const FIELD_GUIDE_EVENT = 'woi-open-field-guide';
+export const GUIDE_KEY = 'woi_open_guide_id';
+export const GUIDE_EVENT = 'woi-open-guide';
+
+const setAddress = (params) => {
+    const url = new URL(window.location.href);
+    ['page', 'thread', 'wiki', 'policy', 'tab', 'plan', 'item'].forEach((k) => url.searchParams.delete(k));
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+};
 
 export default function useOpenResult() {
     const { setCurrentPage, setSelectedIdea, setSelectedProfileUserId } = useAppContext();
@@ -72,6 +87,24 @@ export default function useOpenResult() {
                 try { localStorage.setItem(link.key, String(row.id)); } catch { /* private mode */ }
                 nav(link.page);
                 setTimeout(() => window.dispatchEvent(new Event(link.event)), 0);
+                return true;
+            }
+            case 'forum':
+            case 'wiki': {
+                const page = row.kind;
+                setAddress(page === 'forum' ? { page, thread: String(row.id) } : { page, wiki: String(row.id) });
+                nav(page);
+                window.dispatchEvent(new Event(COMMONS_LINK_EVENT));
+                return true;
+            }
+            case 'guide': {
+                const field = row.meta?.type === 'field';
+                const key = field ? FIELD_GUIDE_KEY : GUIDE_KEY;
+                const value = field ? row.meta?.article || String(row.id).replace(/^fg:/, '') : row.meta?.guide_id || String(row.id).replace(/^g:/, '');
+                if (!value) return false;
+                try { localStorage.setItem(key, value); } catch { /* private mode */ }
+                nav(field ? 'fieldguide' : 'guides');
+                setTimeout(() => window.dispatchEvent(new Event(field ? FIELD_GUIDE_EVENT : GUIDE_EVENT)), 0);
                 return true;
             }
             default:

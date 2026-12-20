@@ -1,20 +1,27 @@
-// One search box for the whole site: ideas, people, clubs, the Library and open
-// work (plan tasks, roles, missions, volunteer days).
+// One search box for the whole site: ideas, people, clubs, the Library, open
+// work (plan tasks, roles, missions, volunteer days), forum threads, wiki pages
+// and guides (the Field Guide and members' guides).
 // Opens from the search button in the top bar, Ctrl/Cmd+K, or "/".
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X, Lightbulb, Users, UserRound, Library, HeartHandshake, Clock, ArrowRight, BadgeCheck, CornerDownLeft } from 'lucide-react';
+import { Search, X, Lightbulb, Users, UserRound, Library, HeartHandshake, Clock, ArrowRight, BadgeCheck, CornerDownLeft, MessagesSquare, BookText, BookOpen, CheckCircle2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useFeatures } from '../features';
 import { Avatar, Lead, compact } from '../redesign/ui';
 import { getCategory } from '../data/categories';
 import { LIBRARY, KIND_BY_ID } from '../data/library/entries';
 import { FLAGSHIPS } from '../data/library/flagships';
-import { KINDS, KIND_IDS, WORK_TYPES, wordsOf, localRows, mergeResults, flatten, linkFor, normalizeQuery } from './searchCore';
+import { FIELD_GUIDE_ARTICLES, FIELD_GUIDE_CHAPTERS } from '../data/fieldGuide';
+import { KINDS, WORK_TYPES, wordsOf, localRows, mergeResults, flatten, linkFor, normalizeQuery, visibleKinds, plain, clip } from './searchCore';
 import { searchServer, loadRecent, saveRecent, clearRecent } from './searchApi';
 import useOpenResult from './useOpenResult';
 import './search.css';
 
-const ICONS = { idea: Lightbulb, person: UserRound, club: Users, library: Library, work: HeartHandshake };
+const ICONS = { idea: Lightbulb, person: UserRound, club: Users, library: Library, work: HeartHandshake, forum: MessagesSquare, wiki: BookText, guide: BookOpen };
+const WIKI_KINDS = { article: 'Article', blueprint: 'Blueprint', how_to: 'How-to', reference: 'Reference', policy_brief: 'Policy brief' };
+
+const FIELD_GUIDE = FIELD_GUIDE_ARTICLES.map((a) => ({
+    ...a, chapterTitle: FIELD_GUIDE_CHAPTERS.find((c) => c.id === a.chapter)?.title || null,
+}));
 const SUGGESTED = ['solar', 'clean water', 'food', 'teach', 'Phoenix', 'open source'];
 
 const LIBRARY_ITEMS = [
@@ -46,6 +53,12 @@ const metaLine = (r) => {
         case 'club': return [m.members ? `${compact(m.members)} member${m.members === 1 ? '' : 's'}` : 'New club', r.subtitle].filter(Boolean).join(' · ');
         case 'library': return [m.library_kind === 'flagship' ? 'Flagship plan' : KIND_BY_ID[m.library_kind]?.label, r.subtitle].filter(Boolean).join(' · ');
         case 'work': return workMeta(r);
+        case 'forum': return [m.board_name ? `${m.emoji ? `${m.emoji} ` : ''}${m.board_name}` : null,
+            `${compact(m.replies || 0)} repl${m.replies === 1 ? 'y' : 'ies'}`, clip(plain(r.subtitle), 90)].filter(Boolean).join(' · ');
+        case 'wiki': return [WIKI_KINDS[m.wiki_kind] || 'Wiki page', clip(plain(r.subtitle), 110)].filter(Boolean).join(' · ');
+        case 'guide': return m.type === 'field'
+            ? ['Field Guide', m.chapter_title, r.subtitle].filter(Boolean).join(' · ')
+            : ['Member guide', m.author && `by ${m.author}`, r.subtitle].filter(Boolean).join(' · ');
         default: return r.subtitle;
     }
 };
@@ -84,7 +97,7 @@ const Marked = ({ text, words }) => {
 };
 
 export default function SearchSheet({ onClose, initialQuery = '' }) {
-    const { ideas, allUsers, getGroups } = useAppContext();
+    const { ideas, allUsers, getGroups, guides } = useAppContext();
     const { isOn } = useFeatures();
     const openResult = useOpenResult();
     const [query, setQuery] = useState(initialQuery);
@@ -114,7 +127,8 @@ export default function SearchSheet({ onClose, initialQuery = '' }) {
 
     const words = useMemo(() => wordsOf(query), [query]);
     const q = normalizeQuery(query);
-    const kinds = useMemo(() => (kind === 'all' ? KIND_IDS : [kind]), [kind]);
+    const shown = useMemo(() => visibleKinds(isOn), [isOn]);
+    const kinds = useMemo(() => (kind === 'all' ? shown : [kind]), [kind, shown]);
     const perKind = kind === 'all' ? 4 : 20;
 
     // Ask the server a moment after typing stops; the newest answer wins.
@@ -134,14 +148,15 @@ export default function SearchSheet({ onClose, initialQuery = '' }) {
 
     const local = useMemo(() => (q.length < 2 ? [] : localRows({
         ideas: ideas || [], people: allUsers || [], clubs, library: LIBRARY_ITEMS,
-    }, words)), [q, words, ideas, allUsers, clubs]);
+        fieldGuide: FIELD_GUIDE, guides: Array.isArray(guides) ? guides : [],
+    }, words)), [q, words, ideas, allUsers, clubs, guides]);
 
     const grouped = useMemo(() => {
         if (q.length < 2) return {};
         const rows = server.q === `${kind}:${q}` ? server.rows : [];
         return mergeResults(rows, local, { perKind, kinds, isOn });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [q, kind, server, local, perKind, isOn]);
+    }, [q, kind, server, local, perKind, isOn, kinds]);
     const flat = useMemo(() => flatten(grouped, kinds), [grouped, kinds]);
     const order = useMemo(() => [...new Set(flat.map((r) => r.kind))], [flat]);
 
@@ -179,7 +194,7 @@ export default function SearchSheet({ onClose, initialQuery = '' }) {
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             onKeyDown={onKeyDown}
-                            placeholder="Search ideas, people, clubs, the Library and work"
+                            placeholder="Search ideas, people, clubs, work, the forum, wiki and guides"
                             aria-label="Search"
                             role="combobox"
                             aria-expanded={total > 0}
@@ -195,7 +210,7 @@ export default function SearchSheet({ onClose, initialQuery = '' }) {
                     <button type="button" className="srch-cancel" onClick={onClose}>Cancel</button>
                 </div>
                 <div className="ds-filters srch-kinds" role="group" aria-label="Search in">
-                    {[{ id: 'all', label: 'All' }, ...KINDS].map((k) => (
+                    {[{ id: 'all', label: 'All' }, ...KINDS.filter((k) => shown.includes(k.id))].map((k) => (
                         <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => { setKind(k.id); inputRef.current?.focus(); }}>{k.label}</button>
                     ))}
                 </div>
@@ -262,6 +277,7 @@ export default function SearchSheet({ onClose, initialQuery = '' }) {
                                                         <span className="srch-row-title">
                                                             <span className="srch-row-text"><Marked text={r.title} words={words} /></span>
                                                             {r.kind === 'person' && r.meta?.verified && <BadgeCheck size={14} className="srch-verified" aria-label="Verified" />}
+                                                            {r.kind === 'forum' && r.meta?.answered && <CheckCircle2 size={14} className="srch-verified" aria-label="Answered" />}
                                                         </span>
                                                         <span className="srch-row-meta">{metaLine(r)}</span>
                                                     </span>

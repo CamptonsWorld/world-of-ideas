@@ -9,6 +9,7 @@ import { useToast, useAction, Field, nameOf } from '../redesign/club/shared';
 import useOpenIdea from '../redesign/useOpenIdea';
 import Markdown, { headingsOf } from './Markdown';
 import * as api from './commonsApi';
+import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
 
@@ -46,7 +47,7 @@ const Editor = ({ page, draft, onCancel, onSaved, run, busy, reviewer }) => {
         <div className="cm-doc" style={{ maxWidth: 900 }}>
             <button type="button" className="ts-back" onClick={onCancel}><ArrowLeft size={16} /> {page ? page.title : 'Wiki'}</button>
             <h1 className="ds-h2" style={{ margin: '0 0 var(--s3)' }}>{page ? 'Edit page' : 'New wiki page'}</h1>
-            {draft && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s4)' }}><Sparkles size={16} /><span>Drafted with the {draft.from} helper. Check every fact and link, cut what you don&rsquo;t need, and make it yours. The page will be marked as written with a helper.</span></div>}
+            {draft && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s4)' }}><Sparkles size={16} /><span>Drafted {api.draftSource(draft)}. Check every fact and link, cut what you don&rsquo;t need, and make it yours. The page will be marked as written with a helper.</span></div>}
             {!reviewer && <div className="cm-note" data-tone="wiki" style={{ marginBottom: 'var(--s4)' }}><ClipboardCheck size={16} /><span>A reviewer checks new pages and edits before they go live. That usually takes a day.</span></div>}
             <Card>
                 <div className="ds-stack" style={{ '--gap': 'var(--s3)' }}>
@@ -158,6 +159,9 @@ const PageView = ({ slug, onBack, onEdit, ctx }) => {
                                 <Button block onClick={() => setShowHistory((v) => !v)}><History size={14} /> {showHistory ? 'Hide history' : 'History'}</Button>
                                 <Button block onClick={discuss}><MessagesSquare size={14} /> Discuss</Button>
                                 {page.idea_id && <Button block onClick={() => openIdea(page.idea_id)}><Lightbulb size={14} /> Open the idea</Button>}
+                                {/* Reports the version people see now, so Remove can put back the last good one. */}
+                                <ReportButton targetType={page.current_revision_id ? 'wiki_revision' : 'wiki_page'} targetId={page.current_revision_id || page.id}
+                                    authorId={page.current_revision_id ? page.last_editor : page.created_by} style={{ alignSelf: 'center', fontSize: 'var(--t-sm)' }} />
                                 {canModerate && (
                                     <div className="ds-row" style={{ '--gap': '6px' }}>
                                         <Button size="sm" onClick={() => mod(page.locked ? 'unlock' : 'lock')}><Lock size={14} /> {page.locked ? 'Unlock' : 'Lock'}</Button>
@@ -253,7 +257,7 @@ const WikiScreen = () => {
     // Deep links (?wiki=slug) and drafts handed over from the idea helpers.
     useEffect(() => {
         const d = api.takeDraft('wiki');
-        if (d) { setView({ name: 'edit', page: null, draft: d.from ? d : null }); return; }
+        if (d) { setView({ name: 'edit', page: null, draft: api.isAiDraft(d) ? d : null }); return; }
         const slug = api.takeLinkParam('wiki');
         if (slug) setView({ name: 'page', slug });
     }, []);

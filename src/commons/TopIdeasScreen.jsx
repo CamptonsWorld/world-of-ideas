@@ -13,6 +13,7 @@ import { useToast, useAction, Sheet, Field, Person, nameOf } from '../redesign/c
 import useOpenIdea from '../redesign/useOpenIdea';
 import Markdown from './Markdown';
 import * as api from './commonsApi';
+import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
 
@@ -208,6 +209,7 @@ const AgendaList = ({ ctx, onDraft, onNominate, reload }) => {
                                     <span>{api.SCOPES[it.scope]}{it.place ? ` · ${it.place}` : ''}</span>
                                     {it.stage_note && <span>· {it.stage_note}</span>}
                                     {it.outcome_url && <a href={it.outcome_url} target="_blank" rel="noopener noreferrer nofollow">· Outcome</a>}
+                                    {!demo && <ReportButton compact targetType="agenda_item" targetId={it.id} authorId={it.nominated_by} style={{ marginLeft: 'auto' }} />}
                                 </div>
                                 <div className="cm-actions" style={{ alignItems: 'center' }}>
                                     <Button size="sm" kind={on ? 'primary' : 'secondary'} disabled={busy || demo || it.stage === 'closed'} onClick={() => toggle(it)} aria-pressed={on}>
@@ -251,7 +253,7 @@ const PolicyEditor = ({ draft, agendaItem, helperDraft, busy, run, onCancel, onS
         <div className="cm-doc" style={{ maxWidth: 900 }}>
             <button type="button" className="ts-back" onClick={onCancel}><ArrowLeft size={16} /> Policy desk</button>
             <h1 className="ds-h2" style={{ margin: '0 0 var(--s3)' }}>{draft ? 'Edit draft' : 'New policy draft'}</h1>
-            {helperDraft && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s3)' }}><Sparkles size={16} /><span>Drafted with the {helperDraft.from} helper. It isn&rsquo;t legal advice: check every claim and, before sending, ask someone who knows the law where you live.</span></div>}
+            {helperDraft && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s3)' }}><Sparkles size={16} /><span>Drafted {api.draftSource(helperDraft)}. It isn&rsquo;t legal advice: check every claim and, before sending, ask someone who knows the law where you live.</span></div>}
             {agendaItem && <div className="cm-note" data-tone="civic" style={{ marginBottom: 'var(--s3)' }}><Flag size={16} /><span>For the Agenda item <b>{agendaItem.idea?.title}</b>. Starting a draft moves it to Drafting.</span></div>}
             <Card>
                 <div className="ds-stack" style={{ '--gap': 'var(--s3)' }}>
@@ -338,6 +340,7 @@ const PolicyView = ({ id, ctx, onBack, onEdit }) => {
                         <Markdown text={d.body} />
                     </div>
                     <p className="ds-muted ds-small">Written by {nameOf(d.author)}{data.editors.length ? ` with ${data.editors.map((e) => nameOf(e.profile)).join(', ')}` : ''}. Updated {timeAgo(d.updated_at)}. This is a community draft, not legal advice.</p>
+                    {!demo && <ReportButton targetType="policy_draft" targetId={d.id} authorId={d.author_id} style={{ fontSize: 'var(--t-sm)' }} />}
                     {data.versions.length > 0 && (
                         <details style={{ marginTop: 'var(--s3)' }}>
                             <summary className="ds-small" style={{ cursor: 'pointer' }}>Earlier versions ({data.versions.length})</summary>

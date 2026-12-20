@@ -9,11 +9,16 @@
 2. Add one small first step anyone could do this week.
 3. Pick a license. The default (CC BY 4.0) lets others reuse it with credit, which helps it spread.
 
+**The idea bar.** Before an idea posts, a quick check scores how clear it is (out of 100): a clear title, a one-line pitch, enough detail, the problem and who it helps, how it would work, and a first step. Under the bar, the form shows what to add, or you can post it as a mini idea and grow it later. Posts that look like spam go up but wait for a person to check them. Nothing is deleted by a machine.
+
 **Forks.** Anyone can start a new idea from yours ("same idea, for my city"). The link back to yours always stays.
 
 **Stages.** Your idea moves from *spark* to *shaped*, *planned*, *active* and *proven* as its plan fills in and work gets confirmed. You can't set the stage by hand; the work sets it.
 
 **Example.** "Bus stops in our town have no shade" becomes "Shade for 20 bus stops by summer", with a first step: "photograph every stop on Route 4".
+
+**Money for your idea.** Don't post a GoFundMe, Kickstarter or payment-app link. Apply to the Idea Fund, list a sponsor pledge or post a paid role instead, so every dollar is tracked in the open.
+**Swipe (on phones, once it opens).** Ideas, tasks that need a hand, people, clubs and polls, one full-screen card at a time. Swipe up for the next one. Tap **Tune** to switch kinds off, see topics more or less, set a break reminder, or make it forget what it learned. What it learns stays on your phone. It stops at "You're caught up" instead of going on forever.
 
 **Stay safe.** Don't post anyone's home address, phone number or private details, even your own.
 

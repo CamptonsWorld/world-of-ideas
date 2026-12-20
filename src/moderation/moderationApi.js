@@ -14,20 +14,24 @@ export const REPORT_REASONS = [
     'Threat of violence',
     'Sharing private info (doxxing)',
     'Scam or fraud',
+    'Outside fundraising or money ask',
     'Sexual content',
     'Child safety',
     'Self-harm or suicide concern',
     'Misinformation',
     'Copyright or stolen idea',
+    'Banned person back with a new account',
     'Something else',
 ];
 
 // Extra words shown under a reason when it is picked.
 export const REASON_NOTES = {
     'Threat of violence': 'If someone is in immediate danger, call 911 or your local emergency number first.',
+    'Outside fundraising or money ask': 'For links to GoFundMe-style pages or asks to send money by Venmo, Cash App, PayPal or Zelle. If it looks like a fake cause, pick Scam or fraud instead.',
     'Child safety': 'We hide the post at once and staff are alerted. If a child is in danger, call 911. You can also report to NCMEC at report.cybertip.org.',
     'Self-harm or suicide concern': "We'll privately send them support resources. This never counts against them. If they're in immediate danger, call 911.",
     'Sharing private info (doxxing)': "If it's your own information, say so in the details and we'll act faster.",
+    'Banned person back with a new account': 'Say who you think they were before, and why, in the details.',
 };
 
 export const REPORT_DETAILS_MAX = 1000;

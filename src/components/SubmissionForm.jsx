@@ -12,12 +12,16 @@ import RichTextEditor from './RichTextEditor';
 import ShareSheet from '../share/ShareSheet';
 import { LicenseBadge, LicensePicker } from './legal/License';
 import { DEFAULT_LICENSE } from './legal/api';
+import { useFeature } from '../features';
+import { useIdeaBar, IdeaBarMeter, IdeaBarCard } from '../quality/IdeaBar';
+import { miniFromDraft } from '../quality/ideaQuality';
+import { postMini, TOPICS } from '../civic/civicApi';
 
 const FORM_DRAFT_KEY = 'woi_submission_form_draft_v1';
 const SUCCESS_STEP_INDEX = 6;
 
 const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
-    const { submitIdea, user, requestCategory, uploadIdeaImage, setDraftData, incrementIdeaShares } = useAppContext();
+    const { submitIdea, user, requestCategory, uploadIdeaImage, setDraftData, incrementIdeaShares, setCurrentPage } = useAppContext();
     const isDraftEnvelope = Boolean(
         initialData
         && typeof initialData === 'object'
@@ -55,6 +59,8 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
     const submitInFlightRef = useRef(false);
     const closeOnceRef = useRef(false);
     const hydratedDraftRef = useRef(false);
+    // Set when this idea grows out of a mini idea (Mini ideas > Grow it).
+    const fromMiniRef = useRef(seedData?.fromMini || null);
 
     // Form State
     const [formData, setFormData] = useState({
@@ -99,6 +105,13 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
         { id: 'success', title: 'Posted' }
     ];
     const totalSteps = steps.length - 1; // Exclude success step from count for UI logic
+
+    // The idea bar (src/quality): a live score, and the server's check on the review step.
+    const barOn = useFeature('idea_quality');
+    const miniOn = useFeature('mini_ideas');
+    const ideaBar = useIdeaBar({ ...formData, imagePreview }, activePaths, { server: barOn && !!user && currentStep === totalSteps - 1 });
+    const belowBar = barOn && ideaBar.lane === 'mini' && ideaBar.enforced !== false;
+    const [postingMini, setPostingMini] = useState(false);
 
     // Resource options
     const resourceOptions = [
@@ -176,7 +189,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
     // Recover from unexpected close/re-render by hydrating last draft.
     useEffect(() => {
         if (hydratedDraftRef.current) return;
-        if (isForkSeed) return;
+        if (isForkSeed || fromMiniRef.current) return;
         hydratedDraftRef.current = true;
         try {
             const raw = localStorage.getItem(FORM_DRAFT_KEY);
@@ -322,12 +335,35 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
     };
 
 
+    // Under the idea bar: post the gist as a mini idea instead, and keep nothing lost.
+    const postAsMini = async () => {
+        if (postingMini) return;
+        const text = miniFromDraft({ title: formData.title, pitch: formData.subtitle, body: String(formData.body || '').replace(/<[^>]*>/g, ' ') });
+        const topic = TOPICS.some((t) => t.id === activePaths[0]) ? activePaths[0] : 'general';
+        setPostingMini(true);
+        try {
+            const mini = await postMini(text, topic);
+            try {
+                setDraftData(null);
+                localStorage.removeItem(FORM_DRAFT_KEY);
+                if (mini?.id) sessionStorage.setItem('woi_open_mini', String(mini.id));
+            } catch (_) { }
+            safeClose(null);
+            setCurrentPage?.('mini');
+        } catch (err) {
+            alert(err?.message || 'Could not post the mini idea. Your draft is still saved.');
+        } finally {
+            setPostingMini(false);
+        }
+    };
+
     const handleSubmit = async (e) => {
         if (e?.preventDefault) e.preventDefault();
         if (e?.stopPropagation) e.stopPropagation();
 
         // Only allow submission from the review step to avoid accidental Enter submits.
         if (currentStep !== totalSteps - 1) return;
+        if (belowBar) return;
         if (submitInFlightRef.current || closeOnceRef.current) return;
         submitInFlightRef.current = true;
         setIsSubmitting(true);
@@ -392,7 +428,8 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                 evolutionType: formData.isForked ? formData.evolutionType : null,
                 mutationNote: formData.isForked ? formData.mutationNote : null,
                 inheritanceMap: formData.isForked ? formData.inheritanceMap : null,
-                license: formData.license || null
+                license: formData.license || null,
+                ...(fromMiniRef.current ? { fromMini: fromMiniRef.current } : {})
             };
 
             const submitResult = await submitIdea(newIdea);
@@ -1133,6 +1170,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                             )}
                                         </div>
                                     </div>
+                                    {barOn && <IdeaBarMeter result={ideaBar} />}
                                 </div>
                             )}
 
@@ -1433,6 +1471,14 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                         </div>
                                     </div>
 
+                                    {barOn && (
+                                        <IdeaBarCard
+                                            result={ideaBar}
+                                            onAddMore={() => setCurrentStep(2)}
+                                            onPostMini={miniOn && user && !formData.isForked ? postAsMini : null}
+                                        />
+                                    )}
+
                                     <div style={{ marginTop: '1.25rem', padding: '1.25rem 1.5rem', background: 'var(--bg-card)', borderRadius: '20px', border: '1px solid var(--color-border)' }}>
                                         {forkLicenseLocked ? (
                                             <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--color-text-main)' }}>
@@ -1482,7 +1528,8 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                             <button
                                 type="button"
                                 onClick={handleSubmit}
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || belowBar || postingMini}
+                                title={belowBar ? 'Add a little more to reach the idea bar, or post it as a mini idea.' : undefined}
                                 style={{
                                     padding: '1rem 2.5rem', whiteSpace: 'nowrap',
                                     borderRadius: '50px',
@@ -1491,15 +1538,15 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                     color: 'white',
                                     fontWeight: 'bold',
                                     fontSize: '1.1rem',
-                                    cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                                    opacity: isSubmitting ? 0.7 : 1,
+                                    cursor: (isSubmitting || belowBar) ? 'not-allowed' : 'pointer',
+                                    opacity: (isSubmitting || belowBar) ? 0.55 : 1,
                                     boxShadow: '0 8px 20px rgba(0,184,148,0.3)',
                                     transition: 'transform 0.2s'
                                 }}
                                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
                                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
                             >
-                                {isSubmitting ? 'Posting…' : 'Post idea'}
+                                {isSubmitting ? 'Posting…' : belowBar ? 'Below the idea bar' : 'Post idea'}
                             </button>
                         ) : (
                             <button

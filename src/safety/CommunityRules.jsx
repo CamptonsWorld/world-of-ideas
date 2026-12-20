@@ -30,6 +30,7 @@ const CommunityRules = () => {
                     <li><b>Sexual content involving anyone under 18</b>, or trying to groom a young person. We also report it to the National Center for Missing &amp; Exploited Children.</li>
                     <li><b>Credible threats</b> to kill or hurt someone, or calls to attack a place or group.</li>
                     <li><b>Doxxing to harm</b>: posting someone's home address, ID numbers or bank details so others can target them.</li>
+                    <li><b>Coming back after a ban</b> with a new account. Appeal instead: a different moderator reviews it.</li>
                 </ul>
             </Section>
 
@@ -48,6 +49,27 @@ const CommunityRules = () => {
                 </ul>
             </Section>
 
+            <Section title="Money and fundraising">
+                <p style={{ marginTop: 0 }}>
+                    Posts can't ask for money outside World of Ideas. We can't check who gets it, scams run on urgent stories,
+                    and money raised that way never shows on a public ledger. Talking about fundraising is fine.
+                </p>
+                <ul>
+                    <li><b>No outside fundraising</b>: no GoFundMe, Kickstarter, Indiegogo, Patreon or Ko-fi links, no "Venmo, Cash App, PayPal or Zelle me", no crypto addresses, no "DM me to donate". This covers ideas, comments, club posts, chats, messages and profiles.</li>
+                    <li><b>Money for an idea goes through the site</b>: apply to the Idea Fund, list a sponsor pledge, gather backing, or post a paid role for real work.</li>
+                    <li><b>No investment offers</b>: no selling shares, tokens or a cut of future profits, and no promised returns.</li>
+                    <li><b>No buying or selling</b> coins, accounts, votes, backing, reviews or badges.</li>
+                    <li><b>Never ask a member under 18</b> for money or payment details.</li>
+                    <li><b>No pay to join</b>: ideas and clubs can't charge entry fees or dues.</li>
+                    <li><b>Say when you're paid</b>: if a company paid for your post, say so.</li>
+                    <li><b>Personal hardship</b>: we can't check personal appeals, so moderators will point you to local help (211 in the US) instead.</li>
+                </ul>
+                <p>
+                    The first time, a moderator removes the link and tells you why, with no strike. Doing it again earns a strike.
+                    A fake cause, or pretending to be a charity, counts as a scam.
+                </p>
+            </Section>
+
             <Section title="If you're struggling">
                 <p>
                     Talking about self-harm or suicide is never against the rules, and it never earns a strike. If a post suggests you might be
@@ -60,6 +82,7 @@ const CommunityRules = () => {
                 <ol>
                     <li><b>Checks and reports.</b> A few narrow automatic checks look for things like direct threats, ID numbers and known scam lines. Anyone can report a post, comment, club post, chat message, or a direct message sent to them.</li>
                     <li><b>Held for review.</b> In the clearest cases (a direct threat, someone's ID number, a scam request) the post is hidden from others until a moderator checks it. You can still see it, and we tell you why. Most automatic matches are only flagged and stay up. Posts reported by several established members can also be held.</li>
+                    <li><b>New accounts linked to a banned one.</b> If a new account shares a browser or email with a banned account, its posts wait for a moderator before others see them. You're told, and you can explain. Families and housemates share computers, so a person always decides.</li>
                     <li><b>A person decides.</b> Machines never delete posts or give strikes. A moderator does, and tells you which rule and why. If you reported something, we tell you what happened.</li>
                     <li><b>Strikes add up, then fade.</b> 1st strike: a warning. 2nd: 24 hours without posting. 3rd: 7 days. 4th: ban. Strikes expire after 90 days.</li>
                 </ol>

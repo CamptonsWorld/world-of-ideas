@@ -1,0 +1,89 @@
+# Weekly encrypted off-site copy of the live database (on top of Supabase's own
+# daily backups). See docs/BACKUPS.md for setup, the restore drill and staging.
+#
+# Needs two repository secrets; without them the job says so and stops:
+#   SUPABASE_DB_URL         session pooler connection string (Supabase > Connect > Session pooler)
+#   BACKUP_AGE_PUBLIC_KEY   an age public key (age1...). The private key stays OFF GitHub.
+#
+# The repository is public, so the dump is encrypted before it leaves the runner
+# and only the encrypted file is kept (90 days, as a workflow artifact).
+name: Weekly database backup
+
+on:
+  schedule:
+    - cron: '0 10 * * 0'   # Sundays 10:00 UTC = 3:00 AM Phoenix
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check secrets
+        id: secrets
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$AGE_KEY" ]; then
+            echo "::notice::Backup skipped: add SUPABASE_DB_URL and BACKUP_AGE_PUBLIC_KEY (docs/BACKUPS.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version: 20
+
+      - name: Install pg_dump 17 and age
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17 age
+
+      - name: Dump, check and encrypt
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          stamp=$(date -u +%Y-%m-%d)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --format=custom --compress=9 --no-owner --no-privileges \
+            --schema=public --schema=auth --schema=storage --file=woi.dump
+          /usr/lib/postgresql/17/bin/pg_restore --list woi.dump > woi.list
+          node scripts/check-backup.mjs < woi.list | tee check.txt
+          age --recipient "$AGE_KEY" --output "woi-$stamp.dump.age" woi.dump
+          shred -u woi.dump woi.list
+          {
+            echo "### Database backup $stamp"
+            echo ""
+            echo "- Encrypted file: woi-$stamp.dump.age ($(du -h "woi-$stamp.dump.age" | cut -f1))"
+            echo "- $(cat check.txt | head -1)"
+            echo "- Kept 90 days. Restore steps: docs/BACKUPS.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          name: woi-db-${{ env.STAMP }}
+          path: woi-${{ env.STAMP }}.dump.age
+          retention-days: 90
+          if-no-files-found: error

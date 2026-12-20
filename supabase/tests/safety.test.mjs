@@ -101,6 +101,15 @@ await catches("i'm suicidal", 'self_harm', 'support');
 await catches("I've been cutting myself again", 'self_harm', 'support');
 await catches('everyone would be better off without me', 'self_harm', 'support');
 await catches('you can vote by text this year', 'civic', 'flag');
+await catches('please help: https://www.gofundme.com/f/fix-our-park', 'fundraising', 'flag');
+await catches('back us at kickstarter.com/projects/x/solar-bench', 'fundraising', 'flag');
+await catches('tips welcome at ko-fi.com/maker', 'fundraising', 'flag');
+await catches('paypal.me/someone for the supplies', 'fundraising', 'flag');
+await catches('venmo me $20 and I will add you to the crew', 'fundraising', 'flag');
+await catches('send $50 to my cash app', 'fundraising', 'flag');
+await catches('please donate to our gofundme', 'fundraising', 'flag');
+await catches('my venmo: @someone', 'fundraising', 'flag');
+await catches('DM me if you want to donate', 'fundraising', 'flag');
 
 await ignores("I'll shoot you an email tomorrow");
 await ignores("we'll kill your old roadmap and start over");
@@ -122,6 +131,14 @@ await ignores('The skills you need are patience and grit');
 await ignores('Hate speech is bad and we should fight it');
 await ignores('Kill the lights before you leave');
 await ignores("Don't kill yourself over this deadline", { allowFlag: true });
+await ignores('We applied to the Idea Fund instead of starting a GoFundMe');
+await ignores('I paid the venue with PayPal last week');
+await ignores('Crowdfunding sites like Kickstarter take a fee');
+await ignores('Donate your time: join the Saturday cleanup');
+ok('fundraising reports map to their own category', (await one(`select woi_report_category('Outside fundraising or money ask') c`)).c === 'fundraising');
+ok('fundraising has a plain label', (await one(`select woi_safety_label('fundraising') l`)).l === 'outside fundraising');
+ok('scam reports still map to scams', (await one(`select woi_report_category('Scam or fraud') c`)).c === 'scam');
+ok('fundraising checks only flag', (await one(`select count(*)::int n from safety_rules where category = 'fundraising' and action <> 'flag'`)).n === 0);
 
 // --- 2. automatic flags and holds -------------------------------------------
 const comment = (uid, text) => as(uid, async () => one(
@@ -178,6 +195,8 @@ ok('ideas are flagged but never hidden', (await flagsFor(ideaFlag.id)).length ==
 await as(A, async () => { await db.query(`update profiles set bio = 'send me $50 in gift cards and I will fund you' where id = $1`, [A]); });
 ok('profile bios are checked', (await q(`select 1 from content_flags where target_type = 'profile' and target_id = $1`, [A])).length === 1);
 
+// B follows A, so A's messages go straight to B (not to message requests).
+await db.query(`insert into follows (follower_id, following_id) values ($1, $2) on conflict do nothing`, [B, A]);
 const dm = await as(A, async () => one(`insert into messages (from_id, to_id, text) values ($1, $2, $3) returning id, held_at`, [A, B, "don't tell your parents we talk"]));
 ok('grooming phrase in a DM is flagged for review', (await flagsFor(dm.id)).some((f) => f.category === 'child_safety' && f.action === 'flag'));
 const dmComment = await comment(A, "don't tell your parents about the surprise party");

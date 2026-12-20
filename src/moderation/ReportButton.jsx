@@ -15,6 +15,13 @@ const NOUNS = {
     group_chat_message: 'message',
     chat_message: 'message',
     message: 'message',
+    wiki_page: 'wiki page',
+    wiki_revision: 'wiki page',
+    poll: 'poll',
+    agenda_item: 'nomination',
+    policy_draft: 'policy draft',
+    mission: 'mission',
+    role: 'role',
 };
 
 const FlagIcon = ({ size = 14 }) => (

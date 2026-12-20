@@ -35,10 +35,13 @@ await db.exec(`
 for (const f of fs.readdirSync(`${dir}/migrations`).filter((f) => f.endsWith('.sql')).sort()) {
   await db.exec(fs.readFileSync(`${dir}/migrations/${f}`, 'utf8'));
 }
-for (const f of ['seed.sql', 'seed_solarpunk.sql']) {
+for (const f of ['seed.sql', 'seed_solarpunk.sql', 'seed_spread.sql']) {
   await db.exec(fs.readFileSync(`${dir}/${f}`, 'utf8'));
 }
-const realCommentsBefore = await q(`select id, comment_count from ideas where is_seed and comment_count > 0`);
+// Old order on the live site: engagement ran before the demo comments existed.
+await db.exec(fs.readFileSync(`${dir}/seed_engagement.sql`, 'utf8'));
+await db.exec(fs.readFileSync(`${dir}/seed_comments.sql`, 'utf8'));
+await db.exec(fs.readFileSync(`${dir}/seed_comments.sql`, 'utf8'));
 await db.exec(fs.readFileSync(`${dir}/seed_engagement.sql`, 'utf8'));
 console.log('migrations and seeds applied');
 
@@ -72,7 +75,22 @@ const practical = ideas.filter((r) => ['food', 'ecology', 'arts'].includes(r.cat
 const per = (rs, k) => rs.reduce((s, r) => s + r[k], 0) / rs.reduce((s, r) => s + r.votes, 0);
 ok('debate topics draw more comments per vote than practical ones', per(debate, 'comments') > per(practical, 'comments'),
   `(${per(debate, 'comments').toFixed(3)} vs ${per(practical, 'comments').toFixed(3)})`);
-ok('demo comments already written still count', realCommentsBefore.every((b) => ideas.find((r) => r.id === b.id).comments >= b.comment_count));
+const rowCounts = await q(`select i.id, i.comment_count, count(c.id)::int n from ideas i left join idea_comments c on c.idea_id = i.id where i.is_seed group by i.id`);
+ok('every comment count matches the comments an idea shows', rowCounts.every((r) => r.comment_count === r.n));
+const dupes = await one(`select count(*)::int n from (select idea_id, text from idea_comments group by 1, 2 having count(*) > 1) d`);
+ok('no comment repeats within an idea', dupes.n === 0);
+const voices = await one(`select min(n)::int lo from (select idea_id, count(distinct user_id) n from idea_comments c join ideas i on i.id = c.idea_id where i.is_seed and i.comment_count >= 20 group by 1) x`);
+ok('busy ideas have many different voices', voices.lo >= 10, `(fewest: ${voices.lo})`);
+const held = await one(`select count(*)::int n from idea_comments where held_at is not null`);
+ok('no demo comment is held by the safety checks', held.n === 0, `(${held.n})`);
+const orphans = await one(`select count(*)::int n from idea_comments c join idea_comments p on p.id = c.parent_id where c.idea_id <> p.idea_id or c.created_at < p.created_at`);
+ok('replies sit under a parent on the same idea, after it', orphans.n === 0);
+const future = await one(`select count(*)::int n from idea_comments c join ideas i on i.id = c.idea_id where c.created_at < i.created_at or c.created_at > now()`);
+ok('comments are dated between the idea and now', future.n === 0);
+const liked = await one(`select count(*) filter (where votes > 0)::int up, count(*)::int n from idea_comments`);
+ok('some comments have upvotes, most short ones do not', liked.up > liked.n * 0.1 && liked.up < liked.n * 0.6, `(${liked.up} of ${liked.n})`);
+const ages = await one(`select count(*)::int n from profiles where is_seed and id > '5eed0000-0000-4000-8000-0000000000a0' and id < '5eed0000-0000-4000-8000-0000000000f0' and public.woi_age_band(id) is distinct from '18+'`);
+ok('the new demo people are adults', ages.n === 0, `(${ages.n} not)`);
 
 // Running it again changes nothing; real activity on top is kept.
 const snapshot = JSON.stringify(await q(`select id, view_count, comment_count, shares from ideas order by id`));
@@ -83,6 +101,11 @@ const afterView = await one(`select view_count from ideas where id = $1`, [top.i
 ok('a real view adds on top', afterView.view_count === top.views + 1);
 await db.exec(fs.readFileSync(`${dir}/seed_engagement.sql`, 'utf8'));
 ok('re-running keeps the real view', (await one(`select view_count from ideas where id = $1`, [top.id])).view_count === top.views + 1);
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-4000-8000-000000000099', 'real@test.dev', '{"display_name":"RealPerson","age_band":"18+"}')`);
+await db.exec(`insert into idea_comments (idea_id, user_id, text) values ('${top.id}', '00000000-0000-4000-8000-000000000099', 'A real comment')`);
+await db.exec(fs.readFileSync(`${dir}/seed_comments.sql`, 'utf8'));
+await db.exec(fs.readFileSync(`${dir}/seed_engagement.sql`, 'utf8'));
+ok('a real comment still counts after both re-run', (await one(`select comment_count from ideas where id = $1`, [top.id])).comment_count === top.comments + 1);
 ok('real (non-demo) ideas are untouched', (await one(`select count(*)::int n from ideas where not is_seed and (view_count > 0 or shares > 0)`)).n === 0);
 
 const guides = await q(`select title, votes, views from guides where is_seed`);
@@ -107,6 +130,11 @@ const gv = guideViews({ key: 'g', votes: 156 });
 ok('mock: guide views', 156 / gv >= 0.015 && 156 / gv <= 0.06, `(${gv})`);
 const tr = threadReplies({ key: 't', votes: 45 });
 ok('mock: thread replies', tr >= 10 && tr <= 45, `(${tr})`);
+
+// The bigger demo crowd must not flood the Spread board.
+const spreadBefore = (await one(`select coalesce(sum(spread_points), 0)::int n from profiles where is_seed`)).n;
+await db.exec(fs.readFileSync(`${dir}/seed_spread.sql`, 'utf8'));
+ok('re-running seed_spread after the comments adds no demo points', (await one(`select coalesce(sum(spread_points), 0)::int n from profiles where is_seed`)).n === spreadBefore);
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall engagement checks passed');
 process.exit(failed ? 1 : 0);

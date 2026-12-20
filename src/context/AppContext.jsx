@@ -5,10 +5,12 @@ import { debugError, debugInfo, debugWarn } from '../debug/runtimeDebug';
 import { buildIdeaLink } from '../utils/deepLinks';
 import { setMonitoringUser } from '../monitoring/sentry';
 import { postingBlockedMessage } from '../safety/safetyApi';
+import { noteSignIn } from '../safety/deviceMark';
 import { PUBLIC_PAGES } from '../pages';
 
 const AppContext = createContext();
-// Pages that stay open when signed out (links in emails and notifications land there).
+// Pages that stay open when signed out (links in emails and notifications land there)
+// are marked public in src/pages.js.
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
 const IDEAS_CACHE_KEY = 'woi_cached_ideas_v4'; // Bumped to force a clean ideas refresh
 const IDEAS_CACHE_META_KEY = 'woi_cached_ideas_meta_v1';
@@ -111,8 +113,8 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    // /?page=fund opens the public Idea Fund directly (it needs no sign-in), and
-    // /?page=forum|wiki|votes|top|ai-helpers a Commons page (anyone can read them).
+    // /?page=fund opens the public Idea Fund directly (it needs no sign-in), /?page=money the
+    // "where the money goes" page, and /?page=forum|wiki|votes|top|ai-helpers a Commons page.
     const [currentPage, setCurrentPage] = useState(() => {
         const linked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;
         return PUBLIC_PAGES.includes(linked) && linked !== 'rules' && linked !== 'safety' ? linked : 'home';
@@ -1737,6 +1739,7 @@ export const AppProvider = ({ children }) => {
                     // Wrap profile verification in timeout to prevent hanging the entire app if DB is slow/unreachable
                     const profile = await withSoftTimeout(ensureProfileForAuthUser(session.user), 4000, null);
                     if (profile) {
+                        void noteSignIn(session.user.id);
                         if (profile.is_banned) {
                             pushAuthDiagnostic('init', 'warn', 'Signed-in account is banned; forcing sign out');
                             await handleBannedSignIn(profile.id);
@@ -1840,6 +1843,7 @@ export const AppProvider = ({ children }) => {
                     if (isStale()) return;
 
                     if (hydratedProfile) {
+                        void noteSignIn(session.user.id);
                         if (hydratedProfile.is_banned) {
                             pushAuthDiagnostic('auth.state', 'warn', 'Banned account attempted sign-in');
                             await handleBannedSignIn(hydratedProfile.id);
@@ -2659,7 +2663,11 @@ export const AppProvider = ({ children }) => {
         if (typeof window !== 'undefined') {
             window.__WOI_LAST_SUBMIT_ERROR__ = null;
         }
-        const { id, created_at, timestamp, votes, forks, views, commentCount, ...rest } = ideaData || {};
+        const { id, created_at, timestamp, votes, forks, views, commentCount, fromMini, ...rest } = ideaData || {};
+        // A full idea grown from a mini idea links back to it once it is saved.
+        const linkMini = (savedId) => {
+            if (fromMini && savedId) supabase.rpc('mini_idea_promote', { p_mini: fromMini, p_idea: savedId }).then(() => { }, () => { });
+        };
         const category = String((Array.isArray(rest.categories) && rest.categories[0]) || rest.type || rest.category || 'invention').toLowerCase();
         const markdownBody = String(rest.body || rest.solution || rest.content || '');
         const explicitTags = toStringArray(rest.tags);
@@ -2796,6 +2804,8 @@ export const AppProvider = ({ children }) => {
                         if (persisted?.id) break;
                     } else {
                         lastInsertError = insertError;
+                        // Under the idea bar: retrying won't help (the form explains what to add).
+                        if (insertError.code === 'P0422' || /Below the idea bar/i.test(String(insertError.message || ''))) break;
                         const missing = extractMissingColumn(insertError);
                         if (missing && Object.prototype.hasOwnProperty.call(payload, missing)) {
                             const next = { ...payload };
@@ -2822,6 +2832,7 @@ export const AppProvider = ({ children }) => {
                 }
 
                 if (persisted?.id) {
+                    linkMini(persisted.id);
                     try {
                         await insertRow('user_action_events', {
                             user_id: user.id,
@@ -2848,6 +2859,7 @@ export const AppProvider = ({ children }) => {
                 // Last chance: one final lookup before failure state.
                 const recovered = await findPersistedRow();
                 if (recovered?.id) {
+                    linkMini(recovered.id);
                     try {
                         await insertRow('user_action_events', {
                             user_id: user.id,

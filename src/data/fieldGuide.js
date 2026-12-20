@@ -6,7 +6,7 @@
 // and a short check [{ q, options, answer }] (answer = index into options).
 // Chapters 4 to 9 live in fieldGuideMore.js.
 
-import { MORE_ARTICLES } from './fieldGuideMore';
+import { MORE_ARTICLES } from './fieldGuideMore.js';
 
 export const FIELD_GUIDE_CHAPTERS = [
     { id: 1, title: 'How World of Ideas works', ready: true },

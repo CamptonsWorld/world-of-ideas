@@ -7,11 +7,21 @@ import { useAppContext } from '../context/AppContext';
 import { Page, PageHeader, Card, Button, Chip, Empty, Filters, SearchField, timeAgo, compact } from '../redesign/ui';
 import { useToast, useAction, Sheet, Field, Person, nameOf } from '../redesign/club/shared';
 import Markdown from './Markdown';
+import RichTextEditor from '../components/RichTextEditor';
 import * as api from './commonsApi';
 import '../redesign/club/team.css';
 import './commons.css';
+import SummaryCard from '../summaries/SummaryCard';
+
+// Photos go to our own storage (the same uploader as idea and club posts), so
+// they show inline; signed-out visitors get no photo button.
+const usePostImages = () => {
+    const { user, uploadPostImage } = useAppContext();
+    return user?.id && uploadPostImage ? uploadPostImage : null;
+};
 
 const NewThreadSheet = ({ boards, initial, canStaff, onClose, onCreate, busy }) => {
+    const imageUpload = usePostImages();
     const [board, setBoard] = useState(initial.board || 'general');
     const [title, setTitle] = useState(initial.title || '');
     const [body, setBody] = useState(initial.body || '');
@@ -21,25 +31,29 @@ const NewThreadSheet = ({ boards, initial, canStaff, onClose, onCreate, busy }) 
                 <Button onClick={onClose}>Cancel</Button>
                 <Button kind="primary" disabled={busy || title.trim().length < 3 || !body.trim()} onClick={() => onCreate({ board, title: title.trim(), body: body.trim() })}>Post</Button>
             </div>}>
-            {initial.from && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s3)' }}><Sparkles size={16} /><span>Drafted with the {initial.from} helper. Read it through and make it yours before posting.</span></div>}
+            {api.isAiDraft(initial) && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s3)' }}><Sparkles size={16} /><span>Drafted {api.draftSource(initial)}. Read it through and make it yours before posting.</span></div>}
             <Field label="Board">
                 <select className="ts-select" value={board} onChange={(e) => setBoard(e.target.value)}>
                     {boards.filter((b) => canStaff || !b.staff_only).map((b) => <option key={b.id} value={b.id}>{b.emoji} {b.name}</option>)}
                 </select>
             </Field>
             <Field label="Title"><input className="ts-input" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} /></Field>
-            <Field label="Post" hint="Markdown works: **bold**, lists, links and tables.">
-                <textarea className="ts-textarea" style={{ minHeight: 180 }} value={body} maxLength={20000} onChange={(e) => setBody(e.target.value)} />
-            </Field>
+            {/* Not a <label>: the toolbar buttons inside would steal its clicks. */}
+            <div className="ts-field">
+                <span>Post</span>
+                <RichTextEditor value={body} onChange={setBody} maxLength={20000} minRows={6} label="Post"
+                    placeholder="Say what you need or what you found. Add photos, lists, links or a table." onImageUpload={imageUpload} />
+            </div>
         </Sheet>
     );
 };
 
-const ThreadView = ({ id, boards, onBack, ctx }) => {
+const ThreadView = ({ id, boards, onBack, ctx, initialReply }) => {
     const { user, canModerate, run, busy, openProfile } = ctx;
+    const imageUpload = usePostImages();
     const [data, setData] = useState(null);
     const [mine, setMine] = useState(0);
-    const [text, setText] = useState('');
+    const [text, setText] = useState(initialReply?.body || '');
     const [moving, setMoving] = useState(false);
     const load = useCallback(async () => {
         const d = await api.getThread(id).catch(() => ({ thread: null, comments: [] }));
@@ -62,7 +76,8 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
         if (r) { setMine(r[0]?.my_vote ?? 0); setData((d) => ({ ...d, thread: { ...d.thread, votes: r[0]?.net_votes ?? d.thread.votes } })); }
     };
     const reply = async (e) => {
-        e.preventDefault();
+        e?.preventDefault?.();
+        if (!text.trim()) return;
         if (await run(() => api.replyToThread(t.id, user.id, text.trim()))) { setText(''); await load(); }
     };
     const mod = (action, b) => run(() => api.moderateThread(t.id, action, b), 'Done.').then(load);
@@ -81,7 +96,7 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
                             {t.pinned && <Chip tone="gold"><Pin size={12} /> Pinned</Chip>}
                             {t.locked && <Chip><Lock size={12} /> Locked</Chip>}
                             {t.answered_comment_id && <Chip tone="go"><CheckCircle2 size={12} /> Answered</Chip>}
-                            {t.ai_assisted && <Chip hue="ai"><Sparkles size={12} /> Drafted with a helper</Chip>}
+                            {t.ai_assisted && <Chip hue="ai"><Sparkles size={12} /> Drafted with AI</Chip>}
                             {demo && <span className="cm-example">Example</span>}
                         </div>
                         <h1 className="ds-h2" style={{ margin: '10px 0 6px', fontSize: 'var(--t-xl)' }}>{t.title}</h1>
@@ -106,13 +121,15 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
                 </div>
             </Card>
 
+            <SummaryCard type="thread" id={t.id} title={t.title} compact example={demo} />
+
             <h2 className="ds-h3" style={{ margin: 'var(--s5) 0 var(--s2)' }}>{comments.length} {comments.length === 1 ? 'reply' : 'replies'}</h2>
             <Card>
                 {ordered.length === 0 && <span className="ds-muted">No replies yet. Be the first to help.</span>}
                 {ordered.map((r) => {
                     const isAnswer = r.id === t.answered_comment_id;
                     return (
-                        <div key={r.id} className={`cm-reply${isAnswer ? ' is-answer' : ''}`}>
+                        <div key={r.id} id={`comment-${r.id}`} className={`cm-reply woi-comment${isAnswer ? ' is-answer' : ''}`}>
                             <div className="cm-meta">
                                 <Person profile={r.author_profile} size={22} onClick={() => openProfile(r.user_id)} /> <span>· {timeAgo(r.created_at)}</span>
                                 {isAnswer && <Chip tone="go"><CheckCircle2 size={12} /> Answer</Chip>}
@@ -133,12 +150,11 @@ const ThreadView = ({ id, boards, onBack, ctx }) => {
                 })}
             </Card>
             {user && !t.locked && !demo && (
-                <form onSubmit={reply} style={{ marginTop: 'var(--s4)' }}>
-                    <textarea className="ts-textarea" value={text} maxLength={10000} onChange={(e) => setText(e.target.value)} placeholder="Write a reply" aria-label="Reply" />
-                    <div className="ds-row" style={{ justifyContent: 'flex-end', marginTop: 'var(--s2)' }}>
-                        <Button kind="primary" type="submit" disabled={busy || !text.trim()}>Reply</Button>
-                    </div>
-                </form>
+                <div style={{ marginTop: 'var(--s4)' }}>
+                    {initialReply && text && <div className="cm-note" data-tone="ai" style={{ marginBottom: 'var(--s2)' }}><Sparkles size={16} /><span>Drafted {api.draftSource(initialReply)}. Read it through and make it yours before replying.</span></div>}
+                    <RichTextEditor value={text} onChange={setText} maxLength={10000} minRows={2} label="Reply"
+                        placeholder="Write a reply" submitLabel="Reply" busy={busy} onSubmit={reply} onImageUpload={imageUpload} />
+                </div>
             )}
             {t.locked && <p className="ds-muted ds-small">This thread is locked.</p>}
             {!user && <p className="ds-muted">Log in to reply.</p>}
@@ -157,6 +173,7 @@ const ForumScreen = () => {
     const [threads, setThreads] = useState(null);
     const [openId, setOpenId] = useState(null);
     const [composing, setComposing] = useState(null);
+    const [replyDraft, setReplyDraft] = useState(null);
 
     useEffect(() => { api.getBoards().then(setBoards).catch(() => setBoards([])); }, []);
     const load = useCallback(async () => {
@@ -167,7 +184,8 @@ const ForumScreen = () => {
     // A draft handed over from the idea helpers.
     useEffect(() => {
         const d = api.takeDraft('forum');
-        if (d) setComposing({ board: d.board, title: d.title, body: d.body, from: d.from, ai: !!d.from, ideaId: d.ideaId });
+        if (d?.threadId) { setReplyDraft(d); setOpenId(d.threadId); return; }
+        if (d) setComposing({ board: d.board, title: d.title, body: d.body, from: d.from, agent: d.agent, ai: api.isAiDraft(d), ideaId: d.ideaId });
         const id = api.takeLinkParam('thread');
         if (id) setOpenId(id);
     }, []);
@@ -202,7 +220,7 @@ const ForumScreen = () => {
                     </nav>
                 </aside>
                 <div className="ds-split-main">
-                    {openId ? <ThreadView id={openId} boards={boards} ctx={ctx} onBack={() => { setOpenId(null); void load(); }} /> : (
+                    {openId ? <ThreadView id={openId} boards={boards} ctx={ctx} initialReply={replyDraft?.threadId === openId ? replyDraft : null} onBack={() => { setOpenId(null); setReplyDraft(null); void load(); }} /> : (
                         <>
                             {current && <p className="ds-muted" style={{ marginTop: 0 }}>{current.description}</p>}
                             <div className="ds-row ds-wrap" style={{ '--gap': '8px', marginBottom: 'var(--s4)', justifyContent: 'space-between' }}>

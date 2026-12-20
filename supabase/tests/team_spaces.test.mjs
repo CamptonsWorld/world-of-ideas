@@ -416,8 +416,9 @@ await as(C, () => db.query(`insert into messages (to_id, text) values ($1, 'sure
 ok('replying accepts the request', (await one(`select bool_or(is_request) r from messages where from_id = $1`, [S])).r === false);
 await as(S, () => db.query(`insert into messages (to_id, text) values ($1, 'hello?')`, [E]));
 await as(E, () => db.query(`select answer_message_request($1, false)`, [S]));
-await as(S, () => db.query(`insert into messages (to_id, text) values ($1, 'hello??')`, [E]));
-ok('declined: later messages arrive quietly', (await one(`select bool_and(read) r, bool_and(is_request) q from messages where from_id = $1 and to_id = $2`, [S, E])).r === true);
+ok('declined: the sender hears only that the request is waiting', /request is waiting/.test(
+  await fails(() => as(S, () => db.query(`insert into messages (to_id, text) values ($1, 'hello??')`, [E])))));
+ok('declining does not mark it read', (await one(`select bool_and(read) r, bool_and(is_request) q from messages where from_id = $1 and to_id = $2`, [S, E])).r === false);
 await db.exec(`update profiles set created_at = now() - interval '30 days' where id = '${S}'`);
 await as(S, async () => {
   await db.query(`insert into messages (to_id, text) values ($1, 'I build pumps, want to team up?')`, [A]);

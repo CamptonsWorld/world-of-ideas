@@ -17,7 +17,16 @@ export const FEATURES = {
     volunteer_days: { label: 'Volunteer days', wave: 'Founding members' },
     spread_score: { label: 'Spread score', wave: 'Founding members' },
     missions_globe: { label: 'The missions map', wave: 'Launch ready' },
+    open_work: { label: 'Open Work and the Work Record', wave: 'Launch ready' },
+    flagship_missions: { label: 'Flagship missions', wave: 'Founding builders' },
+    open_work_outside: { label: 'Open Work: work from other sites', wave: 'Launch ready' },
+    volunteer_program: { label: 'Earth Corps (volunteer program)', wave: 'Launch ready' },
+    // Launch season (supabase/migrations/20270105300000_launch_season.sql)
+    daily_question: { label: 'Daily question', wave: 'Founding builders' },
+    challenges: { label: 'Starter challenges', wave: 'Founding builders' },
+    get_going: { label: 'Start here page', wave: 'Founding builders' },
     impact_dashboard: { label: 'Impact dashboard', wave: 'Founding members' },
+    cause_campaigns: { label: 'Cause campaigns and category leads', wave: 'Launch ready' },
     events_calendar: { label: 'Events calendar', wave: 'Founding members' },
     club_spaces: { label: 'Club chat, forum, files and votes', wave: 'Launch ready' },
     roles_marketplace: { label: 'Opportunities', wave: 'Launch ready' },
@@ -31,8 +40,24 @@ export const FEATURES = {
     top_ideas: { label: 'Top ideas and policy desk', wave: 'Founding members' },
     idea_helpers: { label: 'AI idea helpers', wave: 'Launch ready' },
     vote_board: { label: 'Vote board', wave: 'Launch ready' },
+    // Money model (supabase/migrations/20270101100000_money_model.sql)
+    money_page: { label: 'Where the money goes', wave: 'Growing' },
+    // The agent network (supabase/migrations/20261231950000_agent_network.sql)
+    agents: { label: 'Member agents', wave: 'Launch ready' },
+    // AI discussion summaries (supabase/migrations/20261231970000_ai_summaries.sql)
+    idea_summaries: { label: 'AI discussion summaries', wave: 'Launch ready' },
+    // Idea bar, mini ideas, polls, laws and bills
+    // (supabase/migrations/20270104900000_idea_bar_polls_and_bills.sql)
+    idea_quality: { label: 'The idea bar', wave: 'Founding builders' },
+    mini_ideas: { label: 'Mini ideas', wave: 'Founding builders' },
+    polls: { label: 'Polls', wave: 'Founding members' },
+    bills: { label: 'Laws and bills', wave: 'Founding members' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
+    // Sign up and apply (supabase/migrations/20270103300000_signups_and_scale.sql)
+    signup_forms: { label: 'Sign-ups and applications', wave: 'Founding builders' },
+    // supabase/migrations/20270104700000_swipe_feed.sql
+    swipe_feed: { label: 'Swipe feed', wave: 'Founding members' },
 };
 
 // The wave plan's starting point: everything above starts off.

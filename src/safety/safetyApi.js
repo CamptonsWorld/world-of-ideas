@@ -11,6 +11,7 @@ export const CATEGORY_LABELS = {
     harassment: 'Harassment',
     hate: 'Hate',
     scam: 'Scams and fraud',
+    fundraising: 'Outside fundraising',
     dangerous: 'Dangerous instructions',
     sexual: 'Sexual content',
     impersonation: 'Impersonation',
@@ -19,6 +20,7 @@ export const CATEGORY_LABELS = {
     civic: 'Voting information',
     misinformation: 'Misinformation',
     copyright: 'Copyright',
+    ban_evasion: 'Back after a ban',
     other: 'Other',
 };
 
@@ -160,3 +162,8 @@ export const postingBlockedMessage = (error) => {
     const msg = String(error?.message || error || '');
     return /can't post until|account has been banned/i.test(msg) ? msg : null;
 };
+
+// --- ban evasion (supabase/migrations/20261231950000_ban_evasion.sql) ----------
+export const fetchMyAccountReview = () => rpc('my_account_review', {});
+export const explainAccountReview = (note) => rpc('explain_account_review', { p_note: note });
+// Staff side (returning_accounts, decide_returning_account): the private staff tools.

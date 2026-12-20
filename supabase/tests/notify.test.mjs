@@ -181,12 +181,16 @@ ok('quiet hours hold alerts until they end', waitH > 0.9 && waitH <= 2.01, Strin
 await as(A, () => q(`select set_my_notify_prefs('{"quiet_start": null, "quiet_end": null}')`));
 await db.exec(`delete from push_queue`);
 
-// Direct messages.
+// Direct messages. Bo and Ada haven't talked before, so the first one is a
+// message request (20261231900000_dm_message_requests.sql); a reply is not.
 await as(B, () => q(`insert into messages (to_id, text) values ('${A}', 'my secret plan for the solar bus')`));
 const dm = (await queued(A))[0];
-ok('a direct message alerts', dm && dm.kind === 'messages' && dm.title === 'New message');
-ok('...without the message text', dm && !dm.body.includes('secret') && dm.body === 'Bo sent you a message');
+ok('a direct message alerts', dm && dm.kind === 'messages' && dm.title === 'Message request');
+ok('...without the message text', dm && !dm.body.includes('secret') && dm.body === 'Bo wants to send you a message');
 ok('...and opens the chat', dm && dm.link === `/?messages=${B}`);
+await as(A, () => q(`insert into messages (to_id, text) values ('${B}', 'tell me more')`));
+const reply = (await queued(B)).find((x) => x.kind === 'messages');
+ok('a reply is an ordinary message alert', reply?.title === 'New message' && reply.body === 'Ada sent you a message', JSON.stringify(reply));
 await db.exec(`delete from push_queue; update profiles set is_banned = false where id = '${X}'`);
 await db.exec(`insert into messages (from_id, to_id, text) values ('${X}', '${A}', 'hi')`);
 await db.exec(`update profiles set is_banned = true where id = '${X}'; delete from push_queue;`);

@@ -1,0 +1,51 @@
+/* The account menu under your picture in the desktop top bar (AccountMenu.jsx). */
+.ds-acct { position: relative; display: inline-flex; }
+.ds-acct-btn[aria-expanded='true'] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--hue, var(--brand)); }
+.ds-acct-menu {
+    position: absolute; top: calc(100% + 10px); right: 0; z-index: 1001;
+    width: 288px; max-height: calc(100vh - var(--shell-top) - 24px); overflow-y: auto;
+    padding: 6px; border-radius: var(--r-lg);
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2);
+    transform-origin: top right;
+    animation: ds-acct-in 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+@keyframes ds-acct-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+.ds-acct-head {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+    display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 8px; align-items: center;
+    padding: 10px; border-radius: var(--r-md);
+}
+.ds-acct-head .ds-avatar { grid-row: 1; }
+.ds-acct-who { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.ds-acct-who b { font: 600 var(--t-md)/1.2 var(--f-head); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-acct-who span { font: 400 var(--t-sm)/1.2 var(--f-ui); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-acct-view {
+    grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 32px; border-radius: var(--r-pill); border: 1px solid var(--line);
+    font: 600 var(--t-sm)/1 var(--f-ui); color: var(--ink);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.ds-acct-head:hover .ds-acct-view, .ds-acct-head:focus-visible .ds-acct-view { background: var(--bg-pill); border-color: var(--ink-3); }
+.ds-acct-head:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+
+.ds-acct-sep { height: 1px; background: var(--line); margin: 6px 4px; }
+.ds-acct-item {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: var(--r-sm);
+    font: 500 var(--t-sm)/1.2 var(--f-ui); color: var(--ink);
+    transition: background 0.12s ease;
+}
+.ds-acct-item:hover, .ds-acct-item:focus-visible { background: var(--hue-soft, var(--bg-pill)); }
+.ds-acct-item:focus-visible { outline: 2px solid var(--hue, var(--brand)); outline-offset: -2px; }
+.ds-acct-ico {
+    flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--hue-soft, var(--bg-pill)); color: var(--hue-ink, var(--ink-2));
+}
+.ds-acct-label { flex: 1; min-width: 0; }
+.ds-acct-hint { font: 600 var(--t-xs)/1 var(--f-ui); color: var(--ink-3); }
+.ds-acct-item.is-danger { color: var(--danger); }
+.ds-acct-item.is-danger .ds-acct-ico { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+.ds-acct-item.is-danger:hover, .ds-acct-item.is-danger:focus-visible { background: color-mix(in srgb, var(--danger) 9%, var(--surface)); }
+.ds-acct-item:disabled { opacity: 0.6; cursor: progress; }
+body.dark-mode .ds-acct-item.is-danger { color: #ff8a7a; }

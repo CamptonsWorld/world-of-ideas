@@ -1,0 +1,6 @@
+/* "Where the money goes" page. Layout comes from the design system (ds.css). */
+.money-page .ds-h3 { display: flex; align-items: center; gap: 6px; }
+.money-split { margin: var(--s3) 0 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.money-list { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.money-months { display: grid; gap: var(--s3); }
+.money-month .ds-chip { display: inline-flex; align-items: center; gap: 4px; }

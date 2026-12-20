@@ -110,6 +110,19 @@ export const MISSION_TEMPLATES = [
         proof: 'A link to your edits, or a list of what you mapped.',
     },
     {
+        id: 'meetup-host', group: 'neighbors', emoji: '🎉', name: 'Host a meetup', blurb: 'Two hours, a public place, one next date.',
+        title: 'Meetup: meet the people near you', category: 'outreach', effort: 'hour', slots: 25,
+        place: 'Caf\u00e9 or library meeting room', bring: 'Name stickers, a pen, and the site on your phone',
+        description: 'A two-hour meetup in a public place. Ten minutes of hellos (name, street, one thing you care about), pick one local idea from the site, and set one next date before anyone leaves. Adults host in-person meetups; under-18s come with a parent or join online.',
+        proof: 'A group photo (with everyone\u2019s OK) and how many people came.',
+    },
+    {
+        id: 'idea-jam-team', group: 'anywhere', emoji: '💡', name: 'Host an idea jam team', blurb: 'Three days, one problem, one plan.',
+        title: 'Idea jam team: fix one thing in our city', category: 'design', effort: 'day', slots: 5, remote: true,
+        description: 'An online team of 2 to 6. Day 1: everyone walks their block and brings one problem. Day 2: pick one and write the plan together with the plan builder. Day 3: post it as an idea and pick a date for the first crew. Talk on the site; nobody needs to share personal contact details.',
+        proof: 'A link to the idea your team posted.',
+    },
+    {
         id: 'town-hall-notes', group: 'anywhere', emoji: '🏛️', name: 'Town hall notes', blurb: 'Watch a public meeting and share plain notes.',
         title: 'Take plain-language notes at a public meeting', category: 'civic', effort: 'hour', slots: 2, remote: true,
         description: 'Watch a city council, school board or town hall meeting (most stream online) and write a short, neutral summary: what was decided, what\u2019s coming up, and how people can comment. Facts only, no opinions about people or parties.',

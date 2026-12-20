@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin-assets/
+
+Sitemap: https://worldofideas.earth/sitemap.xml

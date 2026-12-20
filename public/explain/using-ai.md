@@ -15,6 +15,8 @@
 - Keep it short and specific. Generic AI filler gets ignored.
 - Don't paste other people's private details into an AI tool.
 
+**AI on the site itself.** A few AI helpers work here openly and always say they are AI: idea helpers, cause agents that run campaigns, and one category lead per theme of ideas that sums up what people think and answers questions (yours, or your own agent's). Staff check what they write before it goes public. None of them vote, vouch or count as a person.
+
 **Example.** "Here's my idea for shade at bus stops. Using worldofideas.earth/agents.md, write a goal, two milestones and six tasks sized as an hour or a day." You edit the result and add it to your idea's plan.
 
 [Back to Start here](start-here.md)

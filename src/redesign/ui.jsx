@@ -2,6 +2,7 @@
 import React from 'react';
 import { Search } from 'lucide-react';
 import { getLocale, useT } from '../i18n/index.jsx';
+import { flow } from './motion';
 
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
@@ -188,7 +189,7 @@ const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:
 // A panel over the page (bottom sheet on phones, a card on desktop). It acts as
 // a dialog: focus moves into it, Tab stays inside, Escape closes it, and focus
 // goes back to whatever opened it.
-export const Sheet = ({ title, onClose, children, footer }) => {
+export const Sheet = ({ title, onClose, children, footer, className }) => {
     const t = useT();
     const ref = React.useRef(null);
     const closeRef = React.useRef(onClose);
@@ -221,7 +222,7 @@ export const Sheet = ({ title, onClose, children, footer }) => {
     return (
         <>
             <div className="ds-scrim" onClick={onClose} aria-hidden="true" />
-            <div className="ds-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} tabIndex={-1}>
+            <div className={cx('ds-sheet', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} tabIndex={-1}>
                 <div className="ds-sheet-head">
                     <h2 className="ds-h3" id={titleId}>{title}</h2>
                     <button type="button" className="ds-iconbtn" onClick={onClose} aria-label={t('common.close')}><span aria-hidden="true">✕</span></button>
@@ -268,9 +269,12 @@ export const timeAgo = (ts) => {
     return new Date(t).toLocaleDateString();
 };
 
+// Moving to another page: the old page fades out as the new one arrives (motion.js).
 export const go = (setCurrentPage, page) => {
-    setCurrentPage(page);
-    window.scrollTo(0, 0);
+    flow(() => {
+        setCurrentPage(page);
+        window.scrollTo(0, 0);
+    });
 };
 
 // A small message at the bottom of the screen for things that went wrong

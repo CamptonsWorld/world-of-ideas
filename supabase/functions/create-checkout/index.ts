@@ -39,6 +39,11 @@ Deno.serve(async (req) => {
     const item = CATALOG[String(itemId)];
     if (!item) return json({ error: 'Unknown item.' }, 400, cors);
 
+    // Coin store switch, 18+ and the daily and monthly limits (docs/MONEY_MODEL.md).
+    const { data: refusal, error: checkError } = await admin.rpc('woi_coin_purchase_check', { p_user: user.id, p_cents: item.cents });
+    if (checkError) throw checkError;
+    if (refusal) return json({ error: refusal }, 403, cors);
+
     const customer = await customerFor(user.id, user.email);
     const metadata = { user_id: user.id, item: String(itemId) };
     const base = siteUrl();
@@ -67,6 +72,8 @@ Deno.serve(async (req) => {
         ? { subscription_data: { metadata } }
         : { payment_intent_data: { metadata } }),
       allow_promotion_codes: true,
+      // Sales tax on coins and plans, once Stripe Tax is set up (supabase secrets set STRIPE_AUTOMATIC_TAX=on).
+      ...(Deno.env.get('STRIPE_AUTOMATIC_TAX') === 'on' ? { automatic_tax: { enabled: true } } : {}),
       success_url: `${base}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/?checkout=cancelled`,
     });

@@ -7,6 +7,8 @@ import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { buildCardTree, CARD_FONTS, CARD_COLORWAYS, TYPE_LAYOUTS, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
+import { getFlagshipMission } from '../src/data/flagshipMissions.js';
+import { getChallenge } from '../src/data/challenges.js';
 
 const require = createRequire(import.meta.url);
 const fonts = CARD_FONTS.map(({ name, weight, style, file }) => ({ name, weight, style, data: readFileSync(require.resolve(file)) }));
@@ -50,6 +52,25 @@ const samples = {
     club: { kind: 'club', data: {
         name: 'Climate Builders', category: 'Technology', color: '#1DD1A1', member_count: 1204,
         description: 'Engineers, policy nerds and tinkerers shipping real climate fixes, one idea at a time.' } },
+    'poll-hidden': { kind: 'poll', data: {
+        question: 'Should every city publish its budget as a simple, searchable website?', kind: 'yes_no', scope: 'world', topic: 'policy',
+        status: 'open', voters: 3410, countries: 41, show_results: false,
+        options: [{ label: 'Yes', pct: null }, { label: 'No', pct: null }, { label: 'Not sure', pct: null }] } },
+    'poll-results': { kind: 'poll', data: {
+        question: 'What would most improve your neighborhood this year?', kind: 'choice', scope: 'community', topic: 'infrastructure',
+        status: 'closed', voters: 1260, show_results: true,
+        options: [{ label: 'Safer streets for walking and biking', pct: 48 }, { label: 'Better bus service', pct: 43 }, { label: 'More trees and shade', pct: 40 }, { label: 'A community garden or fridge', pct: 28 }] } },
+    'poll-scale': { kind: 'poll', data: {
+        question: 'Climate change is the most important problem my country faces.', kind: 'scale', scope: 'world', topic: 'ecology',
+        status: 'open', voters: 5120, countries: 63, show_results: true,
+        options: [{ label: 'Strongly disagree', pct: 9 }, { label: 'Disagree', pct: 11 }, { label: 'Not sure', pct: 12 }, { label: 'Agree', pct: 31 }, { label: 'Strongly agree', pct: 37 }] } },
+    bill: { kind: 'bill', data: {
+        title: 'Free school meals for every student', bill_number: 'EX-204', jurisdiction: 'Example State', topic: 'education',
+        stage: 'floor', stage_label: 'Up for a vote', voters: 581, followers: 287 } },
+    'flagship-earth-day': { kind: 'flagship', data: { ...getFlagshipMission('earth-day'), people: 1840, states: 37, crews: 212, cities: 160 } },
+    'flagship-meetup': { kind: 'flagship', data: { ...getFlagshipMission('big-meetup'), people: 0, crews: 0, cities: 0 } },
+    question: { kind: 'question', data: { question: 'If your block got one thing next month, what should it be?', choices: ['More trees', 'Benches', 'A safer crossing', 'A tool library'], theme: 'city', answers: 318 } },
+    challenge: { kind: 'challenge', data: { ...getChallenge('meet-five'), people: 412, finished: 97 } },
     site: { kind: 'site' },
 };
 

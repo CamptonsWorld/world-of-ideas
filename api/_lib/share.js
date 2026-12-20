@@ -2,6 +2,8 @@
 // These run on Vercel's edge runtime: no Node APIs, no window/document.
 
 export { SITE_NAME } from '../../src/share/cardTemplate.js';
+import { getFlagshipMission } from '../../src/data/flagshipMissions.js';
+import { getChallenge } from '../../src/data/challenges.js';
 
 // kind in the URL -> table, columns to read, and the in-app link
 export const KINDS = {
@@ -11,10 +13,27 @@ export const KINDS = {
        cols: 'id,display_name,username,avatar_url,border_color,bio,job,location,followers_count,influence,submissions' },
   c: { table: 'groups', template: 'club', app: (id) => `/?club=${id}`,
        cols: 'id,name,description,badge,category,color,banner_url,is_public' },
+  // Flagship missions are words in src/data/flagshipMissions.js plus live totals.
+  m: { template: 'flagship', app: (id) => `/?flagship=${id}` },
+  // Polls and bills come from card functions that decide what a preview may
+  // show (a poll's results stay hidden on its card until they are public).
+  p: { rpc: 'get_poll_card', arg: 'p_poll', template: 'poll', app: (id) => `/?page=polls&poll=${id}` },
+  b: { rpc: 'get_bill_card', arg: 'p_bill', template: 'bill', app: (id) => `/?page=bills&bill=${id}` },
+  // The daily question (daily_question_card: the question, never the results).
+  q: { template: 'question', app: (id) => `/?question=${id}` },
+  // Challenges are words in src/data/challenges.js plus live totals.
+  ch: { template: 'challenge', app: (id) => `/?challenge=${id}` },
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isValidId = (id) => typeof id === 'string' && UUID.test(id);
+const SLUG = /^[a-z0-9-]{3,40}$/;
+// Ideas, profiles, clubs and questions use uuids; flagship missions and challenges use their slug.
+export const isValidFor = (kind, id) => {
+  if (kind === 'm') return typeof id === 'string' && SLUG.test(id) && !!getFlagshipMission(id);
+  if (kind === 'ch') return typeof id === 'string' && SLUG.test(id) && !!getChallenge(id);
+  return isValidId(id);
+};
 
 const env = (name) => (typeof process !== 'undefined' && process.env ? process.env[name] : undefined);
 
@@ -48,17 +67,36 @@ async function fetchProfileCard(base, key, id, badge) {
   }
 }
 
+async function fetchCard(base, key, spec, id) {
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/${spec.rpc}`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ [spec.arg]: id }),
+    });
+    if (!res.ok) return null;
+    const card = await res.json();
+    return card && typeof card === 'object' && card.id ? card : null;
+  } catch {
+    return null;
+  }
+}
+
 // Reads one public row with the anon key, the same access an anonymous
 // visitor has, so row-level security decides what a preview may show.
 export async function fetchRow(kind, id, { badge = null } = {}) {
   const spec = KINDS[kind];
   const base = env('SUPABASE_URL') || env('VITE_SUPABASE_URL');
   const key = env('SUPABASE_ANON_KEY') || env('VITE_SUPABASE_ANON_KEY');
+  if (kind === 'm') return fetchFlagship(base, key, id);
+  if (kind === 'ch') return fetchChallenge(base, key, id);
+  if (kind === 'q') return isValidId(id) && base && key ? rpc(base, key, 'daily_question_card', { p_id: id }) : null;
   if (!spec || !isValidId(id) || !base || !key) return null;
   if (kind === 'u') {
     const card = await fetchProfileCard(base, key, id, cleanBadge(badge));
     if (card !== undefined) return card;
   }
+  if (spec.rpc) return fetchCard(base, key, spec, id);
   const url = `${base.replace(/\/+$/, '')}/rest/v1/${spec.table}?id=eq.${id}&select=${spec.cols}&limit=1`;
   try {
     const res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json' } });
@@ -73,6 +111,55 @@ export async function fetchRow(kind, id, { badge = null } = {}) {
   } catch {
     return null;
   }
+}
+
+// A flagship mission card: the words from the data file, plus real totals when
+// the database answers (the card still works without them).
+async function fetchFlagship(base, key, slug) {
+  const f = isValidFor('m', slug) ? getFlagshipMission(slug) : null;
+  if (!f) return null;
+  const row = { ...f, people: 0, crews: 0, cities: 0 };
+  if (!base || !key) return row;
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/flagship_overview`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_slug: slug }),
+    });
+    if (res.ok) {
+      const [o] = await res.json();
+      if (o?.real) Object.assign(row, { people: o.real.people, crews: o.real.crews, cities: o.real.cities, states: o.real.states || 0 });
+    }
+  } catch { /* words only */ }
+  return row;
+}
+
+async function rpc(base, key, name, args) {
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {}),
+    });
+    if (!res.ok) return null;
+    const out = await res.json();
+    return out && typeof out === 'object' ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+// A challenge card: the words from the data file, plus real totals when the
+// database answers (the card still works without them).
+async function fetchChallenge(base, key, slug) {
+  const c = isValidFor('ch', slug) ? getChallenge(slug) : null;
+  if (!c) return null;
+  const row = { ...c, people: 0, finished: 0 };
+  if (!base || !key) return row;
+  const all = await rpc(base, key, 'challenge_overview', {});
+  const o = Array.isArray(all) ? all.find((x) => x?.slug === slug) : null;
+  if (o?.real) Object.assign(row, { people: Number(o.real.people) || 0, finished: Number(o.real.finished) || 0 });
+  return row;
 }
 
 async function countRows(base, key, path) {

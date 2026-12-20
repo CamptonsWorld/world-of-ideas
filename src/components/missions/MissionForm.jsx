@@ -10,6 +10,7 @@ import { ui } from '../plan/ui';
 import { listHostableSpaces } from '../volunteer/api';
 import { createAsk, money } from '../sponsors/api';
 import { MISSION_KINDS, MISSION_CATEGORIES, EFFORTS, EFFORT_POINTS, createMission } from './api';
+import { linkMissionToFlagship } from '../flagship/api';
 import { MISSION_TEMPLATES, TEMPLATE_GROUPS, getTemplate } from './templates';
 import { searchPlaces } from './geocode';
 
@@ -46,6 +47,9 @@ function startingValues(preset) {
     }
     if (preset?.lat != null) Object.assign(f, { lat: preset.lat, lng: preset.lng, pinned: true, isRemote: false });
     if (preset?.city) Object.assign(f, { cityText: preset.city, city: preset.city });
+    // A crew for a flagship day runs until the day after it.
+    if (preset?.deadline) f.deadline = preset.deadline;
+    if (preset?.flagship?.name && f.title) f.title = `${preset.flagship.name}: ${f.title}`.slice(0, 120);
     return f;
 }
 
@@ -174,7 +178,11 @@ export default function MissionForm({ preset = null, onDone, onCancel }) {
                     askNote = 'asked';
                 } catch (err) { askNote = err.message; }
             }
-            onDone?.({ ...saved, askNote });
+            let flagshipNote = null;
+            if (preset?.flagship?.slug) {
+                try { await linkMissionToFlagship(saved.id, preset.flagship.slug); flagshipNote = 'linked'; } catch (err) { flagshipNote = err.message; }
+            }
+            onDone?.({ ...saved, askNote, flagshipNote });
         } catch (err) { setError(err.message); } finally { setBusy(false); }
     };
 

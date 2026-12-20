@@ -1,8 +1,12 @@
 // Hand a draft to another Commons page (a helper reply to the wiki editor, a
 // new forum thread, a policy draft). Kept for this browser tab only, and
-// dropped after 30 minutes. A draft with `from` set came from an AI helper.
+// dropped after 30 minutes. A draft with `from` set came from an AI helper;
+// one with `agent` set was prepared by the member's own agent.
 const DRAFT_KEY = 'woi_commons_draft';
 export const stashDraft = (draft) => { try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...draft, at: Date.now() })); } catch { /* */ } };
+// "with the Blueprint helper" / "by your agent Scout", for the notes on drafts.
+export const draftSource = (d) => (d?.agent ? `by your agent ${d.agent}` : `with the ${d?.from || 'AI'} helper`);
+export const isAiDraft = (d) => !!(d?.from || d?.agent);
 export const takeDraft = (target) => {
     try {
         const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');

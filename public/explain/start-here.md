@@ -10,8 +10,12 @@
 3. **Days 2 to 4:** open **Needs you** and claim a task that takes about an hour.
 4. **Day 7:** send your proof (a link, photo or note). When someone confirms it, you earn your first impact points.
 
+**In a hurry?** Open **Start here** in the menu: a checklist that ticks itself, today's question (one tap, then see how your state answered) and six things you can do in under five minutes.
+
 **Example.** Maya cares about her creek. She finds an idea to map litter hot spots, claims "photograph 10 spots along the trail", posts the photos, and the idea's steward confirms. Her first 10 points are on the map for everyone to see.
 
 **Stay safe.** Never send money, gift cards, crypto, ID or bank details to anyone you meet here. Meet in public places only. Report anything that feels wrong; a person reviews every report.
 
-More: [Ideas](ideas.md) · [Plans and proof](plans-and-proof.md) · [Trust and points](trust-and-points.md) · [Clubs and local leaders](clubs-and-local-leaders.md) · [Missions and volunteer days](missions-and-volunteering.md) · [Staying safe](staying-safe.md) · [Using AI here](using-ai.md)
+More: [Ideas](ideas.md) · [Plans and proof](plans-and-proof.md) · [Trust and points](trust-and-points.md) · [Clubs and local leaders](clubs-and-local-leaders.md) · [Missions and volunteer days](missions-and-volunteering.md) · [Staying safe](staying-safe.md) · [Using AI here](using-ai.md) · [Sign up and apply](sign-up-and-apply.md)
+More: [Ideas](ideas.md) · [Plans and proof](plans-and-proof.md) · [Trust and points](trust-and-points.md) · [Clubs and local leaders](clubs-and-local-leaders.md) · [Missions and volunteer days](missions-and-volunteering.md) · [Earth Corps](earth-corps.md) · [Staying safe](staying-safe.md) · [Using AI here](using-ai.md)
+More: [Ideas](ideas.md) · [Plans and proof](plans-and-proof.md) · [Trust and points](trust-and-points.md) · [Clubs and local leaders](clubs-and-local-leaders.md) · [Missions and volunteer days](missions-and-volunteering.md) · [Mini ideas, polls and bills](polls-and-bills.md) · [Staying safe](staying-safe.md) · [Using AI here](using-ai.md)

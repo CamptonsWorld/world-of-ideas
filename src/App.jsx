@@ -13,6 +13,7 @@ import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import './styles/home-layout.css';
 import './redesign/ds.css';
+import './civic/tones.css';
 import './a11y/a11y.css';
 import './a11y/settings';
 import { I18nProvider, useT } from './i18n/index.jsx';
@@ -45,21 +46,39 @@ const OpportunitiesPage = lazy(() => import('./components/roles/OpportunitiesPag
 const LegalPage = lazy(() => import('./components/legal/LegalPage'));
 const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
 const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard'));
+const OpenWorkPage = lazy(() => import('./openwork/OpenWorkPage'));
+const ListingReviewPage = lazy(() => import('./openwork/ListingReviewPage'));
+const ProgramPage = lazy(() => import('./program/ProgramPage'));
+const HourCheckPage = lazy(() => import('./program/HourCheckPage'));
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
+const FlagshipPage = lazy(() => import('./components/flagship/FlagshipPage'));
+import FlagshipBanner from './components/flagship/FlagshipBanner';
+const StartHerePage = lazy(() => import('./launch/StartHerePage'));
+const ChallengesPage = lazy(() => import('./launch/ChallengesPage'));
+const QuestionPage = lazy(() => import('./launch/QuestionPage'));
+const DailyQuestionCard = lazy(() => import('./launch/DailyQuestionCard'));
+const CausesScreen = lazy(() => import('./causes/CausesScreen'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
+const MoneyPage = lazy(() => import('./money/MoneyPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
 const HelpersPage = lazy(() => import('./team/HelpersPage'));
+const ApplyPage = lazy(() => import('./forms/ApplyPage'));
 const HelpersScreen = lazy(() => import('./commons/HelpersScreen'));
 const ForumScreen = lazy(() => import('./commons/ForumScreen'));
 const WikiScreen = lazy(() => import('./commons/WikiScreen'));
 const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
+const MiniIdeasScreen = lazy(() => import('./civic/MiniIdeasScreen'));
+const PollsScreen = lazy(() => import('./civic/PollsScreen'));
+const BillsScreen = lazy(() => import('./civic/BillsScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
+const AgentsScreen = lazy(() => import('./agents/AgentsScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
+const SwipeScreen = lazy(() => import('./swipe/SwipeScreen'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
-import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
+import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
 // id is left for it, and the window event that tells an already-open page.
@@ -72,17 +91,22 @@ const ITEM_LINKS = {
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
     helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },
+    form: { page: 'apply', key: 'woi_open_form', event: 'woi-open-form' },
     founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
+    flagship: { page: 'flagship', key: 'woi_open_flagship', event: 'woi-open-flagship' },
+    question: { page: 'question', key: 'woi_open_question', event: 'woi-open-question' },
+    challenge: { page: 'challenges', key: 'woi_open_challenge', event: 'woi-open-challenge' },
 };
-// /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
-// own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
-const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
+// /?page=forum|wiki|votes|top|ai-helpers|agents|mini|polls|bills|causes opens a Commons page;
+// the page reads its own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=,
+// ?mini=, ?poll=, ?bill=, ?campaign=). Share links /p/<poll> and /b/<bill> land here too.
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 'mini', 'polls', 'bills', 'causes'];
 
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
 // /?create=idea and /?page=<one of these pages>.
-const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you'];
+const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'work', 'listing-review', 'flagship', 'program', 'hours-check', 'swipe', 'start', 'challenges', 'question'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 
@@ -98,6 +122,13 @@ function AppContent() {
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
     const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
     const [commonsLink, setCommonsLink] = React.useState(0);
+    // Search (and anything else in the app) opens a forum thread or wiki page by
+    // putting it in the address and firing this, so the page reads it fresh.
+    React.useEffect(() => {
+        const bump = () => setCommonsLink((n) => n + 1);
+        window.addEventListener('woi-commons-link', bump);
+        return () => window.removeEventListener('woi-commons-link', bump);
+    }, []);
     const [pendingPage, setPendingPage] = React.useState(null);
     const [pendingShell, setPendingShell] = React.useState(null);
     const formReopenBlockedUntilRef = React.useRef(0);
@@ -121,16 +152,50 @@ function AppContent() {
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
             }
-            // /rules, /safety and /helpers (links in emails, notifications and posts).
+            // /rules, /safety, /helpers and /apply (links in emails, notifications and posts).
             const pagePath = window.location.pathname.replace(/\/+$/, '');
-            if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers') {
+            if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers' || pagePath === '/apply') {
                 setCurrentPage(pagePath.slice(1));
                 window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+            }
+            // /p/<poll> and /b/<bill> share links open that poll or bill.
+            {
+                const pollId = extractPollPath();
+                const billId = extractBillPath();
+                if (pollId || billId) {
+                    const linkUrl = new URL(window.location.href);
+                    linkUrl.searchParams.set('page', pollId ? 'polls' : 'bills');
+                    linkUrl.searchParams.set(pollId ? 'poll' : 'bill', pollId || billId);
+                    window.history.replaceState({}, '', `/${linkUrl.search}${linkUrl.hash}`);
+                }
             }
             const linkedPage = new URLSearchParams(window.location.search).get('page');
             if (COMMONS_PAGES.includes(linkedPage)) {
                 setCurrentPage(linkedPage);
                 setCommonsLink((n) => n + 1);
+            }
+            // /m/<slug>: a flagship mission's share link opens that day's page.
+            if (/^\/m\//i.test(window.location.pathname)) {
+                const flagshipSlug = extractFlagshipSlugFromLocation();
+                if (flagshipSlug) {
+                    try { localStorage.setItem(ITEM_LINKS.flagship.key, flagshipSlug); } catch { /* private mode */ }
+                    setPendingItemOpen('flagship');
+                }
+            }
+            // /q/<id>: a daily question's share link. /ch/<slug>: a challenge's.
+            if (/^\/q\//i.test(window.location.pathname)) {
+                const questionId = extractQuestionIdFromLocation();
+                if (questionId) {
+                    try { localStorage.setItem(ITEM_LINKS.question.key, questionId); } catch { /* private mode */ }
+                    setPendingItemOpen('question');
+                }
+            }
+            if (/^\/ch\//i.test(window.location.pathname)) {
+                const challengeSlug = extractChallengeSlugFromLocation();
+                if (challengeSlug) {
+                    try { localStorage.setItem(ITEM_LINKS.challenge.key, challengeSlug); } catch { /* private mode */ }
+                    setPendingItemOpen('challenge');
+                }
             }
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
@@ -347,6 +412,12 @@ function AppContent() {
 
                         </>
                     )}
+                    {!selectedIdea && (
+                        <Gate feature="daily_question">
+                            <Suspense fallback={null}><DailyQuestionCard compact onMore={() => setCurrentPage('question')} /></Suspense>
+                        </Gate>
+                    )}
+                    <FlagshipBanner />
                     <Feed />
 
                     {/* People & Guides moved after Feed */}
@@ -370,18 +441,34 @@ function AppContent() {
             {(currentPage === 'missions' || currentPage === 'map') && <Gate page feature="missions_globe"><MissionsPage /></Gate>}
             {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
             {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
+            {currentPage === 'work' && <Gate page feature="open_work"><OpenWorkPage /></Gate>}
+            {currentPage === 'listing-review' && <Gate page feature="open_work"><ListingReviewPage /></Gate>}
+            {currentPage === 'program' && <Gate page feature="volunteer_program"><ProgramPage /></Gate>}
+            {currentPage === 'hours-check' && <HourCheckPage />}
             {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
+            {currentPage === 'flagship' && <Gate page feature="flagship_missions"><FlagshipPage /></Gate>}
+            {currentPage === 'start' && <Gate page feature="get_going"><StartHerePage /></Gate>}
+            {currentPage === 'challenges' && <Gate page feature="challenges"><ChallengesPage /></Gate>}
+            {currentPage === 'question' && <Gate page feature="daily_question"><QuestionPage /></Gate>}
+            {currentPage === 'causes' && <Gate page feature="cause_campaigns"><CausesScreen key={commonsLink} /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
             {currentPage === 'helpers' && <HelpersPage />}
+            {currentPage === 'apply' && <Gate page feature="signup_forms"><ApplyPage /></Gate>}
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
             {v2 && currentPage === 'ai-helpers' && <Gate page feature="idea_helpers"><HelpersScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'forum' && <Gate page feature="forum"><ForumScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'wiki' && <Gate page feature="wiki"><WikiScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
+            {currentPage === 'money' && <Gate page feature="money_page"><MoneyPage /></Gate>}
+            {v2 && currentPage === 'agents' && <Gate page feature="agents"><AgentsScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'mini' && <Gate page feature="mini_ideas"><MiniIdeasScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'polls' && <Gate page feature="polls"><PollsScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'bills' && <Gate page feature="bills"><BillsScreen key={commonsLink} /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
+            {v2 && currentPage === 'swipe' && <Gate page feature="swipe_feed"><SwipeScreen /></Gate>}
             {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
