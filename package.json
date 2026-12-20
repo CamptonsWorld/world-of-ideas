@@ -31,6 +31,9 @@
     "test:founder-home": "node supabase/tests/founder_home.test.mjs",
     "test:library": "node supabase/tests/library.test.mjs",
     "test:showcase": "node supabase/tests/showcase.test.mjs",
+    "test:notify": "node supabase/tests/notify.test.mjs",
+    "push:keys": "node scripts/make-push-keys.mjs",
+    "digest:preview": "node scripts/render-digest-preview.mjs",
     "test:search": "node supabase/tests/search_onboarding.test.mjs"
   },
   "dependencies": {

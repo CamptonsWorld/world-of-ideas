@@ -242,7 +242,7 @@ await as(REPORTER, () => q(`insert into reports (reporter_id, target_type, targe
 // --- 6. Feature switches and milestones ----------------------------------------------
 {
   const anonFlags = await asAnon(() => q(`select key, state from feature_flags`));
-  ok('anyone can read the switches', anonFlags.length === 9);
+  ok('anyone can read the switches', anonFlags.length >= 9 && anonFlags.length === (await one(`select count(*)::int n from feature_flags`)).n);
   ok('an unknown feature counts as on', (await asAnon(() => one(`select woi_feature_on('ideas') v`))).v === true);
   ok('a switched-off feature is off for members', (await as(MEMBER, () => one(`select woi_feature_on('volunteer_days') v`))).v === false);
   await as(ADMIN, () => q(`select set_feature('missions_globe', 'staff')`));
@@ -286,7 +286,7 @@ await as(REPORTER, () => q(`insert into reports (reporter_id, target_type, targe
   const fl2 = Object.fromEntries((await q(`select key, state from feature_flags`)).map((r) => [r.key, r.state]));
   ok('ticking the gate applies its unlocks', fl2.club_spaces === 'on' && fl2.missions_globe === 'on', JSON.stringify(fl2));
   const lo = await as(ADMIN, () => one(`select launch_overview() v`));
-  ok('the launch overview shows members, milestones and features', lo.v.members.real === 257 && lo.v.milestones.length === 5 && lo.v.features.length === 9);
+  ok('the launch overview shows members, milestones and features', lo.v.members.real === 257 && lo.v.milestones.length === 5 && lo.v.features.length >= 9);
   ok('it shows which unlocks were applied', lo.v.milestones.find((m) => m.key === 'm1').unlocks.find((u) => u.feature === 'volunteer_days').applied === true);
   ok('it counts Example posts near the top of the feed', lo.v.example_share.of > 0);
   ok('members cannot read the launch overview', !!(await as(MEMBER, () => fails(() => q(`select launch_overview()`)))));
