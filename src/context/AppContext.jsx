@@ -109,10 +109,11 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    // /?page=fund opens the public Idea Fund directly (it needs no sign-in).
-    const [currentPage, setCurrentPage] = useState(() => (
-        typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('page') === 'fund' ? 'fund' : 'home'
-    ));
+    // /?page=fund and /?page=library open those public pages directly (no sign-in needed).
+    const [currentPage, setCurrentPage] = useState(() => {
+        const page = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;
+        return ['fund', 'library'].includes(page) ? page : 'home';
+    });
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [draftTitle, setDraftTitle] = useState('');
     const [draftData, setDraftData] = useState(null);
@@ -164,7 +165,7 @@ export const AppProvider = ({ children }) => {
     const clearAuthClientState = () => {
         setUser(null);
         // Public pages stay open when signed out (rules and account standing links in emails land there).
-        setCurrentPage((page) => (page === 'rules' || page === 'safety' || page === 'fund' ? page : 'home'));
+        setCurrentPage((page) => (['rules', 'safety', 'fund', 'library'].includes(page) ? page : 'home'));
         setVotedIdeaIds([]);
         setDownvotedIdeaIds([]);
         setSavedIdeaIds([]);
