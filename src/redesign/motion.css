@@ -1,0 +1,136 @@
+/*
+ * Motion for the Studio layout (see motion.js). One easing, three speeds.
+ * "Reduce motion" (a11y.css) shortens every animation and transition to nothing,
+ * and motion.js skips page transitions altogether.
+ */
+body[data-variant] {
+    --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+    --ease-spring: cubic-bezier(0.3, 0.9, 0.3, 1.12);
+    --dur-1: 0.14s;
+    --dur-2: 0.24s;
+    --dur-3: 0.38s;
+}
+
+/* ---------- page transitions (browsers with view transitions) ---------- */
+/* While a page change runs, the bars keep their place; only the page fades. */
+html[data-flow] .ds-topbar { view-transition-name: ds-topbar; }
+html[data-flow] .ds-sidebar { view-transition-name: ds-sidebar; }
+html[data-flow] .ds-tabbar { view-transition-name: ds-tabbar; }
+
+::view-transition-group(*) { animation-duration: var(--dur-2, 0.24s); animation-timing-function: var(--ease-out, ease-out); }
+::view-transition-old(root) { animation: ds-flow-out var(--dur-1, 0.14s) ease-in both; }
+::view-transition-new(root) { animation: none; }
+/* The bars show their new state straight away, so the highlight can glide. */
+::view-transition-old(ds-sidebar),
+::view-transition-old(ds-tabbar),
+::view-transition-old(ds-topbar) { animation: none; opacity: 0; }
+::view-transition-new(ds-sidebar),
+::view-transition-new(ds-tabbar),
+::view-transition-new(ds-topbar) { animation: none; }
+@keyframes ds-flow-out { to { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- the new page's content rises in ---------- */
+/* Runs whenever a page (or a part of it) appears, however you got there. */
+@keyframes ds-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+body[data-variant] .ds-page > :not(.ds-scrim):not(.ds-sheet):not(.ds-overlay),
+body[data-variant] .ds-shell-main > .home-hero,
+body[data-variant] .ds-shell-main > .feed-container,
+body[data-variant] .ds-shell-main > .people-feed-section,
+body[data-variant] .ds-shell-main > .guides-feed-section {
+    animation: ds-rise var(--dur-3) var(--ease-out) both;
+}
+body[data-variant] .ds-page > :nth-child(2) { animation-delay: 30ms; }
+body[data-variant] .ds-page > :nth-child(3) { animation-delay: 60ms; }
+body[data-variant] .ds-page > :nth-child(4) { animation-delay: 90ms; }
+body[data-variant] .ds-page > :nth-child(n+5) { animation-delay: 120ms; }
+body[data-variant] .ds-shell-main > .feed-container { animation-delay: 50ms; }
+
+/* Cards in a grid cascade in, a few at a time. */
+body[data-variant] .ds-grid > * { animation: ds-rise var(--dur-3) var(--ease-out) both; }
+body[data-variant] .ds-grid > :nth-child(2) { animation-delay: 25ms; }
+body[data-variant] .ds-grid > :nth-child(3) { animation-delay: 50ms; }
+body[data-variant] .ds-grid > :nth-child(4) { animation-delay: 75ms; }
+body[data-variant] .ds-grid > :nth-child(5) { animation-delay: 100ms; }
+body[data-variant] .ds-grid > :nth-child(6) { animation-delay: 125ms; }
+body[data-variant] .ds-grid > :nth-child(n+7) { animation-delay: 150ms; }
+
+/* ---------- gliding highlight (motion.js useGlide) ---------- */
+.ds-tabs.has-glide,
+.ds-filters.has-glide,
+.ds-topnav.has-glide,
+.feed-primary-tabs.has-glide { position: relative; isolation: isolate; }
+.has-glide::before {
+    content: ''; position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none;
+    width: var(--glide-w, 0); height: var(--glide-h, 0);
+    transform: translate(var(--glide-x, 0), var(--glide-y, 0));
+    border-radius: var(--r-pill, 999px);
+    opacity: 0;
+}
+.has-glide.has-glide-item::before { opacity: 1; }
+.has-glide.glide-ready::before {
+    transition: transform var(--dur-3) var(--ease-spring), width var(--dur-3) var(--ease-spring),
+        height var(--dur-3) var(--ease-spring), background-color var(--dur-2) ease, opacity var(--dur-1) ease;
+}
+
+/* sidebar */
+.ds-sidebar.has-glide::before {
+    border-radius: var(--r-sm);
+    background: color-mix(in srgb, var(--glide-hue, var(--brand)) 12%, var(--surface));
+}
+body.dark-mode .ds-sidebar.has-glide::before { background: color-mix(in srgb, var(--glide-hue, var(--brand)) 24%, var(--surface)); }
+.ds-sidebar.has-glide-item .ds-side-item[aria-current='page'] { background: transparent; }
+.ds-side-icon { transition: background-color var(--dur-2) ease, color var(--dur-2) ease; }
+.ds-side-item { transition: color var(--dur-2) ease, background-color var(--dur-1) ease; }
+
+/* desktop top navigation (tablet widths and the Calm layout) */
+.ds-topnav.has-glide::before { background: var(--glide-hue, var(--hue, var(--ink))); }
+.ds-topnav.has-glide-item button[aria-current='page'] { background: transparent; }
+.ds-topnav button { transition: color var(--dur-2) ease, background-color var(--dur-1) ease; }
+
+/* phone tab bar: the pill behind the icon */
+.ds-tabbar.has-glide::before {
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--glide-hue, var(--brand)) 13%, var(--surface));
+}
+body.dark-mode .ds-tabbar.has-glide::before { background: color-mix(in srgb, var(--glide-hue, var(--brand)) 26%, var(--surface)); }
+.ds-tabbar.has-glide-item .ds-tab[aria-current='page'] .ds-tab-ico { background: transparent; }
+.ds-tab { transition: color var(--dur-2) ease; -webkit-tap-highlight-color: transparent; }
+
+/* tab lists */
+.ds-tabs.has-glide::before { background: var(--surface); box-shadow: var(--shadow-1); }
+.ds-tabs.has-glide-item button[aria-selected='true'] { background: transparent; box-shadow: none; }
+.ds-tabs button { transition: color var(--dur-2) ease; }
+
+/* filter chips */
+.ds-filters.has-glide::before { background: var(--hue, var(--ink)); }
+.ds-filters.has-glide-item button[aria-pressed='true'] { background: transparent; border-color: transparent; }
+.ds-filters button { transition: color var(--dur-2) ease, border-color var(--dur-2) ease; }
+
+/* ---------- press feedback ---------- */
+/* Buttons give a little as you press them, like a real button. */
+body[data-variant] :is(.ds-btn, .ds-create, .ds-tab-create, .ds-tile, .ds-iconbtn, .feed-primary-tab, .ds-side-item, .ds-tabs button, .ds-filters button) {
+    transition-property: transform, background-color, border-color, color, box-shadow;
+    transition-duration: var(--dur-1);
+    transition-timing-function: ease;
+}
+body[data-variant] :is(.ds-btn, .ds-create, .ds-tab-create, .ds-tile, .ds-iconbtn, .feed-primary-tab, .ds-tabs button, .ds-filters button):active:not(:disabled) {
+    transform: scale(0.97);
+}
+.ds-tab:active .ds-tab-ico, .ds-tab:active .ds-tab-create { transform: scale(0.92); }
+.ds-tab-ico, .ds-tab-create { transition: transform var(--dur-1) ease, background-color var(--dur-2) ease; }
+
+/* ---------- sheets and overlays: a softer arrival ---------- */
+.ds-scrim { animation: ds-fade var(--dur-2) ease both; }
+@media (min-width: 761px) {
+    .ds-sheet { animation: ds-pop var(--dur-2) var(--ease-out) both; transform-origin: top right; }
+}
+@media (max-width: 760px) {
+    .ds-sheet { animation: ds-up var(--dur-3) var(--ease-out) both; }
+}
+@keyframes ds-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.ds-overlay { animation: ds-overlay-in var(--dur-3) var(--ease-out) both; }
+@keyframes ds-overlay-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ---------- loading ---------- */
+/* Quick loads never flash a spinner: it only fades in if the wait is noticeable. */
+.ds-loading { animation: ds-fade var(--dur-2, 0.24s) ease 0.35s both; }
