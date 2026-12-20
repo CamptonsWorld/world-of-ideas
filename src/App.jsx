@@ -46,6 +46,8 @@ const LegalPage = lazy(() => import('./components/legal/LegalPage'));
 const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
 const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard'));
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
+const FlagshipPage = lazy(() => import('./components/flagship/FlagshipPage'));
+import FlagshipBanner from './components/flagship/FlagshipBanner';
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
@@ -59,7 +61,7 @@ const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
-import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
+import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
 // id is left for it, and the window event that tells an already-open page.
@@ -74,6 +76,7 @@ const ITEM_LINKS = {
     helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },
     founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
     cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
+    flagship: { page: 'flagship', key: 'woi_open_flagship', event: 'woi-open-flagship' },
 };
 // /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
 // own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
@@ -82,7 +85,7 @@ const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
 // /?create=idea and /?page=<one of these pages>.
-const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you'];
+const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'flagship'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 
@@ -131,6 +134,14 @@ function AppContent() {
             if (COMMONS_PAGES.includes(linkedPage)) {
                 setCurrentPage(linkedPage);
                 setCommonsLink((n) => n + 1);
+            }
+            // /m/<slug>: a flagship mission's share link opens that day's page.
+            if (/^\/m\//i.test(window.location.pathname)) {
+                const flagshipSlug = extractFlagshipSlugFromLocation();
+                if (flagshipSlug) {
+                    try { localStorage.setItem(ITEM_LINKS.flagship.key, flagshipSlug); } catch { /* private mode */ }
+                    setPendingItemOpen('flagship');
+                }
             }
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
@@ -347,6 +358,7 @@ function AppContent() {
 
                         </>
                     )}
+                    <FlagshipBanner />
                     <Feed />
 
                     {/* People & Guides moved after Feed */}
@@ -371,6 +383,7 @@ function AppContent() {
             {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
             {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
             {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
+            {currentPage === 'flagship' && <Gate page feature="flagship_missions"><FlagshipPage /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}

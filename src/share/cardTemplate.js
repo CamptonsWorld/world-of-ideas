@@ -543,6 +543,56 @@ const clubCard = (club, host) => {
     ]);
 };
 
+// A flagship mission (/m/<slug>): one big day when crews everywhere do the same
+// good thing. data comes from src/data/flagshipMissions.js plus live totals.
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const flagshipCard = (f, host) => {
+    const accent = accentFor(f.color);
+    usePalette(accent);
+    const name = clip(f.name || 'A flagship mission', 60);
+    const [, mm, dd] = String(f.mainDay || f.startsOn || '').split('-');
+    const month = MONTHS[Number(mm) - 1] || '';
+    const people = Number(f.people) || 0;
+    const crews = Number(f.crews) || 0;
+    const cities = Number(f.cities) || 0;
+    const counts = [
+        ...(people ? [[people, people === 1 ? 'person in' : 'people in']] : []),
+        ...(crews ? [[crews, crews === 1 ? 'crew' : 'crews']] : []),
+        ...(cities ? [[cities, cities === 1 ? 'city' : 'cities']] : []),
+    ];
+    return frame(accent, [
+        el('div', {
+            position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+            ...PADDED,
+        }, [
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                brand(accent, host),
+                pill(clip(f.day || 'Flagship mission', 34), accent),
+            ]),
+            el('div', { display: 'flex', alignItems: 'center', gap: 40 }, [
+                ...(month ? [el('div', {
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                    width: 170, height: 190, borderRadius: 28, flexShrink: 0,
+                    backgroundImage: `linear-gradient(160deg, ${accent} 0%, #1F1F2E 130%)`, color: '#FFFFFF',
+                    boxShadow: `0 20px 60px ${accent}55`,
+                }, [
+                    el('div', { display: 'flex', fontSize: 34, fontWeight: 800, letterSpacing: 4 }, month),
+                    el('div', { display: 'flex', fontSize: 96, fontWeight: 800, lineHeight: 1 }, String(Number(dd) || '')),
+                ])] : []),
+                el('div', { display: 'flex', flexDirection: 'column', gap: 16, width: month ? 800 : 1000 }, [
+                    textBlock(name, titleStyle(name.length > 26 ? 60 : 74), 2),
+                    textBlock(clip(f.hook || '', 90), { fontSize: 30, fontWeight: 700, color: INK }, 1),
+                    ...(TYPE.blurb ? [textBlock(clip(f.dateLabel || '', 110), { fontSize: 24, fontWeight: 500, lineHeight: 1.35, color: MUTED }, 2)] : []),
+                ]),
+            ]),
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                counts.length ? stats(counts) : textBlock('Join a crew near you, or start one.', { fontSize: 24, fontWeight: 500, color: MUTED }, 1),
+                cta('Join a crew', accent),
+            ]),
+        ]),
+    ]);
+};
+
 const fallbackCard = (host) => (usePalette(DEFAULT_ACCENT), frame(DEFAULT_ACCENT, [
     el('div', {
         position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
@@ -559,7 +609,7 @@ const fallbackCard = (host) => (usePalette(DEFAULT_ACCENT), frame(DEFAULT_ACCENT
 
 /**
  * Build the satori element tree for a share card.
- * @param {{ kind: 'idea'|'profile'|'club'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
+ * @param {{ kind: 'idea'|'profile'|'club'|'flagship'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
  *   data is the raw Supabase row (ideas, profiles or groups); the app's
  *   camelCase objects work too. origin is the site URL.
  *   colorway: 'deep' (default, a dark shade of the category color),
@@ -577,6 +627,7 @@ export function buildCardTree({ kind, data, origin, colorway = DEFAULT_COLORWAY,
     if (kind === 'idea') return ideaCard(data, host);
     if (kind === 'profile') return data.badge?.key ? badgeCard(data, host) : profileCard(data, host);
     if (kind === 'club') return clubCard(data, host);
+    if (kind === 'flagship') return flagshipCard(data, host);
     return fallbackCard(host);
 }
 
@@ -616,6 +667,14 @@ export function buildShareMeta({ kind, data } = {}) {
             title: `${name} on ${SITE_NAME}`,
             imageAlt: `${name}'s profile card on ${SITE_NAME}`,
             description: clip(data.bio || `See the ideas ${name} is building on ${SITE_NAME}.`, 200),
+        };
+    }
+    if (kind === 'flagship') {
+        const name = plain(data.name || 'A flagship mission');
+        return {
+            title: `${name}: ${plain(data.day || 'a flagship mission')} on ${SITE_NAME}`,
+            imageAlt: `${name}, ${plain(data.dateLabel || '')}`,
+            description: clip(`${data.hook || ''} ${data.summary || ''}`.trim() || `Join a crew near you, or start one.`, 200),
         };
     }
     if (kind === 'club') {

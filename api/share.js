@@ -1,9 +1,9 @@
-// Serves /i/<id>, /u/<id> and /c/<id> (see vercel.json rewrites).
+// Serves /i/<id>, /u/<id>, /c/<id> and /m/<slug> (see vercel.json rewrites).
 // Social sites (X, Facebook, LinkedIn, iMessage, Discord...) do not run
 // JavaScript, so a single-page app shows them a blank preview. This returns
 // the normal app page with that item's title, description and image already in
 // the <head>; people who click through get the app as usual.
-import { KINDS, SITE_NAME, cleanBadge, escapeHtml, fetchRow, isValidId, siteOrigin } from './_lib/share.js';
+import { KINDS, SITE_NAME, cleanBadge, escapeHtml, fetchRow, isValidFor, siteOrigin } from './_lib/share.js';
 import { buildShareMeta } from '../src/share/cardTemplate.js';
 
 export const config = { runtime: 'edge' };
@@ -46,13 +46,13 @@ export default async function handler(req) {
 
   // /u/<id>?badge=<key>: "<name> earned <badge>" (only if they really have it).
   const badge = kind === 'u' ? cleanBadge(url.searchParams.get('badge')) : null;
-  const row = spec && isValidId(id) ? await fetchRow(kind, id, { badge }) : null;
+  const row = spec && isValidFor(kind, id) ? await fetchRow(kind, id, { badge }) : null;
   const shownBadge = badge && row?.badge?.key === badge ? badge : null;
   const meta = buildShareMeta({ kind: spec?.template, data: row });
   // ?v= changes when the title changes, so X re-fetches the picture then (and only then).
   // Profiles also change picture when their pinned badges or a shared badge's tier do.
   const badgeLabel = kind === 'u' && row ? `${(Array.isArray(row.badges) ? row.badges : []).map((b) => `${b.key}${b.tier}`).join(',')}${shownBadge ? `:${shownBadge}${row.badge.tier}` : ''}` : '';
-  const label = row ? String(row.title || row.name || row.display_name || '') + badgeLabel : '';
+  const label = row ? String(row.title || row.name || row.display_name || '') + (kind === 'm' ? `:${row.people}:${row.crews}` : '') + badgeLabel : '';
   let hash = 0;
   for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) | 0;
   const version = (hash >>> 0).toString(36);
@@ -83,7 +83,7 @@ export default async function handler(req) {
     // Could not read the app shell (e.g. a password-protected preview
     // deployment): send a tiny page that still has the tags, then hop to the app
     // using its ?idea= / ?profile= / ?club= form (the /i/ path would land back here).
-    const target = spec && isValidId(id) ? `${spec.app(id)}${shownBadge ? `&badge=${shownBadge}` : ''}` : '/';
+    const target = spec && isValidFor(kind, id) ? `${spec.app(id)}${shownBadge ? `&badge=${shownBadge}` : ''}` : '/';
     html = `<!doctype html><html lang="en"><head><meta charset="UTF-8" />\n    ${tags}\n    <meta http-equiv="refresh" content="0; url=${escapeHtml(target)}" /></head><body><a href="${escapeHtml(target)}">Open on ${escapeHtml(SITE_NAME)}</a></body></html>`;
   }
 

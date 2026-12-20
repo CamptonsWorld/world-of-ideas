@@ -2,6 +2,7 @@
 // These run on Vercel's edge runtime: no Node APIs, no window/document.
 
 export { SITE_NAME } from '../../src/share/cardTemplate.js';
+import { getFlagshipMission } from '../../src/data/flagshipMissions.js';
 
 // kind in the URL -> table, columns to read, and the in-app link
 export const KINDS = {
@@ -11,10 +12,15 @@ export const KINDS = {
        cols: 'id,display_name,username,avatar_url,border_color,bio,job,location,followers_count,influence,submissions' },
   c: { table: 'groups', template: 'club', app: (id) => `/?club=${id}`,
        cols: 'id,name,description,badge,category,color,banner_url,is_public' },
+  // Flagship missions are words in src/data/flagshipMissions.js plus live totals.
+  m: { template: 'flagship', app: (id) => `/?flagship=${id}` },
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isValidId = (id) => typeof id === 'string' && UUID.test(id);
+const SLUG = /^[a-z0-9-]{3,40}$/;
+// Ideas, profiles and clubs use uuids; flagship missions use their slug.
+export const isValidFor = (kind, id) => (kind === 'm' ? typeof id === 'string' && SLUG.test(id) && !!getFlagshipMission(id) : isValidId(id));
 
 const env = (name) => (typeof process !== 'undefined' && process.env ? process.env[name] : undefined);
 
@@ -54,6 +60,7 @@ export async function fetchRow(kind, id, { badge = null } = {}) {
   const spec = KINDS[kind];
   const base = env('SUPABASE_URL') || env('VITE_SUPABASE_URL');
   const key = env('SUPABASE_ANON_KEY') || env('VITE_SUPABASE_ANON_KEY');
+  if (kind === 'm') return fetchFlagship(base, key, id);
   if (!spec || !isValidId(id) || !base || !key) return null;
   if (kind === 'u') {
     const card = await fetchProfileCard(base, key, id, cleanBadge(badge));
@@ -73,6 +80,27 @@ export async function fetchRow(kind, id, { badge = null } = {}) {
   } catch {
     return null;
   }
+}
+
+// A flagship mission card: the words from the data file, plus real totals when
+// the database answers (the card still works without them).
+async function fetchFlagship(base, key, slug) {
+  const f = isValidFor('m', slug) ? getFlagshipMission(slug) : null;
+  if (!f) return null;
+  const row = { ...f, people: 0, crews: 0, cities: 0 };
+  if (!base || !key) return row;
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/rest/v1/rpc/flagship_overview`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_slug: slug }),
+    });
+    if (res.ok) {
+      const [o] = await res.json();
+      if (o?.real) Object.assign(row, { people: o.real.people, crews: o.real.crews, cities: o.real.cities });
+    }
+  } catch { /* words only */ }
+  return row;
 }
 
 async function countRows(base, key, path) {

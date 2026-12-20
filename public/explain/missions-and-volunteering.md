@@ -18,4 +18,6 @@
 - Map pins are rounded to about 1 km. Exact addresses are only for people with a spot.
 - No one should ever ask you to pay to take part.
 
+**Flagship missions.** Six big days a year when everyone does the same thing in their own town: a Day of Service, a tree day, Clean Your Block in Earth Week, an oceans weekend, World Cleanup Weekend and Repair Day. Say "I'm in", then join a crew, host one, or go with your own people. Each day page has the kit, short lessons, crew roles and the partner campaign you can also register with (free, and separate from us). Afterwards, log one number: bags, trees, things fixed or hours.
+
 [Back to Start here](start-here.md)
