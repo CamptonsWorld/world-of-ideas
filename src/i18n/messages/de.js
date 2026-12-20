@@ -10,6 +10,8 @@ export default {
     'nav.people': 'Menschen',
     'nav.fieldguide': 'Handbuch',
     'nav.leaderboard': 'Bestenliste',
+    'nav.calendar': 'Kalender',
+    'nav.impact': 'Wirkung',
     'nav.you': 'Du',
     'nav.yourSpace': 'Dein Bereich',
     'nav.messages': 'Nachrichten',
@@ -43,6 +45,7 @@ export default {
     'notes.markAll': 'Alle als gelesen markieren',
     'notes.emptyTitle': 'Du bist auf dem neuesten Stand',
     'notes.empty': 'Antworten, neue Follower und Club-Neuigkeiten erscheinen hier.',
+    'notes.alerts': 'Hinweise und E-Mail',
 
     'common.close': 'Schließen',
     'common.dismiss': 'Ausblenden',

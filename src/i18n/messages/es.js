@@ -10,6 +10,8 @@ export default {
     'nav.people': 'Personas',
     'nav.fieldguide': 'Guía de campo',
     'nav.leaderboard': 'Clasificación',
+    'nav.calendar': 'Calendario',
+    'nav.impact': 'Impacto',
     'nav.you': 'Tú',
     'nav.yourSpace': 'Tu espacio',
     'nav.messages': 'Mensajes',
@@ -43,6 +45,7 @@ export default {
     'notes.markAll': 'Marcar todo como leído',
     'notes.emptyTitle': 'Estás al día',
     'notes.empty': 'Aquí aparecerán respuestas, nuevos seguidores y noticias de tus clubes.',
+    'notes.alerts': 'Alertas y correo',
 
     'common.close': 'Cerrar',
     'common.dismiss': 'Descartar',

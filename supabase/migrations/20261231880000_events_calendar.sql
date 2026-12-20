@@ -147,7 +147,7 @@ create function public.woi_calendar_notify(p_event public.calendar_events, p_mes
 returns void language plpgsql security definer set search_path = public as $$
 begin
   insert into public.notifications (user_id, actor_id, type, message, link)
-  select distinct u.uid, auth.uid(), 'calendar', p_message, '/?cal=' || p_event.id::text
+  select distinct u.uid, auth.uid(), 'club_calendar', p_message, '/?cal=' || p_event.id::text
   from (
     select r.user_id uid from public.calendar_rsvps r where r.event_id = p_event.id and r.status in ('going', 'maybe')
     union
@@ -243,7 +243,7 @@ begin
   insert into public.calendar_rsvps (event_id, user_id, status) values (v_event.id, auth.uid(), 'going');
 
   if v_event.status = 'review' then
-    perform public.woi_notify_admins('calendar_review',
+    perform public.woi_notify_admins('safety_calendar_review',
       'A calendar entry is waiting for review: ' || v_event.title, '/?cal=' || v_event.id::text);
   else
     v_where := coalesce((select name from public.groups where id = v_event.group_id),
@@ -360,7 +360,7 @@ begin
   if v_reporters >= 3 then
     update public.calendar_events set status = 'review', updated_at = now() where id = p_event_id and status = 'scheduled';
     if found then
-      perform public.woi_notify_admins('calendar_review', 'A reported calendar entry was paused for review.', '/?cal=' || p_event_id::text);
+      perform public.woi_notify_admins('safety_calendar_review', 'A reported calendar entry was paused for review.', '/?cal=' || p_event_id::text);
     end if;
   end if;
 end $$;

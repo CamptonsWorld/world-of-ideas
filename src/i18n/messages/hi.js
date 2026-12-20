@@ -10,6 +10,8 @@ export default {
     'nav.people': 'लोग',
     'nav.fieldguide': 'फ़ील्ड गाइड',
     'nav.leaderboard': 'लीडरबोर्ड',
+    'nav.calendar': 'कैलेंडर',
+    'nav.impact': 'प्रभाव',
     'nav.you': 'आप',
     'nav.yourSpace': 'आपकी जगह',
     'nav.messages': 'संदेश',
@@ -43,6 +45,7 @@ export default {
     'notes.markAll': 'सभी को पढ़ा हुआ मानें',
     'notes.emptyTitle': 'सब देख लिया',
     'notes.empty': 'जवाब, नए फ़ॉलोअर और क्लब की खबरें यहाँ दिखेंगी।',
+    'notes.alerts': 'अलर्ट और ईमेल',
 
     'common.close': 'बंद करें',
     'common.dismiss': 'हटाएँ',

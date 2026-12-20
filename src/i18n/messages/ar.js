@@ -10,6 +10,8 @@ export default {
     'nav.people': 'الأشخاص',
     'nav.fieldguide': 'الدليل الميداني',
     'nav.leaderboard': 'لوحة الصدارة',
+    'nav.calendar': 'التقويم',
+    'nav.impact': 'الأثر',
     'nav.you': 'أنت',
     'nav.yourSpace': 'مساحتك',
     'nav.messages': 'الرسائل',
@@ -43,6 +45,7 @@ export default {
     'notes.markAll': 'تعليم الكل كمقروء',
     'notes.emptyTitle': 'لا جديد الآن',
     'notes.empty': 'ستظهر هنا الردود والمتابعات الجديدة وأخبار الأندية.',
+    'notes.alerts': 'التنبيهات والبريد الإلكتروني',
 
     'common.close': 'إغلاق',
     'common.dismiss': 'تجاهل',

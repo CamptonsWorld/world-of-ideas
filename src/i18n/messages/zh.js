@@ -10,6 +10,8 @@ export default {
     'nav.people': '成员',
     'nav.fieldguide': '实用指南',
     'nav.leaderboard': '排行榜',
+    'nav.calendar': '日历',
+    'nav.impact': '影响力',
     'nav.you': '我',
     'nav.yourSpace': '我的空间',
     'nav.messages': '消息',
@@ -43,6 +45,7 @@ export default {
     'notes.markAll': '全部标为已读',
     'notes.emptyTitle': '已全部看完',
     'notes.empty': '回复、新关注和俱乐部动态会显示在这里。',
+    'notes.alerts': '提醒和邮件',
 
     'common.close': '关闭',
     'common.dismiss': '忽略',

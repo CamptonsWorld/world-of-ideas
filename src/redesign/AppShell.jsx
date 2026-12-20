@@ -15,6 +15,8 @@ import { VARIANTS, setVariant, variantChosen } from './variant';
 import PageBoundary from './PageBoundary';
 import { useFeatures, PAGE_FEATURE } from '../features';
 import SiteNotice from '../SiteNotice';
+import { useI18n } from '../i18n/index.jsx';
+import SettingsSheet from '../a11y/SettingsSheet';
 import SiteSearch from '../search/SiteSearch';
 import Onboarding from '../onboarding/Onboarding';
 import { useI18n } from '../i18n/index.jsx';
@@ -304,7 +306,7 @@ const AppShell = ({ variant, children }) => {
                     footer={unread > 0 || alertsOpen ? (
                         <div style={{ padding: 12, borderTop: '1px solid var(--line)', display: 'flex', gap: 8 }}>
                             {unread > 0 && <button type="button" className="ds-btn ds-btn-secondary is-block" onClick={() => { markAllNotificationsRead?.(); setNotifications((p) => p.map((n) => ({ ...n, read: true }))); }}>{t('notes.markAll')}</button>}
-                            {alertsOpen && <button type="button" className={`ds-btn ds-btn-ghost${unread > 0 ? '' : ' is-block'}`} onClick={() => setSheet('notify-settings')}><BellRing size={16} /> Alerts and email</button>}
+                            {alertsOpen && <button type="button" className={`ds-btn ds-btn-ghost${unread > 0 ? '' : ' is-block'}`} onClick={() => setSheet('notify-settings')}><BellRing size={16} aria-hidden="true" /> {t('notes.alerts')}</button>}
                         </div>
                     ) : null}>
                     {notifications.length === 0
