@@ -30,7 +30,10 @@
     "test:rise": "node supabase/tests/rise.test.mjs",
     "test:founder-home": "node supabase/tests/founder_home.test.mjs",
     "test:library": "node supabase/tests/library.test.mjs",
-    "test:showcase": "node supabase/tests/showcase.test.mjs"
+    "test:showcase": "node supabase/tests/showcase.test.mjs",
+    "test:notify": "node supabase/tests/notify.test.mjs",
+    "push:keys": "node scripts/make-push-keys.mjs",
+    "digest:preview": "node scripts/render-digest-preview.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
