@@ -62,9 +62,9 @@ const ITEM_LINKS = {
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
 };
-// /?page=forum|wiki|votes|top|helpers opens a Commons page; the page reads its
+// /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
 // own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
-const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'helpers'];
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
 
 // Inner component to access context
 function AppContent() {
@@ -308,7 +308,7 @@ function AppContent() {
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
-            {v2 && currentPage === 'helpers' && <Gate page feature="idea_helpers"><HelpersScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'ai-helpers' && <Gate page feature="idea_helpers"><HelpersScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'forum' && <Gate page feature="forum"><ForumScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'wiki' && <Gate page feature="wiki"><WikiScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}

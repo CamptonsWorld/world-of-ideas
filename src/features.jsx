@@ -41,7 +41,7 @@ export const PAGE_FEATURE = {
     sponsors: 'sponsors_grants',
     store: 'coin_store',
     fund: 'idea_fund',
-    helpers: 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
+    'ai-helpers': 'idea_helpers', forum: 'forum', wiki: 'wiki', votes: 'vote_board', top: 'top_ideas',
 };
 
 let snapshot = { loaded: false, flags: { ...WAVE_DEFAULTS } };
