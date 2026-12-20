@@ -152,7 +152,7 @@ const YouScreen = () => {
                     {isOn('roles_marketplace') && <Tile tone="people" icon={Briefcase} label="Opportunities" hint={isOn('roles_paid') ? 'Volunteer and paid roles' : 'Volunteer roles on ideas'} onClick={() => nav('opportunities')} />}
                     {isOn('missions_globe') && <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />}
                     {isOn('sponsors_grants') && <Tile tone="coins" icon={PiggyBank} label="Sponsors & grants" hint="Back a mission or idea" onClick={() => nav('sponsors')} />}
-                    {isOn('idea_helpers') && <Tile tone="ai" icon={Sparkles} label="Idea helpers" hint="Develop ideas with AI" onClick={() => nav('helpers')} />}
+                    {isOn('idea_helpers') && <Tile tone="ai" icon={Sparkles} label="Idea helpers" hint="Develop ideas with AI" onClick={() => nav('ai-helpers')} />}
                     {isOn('forum') && <Tile tone="forum" icon={MessagesSquare} label="Forum" hint="Ask, share and plan together" onClick={() => nav('forum')} />}
                     {isOn('wiki') && <Tile tone="wiki" icon={Library} label="Wiki and docs" hint="Blueprints and how-tos" onClick={() => nav('wiki')} />}
                     {isOn('top_ideas') && <Tile tone="civic" icon={Landmark} label="Top ideas" hint="People's Agenda and policy desk" onClick={() => nav('top')} />}

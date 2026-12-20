@@ -326,7 +326,7 @@ const WikiScreen = () => {
                 subtitle="Blueprints for inventions, how-to guides, reference pages and policy briefs. Written by the community, checked by reviewers."
                 actions={view.name === 'list' && <>
                     {reviewer && <Button onClick={() => show({ name: 'review' })}><ClipboardCheck size={16} /> Review queue{queue ? ` (${queue})` : ''}</Button>}
-                    <Button onClick={() => go(setCurrentPage, 'helpers')}><Sparkles size={16} /> Draft with a helper</Button>
+                    <Button onClick={() => go(setCurrentPage, 'ai-helpers')}><Sparkles size={16} /> Draft with a helper</Button>
                     <Button kind="primary" onClick={write}><Plus size={16} /> Write a page</Button>
                 </>} />
             {body}
