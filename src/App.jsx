@@ -74,6 +74,12 @@ const ITEM_LINKS = {
 // own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
 const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
 
+// Links from emails, alerts and the installed app's shortcuts:
+// /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
+// /?create=idea and /?page=<one of these pages>.
+const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you'];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Inner component to access context
 function AppContent() {
     const {
@@ -135,6 +141,25 @@ function AppContent() {
                 linkUrl.searchParams.delete(param);
                 window.history.replaceState({}, '', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
                 setPendingItemOpen(param);
+            }
+            {
+                const linkUrl = new URL(window.location.href);
+                const sp = linkUrl.searchParams;
+                let changed = false;
+                const unsub = sp.get('unsubscribe');
+                if (unsub !== null) {
+                    try { sessionStorage.setItem(UNSUB_KEY, unsub); } catch { /* private mode */ }
+                    setPendingPage('unsubscribe');
+                    sp.delete('unsubscribe'); changed = true;
+                }
+                if (sp.get('settings') === 'notifications') { setPendingShell('notify-settings'); sp.delete('settings'); changed = true; }
+                const dm = sp.get('messages');
+                if (dm !== null) { setPendingShell(UUID_RE.test(dm) ? `messages:${dm}` : 'messages'); sp.delete('messages'); changed = true; }
+                if (sp.get('create') === 'idea') { setPendingShell('create-idea'); sp.delete('create'); changed = true; }
+                const pg = sp.get('page');
+                if (pg !== null) { if (LINKABLE_PAGES.includes(pg)) setPendingPage(pg); sp.delete('page'); changed = true; }
+                if (sp.get('source') === 'app') { sp.delete('source'); changed = true; }
+                if (changed) window.history.replaceState({}, '', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
             }
             // Share links arrive as /i/<id>, /u/<id> or /c/<id>. Once the id is
             // read, move back to "/" (keeping utm_* and other params) so closing
@@ -331,6 +356,7 @@ function AppContent() {
             {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
+            {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
             <FinishSignup />
