@@ -19,6 +19,7 @@ export const CATEGORY_LABELS = {
     civic: 'Voting information',
     misinformation: 'Misinformation',
     copyright: 'Copyright',
+    ban_evasion: 'Back after a ban',
     other: 'Other',
 };
 
@@ -160,3 +161,13 @@ export const postingBlockedMessage = (error) => {
     const msg = String(error?.message || error || '');
     return /can't post until|account has been banned/i.test(msg) ? msg : null;
 };
+
+// --- ban evasion (supabase/migrations/20261231950000_ban_evasion.sql) ----------
+export const fetchMyAccountReview = () => rpc('my_account_review', {});
+export const explainAccountReview = (note) => rpc('explain_account_review', { p_note: note });
+export async function fetchReturningAccounts(status = 'open') {
+    const res = await rpc('returning_accounts', { p_status: status, p_limit: 200 });
+    return res.success ? { success: true, items: res.data || [] } : { success: false, reason: res.reason, items: [] };
+}
+export const decideReturningAccount = (caseId, decision, notes = null) =>
+    rpc('decide_returning_account', { p_case: caseId, p_decision: decision, p_notes: notes || null });

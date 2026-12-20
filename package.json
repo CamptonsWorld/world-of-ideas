@@ -31,6 +31,7 @@
     "test:founder-home": "node supabase/tests/founder_home.test.mjs",
     "test:library": "node supabase/tests/library.test.mjs",
     "test:showcase": "node supabase/tests/showcase.test.mjs",
+    "test:evasion": "node supabase/tests/ban_evasion.test.mjs",
     "test:i18n": "node src/i18n/i18n.test.mjs",
     "test:calendar": "node supabase/tests/calendar.test.mjs",
     "test:impact-dashboard": "node supabase/tests/impact_dashboard.test.mjs",

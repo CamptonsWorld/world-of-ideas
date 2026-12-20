@@ -5,6 +5,7 @@ import { debugError, debugInfo, debugWarn } from '../debug/runtimeDebug';
 import { buildIdeaLink } from '../utils/deepLinks';
 import { setMonitoringUser } from '../monitoring/sentry';
 import { postingBlockedMessage } from '../safety/safetyApi';
+import { noteSignIn } from '../safety/deviceMark';
 
 const AppContext = createContext();
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
@@ -1707,6 +1708,7 @@ export const AppProvider = ({ children }) => {
                     // Wrap profile verification in timeout to prevent hanging the entire app if DB is slow/unreachable
                     const profile = await withSoftTimeout(ensureProfileForAuthUser(session.user), 4000, null);
                     if (profile) {
+                        void noteSignIn(session.user.id);
                         if (profile.is_banned) {
                             pushAuthDiagnostic('init', 'warn', 'Signed-in account is banned; forcing sign out');
                             await handleBannedSignIn(profile.id);
@@ -1810,6 +1812,7 @@ export const AppProvider = ({ children }) => {
                     if (isStale()) return;
 
                     if (hydratedProfile) {
+                        void noteSignIn(session.user.id);
                         if (hydratedProfile.is_banned) {
                             pushAuthDiagnostic('auth.state', 'warn', 'Banned account attempted sign-in');
                             await handleBannedSignIn(hydratedProfile.id);

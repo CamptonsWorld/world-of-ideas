@@ -30,6 +30,7 @@ const CommunityRules = () => {
                     <li><b>Sexual content involving anyone under 18</b>, or trying to groom a young person. We also report it to the National Center for Missing &amp; Exploited Children.</li>
                     <li><b>Credible threats</b> to kill or hurt someone, or calls to attack a place or group.</li>
                     <li><b>Doxxing to harm</b>: posting someone's home address, ID numbers or bank details so others can target them.</li>
+                    <li><b>Coming back after a ban</b> with a new account. Appeal instead: a different moderator reviews it.</li>
                 </ul>
             </Section>
 
@@ -60,6 +61,7 @@ const CommunityRules = () => {
                 <ol>
                     <li><b>Checks and reports.</b> A few narrow automatic checks look for things like direct threats, ID numbers and known scam lines. Anyone can report a post, comment, club post, chat message, or a direct message sent to them.</li>
                     <li><b>Held for review.</b> In the clearest cases (a direct threat, someone's ID number, a scam request) the post is hidden from others until a moderator checks it. You can still see it, and we tell you why. Most automatic matches are only flagged and stay up. Posts reported by several established members can also be held.</li>
+                    <li><b>New accounts linked to a banned one.</b> If a new account shares a browser or email with a banned account, its posts wait for a moderator before others see them. You're told, and you can explain. Families and housemates share computers, so a person always decides.</li>
                     <li><b>A person decides.</b> Machines never delete posts or give strikes. A moderator does, and tells you which rule and why. If you reported something, we tell you what happened.</li>
                     <li><b>Strikes add up, then fade.</b> 1st strike: a warning. 2nd: 24 hours without posting. 3rd: 7 days. 4th: ban. Strikes expire after 90 days.</li>
                 </ol>

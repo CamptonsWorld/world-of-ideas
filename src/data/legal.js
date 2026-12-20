@@ -118,6 +118,7 @@ export const LEGAL_DOCS = [
                     'What you do on the site: votes, joins, event sign-ups and check-ins, role applications, points, and which features you use or share (kept in our own database to improve the site).',
                     'Purchases: what you bought and when. Card details go straight to Stripe and never reach us.',
                     'Safety records: reports, moderation decisions, strikes and appeals.',
+                    'Ban checks: when you sign in we keep scrambled (salted and hashed) versions of a random mark your browser stores, the network address you connect from, and your sign-in email, so moderators can spot a banned person coming back. Network addresses are deleted after 30 days, the rest a year after your last sign-in (for a banned account: 90 days and a year after the ban).',
                     'Technical details: error reports when something breaks (browser, page and the error), and the IP addresses our hosting and services see when your browser connects.',
                 ],
             },
@@ -146,7 +147,7 @@ export const LEGAL_DOCS = [
             },
             {
                 heading: 'Stored on your device',
-                text: 'Your sign-in session and preferences (like dark mode, or which Field Guide articles you have read) are kept in your browser\u2019s local storage. We don\u2019t use advertising or third-party tracking cookies.',
+                text: 'Your sign-in session, preferences (like dark mode, or which Field Guide articles you have read) and a random safety mark are kept in your browser\u2019s local storage. We don\u2019t use advertising or third-party tracking cookies.',
             },
             {
                 heading: 'Young people',

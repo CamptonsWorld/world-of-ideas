@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppContext } from '../context/AppContext';
 import { SupportLinks } from './CommunityRules';
-import { OUTCOME_LABELS, categoryLabel, fetchMyStanding, fileAppeal } from './safetyApi';
+import { OUTCOME_LABELS, categoryLabel, explainAccountReview, fetchMyAccountReview, fetchMyStanding, fileAppeal } from './safetyApi';
 
 const fmt = (ts) => new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 const fmtDay = (ts) => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -34,6 +34,7 @@ const SafetyCenter = () => {
     return (
         <Page>
             <StatusCard banned={state.banned} suspendedUntil={state.suspendedUntil} activeCount={state.activeCount} />
+            {!state.banned && <ReviewCard />}
             <p style={{ color: 'var(--color-text-muted)' }}>
                 Strikes follow the {rulesLink}: a warning, then 24 hours without posting, then 7 days, then a ban. Each strike expires after 90 days.
                 You can appeal a strike within 30 days, and a different moderator reviews it.
@@ -54,6 +55,55 @@ const SafetyCenter = () => {
             <p style={{ marginBottom: 0 }}>Free and confidential, any time. If you're in immediate danger, call your local emergency number.</p>
             <SupportLinks />
         </Page>
+    );
+};
+
+// Shown when the account looks linked to a banned one: new posts wait for a
+// moderator. Never says which account.
+const ReviewCard = () => {
+    const [review, setReview] = useState(null);
+    const [note, setNote] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const load = useCallback(async () => {
+        const res = await fetchMyAccountReview();
+        setReview(res.success ? res.data : null);
+    }, []);
+    useEffect(() => { void load(); }, [load]);
+    if (!review?.under_review) return null;
+    const send = async () => {
+        setBusy(true);
+        setError('');
+        const res = await explainAccountReview(note.trim());
+        setBusy(false);
+        if (!res.success) { setError(res.reason); return; }
+        setNote('');
+        void load();
+    };
+    return (
+        <div role="status" style={{ padding: '1rem', borderRadius: '12px', border: '1px solid #f0b37e', background: 'rgba(240, 179, 126, 0.12)', margin: '1rem 0' }}>
+            <b>A moderator checks your new posts before others see them.</b>
+            <p style={{ margin: '0.4rem 0 0' }}>
+                Your account looks linked to an account that was banned, for example through a shared computer or email.
+                This happens to families and housemates too, so a person looks at it, usually within a day. Until then your
+                comments, posts and messages wait for them. Nothing has been removed.
+            </p>
+            {review.note_sent ? (
+                <p style={{ margin: '0.6rem 0 0', color: 'var(--color-text-muted)' }}>Thanks, the moderators have your note.</p>
+            ) : (
+                <>
+                    <label htmlFor="woi-review-note" style={{ display: 'block', marginTop: '0.7rem', fontWeight: 700 }}>Think this is a mistake? Tell the moderators</label>
+                    <textarea id="woi-review-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3}
+                        placeholder="For example: my brother had an account on this laptop."
+                        style={{ width: '100%', boxSizing: 'border-box', marginTop: '0.3rem', padding: '0.5rem 0.7rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'var(--bg-panel)', color: 'var(--color-text-main)', font: 'inherit' }} />
+                    {error && <div role="alert" style={{ color: '#d63031', marginTop: '0.3rem' }}>{error}</div>}
+                    <button type="button" onClick={() => void send()} disabled={busy || note.trim().length < 10}
+                        style={{ marginTop: '0.5rem', padding: '0.45rem 1rem', borderRadius: '999px', border: 'none', background: '#00b894', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
+                        {busy ? 'Sending…' : 'Send note'}
+                    </button>
+                </>
+            )}
+        </div>
     );
 };
 
