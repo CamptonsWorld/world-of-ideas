@@ -80,3 +80,23 @@ cleaned up; browsers may keep showing a held photo they already loaded for up to
 - Ban evasion (a banned person making a new account).
 - Message requests: anyone can DM anyone who hasn't blocked them.
 - Photos in idea covers, avatars and club files are not checked; only photos in posts are.
+
+## Raid Shield (Calm mode)
+
+Database: `supabase/migrations/20261230100000_raid_shield_and_follow_through.sql`. Tests: `npm run test:raids`.
+
+- **Automatic.** `woi_detect_raids()` runs every 5 minutes (pg_cron). When 10+ accounts younger than 7 days act on one
+  idea, discussion, guide or club within 15 minutes, at 5 times its usual rate, Calm mode turns on there for 24 hours.
+  Staff and the page owner get a notification. It ends by itself.
+- **While it's on:** posts from new accounts are held with `held_reason = 'raid_shield'` (the author sees theirs);
+  everyone except the page's leaders can post once every 5 minutes there. Holds from the safety checks keep their own
+  reason and stay with moderators.
+- **Releasing:** page leaders, members with Helper Trust (50) whose accounts are 30+ days old, and moderators see the
+  waiting posts in the banner and release them one at a time. Posts still waiting when the shield ends stay waiting.
+- **By hand:** page leaders turn Calm mode on for 24 hours, up to 3 times in 30 days. Staff can turn it on (1 hour to
+  7 days) or end any shield, from the page or from the list at the top of the Safety Queue.
+- **Votes:** idea votes cast while the voter's account was under 7 days old count 0 in the For You score, always.
+- **Sign-up surges:** admins get a warning (at most hourly) when sign-ups run 3x the usual rate. Nothing is paused
+  automatically; use Founder home's switches.
+- **Tuning:** every number above is a column in `raid_shield_settings` (one row, admins can update it). Set
+  `auto_enabled = false` to stop automatic shields.

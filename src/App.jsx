@@ -13,10 +13,14 @@ import { debugError, debugInfo } from './debug/runtimeDebug';
 
 import './styles/home-layout.css';
 import './redesign/ds.css';
+import './a11y/a11y.css';
+import './a11y/settings';
+import { I18nProvider, useT } from './i18n/index.jsx';
 import { getVariant, isRedesign, variantChosen } from './redesign/variant';
 import AppShell, { VariantSwitch } from './redesign/AppShell';
 import { PageLoading } from './redesign/PageBoundary';
 import { Gate } from './features';
+import FinishSignup from './auth/FinishSignup';
 
 // Home and the shell load first; every other screen (and the old layout) loads
 // when someone opens it, so the first visit downloads far less code.
@@ -40,10 +44,21 @@ const VolunteerPage = lazy(() => import('./components/volunteer/VolunteerPage'))
 const OpportunitiesPage = lazy(() => import('./components/roles/OpportunitiesPage'));
 const LegalPage = lazy(() => import('./components/legal/LegalPage'));
 const MissionsPage = lazy(() => import('./components/missions/MissionsPage'));
+const ImpactDashboard = lazy(() => import('./components/impact/ImpactDashboard'));
+const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
+const LibraryScreen = lazy(() => import('./library/LibraryScreen'));
 const CommunityRules = lazy(() => import('./safety/CommunityRules'));
 const SafetyCenter = lazy(() => import('./safety/SafetyCenter'));
+const HelpersPage = lazy(() => import('./team/HelpersPage'));
+const HelpersScreen = lazy(() => import('./commons/HelpersScreen'));
+const ForumScreen = lazy(() => import('./commons/ForumScreen'));
+const WikiScreen = lazy(() => import('./commons/WikiScreen'));
+const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
+const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
+const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
+import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
@@ -56,7 +71,20 @@ const ITEM_LINKS = {
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
+    helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },
+    founder: { page: 'admin', key: 'woi_open_founder_tab', event: 'woi-open-founder-tab' },
+    cal: { page: 'calendar', key: 'woi_open_cal_id', event: 'woi-open-cal' },
 };
+// /?page=forum|wiki|votes|top|ai-helpers opens a Commons page; the page reads its
+// own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=).
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers'];
+
+// Links from emails, alerts and the installed app's shortcuts:
+// /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
+// /?create=idea and /?page=<one of these pages>.
+const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you'];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 
 // Inner component to access context
 function AppContent() {
@@ -69,7 +97,11 @@ function AppContent() {
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
     const [pendingProfileId, setPendingProfileId] = React.useState(null);
     const [pendingItemOpen, setPendingItemOpen] = React.useState(null);
+    const [commonsLink, setCommonsLink] = React.useState(0);
+    const [pendingPage, setPendingPage] = React.useState(null);
+    const [pendingShell, setPendingShell] = React.useState(null);
     const formReopenBlockedUntilRef = React.useRef(0);
+    const t = useT();
 
     React.useEffect(() => {
         debugInfo('app-content', 'AppContent mounted');
@@ -89,11 +121,16 @@ function AppContent() {
             if (deepLinkedProfileId) {
                 setPendingProfileId(deepLinkedProfileId);
             }
-            // /rules and /safety (links in emails and notifications).
+            // /rules, /safety and /helpers (links in emails, notifications and posts).
             const pagePath = window.location.pathname.replace(/\/+$/, '');
-            if (pagePath === '/rules' || pagePath === '/safety') {
+            if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers') {
                 setCurrentPage(pagePath.slice(1));
                 window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+            }
+            const linkedPage = new URLSearchParams(window.location.search).get('page');
+            if (COMMONS_PAGES.includes(linkedPage)) {
+                setCurrentPage(linkedPage);
+                setCommonsLink((n) => n + 1);
             }
             const deepLinkedClubId = extractClubIdFromLocation();
             if (deepLinkedClubId) {
@@ -112,6 +149,25 @@ function AppContent() {
                 linkUrl.searchParams.delete(param);
                 window.history.replaceState({}, '', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
                 setPendingItemOpen(param);
+            }
+            {
+                const linkUrl = new URL(window.location.href);
+                const sp = linkUrl.searchParams;
+                let changed = false;
+                const unsub = sp.get('unsubscribe');
+                if (unsub !== null) {
+                    try { sessionStorage.setItem(UNSUB_KEY, unsub); } catch { /* private mode */ }
+                    setPendingPage('unsubscribe');
+                    sp.delete('unsubscribe'); changed = true;
+                }
+                if (sp.get('settings') === 'notifications') { setPendingShell('notify-settings'); sp.delete('settings'); changed = true; }
+                const dm = sp.get('messages');
+                if (dm !== null) { setPendingShell(UUID_RE.test(dm) ? `messages:${dm}` : 'messages'); sp.delete('messages'); changed = true; }
+                if (sp.get('create') === 'idea') { setPendingShell('create-idea'); sp.delete('create'); changed = true; }
+                const pg = sp.get('page');
+                if (pg !== null) { if (LINKABLE_PAGES.includes(pg)) setPendingPage(pg); sp.delete('page'); changed = true; }
+                if (sp.get('source') === 'app') { sp.delete('source'); changed = true; }
+                if (changed) window.history.replaceState({}, '', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
             }
             // Share links arrive as /i/<id>, /u/<id> or /c/<id>. Once the id is
             // read, move back to "/" (keeping utm_* and other params) so closing
@@ -161,6 +217,28 @@ function AppContent() {
         // Tells a page that is already open; a new one reads the id itself.
         setTimeout(() => window.dispatchEvent(new Event(link.event)), 0);
     }, [pendingItemOpen, loading, setCurrentPage, setSelectedIdea, setSelectedProfileUserId]);
+
+    // Clubs are public: a club link (/?club=<id>) opened while signed out shows
+    // the club once start-up (which resets the page when signed out) is done.
+    React.useEffect(() => {
+        if (loading || user || !extractClubIdFromLocation()) return;
+        setCurrentPage('groups');
+    }, [loading, user, setCurrentPage]);
+    // Pages and sheets from email, alert and app-shortcut links, once start-up is done.
+    React.useEffect(() => {
+        if (loading || (!pendingPage && !pendingShell)) return;
+        if (pendingPage) {
+            setSelectedIdea(null);
+            setSelectedProfileUserId(null);
+            setCurrentPage(pendingPage);
+            setPendingPage(null);
+        }
+        if (pendingShell) {
+            const what = pendingShell;
+            setPendingShell(null);
+            setTimeout(() => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: what })), 0);
+        }
+    }, [pendingPage, pendingShell, loading, setCurrentPage, setSelectedIdea, setSelectedProfileUserId]);
 
     React.useEffect(() => {
         if (!pendingProfileId) return;
@@ -257,8 +335,8 @@ function AppContent() {
                             <div className="hero-section home-hero">
                                 <div className="home-brand">
                                     <img src={logo} alt="World of Ideas Logo" className="home-brand-logo" />
-                                    <h1 className="hero-title home-brand-title">World of Ideas.</h1>
-                                    <p className="subtitle home-brand-sub">Submit your idea. Change the world.</p>
+                                    <h1 className="hero-title home-brand-title" dir="auto">{t('home.title')}</h1>
+                                    <p className="subtitle home-brand-sub">{t('home.tagline')}</p>
                                 </div>
                                 {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
                             </div>
@@ -290,12 +368,23 @@ function AppContent() {
             {currentPage === 'legal' && <LegalPage />}
             {(currentPage === 'missions' || currentPage === 'map') && <Gate page feature="missions_globe"><MissionsPage /></Gate>}
             {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
+            {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
+            {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}
+            {currentPage === 'helpers' && <HelpersPage />}
             {currentPage === 'fund' && <Gate page feature="idea_fund"><IdeaFundPage /></Gate>}
+            {v2 && currentPage === 'ai-helpers' && <Gate page feature="idea_helpers"><HelpersScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'forum' && <Gate page feature="forum"><ForumScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'wiki' && <Gate page feature="wiki"><WikiScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'votes' && <Gate page feature="vote_board"><VoteBoardScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
+            {currentPage === 'library' && <LibraryScreen />}
+            {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
+            <FinishSignup />
         </Shell>
         </Suspense>
     );
@@ -341,11 +430,13 @@ class ErrorBoundary extends React.Component {
 function App() {
     return (
         <ErrorBoundary>
-            <AppProvider>
-                <PlansProvider>
-                    <AppContent />
-                </PlansProvider>
-            </AppProvider>
+            <I18nProvider>
+                <AppProvider>
+                    <PlansProvider>
+                        <AppContent />
+                    </PlansProvider>
+                </AppProvider>
+            </I18nProvider>
         </ErrorBoundary>
     );
 }

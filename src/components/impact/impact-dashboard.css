@@ -1,0 +1,44 @@
+/* The public impact dashboard. Bars use the section colour (--hue) of their card. */
+.imp { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+.imp .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.imp-example { display: flex; gap: var(--s2); align-items: flex-start; padding: var(--s3) var(--s4); border-radius: var(--r-md);
+    background: var(--gold-soft); color: var(--ink); font-size: var(--t-sm); line-height: 1.45; }
+.imp-example svg { flex: none; margin-top: 2px; color: var(--gold); }
+.imp > .ds-section, .imp-two .ds-section { margin-top: 0; }
+.imp-two { --cols: minmax(0, 1fr) minmax(0, 1fr); }
+
+.imp-trends { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.imp-trend { display: grid; gap: var(--s2); }
+.imp-trend:nth-child(1) { --hue: var(--c-needs); }
+.imp-trend:nth-child(2) { --hue: var(--c-volunteer); }
+.imp-trend:nth-child(3) { --hue: var(--c-ranks); }
+.imp-trend-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
+.imp-trend-head h3 { margin: 0; font: 600 var(--t-sm)/1.3 var(--f-ui); }
+.imp-trend-read { font-size: var(--t-xs); color: var(--ink-2); }
+.imp-trend-read b { color: var(--ink); font-size: var(--t-sm); }
+.imp-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; height: 120px; align-items: end;
+    border-bottom: 1px solid var(--line); }
+.imp-bar { all: unset; box-sizing: border-box; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; padding: 0 1px; }
+.imp-bar span { display: block; width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--hue) 55%, var(--surface)); }
+.imp-bar.is-on span, .imp-bar:hover span { background: var(--hue); }
+.imp-bar:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; border-radius: 4px; }
+.imp-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); }
+
+.imp-ranked { display: grid; gap: 10px; }
+.imp-ranked-row { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: var(--s2); align-items: center; font-size: var(--t-sm); }
+.imp-ranked-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-ranked-track { height: 10px; border-radius: 0 4px 4px 0; }
+.imp-ranked-track span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--hue); }
+.imp-ranked-value { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 2.5ch; text-align: right; }
+
+.imp-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.imp-table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.imp-table th, .imp-table td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.imp-table th:first-child { text-align: left; font-weight: 500; }
+.imp-table thead th { font-weight: 600; color: var(--ink-2); }
+.imp-table tbody tr:last-child th, .imp-table tbody tr:last-child td { border-bottom: 0; }
+.imp-foot { margin: 0; max-width: 72ch; }
+
+/* Impact strip on a club's Home tab */
+.imp-mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 640px) { .imp-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

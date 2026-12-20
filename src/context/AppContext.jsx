@@ -8,6 +8,8 @@ import { setMonitoringUser } from '../monitoring/sentry';
 import { postingBlockedMessage } from '../safety/safetyApi';
 
 const AppContext = createContext();
+// Pages that stay open when signed out (links in emails and notifications land there).
+const PUBLIC_PAGES = ['rules', 'safety', 'fund', 'forum', 'wiki', 'votes', 'top', 'ai-helpers', 'library'];
 const USER_CACHE_KEY = 'woi_cached_user_v4'; // Bumped to force a clean profile/session refresh
 const IDEAS_CACHE_KEY = 'woi_cached_ideas_v4'; // Bumped to force a clean ideas refresh
 const IDEAS_CACHE_META_KEY = 'woi_cached_ideas_meta_v1';
@@ -110,10 +112,12 @@ export const AppProvider = ({ children }) => {
         guides: false,
         users: false
     });
-    // /?page=fund opens the public Idea Fund directly (it needs no sign-in).
-    const [currentPage, setCurrentPage] = useState(() => (
-        typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('page') === 'fund' ? 'fund' : 'home'
-    ));
+    // /?page=fund opens the public Idea Fund directly (it needs no sign-in), and
+    // /?page=forum|wiki|votes|top|ai-helpers a Commons page (anyone can read them).
+    const [currentPage, setCurrentPage] = useState(() => {
+        const linked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('page') : null;
+        return PUBLIC_PAGES.includes(linked) && linked !== 'rules' && linked !== 'safety' ? linked : 'home';
+    });
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [draftTitle, setDraftTitle] = useState('');
     const [draftData, setDraftData] = useState(null);
@@ -165,7 +169,7 @@ export const AppProvider = ({ children }) => {
     const clearAuthClientState = () => {
         setUser(null);
         // Public pages stay open when signed out (rules and account standing links in emails land there).
-        setCurrentPage((page) => (page === 'rules' || page === 'safety' || page === 'fund' ? page : 'home'));
+        setCurrentPage((page) => (PUBLIC_PAGES.includes(page) ? page : 'home'));
         setVotedIdeaIds([]);
         setDownvotedIdeaIds([]);
         setSavedIdeaIds([]);
@@ -262,6 +266,10 @@ export const AppProvider = ({ children }) => {
             || sanitizeProfileHandle(authUser?.user_metadata?.display_name)
             || sanitizeProfileHandle(fallback.username)
             || sanitizeProfileHandle(authUser?.user_metadata?.username)
+            // Google, Apple, GitHub, Discord and X send these instead.
+            || sanitizeProfileHandle(authUser?.user_metadata?.full_name)
+            || sanitizeProfileHandle(authUser?.user_metadata?.name)
+            || sanitizeProfileHandle(authUser?.user_metadata?.user_name)
             || (authUser?.id ? `user_${String(authUser.id).slice(0, 8)}` : null)
             || 'User';
         return normalizeProfile({
@@ -272,6 +280,7 @@ export const AppProvider = ({ children }) => {
             avatar_url:
                 fallback.avatar
                 || authUser?.user_metadata?.avatar_url
+                || authUser?.user_metadata?.picture
                 || getDefaultAvatar(
                     canonicalDisplayName
                     || 'User'
@@ -3975,10 +3984,19 @@ export const AppProvider = ({ children }) => {
             }
             : null;
     };
+    // One vote per person, counted on the server (clicking the same arrow again takes it back).
     const voteRedTeamAnalysis = async (ideaId, analysisId, direction) => {
-        const a = await fetchSingle('red_team_analyses', { id: analysisId });
-        if (!a) return null;
-        return await updateRow('red_team_analyses', analysisId, { votes: (a.votes || 0) + (direction === 'up' ? 1 : -1) });
+        if (!user?.id || !analysisId) return null;
+        const { data, error } = await supabase.rpc('vote_red_team_analysis', {
+            p_analysis_id: analysisId,
+            p_direction: direction === 'up' ? 1 : -1,
+        });
+        if (error) {
+            console.error('[RedTeam] vote failed', error);
+            return null;
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        return row ? { id: analysisId, votes: row.net_votes, my_vote: row.my_vote } : null;
     };
 
     // ─── AMA ────────────────────────────────────────────────────
@@ -4886,7 +4904,8 @@ export const AppProvider = ({ children }) => {
                     time: formatTime(c.created_at || new Date().toISOString()),
                     replies: [],
                     parentId: c.parent_id ?? c.parentId ?? null,
-                    held_at: c.held_at || null
+                    held_at: c.held_at || null,
+                    held_reason: c.held_reason || null
                 };
             });
 

@@ -1,0 +1,22 @@
+/* The Translate link under posts and the translation box (TranslateButton.jsx). */
+.woi-tr { margin: 4px 0; font-size: 0.85rem; line-height: 1.4; }
+.woi-tr-btn {
+    all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    font-family: inherit; font-weight: 600; font-size: 0.8rem; line-height: 1.2; color: var(--brand-ink, var(--color-primary, #a83c29));
+    padding: 4px 2px; border-radius: 6px;
+}
+.woi-tr-btn:hover { text-decoration: underline; }
+.woi-tr-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.woi-tr-status { color: var(--ink-2, var(--color-text-muted, #57606a)); }
+.woi-tr-box {
+    margin-top: 6px; padding: 10px 12px; border-radius: 10px;
+    background: var(--surface-2, rgba(0, 0, 0, 0.03)); border: 1px solid var(--line, rgba(0, 0, 0, 0.1));
+    border-inline-start: 3px solid var(--hue, var(--brand, #c44a35));
+    font-size: 0.95rem; line-height: 1.55; color: var(--ink, inherit);
+}
+.woi-tr-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+    margin-bottom: 6px; font-size: 0.78rem; color: var(--ink-2, var(--color-text-muted, #57606a));
+}
+.woi-tr-head > span { display: inline-flex; align-items: center; gap: 4px; }
+.woi-tr-text { white-space: pre-wrap; overflow-wrap: anywhere; }

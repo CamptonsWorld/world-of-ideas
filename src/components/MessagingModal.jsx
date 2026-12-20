@@ -3,6 +3,8 @@ import { useAppContext } from '../context/AppContext';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
 import { answerMessageRequest } from '../team/teamApi';
+import { useInboxLive } from '../realtime/useClubLive';
+import TranslateButton from '../i18n/TranslateButton';
 
 const MessagingModal = ({ onClose, initialUserId }) => {
     const { user, allUsers, sendDirectMessage, getDirectMessages } = useAppContext();
@@ -60,14 +62,25 @@ const MessagingModal = ({ onClose, initialUserId }) => {
         return () => { active = false; };
     }, [initialUserId, user, allUsers, loadChats]);
 
-    // Keep threads fresh while modal is open.
+    // New messages arrive live (a hint on your own private topic, user:<id>);
+    // a slow poll covers the case where live updates are unavailable.
+    useInboxLive(user?.id, () => { void loadChats(); });
     useEffect(() => {
         if (!user) return;
         const timer = setInterval(() => {
-            loadChats();
-        }, 8000);
+            if (!document.hidden) loadChats();
+        }, 30000);
         return () => clearInterval(timer);
     }, [user, loadChats]);
+
+    // When the list reloads, show new messages in the open conversation too.
+    useEffect(() => {
+        setSelectedChannel((cur) => {
+            if (!cur) return cur;
+            const fresh = chats.find((c) => c.channelId === cur.channelId);
+            return fresh && (fresh.messages?.length || 0) !== (cur.messages?.length || 0) ? { ...cur, ...fresh } : cur;
+        });
+    }, [chats]);
 
     // Scroll to bottom on new message
     useEffect(() => {
@@ -508,6 +521,7 @@ const MessagingModal = ({ onClose, initialUserId }) => {
                                                 }}>
                                                     {msg.text}
                                                 </div>
+                                                {!isMe && <TranslateButton text={msg.text} />}
                                                 {isMe && msg.held_at && <HeldLabel style={{ marginTop: '4px' }} />}
                                                 {!isMe && msg.id && (
                                                     <div style={{ marginTop: '2px', marginLeft: '6px', fontSize: '0.75rem' }}>

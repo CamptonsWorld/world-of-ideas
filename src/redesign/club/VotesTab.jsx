@@ -5,6 +5,7 @@ import { Plus, History } from 'lucide-react';
 import { Card, Button, Chip, Empty, Section, Tabs, timeAgo } from '../ui';
 import * as api from '../../team/teamApi';
 import { nameOf, Field, describeLog, Person, Sheet } from './shared';
+import LogCheck from './LogCheck';
 
 const STATUS = {
     sponsoring: { label: 'Needs a second', tone: 'gold' },
@@ -44,7 +45,8 @@ const describePayload = (p, members, rules) => {
         case 'rule_remove': return `Remove the rule "${rules.find((r) => r.id === pl.rule_id)?.title || 'a rule'}"`;
         case 'charter': return 'Replace the charter with the text above.';
         case 'governance': return `Switch to ${api.GOVERNANCE[pl.mode]?.label}: ${api.GOVERNANCE[pl.mode]?.says}`;
-        case 'settings': return Object.entries(pl).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(', ');
+        case 'settings': return Object.entries(pl).map(([k, v]) => (k === 'posting'
+            ? `who can post: ${api.POSTING[v]?.label || v}` : `${k.replace(/_/g, ' ')}: ${v}`)).join(', ');
         case 'role': return `Make ${who(pl.user_id)} ${api.ROLE_LABEL[pl.role]?.toLowerCase()}`;
         case 'remove_member': return `Remove ${who(pl.user_id)} from the club`;
         case 'fund_request': return `Ask the Idea Fund for $${Number(pl.amount_usd).toLocaleString()} for ${pl.purpose}. The fund council makes the final call.`;
@@ -54,7 +56,8 @@ const describePayload = (p, members, rules) => {
 
 const ProposeSheet = ({ ctx, onClose, onDone }) => {
     const { club, members, rules, run, busy } = ctx;
-    const [kind, setKind] = useState('general');
+    // A read-only club can only vote to reopen (Change settings, who can post).
+    const [kind, setKind] = useState(club.posting === 'closed' ? 'settings' : 'general');
     const [title, setTitle] = useState('');
     const [body, setBody] = useState('');
     const [pl, setPl] = useState({});
@@ -70,7 +73,7 @@ const ProposeSheet = ({ ctx, onClose, onDone }) => {
             case 'governance': return { mode: pl.mode };
             case 'settings': {
                 const out = {};
-                for (const k of ['join_policy', 'vote_days', 'quorum_pct', 'min_member_days']) if (pl[k] !== undefined && pl[k] !== '') out[k] = k === 'join_policy' ? pl[k] : Number(pl[k]);
+                for (const k of ['join_policy', 'vote_days', 'quorum_pct', 'min_member_days', 'posting']) if (pl[k] !== undefined && pl[k] !== '') out[k] = (k === 'join_policy' || k === 'posting') ? pl[k] : Number(pl[k]);
                 return out;
             }
             case 'role': return { user_id: pl.user_id, role: pl.role };
@@ -113,6 +116,10 @@ const ProposeSheet = ({ ctx, onClose, onDone }) => {
                 </div>
             )}
             {kind === 'settings' && (<>
+                <Field label="Who can post"><select className="ts-select" value={pl.posting || ''} onChange={(e) => set('posting', e.target.value)}>
+                    <option value="">No change ({api.POSTING[club.posting]?.label})</option>
+                    {Object.entries(api.POSTING).filter(([id]) => id !== club.posting).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}
+                </select></Field>
                 <Field label="Joining"><select className="ts-select" value={pl.join_policy || ''} onChange={(e) => set('join_policy', e.target.value)}>
                     <option value="">No change ({api.JOIN_POLICY[club.join_policy]?.label})</option>
                     {Object.entries(api.JOIN_POLICY).map(([id, j]) => <option key={id} value={id}>{j.label}</option>)}
@@ -254,7 +261,8 @@ const VotesTab = ({ ctx, initialProposal }) => {
             {view === 'history' ? (
                 <Card>
                     <h3 className="ds-h3" style={{ marginTop: 0 }}><History size={16} style={{ verticalAlign: '-2px' }} /> Governance log</h3>
-                    <p className="ds-small">Every role change, rule change, removal and vote, as it happened. It can't be edited.</p>
+                    <p className="ds-small">Every role change, rule change, settings change, removal and vote, as it happened. It can't be edited.</p>
+                    <LogCheck club={club} toast={ctx.toast} />
                     {!log ? <span className="ds-muted">Loading…</span> : (
                         <div className="ts-log"><ul>
                             {log.map((row) => <li key={row.id}>{describeLog(row, nameById)} <span className="ds-muted">· {timeAgo(row.created_at)}</span></li>)}

@@ -138,7 +138,7 @@ const Layout = ({ children }) => {
     const unreadCount = (Array.isArray(notifications) ? notifications : []).filter(n => !n.read).length;
     const safeNotifications = Array.isArray(notifications) ? notifications : [];
     // In-app pages open in place; outside links (help lines) open in a new tab.
-    const IN_APP_PAGES = { '/safety': 'safety', '/rules': 'rules', '/admin': 'admin' };
+    const IN_APP_PAGES = { '/safety': 'safety', '/rules': 'rules', '/admin': 'admin', '/helpers': 'helpers' };
     const openNotificationLink = (link) => {
         if (!link) return;
         if (IN_APP_PAGES[link]) {
@@ -698,6 +698,7 @@ const Layout = ({ children }) => {
                             {isOn('volunteer_days') && <MenuItem icon="🤝" label="Volunteer" onClick={() => { setIsMenuOpen(false); setCurrentPage('volunteer'); window.scrollTo(0, 0); }} />}
                             {isOn('roles_marketplace') && <MenuItem icon="💼" label="Opportunities" onClick={() => { setIsMenuOpen(false); setCurrentPage('opportunities'); window.scrollTo(0, 0); }} />}
                             <MenuItem icon="📗" label="Field Guide" onClick={() => { setIsMenuOpen(false); setCurrentPage('fieldguide'); window.scrollTo(0, 0); }} />
+                            <MenuItem icon="🙌" label="Help run World of Ideas" onClick={() => { setIsMenuOpen(false); setCurrentPage('helpers'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="📊" label="Leaderboard" onClick={() => { setCurrentPage('leaderboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             {isOn('idea_fund') && <MenuItem icon="🌱" label="Idea Fund" onClick={() => { setCurrentPage('fund'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />}
                             <MenuItem icon={<ForkIcon size={18} color="currentColor" />} label="My Forks" onClick={() => { localStorage.setItem('woi_dashboard_tab', 'forks'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
