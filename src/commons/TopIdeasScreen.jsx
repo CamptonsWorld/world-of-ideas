@@ -508,7 +508,7 @@ const TopIdeasScreen = () => {
         <Page>
             <PageHeader icon={Trophy} eyebrow="Commons" title="Top ideas and the People's Agenda"
                 subtitle="The ideas people are rallying behind, the ones the community wants to turn into real rules, and the drafts being written to get there."
-                actions={view.name === 'list' && <Button onClick={() => go(setCurrentPage, 'helpers')}><Sparkles size={16} /> Draft with the Policy helper</Button>} />
+                actions={view.name === 'list' && <Button onClick={() => go(setCurrentPage, 'ai-helpers')}><Sparkles size={16} /> Draft with the Policy helper</Button>} />
             {body}
             {nominating !== undefined && <NominateSheet initialIdea={nominating} busy={busy} onClose={() => setNominating(undefined)} onSubmit={nominate} />}
             {toastNode}

@@ -287,7 +287,7 @@ const HelperLaunch = ({ ideaId }) => {
     const open = () => {
         try { sessionStorage.setItem(HELPER_IDEA_KEY, String(ideaId)); } catch { /* private mode */ }
         setSelectedIdea(null);
-        setCurrentPage('helpers');
+        setCurrentPage('ai-helpers');
         window.scrollTo(0, 0);
     };
     return (
