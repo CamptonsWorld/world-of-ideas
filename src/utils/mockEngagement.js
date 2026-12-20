@@ -18,7 +18,8 @@
 // ideas share the exact same ratios and the numbers never change on reload.
 //
 // supabase/seed_engagement.sql applies the same formula to the demo rows in
-// the database. Keep the two in step.
+// the database, and supabase/seeds/demo_comments.mjs uses commentCount to
+// decide how many demo comments each demo idea gets. Keep them in step.
 
 // Comments per vote, by category (1 = average).
 export const COMMENT_LEAN = {

@@ -25,6 +25,7 @@
     "test:teams": "node supabase/tests/team_spaces.test.mjs",
     "test:clubs": "node supabase/tests/club_types.test.mjs",
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
+    "seed:comments": "node supabase/seeds/demo_comments.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",
     "build:standalone": "vite build --mode standalone",
