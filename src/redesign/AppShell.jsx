@@ -14,6 +14,9 @@ import { Avatar, Sheet, Item, Empty, Lead, timeAgo, go } from './ui';
 import { VARIANTS, setVariant, variantChosen } from './variant';
 import PageBoundary from './PageBoundary';
 import AccountMenu from './AccountMenu';
+import { useGlide, useWarmPages } from './motion';
+import './motion.css';
+import './polish.css';
 import { useFeatures, PAGE_FEATURE } from '../features';
 import SiteNotice from '../SiteNotice';
 import { useI18n } from '../i18n/index.jsx';
@@ -118,6 +121,8 @@ const AppShell = ({ variant, children }) => {
     const [legal, setLegal] = useState(null);
     const [notifications, setNotifications] = useState([]);
     const [hidden, setHidden] = useState(false);
+    useGlide();
+    useWarmPages();
     const userRef = React.useRef(user);
     userRef.current = user;
 

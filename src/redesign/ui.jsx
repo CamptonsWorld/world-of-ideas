@@ -2,6 +2,7 @@
 import React from 'react';
 import { Search } from 'lucide-react';
 import { getLocale, useT } from '../i18n/index.jsx';
+import { flow } from './motion';
 
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 
@@ -268,9 +269,12 @@ export const timeAgo = (ts) => {
     return new Date(t).toLocaleDateString();
 };
 
+// Moving to another page: the old page fades out as the new one arrives (motion.js).
 export const go = (setCurrentPage, page) => {
-    setCurrentPage(page);
-    window.scrollTo(0, 0);
+    flow(() => {
+        setCurrentPage(page);
+        window.scrollTo(0, 0);
+    });
 };
 
 // A small message at the bottom of the screen for things that went wrong

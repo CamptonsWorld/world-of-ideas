@@ -23,7 +23,7 @@ const ActivityFeed = () => {
     const { ideas, allUsers, setSelectedIdea, getDiscussions, viewProfile } = useAppContext();
     const [isPaused, setIsPaused] = useState(false);
     const [activities, setActivities] = useState(() => readCachedActivities());
-    const [loading, setLoading] = useState(() => readCachedActivities().length === 0);
+    const [, setLoading] = useState(() => readCachedActivities().length === 0);
 
     const fetchActivities = async ({ force = false, minIntervalMs = 60_000 } = {}) => {
         const now = Date.now();
@@ -157,21 +157,9 @@ const ActivityFeed = () => {
         }
     };
 
-    if (loading && activities.length === 0) {
-        return (
-            <div className="activity-feed-container" style={{ padding: '1rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                Loading sparks...
-            </div>
-        );
-    }
-
-    if (activities.length === 0) {
-        return (
-            <div className="activity-feed-container" style={{ padding: '1rem', textAlign: 'center', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
-                Waiting for the first sparks of creativity...
-            </div>
-        );
-    }
+    // Nothing to show yet: take no room, rather than a placeholder line that
+    // pushes the feed down and then jumps when activity arrives.
+    if (activities.length === 0) return null;
 
     return (
         <div
