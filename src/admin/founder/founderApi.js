@@ -1,6 +1,6 @@
 // Founder inbox, report-brigade decisions and the daily briefing. The rules
 // live in the database: supabase/migrations/20261224100000_founder_inbox.sql.
-import { supabase } from '../supabaseClient';
+import { supabase } from '@/supabaseClient';
 
 const clean = (error) => String(error?.message || 'Something went wrong. Please try again.')
     .replace(/^forbidden:\s*/i, '')

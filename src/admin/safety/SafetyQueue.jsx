@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { buildIdeaLink, buildProfileLink } from '../utils/deepLinks';
-import { CATEGORY_LABELS, SEVERITY_LABELS, categoryLabel, fetchSafetyQueue, moderateContent } from './safetyApi';
+import { buildIdeaLink, buildProfileLink } from '@/utils/deepLinks';
+import { CATEGORY_LABELS, SEVERITY_LABELS, categoryLabel, fetchSafetyQueue, moderateContent } from '@/safety/safetyApi';
 
 const KIND_LABELS = {
     idea: 'Idea',

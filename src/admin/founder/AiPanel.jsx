@@ -3,7 +3,7 @@
 // through the founder-ai Edge Function; the API key never touches the browser.
 import React, { useCallback, useEffect, useState } from 'react';
 import { ago, dollars, fetchBudget, fetchUsage, runAiJob, setAiSettings, JOBS, MODELS } from './homeApi';
-import { useFeatures } from '../features';
+import { useFeatures } from '@/features';
 
 const Err = ({ text }) => (text ? <div role="alert" className="fi-error fh-err">{text}</div> : null);
 const RUNNABLE = ['post_review', 'summary', 'feed_review', 'fund_check'];

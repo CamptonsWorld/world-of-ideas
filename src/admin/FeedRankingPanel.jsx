@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAppContext } from '../context/AppContext';
+import { useAppContext } from '@/context/AppContext';
 
 // Admin console: tune the "For You" feed.
 //   Weights  - the knobs in feed_ranking_weights (admins edit, moderators view)

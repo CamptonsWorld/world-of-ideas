@@ -6,8 +6,8 @@ import {
     deleteCampaignItem, fetchLaunch, saveCampaignItem, setFeature, setMilestoneGate, setSiteControls,
     CAMPAIGN_STATUS, PHASES,
 } from './homeApi';
-import { refreshFeatures } from '../features';
-import { refreshSiteControls } from '../SiteNotice';
+import { refreshFeatures } from '@/features';
+import { refreshSiteControls } from '@/SiteNotice';
 
 const Err = ({ text }) => (text ? <div role="alert" className="fi-error fh-err">{text}</div> : null);
 const fmtDate = (d) => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '');

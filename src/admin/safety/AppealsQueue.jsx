@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAppContext } from '../context/AppContext';
-import { OUTCOME_LABELS, categoryLabel, decideAppeal, fetchPendingAppeals } from './safetyApi';
+import { useAppContext } from '@/context/AppContext';
+import { OUTCOME_LABELS, categoryLabel, decideAppeal, fetchPendingAppeals } from '@/safety/safetyApi';
 
 const fmtDay = (ts) => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 

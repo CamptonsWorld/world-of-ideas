@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildIdeaLink, buildProfileLink } from '../utils/deepLinks';
+import { buildIdeaLink, buildProfileLink } from '@/utils/deepLinks';
 import {
     LANES, LANE_ORDER, SIGNAL_LABELS, URGENCY,
     decideBrigade, fetchInbox, fetchLatestBriefing, protectTarget, refreshBriefing, waited,

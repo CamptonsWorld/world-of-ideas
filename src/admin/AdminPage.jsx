@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import SafetyQueue from '../safety/SafetyQueue';
-import FounderInbox from '../founder/FounderInbox';
-import FounderHome from '../founder/FounderHome';
-import AppealsQueue from '../safety/AppealsQueue';
-import SafetyRulesPanel from '../safety/SafetyRulesPanel';
-import { useAppContext } from '../context/AppContext';
+import SafetyQueue from './safety/SafetyQueue';
+import FounderInbox from './founder/FounderInbox';
+import FounderHome from './founder/FounderHome';
+import AppealsQueue from './safety/AppealsQueue';
+import SafetyRulesPanel from './safety/SafetyRulesPanel';
+import { useAppContext } from '@/context/AppContext';
 import FeedRankingPanel from './FeedRankingPanel';
 import IdentityAdminTab, { RevokeBadgeButton } from './identity/IdentityAdminTab';
 

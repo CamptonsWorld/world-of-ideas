@@ -1,7 +1,7 @@
 // Founder home: everything the screen reads and writes. The rules live in the
 // database (supabase/migrations/20261228000000_founder_home.sql) and Claude is
 // reached only through the founder-ai Edge Function.
-import { supabase } from '../supabaseClient';
+import { supabase } from '@/supabaseClient';
 
 const clean = (error) => String(error?.message || 'Something went wrong. Please try again.')
     .replace(/^forbidden:\s*/i, '')

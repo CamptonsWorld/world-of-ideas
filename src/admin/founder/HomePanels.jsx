@@ -7,7 +7,7 @@ import {
     fetchPitch, fetchQuestions, fetchSuggestions, saveLibraryItem, savePitch, updateNote,
     DOC_STATUS, LIBRARY_SECTIONS, NOTE_TAGS, SAFETY_CATEGORIES,
 } from './homeApi';
-import { useFeatures } from '../features';
+import { useFeatures } from '@/features';
 
 // ---------------------------------------------------------------------------
 // A small, safe text renderer for Claude's answers: paragraphs, "- " lists,

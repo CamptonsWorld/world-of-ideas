@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
     addProtectedName, adminSetHandle, getImpersonationReports, getVerificationQueue, removeProtectedName,
     resolveImpersonation, reviewVerification, revokeVerification, searchProtectedNames
-} from '../../context/identityApi';
-import { errorBox, fieldStyle, hintStyle, okBox, primaryButton, secondaryButton } from './IdentityModal';
+} from '@/context/identityApi';
+import { errorBox, fieldStyle, hintStyle, okBox, primaryButton, secondaryButton } from '@/components/identity/IdentityModal';
 
 const card = { padding: '1rem', border: '1px solid var(--color-border)', borderRadius: '12px', background: 'var(--bg-card)' };
 const small = { ...secondaryButton, padding: '0.35rem 0.7rem', fontSize: '0.8rem' };

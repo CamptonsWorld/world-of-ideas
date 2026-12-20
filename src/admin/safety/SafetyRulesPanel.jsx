@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CATEGORY_LABELS, categoryLabel, fetchSafetyRules, saveSafetyRule, testSafetyText } from './safetyApi';
+import { CATEGORY_LABELS, categoryLabel, fetchSafetyRules, saveSafetyRule, testSafetyText } from '@/safety/safetyApi';
 
 const ACTIONS = {
     flag: 'Flag for review (stays visible)',

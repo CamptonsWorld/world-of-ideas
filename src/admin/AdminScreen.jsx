@@ -1,16 +1,16 @@
 // Moderation console: side navigation with counts instead of ten wrapping tab buttons,
 // an overview that says what needs attention, and the same actions as before.
 import React, { useEffect, useMemo, useState } from 'react';
-import { useAppContext } from '../../context/AppContext';
-import FeedRankingPanel from '../../components/FeedRankingPanel';
-import IdentityAdminTab, { RevokeBadgeButton } from '../../components/identity/IdentityAdminTab';
+import { useAppContext } from '@/context/AppContext';
+import FeedRankingPanel from './FeedRankingPanel';
+import IdentityAdminTab, { RevokeBadgeButton } from './identity/IdentityAdminTab';
 import { Shield, LayoutDashboard, Flag, BadgeCheck, Inbox, Tags, Users, FileText, SlidersHorizontal, Lightbulb, Sparkles, ListChecks, Scale, Clock } from 'lucide-react';
-import FounderHome from '../../founder/FounderHome';
-import FounderInbox from '../../founder/FounderInbox';
-import SafetyQueue from '../../safety/SafetyQueue';
-import AppealsQueue from '../../safety/AppealsQueue';
-import SafetyRulesPanel from '../../safety/SafetyRulesPanel';
-import { Page, PageHeader, Stat, List, Item, Empty, Button, Chip, Card, Filters, SearchField, Avatar, Lead, Notice, timeAgo } from '../ui';
+import FounderHome from './founder/FounderHome';
+import FounderInbox from './founder/FounderInbox';
+import SafetyQueue from './safety/SafetyQueue';
+import AppealsQueue from './safety/AppealsQueue';
+import SafetyRulesPanel from './safety/SafetyRulesPanel';
+import { Page, PageHeader, Stat, List, Item, Empty, Button, Chip, Card, Filters, SearchField, Avatar, Lead, Notice, timeAgo } from '@/redesign/ui';
 
 const INBOX_TYPES = {
     feedback: ['feedback', 'website_feedback'],
