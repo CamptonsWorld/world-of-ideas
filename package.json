@@ -32,6 +32,7 @@
     "build:standalone": "vite build --mode standalone",
     "test:rise": "node supabase/tests/rise.test.mjs",
     "test:founder-home": "node supabase/tests/founder_home.test.mjs",
+    "test:marketing": "node supabase/tests/marketing.test.mjs",
     "test:showcase": "node supabase/tests/showcase.test.mjs",
     "test:security": "node supabase/tests/security_hardening.test.mjs",
     "test:social": "node supabase/tests/social_signin.test.mjs",
