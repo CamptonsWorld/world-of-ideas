@@ -18,7 +18,7 @@ the feed, or touches money until a person presses a button.
 | Library | Every legal, safety, fund, brand, product and launch document: where it lives, its status, what is open. |
 | The pitch | How we describe World of Ideas in one line, a paragraph and the full story. |
 | Launch | Campaign phase, member milestones and gates, feature switches, the campaign board, emergency switches and the site banner. |
-| AI spend | On/off, the monthly cap, model per job, run-now buttons, the call log. |
+| AI spend | On/off, the monthly cap, model per job, run-now buttons, the call log, and the members' idea helpers (their own switch, cap, model and daily allowance; see docs/COMMONS.md). |
 
 Database: `supabase/migrations/20261228000000_founder_home.sql`, tests with
 `npm run test:founder-home`. Claude: `supabase/functions/founder-ai/index.ts`.
@@ -32,9 +32,9 @@ plan comes from the launch campaign:
 
 | Milestone | Real members | Opens |
 |---|---|---|
-| Founding builders (gate) | 50 | core only: ideas, plans, clubs, profiles, Field Guide |
-| Founding members | 250 | Volunteer days, Spread, the missions map for staff |
-| Launch ready (gate) | 500 | Club chat/forum/files/votes, the missions map for everyone, volunteer roles |
+| Founding builders (gate) | 50 | core: ideas, plans, clubs, profiles, Field Guide; the forum and the wiki |
+| Founding members | 250 | Volunteer days, Spread, the missions map for staff, Top ideas and the People's Agenda, the idea helpers for staff |
+| Launch ready (gate) | 500 | Club chat/forum/files/votes, the missions map for everyone, volunteer roles, the idea helpers for everyone, the vote board |
 | Growing (gate) | 2,000 | Paid roles, sponsors and grants, the coin store |
 | Viral moment done (gate) | 5,000 | The Idea Fund |
 
