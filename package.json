@@ -37,7 +37,9 @@
     "test:raids": "node supabase/tests/raid_shield.test.mjs",
     "test:helpers": "node supabase/tests/team_helpers.test.mjs",
     "test:tribecode": "node supabase/tests/tribecode.test.mjs",
-    "test:commons": "node supabase/tests/commons.test.mjs"
+    "test:commons": "node supabase/tests/commons.test.mjs",
+    "test:library": "node supabase/tests/library.test.mjs",
+    "test:search": "node supabase/tests/search_onboarding.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",

@@ -15,12 +15,15 @@ import { VARIANTS, setVariant, variantChosen } from './variant';
 import PageBoundary from './PageBoundary';
 import { useFeatures, PAGE_FEATURE } from '../features';
 import SiteNotice from '../SiteNotice';
+import SiteSearch from '../search/SiteSearch';
+import Onboarding from '../onboarding/Onboarding';
 
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
 import logo from '../assets/logo.png';
 
 const MAIN_NAV = [
     { id: 'home', label: 'Home', icon: Home, tone: 'ideas' },
+    { id: 'library', label: 'Library', icon: Library, tone: 'library' },
     { id: 'needs', label: 'Needs you', icon: HeartHandshake, tone: 'needs' },
     { id: 'missions', label: 'Missions map', icon: Globe2, tone: 'volunteer' },
     { id: 'opportunities', label: 'Opportunities', icon: Briefcase, tone: 'people' },
@@ -43,7 +46,7 @@ const COMMONS_NAV = [
 export const TONE_BY_PAGE = {
     home: 'ideas', needs: 'needs', groups: 'clubs', people: 'people', fieldguide: 'guide', guides: 'guide',
     leaderboard: 'ranks', you: 'you', dashboard: 'you', store: 'coins', admin: 'staff',
-    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', missions: 'volunteer', map: 'volunteer', sponsors: 'coins', helpers: 'people',
+    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', library: 'library', missions: 'volunteer', map: 'volunteer', sponsors: 'coins', helpers: 'people',
     'ai-helpers': 'ai', forum: 'forum', wiki: 'wiki', votes: 'votes', top: 'civic',
 };
 
@@ -209,7 +212,7 @@ const AppShell = ({ variant, children }) => {
                             <button key={id} type="button" data-tone={t} className={['leaderboard', 'opportunities', 'missions'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{label}</button>
                         ))}
                     </nav>
-                    <div className="ds-topbar-spacer" />
+                    <SiteSearch />
                     {user && storeOpen && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
                     {right}
                 </header>
@@ -226,7 +229,7 @@ const AppShell = ({ variant, children }) => {
                     <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico"><Users size={22} /></span>Clubs</button>
                     <button type="button" className="ds-tab" onClick={openCreate} aria-label="Create"><span className="ds-tab-create"><Plus size={24} /></span></button>
                     <button type="button" className="ds-tab" data-tone="inbox" onClick={openInbox}><span className="ds-tab-ico"><MessageCircle size={22} /></span>Inbox</button>
-                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal', 'missions', 'map', 'sponsors', 'helpers', 'ai-helpers', 'forum', 'wiki', 'votes', 'top'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
+                    <button type="button" className="ds-tab" data-tone={['home', 'groups'].includes(page) ? 'you' : tone} aria-current={['you', 'store', 'leaderboard', 'admin', 'people', 'fieldguide', 'needs', 'quests', 'volunteer', 'opportunities', 'fund', 'legal', 'missions', 'map', 'sponsors', 'helpers', 'ai-helpers', 'forum', 'wiki', 'votes', 'top', 'library'].includes(page) ? 'page' : undefined} onClick={needUser(() => nav('you'))}>
                         <span className="ds-tab-ico">{user ? <Avatar src={user.avatar} name={user.username} size={24} /> : <UserRound size={22} />}</span>You
                     </button>
                 </nav>
@@ -278,6 +281,7 @@ const AppShell = ({ variant, children }) => {
             {authModal && <AuthModal initialMode={authModal} onClose={() => setAuthModal(null)} />}
             {legal && <LegalModal type={legal} onClose={() => setLegal(null)} />}
             <CheckoutNotice />
+            <Onboarding />
             {showMessaging && (
                 <Suspense fallback={null}>
                     <MessagingModal onClose={() => { setShowMessaging(false); setMessagingUserId(null); }} initialUserId={messagingUserId} />
