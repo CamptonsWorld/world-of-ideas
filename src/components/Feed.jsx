@@ -5,6 +5,7 @@ import IdeaCard from './IdeaCard';
 // The idea page is the biggest screen in the app; it loads the first time an idea opens.
 const IdeaDetails = lazy(() => import('./IdeaDetails'));
 import NeedsYou from './plan/NeedsYou';
+import { ideaViewFor, clearIdeaView } from '../search/useOpenResult';
 import FeaturedIdea from './FeaturedIdea';
 import { CATEGORIES, THEMES, getCategory } from '../data/categories';
 import '../styles/categories.css';
@@ -71,6 +72,8 @@ const Feed = () => {
     const [activeGroup, setActiveGroup] = useState('All'); // For Category filtering
     const isCategoryTab = CATEGORIES.some(c => c.id === activeTab);
     const [initialDetailView, setInitialDetailView] = useState('details'); // New State
+    // Search can ask for an idea to open on a tab (a task opens on Plan); forget it once the idea closes.
+    useEffect(() => { if (!selectedIdea) clearIdeaView(); }, [selectedIdea]);
     const [searchQuery, setSearchQuery] = useState(''); // Search functionality
     const [showFakeLoading, setShowFakeLoading] = useState(false); // UI transition state
     const [isRetrying, setIsRetrying] = useState(false);
@@ -388,7 +391,7 @@ const Feed = () => {
                     <IdeaDetails
                         idea={mergedIdea}
                         onClose={() => setSelectedIdea(null)}
-                        initialView={initialDetailView}
+                        initialView={ideaViewFor(mergedIdea.id) || initialDetailView}
                     />
                 </Suspense>
             </div>

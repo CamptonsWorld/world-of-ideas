@@ -31,7 +31,8 @@
     "test:founder-home": "node supabase/tests/founder_home.test.mjs",
     "test:library": "node supabase/tests/library.test.mjs",
     "test:showcase": "node supabase/tests/showcase.test.mjs",
-    "test:i18n": "node src/i18n/i18n.test.mjs"
+    "test:i18n": "node src/i18n/i18n.test.mjs",
+    "test:search": "node supabase/tests/search_onboarding.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
