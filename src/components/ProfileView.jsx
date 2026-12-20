@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import SkillInput from './SkillInput';
 import { useAppContext } from '../context/AppContext';
 import { categoryLabel } from '../data/categories';
 import ShareSheet from '../share/ShareSheet';
@@ -703,11 +704,13 @@ const ProfileView = ({ onClose, targetUserId, startEditing = false }) => {
 
                                             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                                                 {isEditing ? (
-                                                    <input
+                                                    <SkillInput
                                                         name="profile_expertise_inline"
+                                                        ariaLabel="Skills"
+                                                        max={20}
                                                         value={editData.expertise}
                                                         onChange={(e) => setEditData({ ...editData, expertise: e.target.value })}
-                                                        placeholder="e.g. Design, Engineering, Gardening"
+                                                        placeholder="e.g. Graphic design, Web development, Gardening"
                                                         style={{ width: '100%', maxWidth: '420px', padding: '0.55rem 0.65rem', borderRadius: '10px', border: '1px solid var(--color-primary)', fontSize: '0.9rem', outline: 'none' }}
                                                     />
                                                 ) : (

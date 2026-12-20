@@ -8,6 +8,7 @@ import * as api from './api';
 import { LinkIcon, ProofChip, useAction } from './parts';
 import { kindInfo, linkKind, prettyUrl, profileLink, PROOF_TEXT, WORK_KINDS } from './linkKinds';
 import { BADGES } from './badges';
+import SkillInput from '../components/SkillInput';
 
 const footer = (children) => (
     <div className="ds-row" style={{ padding: 'var(--s4)', '--gap': '8px', justifyContent: 'flex-end', borderTop: '1px solid var(--line)' }}>{children}</div>
@@ -293,7 +294,7 @@ export const WorkSheet = ({ item, ideas, userId, onClose, onSaved, toast }) => {
                     {form.image_url && <button type="button" className="pf-mini" onClick={() => setForm((f) => ({ ...f, image_url: '' }))}><X size={12} />Remove</button>}
                 </div>
             </Field>
-            <Field label="Skills used (optional)" hint="Separate with commas. Up to 8."><input className="ts-input" value={form.skills} onChange={set('skills')} placeholder="Solar, Plumbing, Arduino" /></Field>
+            <Field label="Skills used (optional)" hint="Separate with commas. Up to 8."><SkillInput className="ts-input" ariaLabel="Skills used" value={form.skills} onChange={set('skills')} placeholder="Solar installation, Plumbing, Hardware and sensors" /></Field>
             <Field label="Idea on World of Ideas (optional)" hint="Linking an idea you worked on proves this piece of work.">
                 {linked ? (
                     <div className="ds-row" style={{ '--gap': '8px' }}>
