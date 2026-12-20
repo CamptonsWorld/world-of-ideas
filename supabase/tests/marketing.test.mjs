@@ -124,5 +124,116 @@ let itemId;
   ok('deleting a post deletes its numbers', n.n === 0);
 }
 
+// --- 5. Claude drafts, the founder decides -----------------------------------------
+let draftId, xDraft;
+{
+  const real = await one(`insert into ideas (title, description, author_id, votes) values ('Repair cafe kits', 'Fix-it nights in every library', $1, 9) returning id`, [MEMBER]);
+  const seed = await one(`select id from ideas where is_seed limit 1`);
+  const ctx = await asServer(() => one(`select marketing_ai_context() c`));
+  ok('Claude only sees real ideas', ctx.c.ideas.some((i) => i.id === real.id) && !ctx.c.ideas.some((i) => i.id === seed.id));
+  ok('Claude only sees subreddits that allow posts', ctx.c.communities.every((c) => ['allowed', 'thread_only'].includes(c.promo_rule)));
+  ok('admins cannot call the server-only context', !!(await as(ADMIN, () => fails(() => q(`select marketing_ai_context()`)))));
+  ok('members cannot save drafts', !!(await as(MEMBER, () => fails(() => q(`select marketing_ai_save_draft('X', '', 't', 'b', null, '')`)))));
+  ok('demo ideas are never marketed', !!(await asServer(() => fails(() => q(`select marketing_ai_save_draft('X', '', 't', 'b', $1, '')`, [seed.id])))));
+  ok('no drafts for subreddits whose rules are unknown', !!(await asServer(() => fails(() => q(`select marketing_ai_save_draft('Reddit', 'r/solarpunk', 't', 'b', null, '')`)))));
+  const d = await asServer(() => one(`select marketing_ai_save_draft('Reddit', 'r/SideProject', 'Repair cafes', 'I built a place for...', $1, 'Fits r/SideProject') id`, [real.id]));
+  draftId = d.id;
+  const x = await asServer(() => one(`select marketing_ai_save_draft('X', '', 'Repair cafes on X', 'Fix-it nights', $1, '') id`, [real.id]));
+  xDraft = x.id;
+  const row = await one(`select * from launch_campaign_items where id = $1`, [draftId]);
+  ok('a draft waits for the founder', row.review === 'waiting' && row.status === 'drafting' && row.ai_drafted && !row.auto_post);
+  ok('a draft links the idea and its share card', row.idea_link.endsWith(`/i/${real.id}`) && row.image_url.endsWith(`/og/i/${real.id}.png`));
+  const h = new Date(row.scheduled_at).getUTCHours();
+  ok('a draft is given a weekday morning slot', h >= 13 && h < 16 && ![0, 6].includes(new Date(row.scheduled_at).getUTCDay()), row.scheduled_at);
+  const xrow = await one(`select scheduled_at from launch_campaign_items where id = $1`, [xDraft]);
+  ok('the founder\'s own time zone sees 6 to 9 AM', (() => { const p = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Phoenix', hour: 'numeric', hour12: false }).format(new Date(xrow.scheduled_at))); return p >= 6 && p < 9; })());
+  ok('a draft cannot post itself', !!(await one(`update launch_campaign_items set auto_post = true where id = $1 returning auto_post`, [xDraft])).auto_post === false);
+}
+
+// --- 6. approve, skip, and posting X on its own ------------------------------------------
+{
+  ok('members cannot approve', !!(await as(MEMBER, () => fails(() => q(`select marketing_review($1, 'approve')`, [xDraft])))));
+  let r = await as(ADMIN, () => one(`select marketing_review($1, 'approve', '{"body":"Fix-it nights, edited"}') r`, [xDraft]));
+  ok('approving schedules it with the founder\'s edit', r.r.review === 'approved' && r.r.status === 'scheduled' && r.r.body === 'Fix-it nights, edited');
+  ok('with auto-post off, an approved X post waits for a tap', r.r.auto_post === false);
+  ok('admins change settings only through the call', !!(await as(ADMIN, () => fails(() => q(`update marketing_settings set x_auto_post = true`)))));
+  await as(ADMIN, () => q(`select set_marketing_settings('{"x_auto_post":true,"x_handle":"@woi","pace_per_week":7,"voice":"Plain, warm, first person"}')`));
+  r = await as(ADMIN, () => one(`select marketing_review($1, 'approve') r`, [xDraft]));
+  ok('with auto-post on, an approved X post goes out at its time', r.r.auto_post === true);
+  let due = await asServer(() => one(`select marketing_due_posts() d`));
+  ok('nothing is sent before its time', due.d.length === 0);
+  await q(`update launch_campaign_items set scheduled_at = now() - interval '1 minute' where id = $1`, [xDraft]);
+  due = await asServer(() => one(`select marketing_due_posts() d`));
+  ok('it is sent once its time comes', due.d.length === 1 && due.d[0].id === xDraft);
+  const rd = await as(ADMIN, () => one(`select marketing_review($1, 'approve') r`, [draftId]));
+  ok('Reddit posts never go out on their own', rd.r.auto_post === false);
+  await asServer(() => q(`select marketing_mark_posted($1, '1880000000000000001')`, [xDraft]));
+  const live = await one(`select status, link, posted_at from launch_campaign_items where id = $1`, [xDraft]);
+  ok('a sent post is live with its X link', live.status === 'live' && live.link === 'https://x.com/woi/status/1880000000000000001' && !!live.posted_at);
+  ok('a live post cannot be approved again', !!(await as(ADMIN, () => fails(() => q(`select marketing_review($1, 'skip')`, [xDraft])))));
+  const sk = await asServer(() => one(`select marketing_ai_save_draft('X', '', 'Skip me', 'meh', null, '') id`));
+  await as(ADMIN, () => q(`select marketing_review($1, 'skip')`, [sk.id]));
+  const skr = await one(`select review, status, auto_post from launch_campaign_items where id = $1`, [sk.id]);
+  ok('skipping a draft parks it', skr.review === 'skipped' && skr.status === 'idea' && !skr.auto_post);
+}
+
+// --- 7. replies: only what matters is shown ---------------------------------------------
+{
+  const rows = [
+    { source_id: '1', author: 'ana', body: 'This is great, how do I start one in Tucson?' },
+    { source_id: '2', author: 'troll', body: 'lol this is dumb' },
+    { source_id: '3', author: 'sam', body: 'nice' },
+    { source_id: '4', author: 'x', body: 'I know where you live' },
+  ];
+  const n = await asServer(() => one(`select marketing_save_comments($1, $2, '1880000000000000099') n`, [xDraft, JSON.stringify(rows)]));
+  ok('replies are stored once', n.n === 4);
+  const again = await asServer(() => one(`select marketing_save_comments($1, $2) n`, [xDraft, JSON.stringify(rows)]));
+  ok('the same reply is not stored twice', again.n === 0);
+  const m = await asServer(() => one(`select marketing_save_comments(null, $1) n`, [JSON.stringify([{ source_id: '5', author: 'lee', body: 'Saw @woi mentioned on a podcast!' }])]));
+  ok('a mention that is not a reply is kept too', m.n === 1);
+  ok('members cannot read replies', (await as(MEMBER, () => q(`select * from marketing_comments`))).length === 0);
+  const un = await asServer(() => one(`select marketing_unsorted_comments() u`));
+  ok('unsorted replies wait for Claude', un.u.length === 5 && un.u.some((u) => u.post === null));
+  const ids = Object.fromEntries((await q(`select source_id, id from marketing_comments`)).map((r) => [r.source_id, r.id]));
+  await asServer(async () => {
+    await q(`select marketing_save_label($1, 'boost', 'Wants to start one', 'Here is how...', 'positive')`, [ids['1']]);
+    await q(`select marketing_save_label($1, 'hidden', 'Rude', 'should not keep this', 'negative')`, [ids['2']]);
+    await q(`select marketing_save_label($1, 'routine', '', '', 'positive')`, [ids['3']]);
+    await q(`select marketing_save_label($1, 'needs_you', 'A threat against the founder', 'none', 'negative')`, [ids['4']]);
+    await q(`select marketing_save_label($1, 'boost', 'A podcast mention', 'Thanks!', 'positive')`, [ids['5']]);
+  });
+  const o = await as(ADMIN, () => one(`select marketing_overview() o`));
+  ok('the feed shows only replies worth the founder\'s time', o.o.feed.length === 3 && o.o.feed[0].label === 'needs_you' && o.o.feed.slice(1).every((f) => f.label === 'boost'), JSON.stringify(o.o.feed.map((f) => f.label)));
+  ok('a mention shows without a post', o.o.feed.some((f) => f.post === null && f.author === 'lee'));
+  ok('rude replies are counted, never listed', o.o.kept_out.hidden === 1 && !o.o.feed.some((f) => f.body.includes('dumb')));
+  ok('hidden replies keep no suggested reply', (await one(`select suggested_reply from marketing_comments where source_id = '2'`)).suggested_reply === '');
+  ok('the mood counts every reply', o.o.tone_7d.positive === 3 && o.o.tone_7d.negative === 2);
+  const notes = await one(`select count(*)::int n from notifications where message like 'A reply to one of our posts needs you%'`);
+  ok('a threat also notifies the founder', notes.n >= 1);
+  const item = o.o.items.find((i) => i.id === xDraft);
+  ok('each post shows how many replies were kept out', item.replies.shown === 2 && item.replies.hidden === 1 && item.replies.routine === 1);
+  const kept = await as(ADMIN, () => one(`select marketing_kept_out('hidden') k`));
+  ok('the founder can open hidden replies on purpose', kept.k.length === 1);
+  await as(ADMIN, () => q(`select marketing_comment_done($1)`, [o.o.feed[1].id]));
+  const o2 = await as(ADMIN, () => one(`select marketing_overview() o`));
+  ok('a handled reply leaves the feed', o2.o.feed.length === 2);
+  const since = await one(`select x_since_id from marketing_settings`);
+  ok('the last X reply read is remembered', since.x_since_id === '1880000000000000099');
+  ok('the settings never show the X read marker', !('x_since_id' in o2.o.settings) && !('x_user_id' in o2.o.settings));
+  const pasted = await asServer(() => one(`select marketing_save_comments($1, $2) n`, [xDraft, JSON.stringify([{ source_id: 'paste-1', body: 'you suck', label: 'hidden', tone: 'negative', suggested_reply: 'x' }])]));
+  const pr = await one(`select label, tone, suggested_reply, sorted_at from marketing_comments where source_id = 'paste-1'`);
+  ok('pasted replies can arrive already sorted', pasted.n === 1 && pr.label === 'hidden' && pr.tone === 'negative' && pr.suggested_reply === '' && !!pr.sorted_at);
+  const pc = await asServer(() => one(`select marketing_pulse_context() p`));
+  ok('the mood summary reads replies, posts and shares', pc.p.replies.length === 6 && pc.p.posts.length >= 1 && pc.p.tone.positive === 3);
+  await asServer(() => q(`select founder_ai_save_digest('marketing_pulse', current_date, 'Mostly warm', 'People ask how to start', 'claude-opus-5-5')`));
+  const o3 = await as(ADMIN, () => one(`select marketing_overview() o`));
+  ok('the tab shows the latest mood summary', o3.o.pulse?.headline === 'Mostly warm');
+  const ai = await as(ADMIN, () => one(`select set_ai_settings('{"jobs":{"marketing_sort":false}}') b`));
+  ok('the new AI jobs can be switched off', ai.b.jobs.marketing_sort === false);
+  ok('an unknown AI job is still refused', !!(await as(ADMIN, () => fails(() => q(`select set_ai_settings('{"jobs":{"nope":true}}')`)))));
+  await asServer(() => q(`select founder_ai_log_usage('marketing_draft', 'claude-opus-5-5', 1, 1, 0, 0, 0.01)`));
+  ok('AI spend on drafts is logged', (await one(`select count(*)::int n from ai_usage where job = 'marketing_draft'`)).n === 1);
+}
+
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);
