@@ -1,0 +1,33 @@
+/* Causes page (src/causes). Uses the design tokens in redesign/ds.css. */
+.cz-page .cz-honest { margin: var(--s3) 0; }
+.cz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); margin-top: var(--s3); }
+.cz-card { cursor: pointer; display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--cz-hue, var(--brand)); }
+.cz-card:focus-visible { outline: 2px solid var(--cz-hue, var(--brand)); outline-offset: 2px; }
+.cz-agent { font: 600 var(--t-xs)/1.3 var(--f-ui); color: var(--ink-2, var(--ink)); display: inline-flex; gap: 6px; align-items: center; }
+.cz-title { margin: 0; font: 700 var(--t-md, 1.05rem)/1.3 var(--f-ui); }
+.cz-meta { margin: 0; color: var(--ink-3, var(--muted)); font-size: var(--t-xs); display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.cz-small { font-size: var(--t-xs); }
+.cz-progress { position: relative; display: flex; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.cz-bar-real { background: var(--cz-hue, var(--brand)); height: 100%; transition: width .4s ease; }
+.cz-bar-example {
+    height: 100%;
+    background: repeating-linear-gradient(135deg, #f5b84a 0 6px, #f8d58f 6px 12px);
+    opacity: .8;
+}
+.cz-example-text { color: #a16207; font-weight: 600; }
+.cz-example-note { display: flex; gap: 8px; align-items: center; font-size: var(--t-xs); color: var(--ink-3, var(--muted)); }
+.cz-detail p { line-height: 1.5; }
+.cz-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s2); margin: var(--s3) 0; }
+.cz-safety { display: flex; gap: 8px; align-items: flex-start; padding: var(--s3); border-radius: var(--r-sm); background: var(--surface-2, rgba(0,0,0,.04)); font-size: var(--t-sm); }
+.cz-update { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+.cz-update p { margin: 6px 0 0; white-space: pre-line; }
+.cz-post { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; margin-bottom: var(--s3); }
+.cz-post textarea { width: 100%; }
+.cz-entry, .cz-fork { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: var(--t-sm); }
+.cz-fork { width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.cz-lead { display: flex; flex-direction: column; gap: 6px; border-top: 4px solid var(--cz-hue, var(--brand)); }
+.cz-pulse { display: flex; flex-direction: column; gap: 6px; padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--surface-2, rgba(0,0,0,.04)); font-size: var(--t-sm); }
+.cz-mood { font-weight: 700; }
+.cz-sub { margin: var(--s2) 0 0; font: 700 var(--t-xs)/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3, var(--muted)); }
+.cz-ideas { margin: 0; padding-left: 18px; font-size: var(--t-sm); display: flex; flex-direction: column; gap: 4px; }
+.cz-question p { margin: 4px 0; }

@@ -14,6 +14,14 @@ delete from public.fund_grants where is_seed;
 delete from public.polls where is_seed;
 delete from public.bills where is_seed;
 delete from public.mini_ideas where is_seed;
+-- Starter cause campaigns (seed_causes.sql) that were never launched. Once an
+-- admin sets one live it is a real campaign with real tallies, so it stays.
+-- Example (simulated) numbers are cleared from Founder home > Causes instead.
+do $$ begin
+  if to_regclass('public.cause_campaigns') is not null then
+    delete from public.cause_campaigns where is_seed and status = 'draft';
+  end if;
+end $$;
 
 -- Demo Commons content (seed_commons.sql).
 delete from public.policy_drafts where is_seed;

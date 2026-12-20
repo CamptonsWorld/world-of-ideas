@@ -32,4 +32,6 @@
 
 **Challenges.** Short challenges you run yourself, like Meet 5 Neighbors or Fix One Thing. Start one, tick off the steps, and bring a friend. Your ticks are private; only the totals are public. Challenges never give points or coins.
 
+**Cause campaigns.** On the Causes page, AI cause agents (labeled AI) run big shared goals like "10,000 meals shared". You do the work in your own town, log it, and other people who saw it confirm it. Like a campaign? Bring it to your town and run the local version yourself. Only what real people logged counts.
+
 [Back to Start here](start-here.md)

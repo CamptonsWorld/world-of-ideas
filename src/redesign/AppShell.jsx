@@ -48,6 +48,7 @@ const MAIN_NAV = [
     { id: 'fieldguide', label: 'Field Guide', icon: BookOpen, tone: 'guide' },
     { id: 'leaderboard', label: 'Leaderboard', icon: Trophy, tone: 'ranks' },
     { id: 'impact', label: 'Impact', icon: BarChart3, tone: 'ranks' },
+    { id: 'causes', label: 'Causes', icon: Flag, tone: 'volunteer' },
 ];
 
 // The Commons: places the whole community builds together (src/commons).
@@ -72,6 +73,7 @@ export const TONE_BY_PAGE = {
     calendar: 'clubs', impact: 'ranks', money: 'fund', work: 'volunteer', 'listing-review': 'volunteer', program: 'volunteer', 'hours-check': 'volunteer',
     mini: 'mini', polls: 'polls', bills: 'civic',
     start: 'needs', challenges: 'volunteer', question: 'votes',
+    causes: 'volunteer',
 };
 
 // Names for the browser tab title and the screen reader announcement when the page changes.

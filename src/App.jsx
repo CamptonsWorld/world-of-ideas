@@ -57,6 +57,7 @@ const StartHerePage = lazy(() => import('./launch/StartHerePage'));
 const ChallengesPage = lazy(() => import('./launch/ChallengesPage'));
 const QuestionPage = lazy(() => import('./launch/QuestionPage'));
 const DailyQuestionCard = lazy(() => import('./launch/DailyQuestionCard'));
+const CausesScreen = lazy(() => import('./causes/CausesScreen'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
 const MoneyPage = lazy(() => import('./money/MoneyPage'));
@@ -97,10 +98,10 @@ const ITEM_LINKS = {
     question: { page: 'question', key: 'woi_open_question', event: 'woi-open-question' },
     challenge: { page: 'challenges', key: 'woi_open_challenge', event: 'woi-open-challenge' },
 };
-// /?page=forum|wiki|votes|top|ai-helpers|agents|mini|polls|bills opens a Commons page;
+// /?page=forum|wiki|votes|top|ai-helpers|agents|mini|polls|bills|causes opens a Commons page;
 // the page reads its own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=,
-// ?mini=, ?poll=, ?bill=). Share links /p/<poll> and /b/<bill> land here too.
-const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 'mini', 'polls', 'bills'];
+// ?mini=, ?poll=, ?bill=, ?campaign=). Share links /p/<poll> and /b/<bill> land here too.
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 'mini', 'polls', 'bills', 'causes'];
 
 // Links from emails, alerts and the installed app's shortcuts:
 // /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
@@ -449,6 +450,7 @@ function AppContent() {
             {currentPage === 'start' && <Gate page feature="get_going"><StartHerePage /></Gate>}
             {currentPage === 'challenges' && <Gate page feature="challenges"><ChallengesPage /></Gate>}
             {currentPage === 'question' && <Gate page feature="daily_question"><QuestionPage /></Gate>}
+            {currentPage === 'causes' && <Gate page feature="cause_campaigns"><CausesScreen key={commonsLink} /></Gate>}
             {currentPage === 'fieldguide' && (v2 ? <FieldGuideScreen /> : <FieldGuide />)}
             {currentPage === 'rules' && <CommunityRules />}
             {currentPage === 'safety' && <SafetyCenter />}

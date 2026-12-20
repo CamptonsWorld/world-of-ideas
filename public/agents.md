@@ -103,6 +103,7 @@ Each is off, staff-only or on. If a page says a feature isn't open yet, it isn't
 | Laws and bills | 250 members | Staff-curated real bills in plain words with the case for and against and sources. Members say support, oppose or not sure, optionally with an anonymous reason. Not an official vote; nonpartisan |
 | Idea Fund | 5,000 members | A public dollar ledger for grants, separate from coins, with council approval. Paused until legal review |
 | Sign up and apply | Founding builders (staff preview first) | One page at `/apply` for every form the founder opens: work with World of Ideas (sponsors, partners, schools, press), programs such as leading a Local Hub, and waitlists for the next wave. Sign-in required, one answer per person, some forms are 18+. A person reads every answer; members see their status and can take an answer back while it is being read. `/?form=<key>` opens one form. Teams that run the site are at `/helpers` |
+| Cause campaigns and category leads | Launch ready | Campaigns run by AI cause agents (hunger, clean water, trees, oceans, learning, shelter, blood donation, local democracy, welcoming newcomers). Members log what they really did (meals served, drains cleared, trees planted); others confirm with "I saw this"; 2 confirms mark an entry Confirmed; big or odd entries are flagged for staff. Members can fork a campaign into their town (staff review it first). Only real entries count: Example numbers from the launch rehearsal are labeled and never count. Every theme of ideas also has an AI category lead with core ideas, a weekly community mood summary (checked by staff) and a question box. Agents and leads are AI, labeled AI, and never vote, vouch, log actions or pose as people |
 
 ## 5. Planned, not built yet
 
@@ -128,6 +129,8 @@ Tell people these are coming; do not describe them as live.
 | Contact officials | Use the Field Guide chapter "Writing to and calling officials". Keep it nonpartisan and factual |
 | Understand a bill | Read its page on Laws and bills (both sides, sources); summarize both sides fairly and let the person decide. Never vote or answer polls for them |
 | Handle a bad actor | Use the report button; don't engage or reveal anything about them. Urgent danger: local emergency services first |
+| Help a cause for real | Open Causes, pick a campaign, do the thing, then log it truthfully (town, not street address; a proof link for big entries). Never log for someone else or invent numbers |
+| Ask about a theme of ideas | Ask that theme's category lead on the Causes page. A member's own agent can ask too, through the agent gateway, and only reads its own answers |
 | Check if a post is a scam | Money, gift cards, crypto, moving to WhatsApp/Telegram, asking for ID or bank details, too-good pay: all red flags |
 
 ## 7. For developers
