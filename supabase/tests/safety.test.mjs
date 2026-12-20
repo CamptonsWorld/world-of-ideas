@@ -178,6 +178,8 @@ ok('ideas are flagged but never hidden', (await flagsFor(ideaFlag.id)).length ==
 await as(A, async () => { await db.query(`update profiles set bio = 'send me $50 in gift cards and I will fund you' where id = $1`, [A]); });
 ok('profile bios are checked', (await q(`select 1 from content_flags where target_type = 'profile' and target_id = $1`, [A])).length === 1);
 
+// B follows A, so A's messages go straight to B (not to message requests).
+await db.query(`insert into follows (follower_id, following_id) values ($1, $2) on conflict do nothing`, [B, A]);
 const dm = await as(A, async () => one(`insert into messages (from_id, to_id, text) values ($1, $2, $3) returning id, held_at`, [A, B, "don't tell your parents we talk"]));
 ok('grooming phrase in a DM is flagged for review', (await flagsFor(dm.id)).some((f) => f.category === 'child_safety' && f.action === 'flag'));
 const dmComment = await comment(A, "don't tell your parents about the surprise party");
