@@ -40,6 +40,7 @@ const LeaderboardScreen = lazy(() => import('./redesign/screens/LeaderboardScree
 const StoreScreen = lazy(() => import('./redesign/screens/StoreScreen'));
 const NeedsScreen = lazy(() => import('./redesign/screens/NeedsScreen'));
 const FieldGuideScreen = lazy(() => import('./redesign/screens/FieldGuideScreen'));
+const AboutScreen = lazy(() => import('./redesign/screens/AboutScreen'));
 const VolunteerPage = lazy(() => import('./components/volunteer/VolunteerPage'));
 const OpportunitiesPage = lazy(() => import('./components/roles/OpportunitiesPage'));
 const LegalPage = lazy(() => import('./components/legal/LegalPage'));
@@ -338,6 +339,11 @@ function AppContent() {
                                     <img src={logo} alt="World of Ideas Logo" className="home-brand-logo" />
                                     <h1 className="hero-title home-brand-title" dir="auto">{t('home.title')}</h1>
                                     <p className="subtitle home-brand-sub">{t('home.tagline')}</p>
+                                    {v2 && (
+                                        <button type="button" className="home-how-link" onClick={() => { try { localStorage.setItem('woi_info_tab', 'how'); } catch { /* private mode */ } setCurrentPage('about'); window.scrollTo(0, 0); }}>
+                                            New here? See how it works
+                                        </button>
+                                    )}
                                 </div>
                                 {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
                             </div>
@@ -383,6 +389,7 @@ function AppContent() {
             {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
             {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}
+            {v2 && currentPage === 'about' && <AboutScreen />}
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
             <FinishSignup />

@@ -108,6 +108,9 @@ export default function LegalPage() {
                 <section style={{ borderTop: '1px solid var(--color-border)', paddingTop: '1rem', marginTop: '1.25rem' }}>
                     <h3 style={{ margin: '0 0 0.35rem', fontSize: '1.05rem' }}>Contact</h3>
                     <p style={{ margin: 0 }}>
+                        {LEGAL_CONTACT.operator
+                            ? <>World of Ideas is run by {LEGAL_CONTACT.operator}. </>
+                            : 'The name of the person or company that runs World of Ideas will be added here before launch. '}
                         {LEGAL_CONTACT.email
                             ? <>Questions, data requests or account deletion: <a href={`mailto:${LEGAL_CONTACT.email}`} style={{ color: 'var(--color-secondary)' }}>{LEGAL_CONTACT.email}</a>.</>
                             : 'A contact address for questions, data requests and account deletion will be added here before launch.'}
