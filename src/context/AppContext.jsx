@@ -924,6 +924,28 @@ export const AppProvider = ({ children }) => {
         return urlData?.publicUrl || null;
     };
 
+    // Photos inside discussion posts, comments and forum replies. Stored in the
+    // public idea-images bucket under posts/<user id>/ (bucket allows images
+    // up to 5 MB). Returns the public URL, or throws with a readable reason.
+    const uploadPostImage = async (file) => {
+        if (!file) throw new Error('No photo picked.');
+        if (!user?.id) throw new Error('Sign in to add photos.');
+        const ext = ({ 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/avif': 'avif' })[file.type] || 'jpg';
+        const rand = Math.random().toString(36).slice(2, 10);
+        const filePath = `posts/${user.id}/${Date.now()}-${rand}.${ext}`;
+        const { error } = await supabase.storage.from('idea-images').upload(filePath, file, {
+            contentType: file.type || 'image/jpeg',
+            cacheControl: '31536000',
+            upsert: false,
+        });
+        if (error) {
+            console.error('[Storage] uploadPostImage:', error.message);
+            throw new Error(/size|large/i.test(error.message) ? 'That photo is over 5 MB.' : 'The photo did not upload. Try again in a moment.');
+        }
+        const { data: urlData } = supabase.storage.from('idea-images').getPublicUrl(filePath);
+        return urlData?.publicUrl || null;
+    };
+
     const refreshIdeas = async (options = {}) => {
         const force = Boolean(options?.force);
         const now = Date.now();
@@ -5546,7 +5568,7 @@ export const AppProvider = ({ children }) => {
         <AppContext.Provider value={{
             user, ideas, allUsers, login, register, logout, updateProfile, saveAvatarUrl, submitIdea, voteIdea, loading, dataLoading,
             authDiagnostics, clearAuthDiagnostics,
-            uploadAvatar, uploadIdeaImage,
+            uploadAvatar, uploadIdeaImage, uploadPostImage,
             currentPage, setCurrentPage,
             isFormOpen, setIsFormOpen, draftTitle, setDraftTitle, draftData, setDraftData,
             getDiscussions, addDiscussion, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds,
