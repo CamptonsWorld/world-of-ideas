@@ -3,7 +3,7 @@
 // JavaScript, so a single-page app shows them a blank preview. This returns
 // the normal app page with that item's title, description and image already in
 // the <head>; people who click through get the app as usual.
-import { KINDS, SITE_NAME, escapeHtml, fetchRow, isValidId, siteOrigin } from './_lib/share.js';
+import { KINDS, SITE_NAME, cleanBadge, escapeHtml, fetchRow, isValidId, siteOrigin } from './_lib/share.js';
 import { buildShareMeta } from '../src/share/cardTemplate.js';
 
 export const config = { runtime: 'edge' };
@@ -44,18 +44,23 @@ export default async function handler(req) {
   const origin = siteOrigin(req);
   const spec = KINDS[kind];
 
-  const row = spec && isValidId(id) ? await fetchRow(kind, id) : null;
+  // /u/<id>?badge=<key>: "<name> earned <badge>" (only if they really have it).
+  const badge = kind === 'u' ? cleanBadge(url.searchParams.get('badge')) : null;
+  const row = spec && isValidId(id) ? await fetchRow(kind, id, { badge }) : null;
+  const shownBadge = badge && row?.badge?.key === badge ? badge : null;
   const meta = buildShareMeta({ kind: spec?.template, data: row });
   // ?v= changes when the title changes, so X re-fetches the picture then (and only then).
-  const label = row ? String(row.title || row.name || row.display_name || '') : '';
+  // Profiles also change picture when their pinned badges or a shared badge's tier do.
+  const badgeLabel = kind === 'u' && row ? `${(Array.isArray(row.badges) ? row.badges : []).map((b) => `${b.key}${b.tier}`).join(',')}${shownBadge ? `:${shownBadge}${row.badge.tier}` : ''}` : '';
+  const label = row ? String(row.title || row.name || row.display_name || '') + badgeLabel : '';
   let hash = 0;
   for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) | 0;
   const version = (hash >>> 0).toString(36);
   const tags = metaTags({
     title: meta.title,
     description: meta.description,
-    url: row ? `${origin}/${kind}/${id}` : origin,
-    image: row ? `${origin}/og/${kind}/${id}.png?v=${version}` : `${origin}/og-default.png`,
+    url: row ? `${origin}/${kind}/${id}${shownBadge ? `?badge=${shownBadge}` : ''}` : origin,
+    image: row ? `${origin}/og/${kind}/${id}.png?v=${version}${shownBadge ? `&badge=${shownBadge}` : ''}` : `${origin}/og-default.png`,
     imageAlt: meta.imageAlt || (row ? `${meta.title} on ${SITE_NAME}` : SITE_NAME),
     type: kind === 'u' ? 'profile' : 'article',
   });
@@ -78,7 +83,7 @@ export default async function handler(req) {
     // Could not read the app shell (e.g. a password-protected preview
     // deployment): send a tiny page that still has the tags, then hop to the app
     // using its ?idea= / ?profile= / ?club= form (the /i/ path would land back here).
-    const target = spec && isValidId(id) ? spec.app(id) : '/';
+    const target = spec && isValidId(id) ? `${spec.app(id)}${shownBadge ? `&badge=${shownBadge}` : ''}` : '/';
     html = `<!doctype html><html lang="en"><head><meta charset="UTF-8" />\n    ${tags}\n    <meta http-equiv="refresh" content="0; url=${escapeHtml(target)}" /></head><body><a href="${escapeHtml(target)}">Open on ${escapeHtml(SITE_NAME)}</a></body></html>`;
   }
 

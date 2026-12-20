@@ -52,12 +52,26 @@ const copyText = async (text) => {
 };
 
 // All the actions a sheet can offer, shared by the three layouts.
-function useShareActions({ kind, id, data, isOwner, onShared }) {
+// query: extra link parameters, such as { badge: 'finisher' } for a badge card.
+const withQuery = (link, query) => {
+    const entries = Object.entries(query || {}).filter(([, v]) => v !== undefined && v !== null && v !== '');
+    if (!link || !entries.length) return link;
+    try {
+        const u = new URL(link, typeof window !== 'undefined' ? window.location.origin : 'https://worldofideas.earth');
+        entries.forEach(([k, v]) => u.searchParams.set(k, String(v)));
+        return u.toString();
+    } catch {
+        return link;
+    }
+};
+
+function useShareActions({ kind, id, data, isOwner, onShared, query }) {
     const { user } = useAppContext();
     // Signed-in people's links carry their Spread code (see components/impact/spread.js).
     const shareCode = useShareCode(user?.id);
-    const url = useMemo(() => withShareCode(buildShareLink(kind, id), shareCode), [kind, id, shareCode]);
-    const imageUrl = useMemo(() => buildShareImageUrl(kind, id), [kind, id]);
+    const queryKey = JSON.stringify(query || {});
+    const url = useMemo(() => withShareCode(withQuery(buildShareLink(kind, id), query), shareCode), [kind, id, shareCode, queryKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    const imageUrl = useMemo(() => withQuery(buildShareImageUrl(kind, id), query), [kind, id, queryKey]); // eslint-disable-line react-hooks/exhaustive-deps
     const [text, setText] = useState(() => composePost({ kind, data, isOwner }));
     const [copied, setCopied] = useState(false);
     const [saving, setSaving] = useState(false);
