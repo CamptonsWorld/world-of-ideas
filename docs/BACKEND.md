@@ -38,7 +38,6 @@ The app is a React single-page site that talks straight to [Supabase](https://su
 | `supabase/seed_showcase.sql` | Links, work, confirmations and badges for the demo people (run after `seed_impact.sql`) |
 | `supabase/tests/showcase.test.mjs` | Checks links, proof, minors, work, confirmations, badges, pins and the profile readers (`npm run test:showcase`) |
 | `supabase/functions/verify-link/` | Edge Function that checks a link or piece of work points back to its owner ([docs/PROFILES.md](PROFILES.md)) |
-| `sql/legacy/` | The old hand-run patches. History only |
 
 ## Set up a new Supabase project
 
