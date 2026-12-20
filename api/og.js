@@ -16,13 +16,14 @@ const isFontFile = (buf) => {
   return sig === 'wOFF' || sig === 'OTTO' || sig === 'true' || sig === '\0\x01\0\0';
 };
 
-// The same fonts as public/fonts, from the @fontsource/inter package. Written
+// The same fonts as public/fonts, from the @fontsource packages. Written
 // out literally so Vercel's file tracing ships them inside this function; add a
 // line here if src/share/cardTemplate.js gains a font.
 const require = createRequire(import.meta.url);
 const PACKAGE_FONTS = {
   '@fontsource/inter/files/inter-latin-500-normal.woff': require.resolve('@fontsource/inter/files/inter-latin-500-normal.woff'),
   '@fontsource/inter/files/inter-latin-800-normal.woff': require.resolve('@fontsource/inter/files/inter-latin-800-normal.woff'),
+  '@fontsource/fraunces/files/fraunces-latin-700-normal.woff': require.resolve('@fontsource/fraunces/files/fraunces-latin-700-normal.woff'),
 };
 
 // Read the fonts from disk first. Fetching them from the site fails on
@@ -91,4 +92,11 @@ export async function GET(req) {
         : 'public, max-age=300, s-maxage=300',
     },
   });
+}
+
+// Some link unfurlers (Slack, iMessage, LinkedIn's checks) ask with HEAD first
+// and skip the picture when that fails; answer it with the same headers.
+export async function HEAD(req) {
+  const res = await GET(req);
+  return new Response(null, { status: res.status, headers: new Headers(res.headers) });
 }
