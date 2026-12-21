@@ -184,8 +184,8 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
                     <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.4rem', alignItems: 'center' }}>
                         <span style={ui.chip}>{cat.emoji} {cat.label}</span>
                         {m.idea_title && (
-                            <button type="button" onClick={() => openIdeaById(m.idea_id)} style={{ ...ui.chip, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
-                                💡 {m.idea_title}
+                            <button type="button" onClick={() => openIdeaById(m.idea_id)} style={{ ...ui.chip, border: 'none', cursor: 'pointer', fontFamily: 'inherit', maxWidth: '100%', minWidth: 0 }}>
+                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>💡 {m.idea_title}</span>
                             </button>
                         )}
                         {m.group_name && <span style={ui.chip}>🔮 {m.group_name}</span>}

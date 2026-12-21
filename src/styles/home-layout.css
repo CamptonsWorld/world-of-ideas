@@ -187,3 +187,12 @@
     font-size: 1.4rem !important;
   }
 }
+
+/* Phones: grid items default to min-width: auto, so one wide row (a form, a
+   pill that doesn't wrap) made whole pages (flagship days, challenges, the
+   daily question, Start here) wider than the screen and cut off on the right.
+   Let page grids shrink to the screen instead. */
+.feed-container > *,
+.feed-container [style*="display: grid"] > * {
+    min-width: 0;
+}
