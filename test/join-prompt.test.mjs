@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { askToJoin, clearJoinPrompt, noteJoinPage, peekJoinPrompt, returnUrl } from '../src/auth/joinPrompt.js';
+import { emailProblem, passwordProblem } from '../src/account/signInChecks.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -67,4 +68,17 @@ test('email links and password resets wait for their switch', () => {
   assert.match(modal, /useFeature\('email_links'\)/);
   assert.match(modal, /emailLinks \? \(methodChoice \|\| 'link'\) : 'password'/, 'password is the way in while the switch is off');
   assert.match(read('src/App.jsx'), /<PasswordRecovery \/>/);
+});
+
+test('Your data lets members set a password, and change email once emails work', () => {
+  assert.equal(passwordProblem('abc', 'abc'), 'Use at least 6 characters.');
+  assert.match(passwordProblem('abcdef', 'abcdeg'), /don.t match/);
+  assert.equal(passwordProblem('abcdef', 'abcdef'), '');
+  assert.match(emailProblem('not-an-email', 'a@b.co'), /Enter an email/);
+  assert.match(emailProblem(' A@B.co ', 'a@b.co'), /already your email/);
+  assert.equal(emailProblem('new@b.co', 'a@b.co'), '');
+  const details = read('src/account/SignInDetails.jsx');
+  assert.match(details, /updateUser\(\{ password \}\)/);
+  assert.match(details, /\{emailLinks && \(/, 'Change email waits for the email_links switch');
+  assert.match(read('src/account/AccountSheet.jsx'), /<SignInDetails \/>/);
 });

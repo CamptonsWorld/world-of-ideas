@@ -39,7 +39,7 @@ Most ideas die as posts. World of Ideas is built so the best ones become real: a
 Watch, Support, Contribute, Crew, Steward. The same ladder applies to ideas and clubs. Saving an idea, applying to a role and joining a club all show up here.
 
 ### Making an account
-Anyone can read without an account. Voting, commenting, following, taking a task or mission, joining a club or event and posting all need one. When a visitor taps one of those, the Join sheet opens and says why, and after signing up or logging in (Google, GitHub, Discord, or email and password) they land back on the same page with the same item open. Sign-up asks the age range first. Email sign-in links and "Forgot password?" appear once the site can send email to everyone (the `email_links` switch); until then, email sign-in uses a password.
+Anyone can read without an account. Voting, commenting, following, taking a task or mission, joining a club or event and posting all need one. When a visitor taps one of those, the Join sheet opens and says why, and after signing up or logging in (Google, GitHub, Discord, or email and password) they land back on the same page with the same item open. Sign-up asks the age range first. Email sign-in links and "Forgot password?" appear once the site can send email to everyone (the `email_links` switch); until then, email sign-in uses a password. Members can set a new password any time in Your data > Sign-in details; changing the account email (confirmed from both inboxes) appears there with the same switch.
 
 ### Needs you
 A feed tab of open tasks matched to a person's skills, town and follows. The best place to send someone who asks "how can I help?".

@@ -1,4 +1,5 @@
-// "Your data": download a copy of everything, or delete the account.
+// "Your data": sign-in details (email and password), download a copy of
+// everything, or delete the account.
 // Deleting needs a sign-in within the last 24 hours and typing DELETE. The
 // member chooses whether their ideas, posts and comments go too or stay up as
 // "Former member" (helpful when others are building on them).
@@ -6,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
 import { Sheet, Button } from '../redesign/ui';
 import { deleteMyAccount, deletionPreview, downloadJson, exportMyData } from './accountApi';
+import SignInDetails from './SignInDetails';
 
 const AccountSheet = ({ onClose }) => {
     const [busy, setBusy] = useState('');
@@ -54,6 +56,7 @@ const AccountSheet = ({ onClose }) => {
     return (
         <Sheet title="Your data" onClose={onClose}>
             {error && <div role="alert" className="ds-chip is-brand" style={{ marginBottom: 12 }}>{error}</div>}
+            <SignInDetails />
             <section style={{ marginBottom: 20 }}>
                 <h3 className="ds-h3">Download my data</h3>
                 <p className="ds-small">One file with your profile, ideas, comments, votes, clubs, work, points and settings. Messages others sent you and moderators&apos; notes are not included.</p>

@@ -1,6 +1,16 @@
-# Your data: download and delete
+# Your data: sign-in details, download and delete
 
 Members find this under **You > Your data**.
+
+## Sign-in details
+
+Shows the email the member signs in with. **Set a new password** works any time,
+also for people who joined with Google, GitHub or Discord (they can then log in
+with email and password too). **Change email** sends a link to the old and the
+new address, and the email changes once both are opened, so it only shows when
+the `email_links` switch is on (see `docs/SIGN_IN.md`). Code:
+`src/account/SignInDetails.jsx`; checks in `src/account/signInChecks.js`
+(tested by `npm run test:join`).
 
 ## Download my data
 - `export_my_data()` returns one JSON file with every row that belongs to the member: any table whose
