@@ -159,23 +159,6 @@ const FeaturedIdea = ({ onOpen, idea = null }) => {
                         }}>
                             FEATURED
                         </div>
-
-                        {/* Temp Icon Overlay */}
-                        <div style={{
-                            position: 'absolute',
-                            inset: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            background: 'rgba(0,0,0,0.1)', // Slight overlay
-                            zIndex: 1
-                        }}>
-                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.8, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.2))' }}>
-                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                <line x1="8" y1="21" x2="16" y2="21"></line>
-                                <line x1="12" y1="17" x2="12" y2="21"></line>
-                            </svg>
-                        </div>
                     </div>
 
                     {/* Right Box: Info */}
@@ -257,7 +240,7 @@ const FeaturedIdea = ({ onOpen, idea = null }) => {
                             WebkitBoxOrient: 'vertical',
                             overflow: 'hidden'
                         }}>
-                            {markdownToPlain(featured.solution || featured.utility || featured.body || featured.problem)}
+                            {markdownToPlain(featured.subtitle || featured.solution || featured.utility || featured.body || featured.problem)}
                         </p>
                     </div>
                 </div>
