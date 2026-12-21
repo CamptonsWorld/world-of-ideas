@@ -43,6 +43,7 @@
     "test:showcase": "node supabase/tests/showcase.test.mjs",
     "test:security": "node supabase/tests/security_hardening.test.mjs",
     "test:social": "node supabase/tests/social_signin.test.mjs",
+    "test:join": "node --test test/join-prompt.test.mjs",
     "test:engagement": "node supabase/tests/engagement.test.mjs",
     "test:raids": "node supabase/tests/raid_shield.test.mjs",
     "test:helpers": "node supabase/tests/team_helpers.test.mjs",
@@ -83,8 +84,7 @@
     "test:pages": "node --test test/pages.test.mjs",
     "test:covers": "node supabase/tests/idea_covers.test.mjs",
     "test:notify-links": "node --test test/notification-links.test.mjs",
-    "test:small-platform": "node supabase/tests/small_platform.test.mjs",
-    "test:join": "node --test test/join-prompt.test.mjs"
+    "test:small-platform": "node supabase/tests/small_platform.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
