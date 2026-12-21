@@ -331,6 +331,11 @@ const snapshot = async () => {
   for (const [name, sql] of Object.entries(orders)) snap[name] = JSON.stringify(await as(null, () => q(sql), 'anon'));
   return snap;
 };
+// Both snapshots are taken inside one transaction, so now() is the same moment for
+// both. Trending and the ranked feeds divide by an idea's age: without this, two ideas
+// with different vote counts can swap places while the signals are being cast, and the
+// proof fails once in a while for a reason that has nothing to do with signals.
+await db.exec('begin');
 const before = await snapshot();
 ok('the snapshot has something in it', JSON.parse(before['newest feed']).length >= 40 && JSON.parse(before['table idea_votes']).n > 0 && JSON.parse(before['For You order']).length >= 40);
 let cast = 0;
@@ -345,6 +350,7 @@ for (const o of owners) {
 ok('1,000 signals cast through the gateway and counted', cast === 1000, `(${cast})`);
 ok('the Agent side moved: the Compass lists the new ideas', (await compass()).best.filter((x) => many.includes(x.idea.id)).length >= 10);
 const after = await snapshot();
+await db.exec('commit');
 for (const name of Object.keys(before)) ok(`unchanged by 1,000 signals: ${name}`, before[name] === after[name]);
 
 // Nothing outside the Agent side's own functions reads agent signals, directly or through them.
