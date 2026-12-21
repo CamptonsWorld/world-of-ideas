@@ -4,12 +4,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { Hammer, ShieldCheck, TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, HeartHandshake, Compass, Trophy, BookOpen, Sparkles, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Sprout, Briefcase, Globe2, PiggyBank, MessagesSquare, Library, Vote, Landmark, UsersRound, Heart, BellRing, CalendarDays, BarChart3, Download, Scale, Bot, Flag, Rocket, ListChecks, MessageCircleQuestion } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Heart, BellRing, Download } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
-import { PROGRAM_NAME } from '../../program/name';
 import { useFeatures } from '../../features';
+import { useI18n } from '../../i18n/index.jsx';
+import { YOU_GROUPS, youTiles } from '../../pages';
 
 const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? (Array.isArray(u?.[key]) ? u[key].length : 0)) || 0;
 
@@ -27,6 +28,7 @@ export const IdeaRow = ({ idea, onOpen }) => (
 const YouScreen = () => {
     const { user, ideas, getUserActivity, getGroups, setCurrentPage, viewProfile, setShowMessaging, setIsFormOpen, setDraftTitle, canModerate, isAdmin, isDarkMode, toggleTheme, logout } = useAppContext();
     const { isOn } = useFeatures();
+    const { t } = useI18n();
     const { getMyTasks } = usePlans();
     const openIdea = useOpenIdea();
     const [tab, setTab] = useState('posted');
@@ -140,45 +142,35 @@ const YouScreen = () => {
             </div>
 
             <Section title="Everything else" tone="you">
-                <div className="ds-tiles">
-                    <Tile tone="you" icon={UserRound} label="Profile" hint="How others see you" onClick={() => viewProfile(user.id)} />
-                    <Tile tone="inbox" icon={MessageCircle} label="Messages" hint="Chats and stories" onClick={() => setShowMessaging(true)} />
-                    <Tile tone="ideas" icon={Heart} label="Your interests" hint="What you care about, how you help" onClick={() => window.dispatchEvent(new Event('woi-open-welcome'))} />
-                    {isOn('coin_store') && <Tile tone="coins" icon={Coins} label="Coins & plans" hint={`${compact(user.coins)} coins`} onClick={() => nav('store')} />}
-                    <Tile tone="needs" icon={HeartHandshake} label="Needs you" hint="Tasks you can pick up" onClick={() => nav('needs')} />
-                    <Tile tone="people" icon={Compass} label="People" hint="Find collaborators" onClick={() => nav('people')} />
-                    <Tile tone="ranks" icon={Trophy} label="Leaderboard" hint="Top people and ideas" onClick={() => nav('leaderboard')} />
-                    <Tile tone="library" icon={Library} label="Library" hint="Flagship plans, inventions, guides" onClick={() => nav('library')} />
-                    <Tile tone="guide" icon={BookOpen} label="Field Guide" hint="How it works, staying safe" onClick={() => nav('fieldguide')} />
-                    {isOn('volunteer_days') && <Tile tone="volunteer" icon={Sparkles} label="Volunteer" hint="Events and shifts near you" onClick={() => nav('quests')} />}
-                    {isOn('idea_fund') && <Tile tone="fund" icon={Sprout} label="Idea Fund" hint="Every dollar in and out" onClick={() => nav('fund')} />}
-                    {isOn('money_page') && <Tile tone="fund" icon={Scale} label="Where the money goes" hint="Site money, month by month" onClick={() => nav('money')} />}
-                    {isOn('roles_marketplace') && <Tile tone="people" icon={Briefcase} label="Opportunities" hint={isOn('roles_paid') ? 'Volunteer and paid roles' : 'Volunteer roles on ideas'} onClick={() => nav('opportunities')} />}
-                    {isOn('get_going') && <Tile tone="needs" icon={Rocket} label="Start here" hint="Your first week, in five-minute steps" onClick={() => nav('start')} />}
-                    {isOn('flagship_missions') && <Tile tone="volunteer" icon={Flag} label="Flagship missions" hint="Nine big days: cleanups, meetups, an idea jam" onClick={() => nav('flagship')} />}
-                    {isOn('challenges') && <Tile tone="volunteer" icon={ListChecks} label="Challenges" hint="Meet 5 Neighbors, Fix One Thing and more" onClick={() => nav('challenges')} />}
-                    {isOn('daily_question') && <Tile tone="votes" icon={MessageCircleQuestion} label="Daily question" hint="One tap a day, see how your state answered" onClick={() => nav('question')} />}
-                    {isOn('missions_globe') && <Tile tone="volunteer" icon={Globe2} label="Missions map" hint="Local missions on the globe" onClick={() => nav('missions')} />}
-                    {isOn('open_work') && <Tile tone="volunteer" icon={Hammer} label="Open Work" hint="Good work near you and online" onClick={() => nav('work')} />}
-                    {isOn('volunteer_program') && <Tile tone="volunteer" icon={Sprout} label={PROGRAM_NAME} hint="Good deeds with a crew, and a record that counts" onClick={() => nav('program')} />}
-                    {isOn('open_work') && <Tile tone="volunteer" icon={ShieldCheck} label="Listing review" hint="Help keep listings good and safe" onClick={() => nav('listing-review')} />}
-                    {isOn('events_calendar') && <Tile tone="clubs" icon={CalendarDays} label="Calendar" hint="Club meetings, volunteer days, deadlines" onClick={() => nav('calendar')} />}
-                    {isOn('impact_dashboard') && <Tile tone="ranks" icon={BarChart3} label="Impact" hint="What everyone has done together" onClick={() => nav('impact')} />}
-                    {isOn('sponsors_grants') && <Tile tone="coins" icon={PiggyBank} label="Sponsors & grants" hint="Back a mission or idea" onClick={() => nav('sponsors')} />}
-                    <Tile tone="people" icon={UsersRound} label="Help run it" hint="Join a team or committee" onClick={() => nav('helpers')} />
-                    {isOn('idea_helpers') && <Tile tone="ai" icon={Sparkles} label="Idea helpers" hint="Develop ideas with AI" onClick={() => nav('ai-helpers')} />}
-                    {isOn('forum') && <Tile tone="forum" icon={MessagesSquare} label="Forum" hint="Ask, share and plan together" onClick={() => nav('forum')} />}
-                    {isOn('wiki') && <Tile tone="wiki" icon={Library} label="Wiki and docs" hint="Blueprints and how-tos" onClick={() => nav('wiki')} />}
-                    {isOn('top_ideas') && <Tile tone="civic" icon={Landmark} label="Top ideas" hint="People's Agenda and policy desk" onClick={() => nav('top')} />}
-                    {isOn('vote_board') && <Tile tone="votes" icon={Vote} label="Vote board" hint="Vote on what comes next" onClick={() => nav('votes')} />}
-                    {isOn('agents') && <Tile tone="agents" icon={Bot} label="Agents" hint="Your AI agents and the lounge" onClick={() => nav('agents')} />}
-                    {canModerate && <Tile tone="staff" icon={Shield} label={isAdmin ? 'Founder home' : 'Moderation'} hint={isAdmin ? 'Your overview, Claude and launch' : 'Reports and users'} onClick={() => nav('admin')} />}
-                    {(isOn('phone_app') || isOn('email_digest')) && <Tile tone="inbox" icon={BellRing} label="Alerts & email" hint={isOn('phone_app') ? 'Phone app, alerts, weekly email' : 'Weekly email'} onClick={() => openShell('notify-settings')} />}
-                    <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} hint="Appearance" onClick={toggleTheme} />
-                    <Tile tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />
-                    <Tile tone="night" icon={Download} label="Your data" hint="Download it, or delete your account" onClick={() => openShell('account')} />
-                    <Tile tone="people" icon={Lock} label="Terms & privacy" hint="Terms, privacy, IP and copyright" onClick={() => nav('legal')} />
-                </div>
+                {YOU_GROUPS.map((g) => {
+                    // Pages come from src/pages.js; the You row adds your own things.
+                    const tiles = youTiles(g.id, { isOn }).map((p) => (
+                        <Tile key={p.id} tone={p.tone} icon={p.icon} label={t(`nav.${p.id}`, null, p.label)}
+                            hint={typeof p.you.hint === 'function' ? p.you.hint({ user, isOn, compact }) : p.you.hint} onClick={() => nav(p.id)} />
+                    ));
+                    if (g.id === 'you') {
+                        tiles.unshift(
+                            <Tile key="profile" tone="you" icon={UserRound} label="Profile" hint="How others see you" onClick={() => viewProfile(user.id)} />,
+                            <Tile key="messages" tone="inbox" icon={MessageCircle} label={t('nav.messages', null, 'Messages')} hint="Chats and stories" onClick={() => setShowMessaging(true)} />,
+                            <Tile key="interests" tone="ideas" icon={Heart} label="Your interests" hint="What you care about, how you help" onClick={() => window.dispatchEvent(new Event('woi-open-welcome'))} />,
+                        );
+                        if (isOn('phone_app') || isOn('email_digest')) tiles.push(<Tile key="alerts" tone="inbox" icon={BellRing} label="Alerts & email" hint={isOn('phone_app') ? 'Phone app, alerts, weekly email' : 'Weekly email'} onClick={() => openShell('notify-settings')} />);
+                        tiles.push(
+                            <Tile key="theme" tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? t('nav.lightMode', null, 'Light mode') : t('nav.darkMode', null, 'Dark mode')} hint="Appearance" onClick={toggleTheme} />,
+                            <Tile key="rules" tone="guide" icon={ScrollText} label="Rules" hint="Community rules" onClick={() => openShell('rules')} />,
+                            <Tile key="data" tone="night" icon={Download} label="Your data" hint="Download it, or delete your account" onClick={() => openShell('account')} />,
+                            <Tile key="legal" tone="people" icon={Lock} label="Terms & privacy" hint="Terms, privacy, IP and copyright" onClick={() => nav('legal')} />,
+                        );
+                        if (canModerate) tiles.push(<Tile key="admin" tone="staff" icon={Shield} label={isAdmin ? t('nav.founderHome', null, 'Founder home') : t('nav.moderation', null, 'Moderation')} hint={isAdmin ? 'Your overview, Claude and launch' : 'Reports and users'} onClick={() => nav('admin')} />);
+                    }
+                    if (!tiles.length) return null;
+                    return (
+                        <div key={g.id} className="ds-tiles-group">
+                            <h3 className="ds-tiles-head">{t(`you.group.${g.id}`, null, g.label)}</h3>
+                            <div className="ds-tiles">{tiles}</div>
+                        </div>
+                    );
+                })}
                 <div style={{ marginTop: 'var(--s5)', display: 'flex', justifyContent: 'center' }}>
                     <Button kind="danger" onClick={() => logout?.()}>Log out</Button>
                 </div>

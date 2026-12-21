@@ -43,6 +43,13 @@ export default {
     'shell.coins': 'Pièces et offres',
     'shell.pageOpened': 'Page {page}',
 
+    // You screen rows
+    'you.group.do': 'Faire le bien',
+    'you.group.build': 'Construire ensemble',
+    'you.group.say': 'Donner son avis',
+    'you.group.money': 'Argent',
+    'you.group.you': 'Vous',
+
     'create.idea': 'Publier une idée',
     'create.ideaMeta': 'Un problème et comment vous le résoudriez',
     'create.guide': 'Écrire un guide',
