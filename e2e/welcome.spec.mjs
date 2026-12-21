@@ -98,6 +98,15 @@ test('Escape skips the welcome, and it stays away', async ({ page }) => {
     await expect(page.getByRole('button', { name: /Show me around/ })).toHaveCount(0);
 });
 
+test('a member can open the welcome again from a link', async ({ page }) => {
+    await site(page, { member: true });
+    await page.goto('/?welcome=1');
+    await expect(welcome(page)).toContainText('Welcome, Sam');
+    await welcome(page).getByRole('button', { name: 'Skip' }).click();
+    await expect(welcome(page)).toHaveCount(0);
+    noErrors(page);
+});
+
 test('the Commons row on Home opens an open poll, and invites where nothing is there yet', async ({ page }) => {
     await site(page);
     await page.goto('/');

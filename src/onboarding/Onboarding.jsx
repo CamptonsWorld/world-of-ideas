@@ -34,7 +34,6 @@ export default function Onboarding() {
         let live = true;
         setStatus(null);
         if (!userId) { setVisitor(); return undefined; }
-        setOpen(false);
         loadOnboarding(userId).then((s) => { if (live) { setStatus({ ...s, userId }); if (!pendingGuest()) setMember(s); } });
         return () => { live = false; };
     }, [userId]);

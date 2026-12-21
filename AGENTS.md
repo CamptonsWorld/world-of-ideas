@@ -37,7 +37,8 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Roles | `src/components/roles/` | `..._roles_marketplace.sql` |
 | Missions and globe | `src/components/missions/` | `..._missions_and_globe.sql`, `..._mission_categories_and_done_pins.sql` |
 | Flagship missions (big days) | `src/components/flagship/`, words in `src/data/flagshipMissions.js` | `..._flagship_missions.sql`, `..._launch_season.sql` |
-| Join-first Home, short menu for newcomers, "You're in" sheet | `src/join/` (rules in `picks.js`, who counts as new in `newcomer.js`) | none |
+| Home (order of its parts in `HomeScreen.jsx`), short menu for newcomers, "You're in" sheet | `src/join/` (rules in `picks.js`, who counts as new in `newcomer.js`), ideas in `src/components/Feed.jsx`, Commons row in `src/commons/CommonsRow.jsx` | none |
+| The welcome (visitors and members) | `src/onboarding/` | `..._onboarding_and_search.sql` |
 | Spot something (city report pages in `src/data/cityReports.js`) | `src/spots/` | `..._spots.sql` |
 | Launch season: state boards, daily question, challenges, Start here | `src/launch/`, words in `src/data/challenges.js`, `src/data/usStates.js` | `..._launch_season.sql` |
 | Sponsors | `src/components/sponsors/` | `..._sponsors_and_grants.sql` |
