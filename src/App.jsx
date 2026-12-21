@@ -56,7 +56,6 @@ import FlagshipBanner from './components/flagship/FlagshipBanner';
 const StartHerePage = lazy(() => import('./launch/StartHerePage'));
 const ChallengesPage = lazy(() => import('./launch/ChallengesPage'));
 const QuestionPage = lazy(() => import('./launch/QuestionPage'));
-const DailyQuestionCard = lazy(() => import('./launch/DailyQuestionCard'));
 const CausesScreen = lazy(() => import('./causes/CausesScreen'));
 const SponsorsPage = lazy(() => import('./components/sponsors/SponsorsPage'));
 const IdeaFundPage = lazy(() => import('./fund/IdeaFundPage'));
@@ -411,11 +410,6 @@ function AppContent() {
                             <ActivityFeed />
 
                         </>
-                    )}
-                    {!selectedIdea && (
-                        <Gate feature="daily_question">
-                            <Suspense fallback={null}><DailyQuestionCard compact onMore={() => setCurrentPage('question')} /></Suspense>
-                        </Gate>
                     )}
                     <FlagshipBanner />
                     <Feed />
