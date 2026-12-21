@@ -1,7 +1,7 @@
 // founder-ai: the only place World of Ideas talks to Claude.
 //
 // POST { job: 'ask', question, history? }       an admin's question (their session token)
-// POST { job: 'post_review' | 'summary' | 'feed_review' | 'fund_check' | 'idea_summary' | 'feed_scan' }
+// POST { job: 'post_review' | 'summary' | 'feed_review' | 'fund_check' | 'idea_summary' | 'feed_scan' | 'feedback_triage' }
 //      from pg_cron (header x-founder-ai-cron) or from an admin's "Run now"
 // POST { job: 'marketing_draft', count?, idea_id?, channel?, community?, hint? }
 // POST { job: 'marketing_sort', item_id?, pasted? }   (pasted: replies copied from a post)
@@ -18,10 +18,11 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.23.0';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { BATCH_SIZE, BATCHES_PER_RUN, FEED_SCAN_SCHEMA, FEED_SCAN_SYSTEM, RECHECKS_PER_RUN, batchMessage, chunk, cleanScores, needsRecheck } from '../_shared/feedScan.mjs';
+import { TRIAGE_BATCH, TRIAGE_BATCHES_PER_RUN, TRIAGE_SCHEMA, TRIAGE_SYSTEM, batchMessage as triageMessage, cleanTriage } from '../_shared/feedbackTriage.mjs';
 
 type Job = 'ask' | 'post_review' | 'summary' | 'feed_review' | 'fund_check'
-  | 'marketing_draft' | 'marketing_sort' | 'marketing_pulse' | 'idea_summary' | 'feed_scan';
-const JOBS: Job[] = ['ask', 'post_review', 'summary', 'feed_review', 'fund_check', 'marketing_draft', 'marketing_sort', 'marketing_pulse', 'idea_summary', 'feed_scan'];
+  | 'marketing_draft' | 'marketing_sort' | 'marketing_pulse' | 'idea_summary' | 'feed_scan' | 'feedback_triage';
+const JOBS: Job[] = ['ask', 'post_review', 'summary', 'feed_review', 'fund_check', 'marketing_draft', 'marketing_sort', 'marketing_pulse', 'idea_summary', 'feed_scan', 'feedback_triage'];
 type Json = Record<string, unknown>;
 
 class HttpError extends Error {
@@ -911,6 +912,48 @@ async function marketingPulse() {
 }
 
 // ---------------------------------------------------------------------------
+// Feedback triage: Claude's first read of new feedback and bug reports.
+// Every 15 minutes while there is something new, and only when an admin has
+// it on, with its own monthly limit (ai_job_caps). It writes a summary, kind,
+// severity, area and a likely repeat, and may file obvious fluff under
+// Filtered (staff put it back in one tap). It never deletes or answers anyone.
+// ---------------------------------------------------------------------------
+async function feedbackTriage() {
+  const b = await budget();
+  if (!b.enabled || b.jobs?.feedback_triage !== true) return { skipped: 'feedback triage is off' };
+  const { data: due, error } = await service.rpc('founder_ai_feedback_queue', { p_limit: TRIAGE_BATCH * TRIAGE_BATCHES_PER_RUN });
+  if (error) throw error;
+  if (due?.skip) return { skipped: String(due.skip) };
+  const items = (due?.items || []) as Json[];
+  const open = (due?.open || []) as Json[];
+  if (!items.length) return { triaged: 0, filed: 0 };
+  const model = b.models?.feedback_triage || 'claude-opus-5-5';
+  const tally = { triaged: 0, filed: 0, alerted: 0, failed: 0 };
+  for (const batch of chunk(items, TRIAGE_BATCH)) {
+    let res;
+    try {
+      res = await callClaude({
+        job: 'feedback_triage', model, system: TRIAGE_SYSTEM, effort: 'low', maxTokens: 6000, schema: TRIAGE_SCHEMA,
+        messages: [{ role: 'user', content: triageMessage(batch, open) }],
+      });
+    } catch (e) {
+      if (e instanceof HttpError) throw e; // over a cap or rate limited: stop this run
+      console.error('feedback triage call failed', e);
+      tally.failed += batch.length;
+      continue;
+    }
+    const clean = cleanTriage(parsed(res), batch, open);
+    if (!clean.length) { tally.failed += batch.length; continue; }
+    const { data: out, error: e } = await service.rpc('founder_ai_record_feedback', { p_items: clean, p_model: res.model || model });
+    if (e) throw e;
+    tally.triaged += Number(out?.saved) || 0;
+    tally.filed += Number(out?.filed) || 0;
+    tally.alerted += Number(out?.alerted) || 0;
+  }
+  return tally;
+}
+
+// ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
 const safeEqual = (a: string, b: string) => {
@@ -947,6 +990,7 @@ Deno.serve(async (req) => {
       post_review: postReview, summary, feed_review: feedReview, fund_check: fundCheck,
       marketing_draft: () => marketingDraft(body, !!user), marketing_sort: () => marketingSort(body),
       marketing_pulse: marketingPulse, idea_summary: ideaSummaries, feed_scan: feedScan,
+      feedback_triage: feedbackTriage,
     }[job as Exclude<Job, 'ask'>];
     return json(await run(), 200, headers);
   } catch (err) {

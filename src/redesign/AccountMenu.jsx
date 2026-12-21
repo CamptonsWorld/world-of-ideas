@@ -3,7 +3,7 @@
 // It is a menu button: Enter, Space or a click opens it, arrow keys move,
 // Escape or a click outside closes it and puts focus back on the picture.
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { LayoutDashboard, Download, MessageCircle, Coins, Shield, Languages, BellRing, Moon, Sun, LifeBuoy, LogOut, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Download, MessageCircle, Coins, Shield, Languages, BellRing, Moon, Sun, LifeBuoy, LogOut, ChevronRight, MessageSquareHeart } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useI18n } from '../i18n/index.jsx';
 import { Avatar } from './ui';
@@ -93,6 +93,8 @@ const AccountMenu = ({ nav, openInbox, openSettings, openNotify, storeOpen, aler
                     <Row icon={Download} tone="night" label={t('account.yourData', null, 'Your data')} hint={t('account.yourDataHint', null, 'Download or delete')}
                         onClick={pick(() => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'account' })))} />
                     <Row icon={isDarkMode ? Sun : Moon} tone="night" label={isDarkMode ? t('nav.lightMode') : t('nav.darkMode')} onClick={() => { toggleTheme(); }} />
+                    <Row icon={MessageSquareHeart} tone="inbox" label={t('account.feedback', null, 'Send feedback')} hint={t('account.feedbackHint', null, 'Bugs and ideas')}
+                        onClick={pick(() => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'feedback' })))} />
                     <Row icon={LifeBuoy} tone="guide" label={t('account.help', null, 'Help and safety')} onClick={pick(() => nav('safety'))} />
                     <div className="ds-acct-sep" role="separator" />
                     <Row icon={LogOut} danger disabled={leaving} label={leaving ? t('account.signingOut', null, 'Signing out…') : t('account.signOut', null, 'Sign out')} onClick={signOut} />

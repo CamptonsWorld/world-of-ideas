@@ -30,6 +30,7 @@ import MoreMenu from './MoreMenu';
 const MessagingModal = lazy(() => import('../components/MessagingModal'));
 const NotifySettings = lazy(() => import('../notify/NotifySettings'));
 const AccountSheet = lazy(() => import('../account/AccountSheet'));
+const FeedbackSheet = lazy(() => import('../feedback/FeedbackSheet'));
 import PushSync from '../notify/PushSync';
 import logo from '../assets/logo.png';
 import { askToJoin, noteJoinPage } from '../auth/joinPrompt';
@@ -152,6 +153,8 @@ const AppShell = ({ variant, children }) => {
             if (needsUser && !userRef.current) { setAuthModal('login'); return; }
             if (what === 'notify-settings') setSheet('notify-settings');
             if (what === 'account') setSheet('account');
+            // Feedback: 'feedback', or 'feedback:<bug|idea|question|praise|mine|known>'. Visitors can send too.
+            if (what === 'feedback' || (typeof what === 'string' && what.startsWith('feedback:'))) setSheet(what);
             if (what === 'create-idea') { setSheet(null); setDraftTitle(''); setIsFormOpen(true); }
             if (typeof what === 'string' && what.startsWith('messages')) {
                 const id = what.split(':')[1];
@@ -360,6 +363,12 @@ const AppShell = ({ variant, children }) => {
             )}
             {sheet === 'account' && (
                 <Suspense fallback={null}><AccountSheet onClose={() => setSheet(null)} /></Suspense>
+            )}
+            {typeof sheet === 'string' && sheet.startsWith('feedback') && (
+                <Suspense fallback={null}>
+                    <FeedbackSheet start={sheet.split(':')[1] || ''} page={selectedIdea ? `idea:${selectedIdea.id || ''}` : currentPage}
+                        onClose={() => setSheet(null)} onAuth={(mode) => { setSheet(null); setAuthModal(mode); }} />
+                </Suspense>
             )}
             <PushSync />
 

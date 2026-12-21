@@ -4,7 +4,7 @@
 import React from 'react';
 import {
     UserRound, MessageCircle, Heart, Coins, Sprout, PiggyBank, UsersRound, BellRing, Languages, Moon, Sun,
-    ScrollText, ShieldCheck, Lock, Shield, LogOut, Sparkles,
+    ScrollText, ShieldCheck, Lock, Shield, LogOut, Sparkles, MessageSquareHeart,
 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useFeatures } from '../features';
@@ -85,6 +85,7 @@ export default function MoreMenu({ mainNav, commonsNav, side = false, inTabBar =
                 </Group>
 
                 <Group title="Help and settings">
+                    <Tile tone="inbox" icon={MessageSquareHeart} label="Send feedback" onClick={() => { onClose(); openShell('feedback'); }} />
                     <Tile tone="night" icon={Languages} label="Language & access" onClick={openSettings} />
                     <Tile tone="night" icon={isDarkMode ? Sun : Moon} label={isDarkMode ? 'Light mode' : 'Dark mode'} onClick={toggleTheme} />
                     <Tile tone="guide" icon={ScrollText} label="Rules" onClick={() => { onClose(); openShell('rules'); }} />

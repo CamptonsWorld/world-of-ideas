@@ -250,6 +250,9 @@ function AppContent() {
                 const dm = sp.get('messages');
                 if (dm !== null) { setPendingShell(UUID_RE.test(dm) ? `messages:${dm}` : 'messages'); sp.delete('messages'); changed = true; }
                 if (sp.get('create') === 'idea') { setPendingShell('create-idea'); sp.delete('create'); changed = true; }
+                // Feedback: /?feedback (the form), =bug|idea|question|praise, =mine (your reports), =known (known issues).
+                const fb = sp.get('feedback');
+                if (fb !== null) { setPendingShell(fb ? `feedback:${fb.replace(/[^a-z]/g, '').slice(0, 12)}` : 'feedback'); sp.delete('feedback'); changed = true; }
                 const pg = sp.get('page');
                 if (pg !== null) { if (LINKABLE_PAGES.includes(pg)) setPendingPage(pg); sp.delete('page'); changed = true; }
                 if (sp.get('source') === 'app') { sp.delete('source'); changed = true; }
