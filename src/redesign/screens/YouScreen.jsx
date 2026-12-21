@@ -4,13 +4,26 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { categoryLabel } from '../../data/categories';
 import { usePlans } from '../../context/PlansContext';
-import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Heart, BellRing, Download } from 'lucide-react';
+import { TrendingUp, Coins, Lightbulb, Users, UserRound, MessageCircle, Shield, Moon, Sun, ScrollText, Lock, Wrench, Hourglass, Heart, BellRing, Download, CheckCircle2, Globe2, CalendarDays, Flag, Briefcase } from 'lucide-react';
 import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lead, compact, timeAgo, go } from '../ui';
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
 import { useFeatures } from '../../features';
 import { useI18n } from '../../i18n/index.jsx';
 import { YOU_GROUPS, youTiles } from '../../pages';
+import { getMyTodos, todoWhen } from '../../followthrough/todos';
+import { openNotification } from '../../notify/notificationLink';
+
+// How each kind of to-do looks in "Your to-dos".
+const TODO_LOOK = {
+    confirm_mission: { tone: 'coins', icon: CheckCircle2 },
+    confirm_task: { tone: 'coins', icon: CheckCircle2 },
+    mission: { tone: 'volunteer', icon: Globe2 },
+    task: { tone: 'needs', icon: Wrench },
+    event: { tone: 'clubs', icon: CalendarDays },
+    big_day: { tone: 'volunteer', icon: Flag },
+    role: { tone: 'people', icon: Briefcase },
+};
 
 const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? (Array.isArray(u?.[key]) ? u[key].length : 0)) || 0;
 
@@ -35,6 +48,7 @@ const YouScreen = () => {
     const [sparks, setSparks] = useState([]);
     const [clubs, setClubs] = useState([]);
     const [tasks, setTasks] = useState([]);
+    const [todos, setTodos] = useState(null); // null until loaded, or when the database can't list them
 
     const mine = useMemo(() => (ideas || []).filter((i) => user && String(i.author_id) === String(user.id)), [ideas, user]);
     const forks = useMemo(() => mine.filter((i) => i.forkedFrom || i.parentIdeaId), [mine]);
@@ -50,6 +64,7 @@ const YouScreen = () => {
         }).catch(() => {});
         Promise.resolve(getGroups?.()).then((g) => { if (active) setClubs((g || []).filter((c) => (c.members || []).includes(user.id))); }).catch(() => {});
         Promise.resolve(getMyTasks?.()).then((t) => { if (active) setTasks(Array.isArray(t) ? t : []); }).catch(() => {});
+        getMyTodos().then((t) => { if (active) setTodos(t); });
         return () => { active = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user?.id, ideas?.length]);
@@ -91,7 +106,32 @@ const YouScreen = () => {
 
             <div className="ds-two-col" style={{ marginTop: 'var(--s6)' }}>
                 <div>
-                    {tasks.length > 0 && (
+                    {todos && (
+                        <Section title="Your to-dos" tone="needs" style={{ marginTop: 0, marginBottom: 'var(--s6)' }}>
+                            {todos.length === 0 ? (
+                                <div className="ds-card is-quiet">
+                                    <Empty icon="✅" title="Nothing on your list"
+                                        action={<Button kind="secondary" size="sm" onClick={() => nav('needs')}>Find something to do</Button>}>
+                                        Tasks, missions, events and proof waiting on you show up here.
+                                    </Empty>
+                                </div>
+                            ) : (
+                                <List>
+                                    {todos.slice(0, 12).map((t) => {
+                                        const look = TODO_LOOK[t.kind] || TODO_LOOK.task;
+                                        return (
+                                            <Item key={`${t.kind}:${t.item_id}`}
+                                                lead={<Lead tone={look.tone} icon={t.kind === 'task' && !t.needs_me ? Hourglass : look.icon} />}
+                                                title={t.title}
+                                                meta={[t.detail, todoWhen(t)].filter(Boolean).join(' · ')}
+                                                onClick={() => openNotification({ link: t.link })} />
+                                        );
+                                    })}
+                                </List>
+                            )}
+                        </Section>
+                    )}
+                    {!todos && tasks.length > 0 && (
                         <Section title="You're working on" tone="needs" style={{ marginTop: 0, marginBottom: 'var(--s6)' }}>
                             <List>
                                 {tasks.map((t) => (
