@@ -43,7 +43,25 @@ Every commit ID changed. Old clones must be re-cloned, or each branch reset with
 `git fetch origin && git reset --hard origin/<branch>`. Never merge or pull from
 an old clone: CI fails any change that brings the old history back.
 
+## Member journeys
+
+Staff console, Members > Journeys. One call, `member_journeys(days)`, shows how
+far real members got in the last 7, 14 or 30 days, and who is stuck right now.
+Example (seed) accounts and content are always left out.
+
+- **Joining:** visits, sign-ups, age range set, 60-second welcome done, did one thing.
+- **Ideas:** posted, got a reply from someone else, typical hours to that first reply.
+- **Missions and tasks:** taken, proof sent, confirmed, and tasks that went quiet.
+- **Events:** sign-ups and people who came.
+- **Profiles:** new members with a photo, a bio and skills.
+- **Stuck lists:** ideas over 12 hours old with no reply from anyone else (answer
+  these first), proof waiting over 2 days, and members who joined 2 to 14 days
+  ago and haven't done anything yet.
+
+Only admins and moderators can call it (`supabase/migrations/20270105900000_member_journeys.sql`).
+
 ## Tests
 
 `npm run test:staff-gate` checks the middleware and builds the site to confirm no
-public file holds staff code.
+public file holds staff code. `npm run test:journeys` checks the journey counts,
+the stuck lists, and that only staff can read them.
