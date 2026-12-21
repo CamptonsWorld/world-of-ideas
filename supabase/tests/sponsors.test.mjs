@@ -48,6 +48,8 @@ for (const f of ['seed.sql', 'seed_solarpunk.sql', 'seed_plans.sql', 'seed_impac
   await db.exec(fs.readFileSync(`${dir}/${f}`, 'utf8'));
 }
 console.log('migrations and seeds applied (sponsors seed twice)');
+// Sponsors and grants is a money feature, off until its wave (20270105500000_money_guards.sql).
+await db.exec(`update feature_flags set state = 'on' where key in ('sponsors_grants', 'roles_paid')`);
 
 // --- demo data --------------------------------------------------------------------------
 ok('demo sponsors are verified organizations', (await one(`select count(*)::int n from profiles where is_seed and verified_type = 'organization'`)).n === 2);

@@ -5,6 +5,7 @@
 // database checks every rule again and scans the post for scam signs.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
+import { useFeatures } from '../../features';
 import { FieldGuideLink } from '../FieldGuide';
 import { ui } from '../plan/ui';
 import { listHostableSpaces } from '../volunteer/api';
@@ -96,6 +97,10 @@ export default function MissionForm({ preset = null, onDone, onCancel }) {
     const [form, setForm] = useState(() => startingValues(preset));
     const [more, setMore] = useState(false);
     const [withAsk, setWithAsk] = useState(false);
+    // Money parts stay closed until their own switches are on (paid listings, sponsors).
+    const { isOn } = useFeatures();
+    const paidOpen = isOn('roles_paid');
+    const asksOpen = isOn('sponsors_grants');
     const [places, setPlaces] = useState([]);
     const [searching, setSearching] = useState(false);
     const [spaces, setSpaces] = useState([]);
@@ -171,7 +176,7 @@ export default function MissionForm({ preset = null, onDone, onCancel }) {
                 groupId: spaceKind === 'club' ? spaceId : null,
             });
             let askNote = null;
-            if (withAsk && template?.ask) {
+            if (asksOpen && withAsk && template?.ask) {
                 try {
                     await createAsk({ missionId: saved.id, title: template.ask.title, whatFor: template.ask.whatFor,
                         amountGoal: template.ask.goal, currency: 'USD', accepts: ['in_kind', 'cash'] });
@@ -254,7 +259,7 @@ export default function MissionForm({ preset = null, onDone, onCancel }) {
                     placeholder="What to do, what to bring, and why it matters." style={{ ...ui.input, minHeight: '96px' }} />
             </label>
 
-            {template?.ask && (
+            {asksOpen && template?.ask && (
                 <label style={{ ...panel, display: 'flex', gap: '0.6rem', alignItems: 'flex-start', cursor: 'pointer' }}>
                     <input type="checkbox" checked={withAsk} onChange={(e) => setWithAsk(e.target.checked)} style={{ marginTop: 3 }} />
                     <span>
@@ -273,7 +278,7 @@ export default function MissionForm({ preset = null, onDone, onCancel }) {
             {more && (
                 <div style={{ display: 'grid', gap: '0.8rem' }}>
                     <div role="radiogroup" aria-label="Kind of mission" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.5rem' }}>
-                        {Object.entries(MISSION_KINDS).map(([id, k]) => (
+                        {Object.entries(MISSION_KINDS).filter(([id]) => id !== 'paid' || paidOpen || form.kind === 'paid').map(([id, k]) => (
                             <button key={id} type="button" role="radio" aria-checked={form.kind === id} onClick={() => set({ kind: id })}
                                 style={{
                                     textAlign: 'left', padding: '0.6rem 0.75rem', borderRadius: '12px', cursor: 'pointer', fontFamily: 'inherit',

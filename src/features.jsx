@@ -1,4 +1,6 @@
-// Feature switches: World of Ideas opens in waves. Each feature below is hidden
+// Feature switches. 2026-12-21 Campton dropped the member-milestone waves: every
+// ready feature is on, and only money features, Earth Corps (name check) and
+// features waiting on a key stay off (docs/LAUNCH_SWITCHES.md). Each feature below is hidden
 // until its switch is on (or "staff", which shows it to moderators and admins
 // only). The switches live in the feature_flags table and change from
 // Admin > Founder home > Launch, by hand or when a member milestone unlocks them
@@ -139,8 +141,7 @@ export const OpeningSoon = ({ feature, staff }) => {
                 <div className="ds-empty-icon" aria-hidden="true">🌱</div>
                 <h1 className="ds-h3">{info.label} opens soon</h1>
                 <p className="ds-muted">
-                    World of Ideas opens in waves as the community grows, so every part works well before lots of people rely on it.
-                    {' '}{info.label} arrives in a later wave. Until then, post an idea, join a club or help someone else&apos;s plan.
+                    {info.label} isn&apos;t open yet. Until it is, post an idea, join a club or help someone else&apos;s plan.
                 </p>
                 {staff && (
                     <p className="ds-small">

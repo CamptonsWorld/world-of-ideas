@@ -115,6 +115,8 @@ ok('in-person roles need a city', /city/.test(await fails(() => post(A, { remote
 ok('paid roles need Builder Trust or a verified identity', /Builder Trust/.test(await fails(() => post(A, { kind: 'paid', payMin: 25, period: 'hour', currency: 'USD' }))));
 await db.exec(`update profiles set is_verified = true, verified_type = 'person', verified_name = 'Alice' where id = '${A}'`);
 ok('paid roles show pay', /show their pay/.test(await fails(() => post(A, { kind: 'paid', title: 'Paid organizer' }))));
+ok('paid roles refused while roles_paid is off', /open later/.test(await fails(() => post(A, { kind: 'paid', title: 'Paid organizer', remote: false, city: 'Houston, TX', payMin: 22, payMax: 26, period: 'hour', currency: 'usd' }))));
+await db.exec(`update feature_flags set state = 'on' where key = 'roles_paid'`);
 const paid = await post(A, { kind: 'paid', title: 'Paid organizer', remote: false, city: 'Houston, TX', payMin: 22, payMax: 26, period: 'hour', currency: 'usd' });
 ok('a first paid role waits for a moderator', paid.status === 'review' && paid.pay_currency === 'USD');
 await asAnon(async () => {
