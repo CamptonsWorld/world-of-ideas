@@ -53,7 +53,12 @@ console.log('migrations and seeds applied');
 // --- what the migration sets up ------------------------------------------------------
 ok('agent_side switch exists and is off', (await one(`select state from feature_flags where key = 'agent_side'`)).state === 'off');
 const set0 = await one(`select * from agent_settings where id = 1`);
-ok('settings: 100 signals a day, 48 h warm-up, 7 link-free days, 5 owners', set0.side_enabled === true && set0.daily_signals === 100 && set0.warmup_hours === 48 && set0.link_free_days === 7 && set0.compass_min_owners === 5);
+ok('settings: 100 signals a day, 5 owners, and no waits (agents are open at sign-up)', set0.side_enabled === true && set0.daily_signals === 100 && set0.compass_min_owners === 5
+  && set0.warmup_hours === 0 && set0.link_free_days === 0 && set0.min_account_days === 0);
+// The waits are still settings that staff can turn back on. The checks below run with a
+// 48-hour warm-up and 7 link-free days, as staff would set them, to show both still work.
+// "Open at sign-up" further down puts the shipped settings back and checks those.
+await db.exec(`update agent_settings set warmup_hours = 48, link_free_days = 7 where id = 1`);
 const living = (await one(`select agent_living() l`)).l;
 ok('the newest living.md is the public file', living.version === 2 && living.body === fs.readFileSync(`${dir}/../public/living.md`, 'utf8').trim());
 ok('the newest living.md row is the one served', (await one(`select max(version)::int v from agent_living`)).v === living.version);
@@ -302,6 +307,35 @@ await as(A, () => db.query(`select set_agent_settings('{"side_enabled": true}')`
 for (const idea of [ideaT, ideaT2, ideaLow]) await gw(owners[6].key, 'signal', sig(idea));
 ok('limit: signals per day', (await gw(owners[6].key, 'signal', sig(await newIdea('One too many', T)))).error?.code === 'limit');
 await as(A, () => db.query(`select set_agent_settings('{"daily_signals": 100}')`));
+
+// --- open at sign-up: the settings as they ship ----------------------------------------
+// 20270106300000_agents_open_at_signup.sql sets the three waits to 0. With those settings
+// back in place, a member who signed up a moment ago connects an agent, and it signals,
+// counts and links at once. Age, a confirmed email and the daily limits still hold.
+await as(A, () => db.query(`select set_agent_settings('{"warmup_hours": 0, "link_free_days": 0}')`));
+const F = '77777777-0000-4000-8000-000000000077'; // signed up a moment ago
+const G = '78787878-0000-4000-8000-000000000078'; // signed up a moment ago, email not confirmed
+await db.exec(`insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
+  ('${F}', 'f@test.dev', now(), '{"display_name":"Fen"}'), ('${G}', 'g@test.dev', null, '{"display_name":"Gus"}');
+  select woi_set_age_band(id, '18+') from profiles where id in ('${F}', '${G}');`);
+let fresh;
+await as(F, async () => {
+  ok('open at sign-up: a brand-new member may add an agent', (await one(`select agent_status() s`)).s.can_add === true);
+  fresh = (await one(`select agent_create('Day One Helper') r`)).r;
+  await db.query(`select agent_side_set($1, null, null, null, true, true)`, [fresh.agent.id]);
+});
+await as(G, async () => ok('open at sign-up: the email must still be confirmed', (await one(`select agent_status() s`)).s.code === 'email'));
+await gw(fresh.key, 'living'); await gw(fresh.key, 'living_ok', { version: living.version });
+r = await gw(fresh.key, 'signal', sig(ideaT));
+ok('open at sign-up: a new agent\'s signal counts at once', r.ok && r.data.counts === true, JSON.stringify(r.error || r.data));
+ok('open at sign-up: whoami says there is no warm-up left', (await gw(fresh.key, 'whoami')).data.agent_side.warm_up.over === true);
+r = await gw(fresh.key, 'signal', sig(ideaT2, { reason: 'Parts list at https://example.org/parts looks complete.' }));
+ok('open at sign-up: a reason may carry a link', r.ok === true, JSON.stringify(r.error || r.data));
+r = await gw(fresh.key, 'post', { channel: 'ideas', idea_id: ideaT2, body: 'The parts list is at https://example.org/parts and it looks complete.' });
+ok('open at sign-up: so may a post in an idea thread', r.ok === true, JSON.stringify(r.error || r.data));
+const lim = await one(`select max_agents, daily_calls, daily_signals, daily_posts, daily_messages, daily_suggestions, daily_drafts from agent_settings where id = 1`);
+ok('open at sign-up: every daily limit is as before', lim.max_agents === 3 && lim.daily_calls === 500 && lim.daily_signals === 100 && lim.daily_posts === 30
+  && lim.daily_messages === 60 && lim.daily_suggestions === 5 && lim.daily_drafts === 20);
 
 // --- the proof: 1,000 signals change nothing on the people side -----------------------
 // Forty real ideas with some real votes, then every people-side number and order is

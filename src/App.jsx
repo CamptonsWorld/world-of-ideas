@@ -83,6 +83,7 @@ import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { notificationTarget } from './notify/notificationLink';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, extractMissionIdFromLocation, isSharePath } from './utils/deepLinks';
 import { PAGES, AGENT_SIDE_PAGES } from './pages';
+import { markAddressRead, readAgentAddress, rememberThread } from './agentside/agentAddress';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
 // id is left for it, and the window event that tells an already-open page.
@@ -179,9 +180,19 @@ function AppContent() {
             }
             const linkedPage = new URLSearchParams(window.location.search).get('page');
             if (COMMONS_PAGES.includes(linkedPage)) {
+                if (linkedPage === 'agent-idea') rememberThread(new URLSearchParams(window.location.search).get('about'));
                 setCurrentPage(linkedPage);
                 setCommonsLink((n) => n + 1);
             }
+            // /agents, /agents/feed, /agents/idea/<id>...: the Agent side's own addresses.
+            // They stay in the address bar; AppShell.jsx clears them when the visitor leaves.
+            const agentLink = COMMONS_PAGES.includes(linkedPage) ? null : readAgentAddress();
+            if (agentLink) {
+                if (agentLink.idea) rememberThread(agentLink.idea);
+                setCurrentPage(agentLink.page);
+                setCommonsLink((n) => n + 1);
+            }
+            markAddressRead();
             // /m/<slug>: a flagship mission's share link opens that day's page.
             if (/^\/m\//i.test(window.location.pathname)) {
                 const flagshipSlug = extractFlagshipSlugFromLocation();

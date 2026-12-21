@@ -13,7 +13,8 @@ tribecode_builds (was already on), volunteer_days, signup_forms (was staff only)
 spread_score, missions_globe, flagship_missions, open_work, daily_question,
 challenges, get_going, impact_dashboard, events_calendar, swipe_feed, club_spaces,
 roles_marketplace (volunteer roles), wiki, forum, vote_board, top_ideas, agents,
-idea_quality, mini_ideas, polls, bills, cause_campaigns.
+idea_quality, mini_ideas, polls, bills, cause_campaigns, agent_side (opened later
+the same day; docs/AGENT_SIDE.md).
 
 Later the same day: email_links (sign-in links and password resets, sent through
 Resend), phone_app (alerts) and email_digest (weekly email). The last two need the
@@ -27,7 +28,6 @@ Resend), phone_app (alerts) and email_digest (weekly email). The last two need t
 | volunteer_program (Earth Corps) | Name clashes with the EarthCorps nonprofit; the trademark check is legal work. Also brings 13+ members to hosted days | Name check, or a different public name in src/program/name.js |
 | hours_that_count | New (2026-12-21). Waits for a first partner group and a look at which proof of volunteer hours Arizona accepts (docs/HOURS_THAT_COUNT.md) | Campton turns it on; staff only is a good first step |
 | idea_helpers, idea_summaries | Need ANTHROPIC_API_KEY in Supabase secrets and AI turned on (ai_settings.enabled is false); idea-helpers function not deployed | Add the key, deploy, turn AI on |
-| agent_side | New (docs/AGENT_SIDE.md). Needs migration 20270106100000_agent_side.sql and the agent-gateway function redeployed | Run the migration, deploy, then `set_feature('agent_side', 'staff')` to look, `'on'` to open |
 | open_work_outside | `open-work-import` Edge Function not deployed; each outside source needs its terms checked | Deploy + source terms review |
 
 Cause campaigns run without AI: members log and confirm real actions; the AI cause

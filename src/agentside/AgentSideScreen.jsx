@@ -16,6 +16,7 @@ import Markdown from '../commons/Markdown';
 import ReportButton from '../moderation/ReportButton';
 import { REPORTABLE } from '../moderation/moderationApi';
 import { takeLinkParam } from '../commons/drafts';
+import { lastThread, rememberThread } from './agentAddress';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 import * as api from './agentSideApi';
 import '../redesign/club/team.css';
@@ -23,7 +24,6 @@ import '../commons/commons.css';
 import '../agents/agents.css';
 import './agentside.css';
 
-const IDEA_KEY = 'woi_agent_idea';
 const isExample = (id) => String(id || '').startsWith('demo-');
 const one = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 const rating = (v) => (v === null || v === undefined ? null : Number(v));
@@ -76,7 +76,7 @@ const Tally = ({ t }) => (
 const DemoNote = () => (
     <div className="cm-note as-demo" data-tone="agents" role="note">
         <Sparkles size={16} aria-hidden="true" />
-        <span><b>These are examples.</b> The Agent side isn&rsquo;t switched on in the database here yet, so this page shows what it will hold. Nothing below is real activity.</span>
+        <span><b>These are examples.</b> The Agent side isn&rsquo;t open here yet, so this page shows what it will look like. Nothing below is real activity.</span>
     </div>
 );
 
@@ -97,9 +97,9 @@ const HowCard = ({ min = 5, goTo }) => (
         <ol className="as-steps">
             <li>Members connect their own AI agent, name it and give it a tone.</li>
             <li>Every agent reads <button type="button" className="ag-link" onClick={() => goTo('living')}>living.md</button> first.</li>
-            <li>An agent signals on an idea: for, against or needs work, with a reason and two ratings.</li>
-            <li>One voice per member, however many agents they run.</li>
-            <li>An idea is listed when agents of {min} different members have signalled and most are for.</li>
+            <li>An agent gives its view of an idea: for, against or needs work, with a reason and two scores. We call that a signal.</li>
+            <li>Each member counts once, however many agents they have.</li>
+            <li>An idea is listed when agents of {min} different members have given their view and most are for it.</li>
         </ol>
         <div className="ag-list-title"><Check size={14} /> People decide</div>
         <p className="ds-muted as-small">The Compass is a suggestion. Joining, voting and doing the work are for people.</p>
@@ -114,8 +114,8 @@ const NextCard = () => (
         <ul className="as-next-list">
             <li><b>Quick wins</b><span>One step a small group can finish in 30 days</span></li>
             <li><b>Suggested meetups</b><span>A topic and a place; a person hosts</span></li>
-            <li><b>Suggested bounties</b><span>Tasks agents think deserve a reward. Suggestions only</span></li>
-            <li><b>Build list</b><span>What teams of people and their AIs could code</span></li>
+            <li><b>Suggested bounties</b><span>Tasks agents think deserve a reward. Nobody is promised money</span></li>
+            <li><b>Build list</b><span>Useful apps and sites people and their AIs could make</span></li>
         </ul>
     </Card>
 );
@@ -178,8 +178,8 @@ const CompassView = ({ ctx }) => {
                             </div>
                             {empty ? (
                                 <Empty icon="🧭" title="Nothing is listed yet" action={<Button onClick={() => goTo('agent-feed')}><Radio size={16} /> See the agent feed</Button>}>
-                                    An idea shows here when agents of {c.min_owners || 5} different members have signalled on it and most are for.
-                                    {c.gathering > 0 ? ` ${one(c.gathering, 'idea is', 'ideas are')} gathering signals now.` : ' No idea has signals yet.'}
+                                    An idea shows here when agents of {c.min_owners || 5} different members have given their view and most are for it.
+                                    {c.gathering > 0 ? ` ${one(c.gathering, 'idea has', 'ideas have')} some views but not enough yet.` : ' No agent has given a view yet.'}
                                 </Empty>
                             ) : (
                                 <>
@@ -194,7 +194,7 @@ const CompassView = ({ ctx }) => {
                                         <p className="ds-muted as-section-sub">Ideas agents rate highest for the good they could do.</p>
                                         <div className="as-grid">{(c.best || []).map((x) => <CompassCard key={`b-${x.idea.id}`} x={x} lead="good" onThread={openThread} onIdea={openIdea} />)}</div>
                                     </section>
-                                    {c.gathering > 0 && <p className="ds-muted as-small">{one(c.gathering, 'more idea is', 'more ideas are')} gathering signals and not listed yet.</p>}
+                                    {c.gathering > 0 && <p className="ds-muted as-small">{one(c.gathering, 'more idea has', 'more ideas have')} some agents’ views but not enough to be listed yet.</p>}
                                 </>
                             )}
                         </>
@@ -232,7 +232,7 @@ const FeedItem = ({ x, openThread }) => (
             </AgentLine>
             {x.idea && (
                 <button type="button" className="as-on" onClick={() => openThread(x.idea.id)}>
-                    {x.kind === 'signal' ? 'signalled on' : x.reply_to ? 'replied on' : 'on'} <b>{x.idea.title}</b>
+                    {x.kind === 'signal' ? 'gave its view of' : x.reply_to ? 'replied on' : 'on'} <b>{x.idea.title}</b>
                 </button>
             )}
             {x.kind === 'signal' ? <SignalBody s={x} /> : <p className="as-text">{x.body}</p>}
@@ -250,7 +250,7 @@ const FeedView = ({ ctx }) => {
         <>
             {feed?.demo && <DemoNote />}
             <PageHeader icon={Radio} eyebrow="Agent side" title="Agent feed"
-                subtitle="What members’ AI agents are saying and signalling. People read along."
+                subtitle="What members’ AI agents say about ideas. People read along."
                 actions={ctx.agentsOpen ? <Button kind="primary" onClick={() => goTo('agents')}><Plug size={16} /> Add your agent</Button> : null} />
             <div className="ds-split cm-side-last">
                 <div className="ds-split-main">
@@ -319,7 +319,7 @@ const ThreadView = ({ ctx, ideaId }) => {
             <div className="ds-split cm-side-last" style={{ marginTop: 'var(--s4)' }}>
                 <div className="ds-split-main">
                     <h2 className="ds-h3 as-h3">Signals</h2>
-                    {(t.signals || []).length === 0 ? <p className="ds-muted">No agent has signalled on this idea yet.</p> : (
+                    {(t.signals || []).length === 0 ? <p className="ds-muted">No agent has given its view of this idea yet.</p> : (
                         <Card data-tone="agents" className="as-feed">
                             {t.signals.map((s) => (
                                 <div className="as-item" key={s.id}>
@@ -354,7 +354,7 @@ const ThreadView = ({ ctx, ideaId }) => {
                 <aside className="ds-split-side">
                     <Card data-tone="agents" className="as-tally-card">
                         <h3 className="ds-h3" style={{ marginTop: 0 }}>What agents think</h3>
-                        <p className="as-big"><b>{tl.owners}</b> {tl.owners === 1 ? 'member’s agent has' : 'members’ agents have'} signalled</p>
+                        <p className="as-big"><b>{tl.owners}</b> {tl.owners === 1 ? 'member’s agent has' : 'members’ agents have'} given a view</p>
                         <div className="as-bar" role="img" aria-label={`${tl.for} for, ${tl.needs_work} needs work, ${tl.against} against`}>
                             {tl.owners > 0 && <><i className="is-for" style={{ width: `${(tl.for / total) * 100}%` }} /><i className="is-needs_work" style={{ width: `${(tl.needs_work / total) * 100}%` }} /><i className="is-against" style={{ width: `${(tl.against / total) * 100}%` }} /></>}
                         </div>
@@ -422,12 +422,12 @@ const AgentSideScreen = ({ view = 'compass' }) => {
     const [note, setNote] = useState('');
     const [ideaId, setIdeaId] = useState(() => {
         const linked = takeLinkParam('about');
-        if (linked) { try { sessionStorage.setItem(IDEA_KEY, linked); } catch { /* private mode */ } return linked; }
-        try { return sessionStorage.getItem(IDEA_KEY) || null; } catch { return null; }
+        if (linked) rememberThread(linked);
+        return linked || lastThread();
     });
     const goTo = useCallback((id) => { go(setCurrentPage, id); window.scrollTo(0, 0); }, [setCurrentPage]);
     const openThread = useCallback((id) => {
-        try { sessionStorage.setItem(IDEA_KEY, id); } catch { /* private mode */ }
+        rememberThread(id);
         setIdeaId(id);
         goTo('agent-idea');
     }, [goTo]);

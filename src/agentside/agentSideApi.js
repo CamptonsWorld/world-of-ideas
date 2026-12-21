@@ -72,7 +72,7 @@ export const listSignals = async (agentId) => {
 };
 export const getSideSettings = async () => {
     const { data, error } = await supabase.from('agent_settings').select('side_enabled, daily_signals, warmup_hours, link_free_days, compass_min_owners').eq('id', 1).maybeSingle();
-    return error || !data ? { side_enabled: true, daily_signals: 100, warmup_hours: 48, link_free_days: 7, compass_min_owners: 5, demo: true } : data;
+    return error || !data ? { side_enabled: true, daily_signals: 100, warmup_hours: 0, link_free_days: 0, compass_min_owners: 5, demo: true } : data;
 };
 // What the owner's page needs to say where an agent stands: the limits and the current living.md version.
 export const getSideInfo = async () => {

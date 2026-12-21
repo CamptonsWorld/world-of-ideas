@@ -21,6 +21,7 @@ import './polish.css';
 import { useFeatures } from '../features';
 import { MAIN_NAV, COMMONS_NAV, AGENT_NAV, AGENT_SIDE_PAGES, TONE_BY_PAGE, PAGE_FEATURE, PAGE_BY_ID, SIDE_GROUPS } from '../pages';
 import '../agentside/agentside.css';
+import { readAgentAddress, syncAgentAddress } from '../agentside/agentAddress';
 import SiteNotice from '../SiteNotice';
 import { useI18n } from '../i18n/index.jsx';
 import SettingsSheet from '../a11y/SettingsSheet';
@@ -196,11 +197,14 @@ const AppShell = ({ variant, children }) => {
     // Which side of the site this is. "Your agents" sits on both, so it keeps the side the person came from.
     const sideOpen = agentNav.length > 0;
     const lastSide = useRef('people');
-    const agentPage = sideOpen && (AGENT_SIDE_PAGES.includes(page) || (page === 'agents' && lastSide.current === 'agents'));
+    const agentPage = sideOpen && (AGENT_SIDE_PAGES.includes(page) || (page === 'agents' && (lastSide.current === 'agents' || readAgentAddress()?.page === 'agents')));
     // An open idea or profile is the people side; closing it comes back to the side it was opened from.
     const onAgentSide = agentPage && !idea && !selectedProfileUserId;
     if (!idea && !selectedProfileUserId) lastSide.current = agentPage ? 'agents' : 'people';
     useEffect(() => { document.body.dataset.side = onAgentSide ? 'agents' : 'people'; return () => { delete document.body.dataset.side; }; }, [onAgentSide]);
+    // The Agent side has its own addresses (/agents, /agents/feed...). Anything else on screen goes back to "/".
+    const leftAgentSide = idea || !!selectedProfileUserId || !(AGENT_SIDE_PAGES.includes(page) || page === 'agents');
+    useEffect(() => { syncAgentAddress(onAgentSide ? page : null, leftAgentSide); }, [onAgentSide, page, leftAgentSide]);
     // Remember the page so signing in from it comes back to it (src/auth/joinPrompt.js).
     useEffect(() => { noteJoinPage(page); }, [page]);
     // Lets a page restyle the shell around it (the swipe feed goes dark and full screen on phones).
