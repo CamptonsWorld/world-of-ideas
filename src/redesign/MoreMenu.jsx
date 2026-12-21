@@ -23,7 +23,7 @@ const Group = ({ title, children }) => {
     );
 };
 
-export default function MoreMenu({ mainNav, commonsNav, inTabBar = [], navLabel, nav, onClose, openInbox, openSettings, openNotify, onAuth }) {
+export default function MoreMenu({ mainNav, commonsNav, side = false, inTabBar = [], navLabel, nav, onClose, openInbox, openSettings, openNotify, onAuth }) {
     const { user, viewProfile, setSelectedProfileUserId, isDarkMode, toggleTheme, canModerate, isAdmin, logout } = useAppContext();
     const { isOn } = useFeatures();
     const signedIn = !!user;
@@ -31,7 +31,7 @@ export default function MoreMenu({ mainNav, commonsNav, inTabBar = [], navLabel,
     const explore = mainNav.filter(({ id }) => id !== 'home' && !inTabBar.includes(id));
 
     return (
-        <Sheet title="More" onClose={onClose} className="ds-more">
+        <Sheet title="More" onClose={onClose} className={side ? 'ds-more is-side' : 'ds-more'}>
             <div className="ds-more-body">
                 {signedIn ? (
                     <div className="ds-more-me">

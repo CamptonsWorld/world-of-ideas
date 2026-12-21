@@ -39,6 +39,9 @@ export { TONE_BY_PAGE };
 const PAGE_NAME_KEY = { dashboard: 'nav.yourSpace', you: 'nav.yourSpace', store: 'nav.coins', fund: 'nav.fund', admin: 'nav.founderHome', map: 'nav.missions' };
 const SITE_TITLE = 'World of Ideas';
 
+// The desktop sidebar's core places, in order. Everything else opens from More.
+const SIDE_CORE = ['home', 'start', 'needs', 'groups', 'people', 'library'];
+
 const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
     <button type="button" className="ds-side-item" data-tone={tone} aria-current={current ? 'page' : undefined} onClick={onClick}>
         <span className="ds-side-icon"><Icon size={16} /></span>{label}{count ? <span className="ds-count">{count}</span> : null}
@@ -67,6 +70,8 @@ const AppShell = ({ variant, children }) => {
     const navLabel = (id, label) => t(`nav.${id}`, null, label);
     const mainNav = MAIN_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     const commonsNav = COMMONS_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
+    // The desktop sidebar shows only these (when open); the rest are under More.
+    const sideNav = SIDE_CORE.map((id) => mainNav.find((p) => p.id === id)).filter(Boolean);
     const storeOpen = isOn('coin_store');
     const swipeTab = isOn('swipe_feed');
     const alertsOpen = isOn('phone_app') || isOn('email_digest');
@@ -181,6 +186,7 @@ const AppShell = ({ variant, children }) => {
     const studioSide = variant === 'studio';
     // While a profile is open, the sidebar marks Your space for your own profile and nothing for someone else's.
     const sidePage = selectedProfileUserId ? (user && String(selectedProfileUserId) === String(user.id) ? 'you' : null) : page;
+    const sideHere = sidePage && sidePage !== 'home' && !SIDE_CORE.includes(sidePage) && PAGE_BY_ID[sidePage]?.icon ? PAGE_BY_ID[sidePage] : null;
 
     const right = user ? (
         <>
@@ -207,29 +213,18 @@ const AppShell = ({ variant, children }) => {
                 <aside className="ds-sidebar ds-studio-desktop" aria-label={t('nav.main')}>
                     <button type="button" className="ds-brand" onClick={() => nav('home')} aria-label={`World of Ideas, ${t('nav.home')}`}><img src={logo} alt="" />World of Ideas</button>
                     <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} aria-hidden="true" /> {t('shell.create')}</button>
-                    {mainNav.map(({ id, label, icon, tone: tn }) => (
+                    {/* A few core places; everything else lives in More, so the sidebar stays short however many features open. */}
+                    {sideNav.map(({ id, label, icon, tone: tn }) => (
                         <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
-                    {commonsNav.length > 0 && <div className="ds-side-label">{t('nav.commons')}</div>}
-                    {commonsNav.map(({ id, label, icon, tone: tn }) => (
-                        <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
-                    ))}
-                    <div className="ds-side-label">{t('nav.you')}</div>
-                    <SideItem icon={UserRound} label={t('nav.yourSpace')} tone="you" current={sidePage === 'you'} onClick={needUser(() => nav('you'))} />
-                    <SideItem icon={MessageCircle} label={t('nav.messages')} tone="inbox" onClick={openInbox} />
-                    {storeOpen && <SideItem icon={Coins} label={t('nav.coins')} tone="coins" current={sidePage === 'store'} onClick={() => nav('store')} />}
-                    {isOn('idea_fund') && <SideItem icon={Sprout} label={t('nav.fund')} tone="fund" current={sidePage === 'fund'} onClick={() => nav('fund')} />}
-                    <SideItem icon={UsersRound} label={t('nav.helpers')} tone="people" current={sidePage === 'helpers'} onClick={() => nav('helpers')} />
-                    {isOn('signup_forms') && <SideItem icon={ClipboardList} label="Sign up and apply" tone="people" current={sidePage === 'apply'} onClick={() => nav('apply')} />}
-                    {canModerate && (
-                        <>
-                            <div className="ds-side-label">{t('nav.staff')}</div>
-                            <SideItem icon={Shield} label={isAdmin ? t('nav.founderHome') : t('nav.moderation')} tone="staff" current={sidePage === 'admin'} onClick={() => nav('admin')} />
-                        </>
+                    {/* The page you're on, when it isn't one of the core places, so you can always see where you are. */}
+                    {sideHere && (
+                        <SideItem key={`here-${sideHere.id}`} icon={sideHere.icon} label={navLabel(sideHere.id, sideHere.label)} tone={sideHere.tone} current onClick={() => nav(sideHere.id)} />
                     )}
+                    <button type="button" className="ds-side-item ds-side-more" data-tone="night" aria-haspopup="dialog" aria-expanded={sheet === 'more-side'} onClick={() => setSheet('more-side')}>
+                        <span className="ds-side-icon"><LayoutGrid size={16} /></span>{navLabel('more', 'More')}
+                    </button>
                     <div style={{ flex: 1 }} />
-                    <SideItem icon={Languages} label={t('settings.title')} tone="night" onClick={() => setSheet('settings')} />
-                    <SideItem icon={isDarkMode ? Sun : Moon} label={isDarkMode ? t('nav.lightMode') : t('nav.darkMode')} tone="night" onClick={toggleTheme} />
                 </aside>
             )}
 
@@ -239,9 +234,10 @@ const AppShell = ({ variant, children }) => {
                         <img src={logo} alt="" /><span className="ds-only-desktop">World of Ideas</span>
                     </button>
                     <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label={t('nav.main')}>
-                        {mainNav.map(({ id, label, tone: tn }) => (
-                            <button key={id} type="button" data-tone={tn} className={['leaderboard', 'opportunities', 'missions', 'work', 'flagship', 'program', 'swipe', 'challenges', 'question'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
+                        {sideNav.map(({ id, label, tone: tn }) => (
+                            <button key={id} type="button" data-tone={tn} className={['people', 'library'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
                         ))}
+                        <button type="button" aria-haspopup="dialog" aria-expanded={sheet === 'more-side'} onClick={() => setSheet('more-side')}>{navLabel('more', 'More')}</button>
                     </nav>
                     <SiteSearch />
                     {user && storeOpen && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
@@ -316,8 +312,9 @@ const AppShell = ({ variant, children }) => {
                 </Sheet>
             )}
 
-            {sheet === 'more' && (
-                <MoreMenu mainNav={mainNav} commonsNav={commonsNav} inTabBar={swipeTab ? ['swipe'] : ['groups']} navLabel={navLabel}
+            {(sheet === 'more' || sheet === 'more-side') && (
+                <MoreMenu mainNav={mainNav} commonsNav={commonsNav} side={sheet === 'more-side'}
+                    inTabBar={sheet === 'more-side' ? SIDE_CORE : (swipeTab ? ['swipe'] : ['groups'])} navLabel={navLabel}
                     nav={nav} onClose={() => setSheet(null)} openInbox={openInbox}
                     openSettings={() => setSheet('settings')} openNotify={() => setSheet('notify-settings')}
                     onAuth={(mode) => { setSheet(null); setAuthModal(mode); }} />
