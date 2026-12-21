@@ -39,8 +39,8 @@ export const PAGES = [
       you: { group: 'do', hint: 'Meet 5 Neighbors, Fix One Thing and more' } },
     { id: 'question', label: 'Daily question', icon: MessageCircleQuestion, tone: 'votes', nav: 'main', feature: 'daily_question',
       you: { group: 'say', hint: 'One tap a day, see how your state answered' } },
-    { id: 'missions', label: 'Missions map', icon: Globe2, tone: 'volunteer', nav: 'main', feature: 'missions_globe',
-      you: { group: 'do', hint: 'Local missions on the globe' } },
+    { id: 'missions', label: 'Globe', icon: Globe2, tone: 'volunteer', nav: 'main', feature: 'missions_globe',
+      you: { group: 'do', hint: 'Missions and work near you, on the globe' } },
     { id: 'work', label: 'Open Work', icon: Hammer, tone: 'volunteer', nav: 'main', feature: 'open_work',
       you: { group: 'do', hint: 'Good work near you and online' } },
     { id: 'program', label: PROGRAM_NAME, icon: Sprout, tone: 'volunteer', nav: 'main', feature: 'volunteer_program',
@@ -81,7 +81,7 @@ export const PAGES = [
     { id: 'quests', label: 'Volunteer', icon: Sparkles, tone: 'volunteer', feature: 'volunteer_days',
       you: { group: 'do', hint: 'Events and shifts near you' } },
     { id: 'volunteer', label: 'Volunteer', icon: Sparkles, tone: 'volunteer', feature: 'volunteer_days' },
-    { id: 'map', label: 'Missions map', icon: Globe2, tone: 'volunteer', feature: 'missions_globe' },
+    { id: 'map', label: 'Globe', icon: Globe2, tone: 'volunteer', feature: 'missions_globe' },
     { id: 'listing-review', label: 'Listing review', icon: ShieldCheck, tone: 'volunteer', feature: 'open_work',
       you: { group: 'say', hint: 'Help keep listings good and safe' } },
     { id: 'hours-check', label: 'Check service hours', icon: ClipboardList, tone: 'volunteer' },
@@ -104,6 +104,17 @@ export const PAGES = [
     { id: 'rules', label: 'Rules', icon: ScrollText, tone: 'guide', public: true },
     { id: 'safety', label: 'Safety', icon: Shield, tone: 'guide', public: true },
     { id: 'unsubscribe', label: 'Email settings', icon: UserRound, tone: 'inbox' },
+];
+
+// The desktop sidebar, in short groups. Each group lists page ids in order;
+// switched-off pages drop out, and anything not listed here lives in More.
+// Keep each group short (about five) so the sidebar never turns into a wall.
+//   open  whether the group starts expanded (people can fold or unfold it; the
+//         choice is remembered on their device)
+export const SIDE_GROUPS = [
+    { id: 'main', ids: ['home', 'start', 'needs', 'missions', 'groups', 'people', 'library'] },
+    { id: 'commons', label: 'Commons', ids: ['forum', 'top', 'votes', 'wiki', 'polls'], open: true },
+    { id: 'takePart', label: 'Take part', ids: ['flagship', 'challenges', 'work', 'calendar', 'causes'], open: false },
 ];
 
 export const PAGE_BY_ID = Object.fromEntries(PAGES.map((p) => [p.id, p]));

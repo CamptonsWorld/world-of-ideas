@@ -312,7 +312,7 @@ await asAnon(async () => ok('closed card shows the split', (await one(`select ge
   const so = (await q(`select id from poll_options where poll_id = $1 order by sort`, [seedPoll])).map((o) => o.id);
   await as(C, async () => {
     const r = (await one(`select poll_vote($1, $2::uuid[]) r`, [seedPoll, [so[0], so[1]]])).r;
-    ok('multi choice: two picks, one voter', r.voters === 1261 && r.my_votes.length === 2);
+    ok('multi choice: two picks, one voter', r.voters === 116 && r.my_votes.length === 2);
     ok('trending tab works', (await one(`select polls_feed('trending') f`)).f.length >= 4);
     ok('mine tab shows polls I voted in', (await one(`select polls_feed('mine') f`)).f.some((p) => p.id === seedPoll));
   });

@@ -25,6 +25,7 @@ import {
     getFlagshipMission, flagshipPhase, daysUntil, flagshipsInOrder,
 } from '../../data/flagshipMissions';
 import { OPEN_FLAGSHIP_KEY, flagshipOverview, flagshipCrews, joinFlagship, leaveFlagship, logFlagship, shownTotals, waysFor } from './api';
+import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
 
 const DAY_MS = 864e5;
 const MAX_MISSION_DAYS = 180;
@@ -86,7 +87,7 @@ function Stats({ m, o }) {
                     </div>
                 ))}
             </div>
-            {example && <span style={{ ...ui.chip, justifySelf: 'start' }}>Example numbers from demo crews, until real people join</span>}
+            {SHOW_EXAMPLE_LABELS && example && <span style={{ ...ui.chip, justifySelf: 'start' }}>Example numbers from demo crews, until real people join</span>}
             {!example && numbers.tally > 0 && <span style={ui.muted}>Counts are what crews logged themselves.</span>}
         </div>
     );
@@ -377,7 +378,7 @@ function DayPage({ m, o, onBack, onChanged }) {
                 )}
                 {crews && crews.length > 0 && (
                     <div style={{ display: 'grid', gap: '0.6rem' }}>
-                        {crews.some((c) => c.is_seed) && <span style={{ ...ui.chip, justifySelf: 'start' }}>Crews marked Example are demo crews</span>}
+                        {SHOW_EXAMPLE_LABELS && crews.some((c) => c.is_seed) && <span style={{ ...ui.chip, justifySelf: 'start' }}>Crews marked Example are demo crews</span>}
                         {crews.map((c) => <MissionCard key={c.id} mission={c} onChanged={loadCrews} />)}
                     </div>
                 )}

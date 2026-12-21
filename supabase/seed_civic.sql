@@ -58,19 +58,19 @@ from (values
    '["Parts, tools and manuals at fair prices","Applies to new machines sold after next July","Does not require sharing trade secrets"]',
    '[{"text":"Farmers lose days waiting for a dealer during harvest.","source":"https://example.org/evidence/repair-delays"},{"text":"Independent shops keep money in rural towns."}]',
    '[{"text":"Makers say unofficial repairs can break safety and emissions systems.","source":"https://example.org/evidence/safety-concerns"},{"text":"Could raise prices for new machines."}]',
-   'committee', 'Hearing in the Agriculture Committee', 214, 61, 37, 512),
+   'committee', 'Hearing in the Agriculture Committee', 154, 44, 26, 368),
   (2, 'Free school meals for every student', 'An act to provide universal school meals', 'EX-204', 'state', 'education',
    'Every public school student would get breakfast and lunch at no cost, paid for by the state instead of by families.',
    '["Breakfast and lunch for all public school students","No forms or income checks","State pays the cost difference"]',
    '[{"text":"Removes the stigma of free-lunch lines.","source":"https://example.org/evidence/meal-stigma"},{"text":"Hungry students learn less."}]',
    '[{"text":"Costs the state budget money each year.","source":"https://example.org/evidence/meal-costs"},{"text":"Some families could already pay."}]',
-   'floor', 'Full vote expected this month', 388, 142, 51, 287),
+   'floor', 'Full vote expected this month', 254, 93, 33, 188),
   (3, 'Let cities set lower speed limits on side streets', 'An act relating to local speed limits', 'EX-317', 'local', 'infrastructure',
    'Cities and towns could set 20 mph limits on residential streets without a costly traffic study for each street.',
    '["Applies to residential streets only","Cities choose; nothing changes unless they act","Signs required at entry points"]',
    '[{"text":"Pedestrians are far more likely to survive a crash at 20 mph than at 30 mph.","source":"https://example.org/evidence/speed-survival"}]',
    '[{"text":"Drivers may ignore limits without enforcement.","source":"https://example.org/evidence/enforcement"},{"text":"Patchwork limits could confuse visitors."}]',
-   'introduced', 'Waiting for its first hearing', 96, 74, 29, 133)
+   'introduced', 'Waiting for its first hearing', 74, 57, 22, 102)
 ) as s(n, title, official_title, num, level, topic, summary, points, pro, con, stage, note, sup, opp, uns, followers)
 on conflict (id) do nothing;
 
@@ -96,12 +96,12 @@ select md5('woi-seed-poll2-' || s.n)::uuid, s.q, s.details, s.kind, s.maxc, s.sc
        s.curated, case when s.bill > 0 then md5('woi-seed-bill-' || s.bill)::uuid end,
        p.id, p.display_name, true, now() - (s.n * interval '20 hours')
 from (values
-  (1, 'What would most improve your neighborhood this year?', 'Pick up to two.', 'multi', 2, 'community', 'infrastructure', 'after_vote', 'open', 1, 1260, 88, true, false, 0),
-  (2, 'Should every city publish its budget as a simple, searchable website?', '', 'yes_no', 1, 'world', 'policy', 'after_vote', 'open', 2, 3410, 241, true, false, 0),
-  (3, 'Climate change is the most important problem my country faces.', 'Agree or disagree, from where you live.', 'scale', 1, 'world', 'ecology', 'after_vote', 'open', 3, 5120, 402, true, false, 0),
-  (4, 'Which skill do you wish your school had taught you?', '', 'choice', 1, 'community', 'education', 'live', 'open', 4, 842, 57, false, false, 0),
-  (5, 'Which part of the right to repair bill matters most to you?', 'A curated poll on the example bill EX-101.', 'choice', 1, 'community', 'business', 'after_vote', 'open', 1, 318, 12, false, true, 1),
-  (6, 'Would you use a shared tool library if one opened near you?', '', 'yes_no', 1, 'community', 'philanthropy', 'after_vote', 'closed', 2, 955, 34, false, false, 0)
+  (1, 'What would most improve your neighborhood this year?', 'Pick up to two.', 'multi', 2, 'community', 'infrastructure', 'after_vote', 'open', 1, 115, 8, true, false, 0),
+  (2, 'Should every city publish its budget as a simple, searchable website?', '', 'yes_no', 1, 'world', 'policy', 'after_vote', 'open', 2, 269, 19, true, false, 0),
+  (3, 'Climate change is the most important problem my country faces.', 'Agree or disagree, from where you live.', 'scale', 1, 'world', 'ecology', 'after_vote', 'open', 3, 380, 30, true, false, 0),
+  (4, 'Which skill do you wish your school had taught you?', '', 'choice', 1, 'community', 'education', 'live', 'open', 4, 82, 6, false, false, 0),
+  (5, 'Which part of the right to repair bill matters most to you?', 'A curated poll on the example bill EX-101.', 'choice', 1, 'community', 'business', 'after_vote', 'open', 1, 36, 1, false, true, 1),
+  (6, 'Would you use a shared tool library if one opened near you?', '', 'yes_no', 1, 'community', 'philanthropy', 'after_vote', 'closed', 2, 91, 3, false, false, 0)
 ) as s(n, q, details, kind, maxc, scope, topic, mode, status, author_n, voters, shares, featured, curated, bill)
 join public.profiles p on p.id = ('5eed0000-0000-4000-8000-00000000000' || s.author_n)::uuid
 on conflict (id) do nothing;
@@ -109,13 +109,13 @@ on conflict (id) do nothing;
 insert into public.poll_options (id, poll_id, label, sort, votes, votes_established)
 select md5('woi-seed-poll2-' || s.poll || '-' || s.sort)::uuid, md5('woi-seed-poll2-' || s.poll)::uuid, s.label, s.sort, s.votes, s.votes * 85 / 100
 from (values
-  (1, 0, 'Safer streets for walking and biking', 611), (1, 1, 'More trees and shade', 498), (1, 2, 'A community garden or fridge', 352),
-  (1, 3, 'Better bus service', 540), (1, 4, 'A place for teens to hang out', 287),
-  (2, 0, 'Yes', 2802), (2, 1, 'No', 301), (2, 2, 'Not sure', 307),
-  (3, 0, 'Strongly disagree', 461), (3, 1, 'Disagree', 563), (3, 2, 'Not sure', 614), (3, 3, 'Agree', 1587), (3, 4, 'Strongly agree', 1895),
-  (4, 0, 'Personal money and taxes', 352), (4, 1, 'Cooking', 121), (4, 2, 'Fixing things', 166), (4, 3, 'Speaking up at a public meeting', 203),
-  (5, 0, 'Fair prices for parts', 101), (5, 1, 'Repair manuals', 79), (5, 2, 'Software tools to diagnose problems', 138),
-  (6, 0, 'Yes', 701), (6, 1, 'No', 98), (6, 2, 'Not sure', 156)
+  (1, 0, 'Safer streets for walking and biking', 56), (1, 1, 'More trees and shade', 46), (1, 2, 'A community garden or fridge', 32),
+  (1, 3, 'Better bus service', 49), (1, 4, 'A place for teens to hang out', 26),
+  (2, 0, 'Yes', 221), (2, 1, 'No', 24), (2, 2, 'Not sure', 24),
+  (3, 0, 'Strongly disagree', 34), (3, 1, 'Disagree', 42), (3, 2, 'Not sure', 45), (3, 3, 'Agree', 118), (3, 4, 'Strongly agree', 141),
+  (4, 0, 'Personal money and taxes', 34), (4, 1, 'Cooking', 12), (4, 2, 'Fixing things', 16), (4, 3, 'Speaking up at a public meeting', 20),
+  (5, 0, 'Fair prices for parts', 11), (5, 1, 'Repair manuals', 9), (5, 2, 'Software tools to diagnose problems', 16),
+  (6, 0, 'Yes', 67), (6, 1, 'No', 9), (6, 2, 'Not sure', 15)
 ) as s(poll, sort, label, votes)
 where exists (select 1 from public.polls p where p.id = md5('woi-seed-poll2-' || s.poll)::uuid)
 on conflict (id) do nothing;

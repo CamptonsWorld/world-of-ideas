@@ -3,7 +3,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid } from 'lucide-react';
+import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid, ChevronDown } from 'lucide-react';
 import { stashDraft } from '../commons/drafts';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
@@ -19,7 +19,7 @@ import { useGlide, useWarmPages } from './motion';
 import './motion.css';
 import './polish.css';
 import { useFeatures } from '../features';
-import { MAIN_NAV, COMMONS_NAV, TONE_BY_PAGE, PAGE_FEATURE, PAGE_BY_ID } from '../pages';
+import { MAIN_NAV, COMMONS_NAV, TONE_BY_PAGE, PAGE_FEATURE, PAGE_BY_ID, SIDE_GROUPS } from '../pages';
 import SiteNotice from '../SiteNotice';
 import { useI18n } from '../i18n/index.jsx';
 import SettingsSheet from '../a11y/SettingsSheet';
@@ -40,8 +40,12 @@ export { TONE_BY_PAGE };
 const PAGE_NAME_KEY = { dashboard: 'nav.yourSpace', you: 'nav.yourSpace', store: 'nav.coins', fund: 'nav.fund', admin: 'nav.founderHome', map: 'nav.missions' };
 const SITE_TITLE = 'World of Ideas';
 
-// The desktop sidebar's core places, in order. Everything else opens from More.
-const SIDE_CORE = ['home', 'start', 'needs', 'groups', 'people', 'library'];
+// The desktop sidebar's core places (the first group in src/pages.js SIDE_GROUPS).
+const SIDE_CORE = SIDE_GROUPS[0].ids;
+// Every page id the sidebar can list; More leaves these out on desktop.
+const SIDE_ALL = SIDE_GROUPS.flatMap((g) => g.ids);
+const FOLD_KEY = 'woi_side_folds_v1';
+const readFolds = () => { try { return JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch { return {}; } };
 
 const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
     <button type="button" className="ds-side-item" data-tone={tone} aria-current={current ? 'page' : undefined} onClick={onClick}>
@@ -72,7 +76,19 @@ const AppShell = ({ variant, children }) => {
     const mainNav = MAIN_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     const commonsNav = COMMONS_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     // The desktop sidebar shows only these (when open); the rest are under More.
+    const openNav = [...mainNav, ...commonsNav];
     const sideNav = SIDE_CORE.map((id) => mainNav.find((p) => p.id === id)).filter(Boolean);
+    const sideGroups = SIDE_GROUPS.slice(1)
+        .map((g) => ({ ...g, pages: g.ids.map((id) => openNav.find((p) => p.id === id)).filter(Boolean) }))
+        .filter((g) => g.pages.length > 0);
+    // Which sidebar groups are folded, remembered on this device.
+    const [folds, setFolds] = useState(readFolds);
+    const isFolded = (g) => (g.id in folds ? folds[g.id] : !g.open);
+    const toggleFold = (g) => setFolds((f) => {
+        const next = { ...f, [g.id]: !isFolded(g) };
+        try { localStorage.setItem(FOLD_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+        return next;
+    });
     const storeOpen = isOn('coin_store');
     const swipeTab = isOn('swipe_feed');
     const alertsOpen = isOn('phone_app') || isOn('email_digest');
@@ -187,7 +203,9 @@ const AppShell = ({ variant, children }) => {
     const studioSide = variant === 'studio';
     // While a profile is open, the sidebar marks Your space for your own profile and nothing for someone else's.
     const sidePage = selectedProfileUserId ? (user && String(selectedProfileUserId) === String(user.id) ? 'you' : null) : page;
-    const sideHere = sidePage && sidePage !== 'home' && !SIDE_CORE.includes(sidePage) && PAGE_BY_ID[sidePage]?.icon ? PAGE_BY_ID[sidePage] : null;
+    // Pages in a group show inside it (even when folded); only pages outside every group get a "you are here" row.
+    const inSide = sideGroups.some((g) => g.pages.some((p) => p.id === sidePage));
+    const sideHere = sidePage && sidePage !== 'home' && !SIDE_CORE.includes(sidePage) && !inSide && PAGE_BY_ID[sidePage]?.icon ? PAGE_BY_ID[sidePage] : null;
 
     const right = user ? (
         <>
@@ -218,7 +236,22 @@ const AppShell = ({ variant, children }) => {
                     {sideNav.map(({ id, label, icon, tone: tn }) => (
                         <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
-                    {/* The page you're on, when it isn't one of the core places, so you can always see where you are. */}
+                    {/* Short groups (Commons, Take part). A folded group still shows the page you're on. */}
+                    {sideGroups.map((g) => {
+                        const folded = isFolded(g);
+                        const shown = folded ? g.pages.filter((p) => p.id === sidePage) : g.pages;
+                        return (
+                            <div key={g.id} className="ds-side-group" role="group" aria-labelledby={`side-${g.id}`}>
+                                <button type="button" id={`side-${g.id}`} className="ds-side-label ds-side-fold" aria-expanded={!folded} onClick={() => toggleFold(g)}>
+                                    {navLabel(g.id, g.label)}<ChevronDown size={14} aria-hidden="true" className="ds-side-chev" />
+                                </button>
+                                {shown.map(({ id, label, icon, tone: tn }) => (
+                                    <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
+                                ))}
+                            </div>
+                        );
+                    })}
+                    {/* The page you're on, when it isn't in the sidebar, so you can always see where you are. */}
                     {sideHere && (
                         <SideItem key={`here-${sideHere.id}`} icon={sideHere.icon} label={navLabel(sideHere.id, sideHere.label)} tone={sideHere.tone} current onClick={() => nav(sideHere.id)} />
                     )}
@@ -236,7 +269,7 @@ const AppShell = ({ variant, children }) => {
                     </button>
                     <nav className={`ds-topnav ds-only-desktop${studioSide ? ' ds-no-studio-desktop' : ''}`} aria-label={t('nav.main')}>
                         {sideNav.map(({ id, label, tone: tn }) => (
-                            <button key={id} type="button" data-tone={tn} className={['people', 'library'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
+                            <button key={id} type="button" data-tone={tn} className={['missions', 'people', 'library'].includes(id) ? 'ds-hide-tablet' : undefined} aria-current={page === id ? 'page' : undefined} onClick={() => nav(id)}>{navLabel(id, label)}</button>
                         ))}
                         <button type="button" aria-haspopup="dialog" aria-expanded={sheet === 'more-side'} onClick={() => setSheet('more-side')}>{navLabel('more', 'More')}</button>
                     </nav>
@@ -312,7 +345,7 @@ const AppShell = ({ variant, children }) => {
 
             {(sheet === 'more' || sheet === 'more-side') && (
                 <MoreMenu mainNav={mainNav} commonsNav={commonsNav} side={sheet === 'more-side'}
-                    inTabBar={sheet === 'more-side' ? SIDE_CORE : (swipeTab ? ['swipe'] : ['groups'])} navLabel={navLabel}
+                    inTabBar={sheet === 'more-side' ? (studioSide && window.matchMedia?.('(min-width: 1024px)').matches ? SIDE_ALL : []) : (swipeTab ? ['swipe'] : ['groups'])} navLabel={navLabel}
                     nav={nav} onClose={() => setSheet(null)} openInbox={openInbox}
                     openSettings={() => setSheet('settings')} openNotify={() => setSheet('notify-settings')}
                     onAuth={(mode) => { setSheet(null); setAuthModal(mode); }} />

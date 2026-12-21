@@ -8,6 +8,7 @@ import { ui } from '../components/plan/ui';
 import ShareSheet from '../share/ShareSheet';
 import { CHALLENGES, CHALLENGE_SAFETY, getChallenge } from '../data/challenges';
 import { OPEN_CHALLENGE_KEY, challengeOverview, joinChallenge, leaveChallenge, shownCounts, tickStep } from './api';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const fmt = (n) => Number(n || 0).toLocaleString();
 const doneCount = (mine) => (mine?.done_steps || []).length;
@@ -80,7 +81,7 @@ function Detail({ c, o, onBack, onChanged }) {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'baseline' }}>
                     <span><strong style={{ fontSize: '1.3rem' }}>{fmt(counts.people)}</strong> <span style={ui.muted}>started</span></span>
                     <span><strong style={{ fontSize: '1.3rem' }}>{fmt(counts.finished)}</strong> <span style={ui.muted}>finished</span></span>
-                    {counts.example && <span style={ui.chip}>Example numbers from demo accounts, until real people start</span>}
+                    {SHOW_EXAMPLE_LABELS && counts.example && <span style={ui.chip}>Example numbers from demo accounts, until real people start</span>}
                 </div>
                 {mine && <Progress c={c} mine={mine} />}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>

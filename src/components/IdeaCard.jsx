@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { categoryImage } from '../utils/categoryImage';
 import { useAppContext } from '../context/AppContext';
 import { BoostButton } from './coins/CoinActions';
+import { useFeature } from '../features';
 import { getCategory } from '../data/categories';
 import ShareSheet from '../share/ShareSheet';
 import ForkIcon from './icons/ForkIcon';
 import StageBadge from './plan/StageBadge';
 import { licenseInfo } from './legal/api';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 // The verified "World of Ideas Team" account (supabase/seed_starter.sql).
 const TEAM_ACCOUNT_ID = '0a7e0000-0000-4000-8000-00000000c0de';
@@ -25,6 +27,8 @@ const formatTime = (timestamp) => {
 
 const IdeaCard = ({ idea, rank, onOpen }) => {
     const { voteIdea, allUsers, votedIdeaIds, downvotedIdeaIds, incrementIdeaShares, getUser, user } = useAppContext();
+    // Boost only shows when coins are on and someone is signed in; skip its empty pill otherwise.
+    const showBoost = useFeature('coin_store') && !!user;
     const [isSharing, setIsSharing] = useState(false);
     const isVoted = votedIdeaIds ? votedIdeaIds.includes(idea.id) : false;
     const isUpvoted = votedIdeaIds.includes(idea.id);
@@ -113,8 +117,9 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
             {/* Content Wrapper with Padding */}
             <div className="idea-card-inner" style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                 {/* 1. New Header Layout: Tag | Avatars | Time */}
-                <div className="idea-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+                <div className="idea-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
+                    {/* Wraps onto a second line instead of clipping chips when the card is narrow. */}
+                    <div className="idea-card-header-main" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem 0.8rem', minWidth: 0 }}>
 
                         {/* Forked Icon Badge */}
                         {isForked && (
@@ -171,10 +176,10 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         </span>
 
                         {/* Demo ideas are labeled; the team account's posts say who posted them. */}
-                        {(idea.is_seed || idea.isSeed) && (
+                        {SHOW_EXAMPLE_LABELS && (idea.is_seed || idea.isSeed) && (
                             <span
                                 title="Demo content that shows how the site works. Its numbers are examples, not real activity."
-                                style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', padding: '2px 7px', borderRadius: '6px', color: '#92400e', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.35)' }}
+                                style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', whiteSpace: 'nowrap', padding: '2px 7px', borderRadius: '6px', color: '#92400e', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.35)' }}
                             >
                                 Example
                             </span>
@@ -182,7 +187,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         {idea.author_id === TEAM_ACCOUNT_ID && (
                             <span
                                 title="Posted by the World of Ideas team"
-                                style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', padding: '2px 7px', borderRadius: '6px', color: '#166534', background: 'rgba(22,163,74,0.12)', border: '1px solid rgba(22,163,74,0.3)' }}
+                                style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', whiteSpace: 'nowrap', padding: '2px 7px', borderRadius: '6px', color: '#166534', background: 'rgba(22,163,74,0.12)', border: '1px solid rgba(22,163,74,0.3)' }}
                             >
                                 ✓ Team
                             </span>
@@ -196,7 +201,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         )}
                     </div>
 
-                    <span className="idea-meta" style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>
+                    <span className="idea-meta" style={{ fontSize: '0.75rem', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}>
                         {formatTime(idea.timestamp)}
                     </span>
                 </div>
@@ -363,9 +368,11 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                 {/* Bottom right: Comments, Forks, Share (far right) */}
                 <div className="action-items-group" style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', flexWrap: 'nowrap' }}>
                     {/* Boost for coins (compact rocket) */}
-                    <div className="action-item boost" style={{ display: 'flex', alignItems: 'center', padding: '4px 6px', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
-                        <BoostButton ideaId={idea.id} compact />
-                    </div>
+                    {showBoost && (
+                        <div className="action-item boost" style={{ display: 'flex', alignItems: 'center', padding: '4px 6px', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
+                            <BoostButton ideaId={idea.id} compact />
+                        </div>
+                    )}
 
                     {/* Comments - Outline Bubble */}
                     <div

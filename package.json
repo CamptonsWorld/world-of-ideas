@@ -80,7 +80,8 @@
     "test:feed-scan": "node supabase/tests/feed_ai_scan.test.mjs",
     "test:pages": "node --test test/pages.test.mjs",
     "test:covers": "node supabase/tests/idea_covers.test.mjs",
-    "test:notify-links": "node --test test/notification-links.test.mjs"
+    "test:notify-links": "node --test test/notification-links.test.mjs",
+    "test:small-platform": "node supabase/tests/small_platform.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",

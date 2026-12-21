@@ -68,7 +68,7 @@ export default function MoreMenu({ mainNav, commonsNav, side = false, inTabBar =
                 </Group>
 
                 <Group title="Commons">
-                    {commonsNav.map(({ id, label, icon, tone }) => (
+                    {commonsNav.filter(({ id }) => !inTabBar.includes(id)).map(({ id, label, icon, tone }) => (
                         <Tile key={id} tone={tone} icon={icon} label={label} onClick={() => nav(id)} />
                     ))}
                 </Group>

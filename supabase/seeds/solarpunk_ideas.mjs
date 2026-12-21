@@ -27,7 +27,7 @@ const role = (title, desc) => ({ title, desc });
 
 const ideas = [
   {
-    author: 'sol', category: 'food', votes: 1284,
+    author: 'sol', category: 'food', votes: 380,
     title: 'Zero Hunger Grid',
     tagline: 'End hunger in one region at a time by routing surplus food, growing food forests and paying local farmers, with AI doing the matching.',
     tags: ['hunger', 'food rescue', 'food forests', 'ai'],
@@ -53,7 +53,7 @@ const ideas = [
     resources: ['vehicles', 'land', 'software', 'funding'],
   },
   {
-    author: 'luna', category: 'urban', votes: 1197, city: 'Houston, TX', lat: 29.7604, lng: -95.3698,
+    author: 'luna', category: 'urban', votes: 358, city: 'Houston, TX', lat: 29.7604, lng: -95.3698,
     title: 'House Everyone: Housing First at City Scale',
     tagline: 'Give every unhoused person a key first and support second, built fast with factory-made modular homes on public land.',
     tags: ['housing', 'homelessness', 'modular', 'housing first'],
@@ -79,7 +79,7 @@ const ideas = [
     resources: ['land', 'factory', 'permits', 'funding'],
   },
   {
-    author: 'atlas', category: 'sustainability', votes: 1043,
+    author: 'atlas', category: 'sustainability', votes: 318,
     title: 'Clean Water Commons',
     tagline: 'Solar-powered water kiosks owned by the villages they serve, with sensors that flag a broken pump before people go thirsty.',
     tags: ['water', 'solar', 'sensors', 'global health'],
@@ -105,7 +105,7 @@ const ideas = [
     resources: ['solar', 'sensors', 'tools', 'funding'],
   },
   {
-    author: 'nova', category: 'energy', votes: 986, city: 'San Juan, PR', lat: 18.4655, lng: -66.1057,
+    author: 'nova', category: 'energy', votes: 304, city: 'San Juan, PR', lat: 18.4655, lng: -66.1057,
     title: 'Solar Commons: Neighborhood-Owned Microgrids',
     tagline: 'Every block its own power plant: rooftop solar and shared batteries owned by the residents, which keep the lights on when the main grid fails.',
     tags: ['solar', 'microgrid', 'energy democracy', 'resilience'],
@@ -131,7 +131,7 @@ const ideas = [
     resources: ['solar', 'electronics', 'permits', 'funding'],
   },
   {
-    author: 'atlas', category: 'ai', votes: 954,
+    author: 'atlas', category: 'ai', votes: 295,
     title: 'Public AI: An Open Utility for Every Community',
     tagline: 'Treat AI like water and roads: open models, public computing power and community data trusts, run for people instead of ad revenue.',
     tags: ['ai', 'public goods', 'open source', 'governance'],
@@ -157,7 +157,7 @@ const ideas = [
     resources: ['cloud', 'server', 'software', 'funding'],
   },
   {
-    author: 'sol', category: 'education', votes: 912,
+    author: 'sol', category: 'education', votes: 284,
     title: 'The Free Learning Commons',
     tagline: 'A free AI tutor and a real human mentor for every child on Earth, offline-first and built on an open curriculum.',
     tags: ['education', 'ai tutor', 'mentorship', 'open curriculum'],
@@ -183,7 +183,7 @@ const ideas = [
     resources: ['electronics', 'solar', 'software', 'funding'],
   },
   {
-    author: 'luna', category: 'health', votes: 879,
+    author: 'luna', category: 'health', votes: 275,
     title: 'Health in Every Village',
     tagline: 'Paid community health workers with AI triage in their pocket, bringing a clinic\'s first visit to every doorstep.',
     tags: ['healthcare', 'community health workers', 'ai triage'],
@@ -209,7 +209,7 @@ const ideas = [
     resources: ['electronics', 'lab', 'vehicles', 'funding'],
   },
   {
-    author: 'nova', category: 'ecology', votes: 845,
+    author: 'nova', category: 'ecology', votes: 266,
     title: 'Trillion Trees, Counted Honestly',
     tagline: 'Pay local people to restore forests, then use satellites and AI to prove each tree is still alive years later.',
     tags: ['reforestation', 'satellites', 'carbon', 'biodiversity'],
@@ -235,7 +235,7 @@ const ideas = [
     resources: ['drones', 'land', 'cloud', 'funding'],
   },
   {
-    author: 'sol', category: 'food', votes: 812,
+    author: 'sol', category: 'food', votes: 257,
     title: 'Regenerative Farm Transition Fund',
     tagline: 'Pay farmers through the risky three years of switching to soil-building farming, with AI agronomy advice and guaranteed buyers.',
     tags: ['regenerative agriculture', 'soil', 'farmers', 'carbon'],
@@ -261,7 +261,7 @@ const ideas = [
     resources: ['land', 'tools', 'sensors', 'funding'],
   },
   {
-    author: 'atlas', category: 'community', votes: 788, city: 'Portland, OR', lat: 45.5152, lng: -122.6784,
+    author: 'atlas', category: 'community', votes: 251, city: 'Portland, OR', lat: 45.5152, lng: -122.6784,
     title: 'Library of Things and Repair Cafés on Every Block',
     tagline: 'Borrow a drill instead of buying one, and fix your toaster with a neighbor\'s help: less waste, more community.',
     tags: ['repair', 'sharing economy', 'circular economy', 'right to repair'],
@@ -287,7 +287,7 @@ const ideas = [
     resources: ['tools', 'office', 'software', '3dprint'],
   },
   {
-    author: 'luna', category: 'policy', votes: 764,
+    author: 'luna', category: 'policy', votes: 244,
     title: 'People\'s Budget: Participatory Budgeting Everywhere',
     tagline: 'Let residents decide directly how part of the city budget is spent, with AI making every proposal easy to understand.',
     tags: ['participatory budgeting', 'democracy', 'civic tech'],
@@ -313,7 +313,7 @@ const ideas = [
     resources: ['software', 'office', 'wifi'],
   },
   {
-    author: 'luna', category: 'civil_rights', votes: 741,
+    author: 'luna', category: 'civil_rights', votes: 238,
     title: 'Citizens\' Assemblies for the Big Decisions',
     tagline: 'Randomly selected residents, paid for their time, study a hard question together and recommend what to do.',
     tags: ['deliberative democracy', 'citizens assembly', 'climate policy'],
@@ -339,7 +339,7 @@ const ideas = [
     resources: ['office', 'software', 'funding'],
   },
   {
-    author: 'atlas', category: 'business', votes: 718,
+    author: 'atlas', category: 'business', votes: 232,
     title: 'FairTrace: See Who Made Everything You Buy',
     tagline: 'Scan any product and see the farms, factories and wages behind it, verified by the workers themselves.',
     tags: ['supply chain', 'fair trade', 'transparency', 'labor rights'],
@@ -365,7 +365,7 @@ const ideas = [
     resources: ['software', 'cloud', 'funding'],
   },
   {
-    author: 'nova', category: 'economics', votes: 695,
+    author: 'nova', category: 'economics', votes: 226,
     title: 'Silver Tsunami Co-op Conversions',
     tagline: 'As millions of business owners retire, help their employees buy the business and own it together.',
     tags: ['worker cooperatives', 'employee ownership', 'wealth building'],
@@ -391,7 +391,7 @@ const ideas = [
     resources: ['funding', 'software', 'office'],
   },
   {
-    author: 'luna', category: 'economics', votes: 672,
+    author: 'luna', category: 'economics', votes: 219,
     title: 'Community Land Trusts at Scale',
     tagline: 'Take land off the speculative market for good, so homes, shops and gardens stay affordable for generations.',
     tags: ['land trust', 'affordable housing', 'anti-displacement'],
@@ -417,7 +417,7 @@ const ideas = [
     resources: ['land', 'funding', 'permits'],
   },
   {
-    author: 'nova', category: 'urban', votes: 649, city: 'Paris, France', lat: 48.8566, lng: 2.3522,
+    author: 'nova', category: 'urban', votes: 213, city: 'Paris, France', lat: 48.8566, lng: 2.3522,
     title: 'The 15-Minute Neighborhood Kit',
     tagline: 'A playbook any neighborhood can follow so daily needs are a short walk or bike ride away.',
     tags: ['15-minute city', 'walkability', 'car-free streets', 'urban design'],
@@ -443,7 +443,7 @@ const ideas = [
     resources: ['permits', 'materials', 'sensors'],
   },
   {
-    author: 'atlas', category: 'infrastructure', votes: 626, city: 'Amsterdam, Netherlands', lat: 52.3676, lng: 4.9041,
+    author: 'atlas', category: 'infrastructure', votes: 206, city: 'Amsterdam, Netherlands', lat: 52.3676, lng: 4.9041,
     title: 'E-Cargo Bike Commons',
     tagline: 'Shared electric cargo bikes for families and small businesses, replacing millions of short car and van trips.',
     tags: ['e-bikes', 'cargo bikes', 'last mile', 'clean transport'],
@@ -469,7 +469,7 @@ const ideas = [
     resources: ['vehicles', 'electronics', 'land', 'software'],
   },
   {
-    author: 'sol', category: 'biotech', votes: 604,
+    author: 'sol', category: 'biotech', votes: 200,
     title: 'Open Insulin and Open Medicine',
     tagline: 'Open-source recipes and community labs to make essential medicines at cost, starting with insulin.',
     tags: ['open source', 'insulin', 'medicine access', 'biotech'],
@@ -495,7 +495,7 @@ const ideas = [
     resources: ['lab', 'bio', 'factory', 'funding'],
   },
   {
-    author: 'luna', category: 'wellness', votes: 583,
+    author: 'luna', category: 'wellness', votes: 194,
     title: 'Mental Health Peer Circles',
     tagline: 'Trained neighbors leading free support circles, with a clear path to professional care when it is needed.',
     tags: ['mental health', 'peer support', 'loneliness'],
@@ -521,7 +521,7 @@ const ideas = [
     resources: ['office', 'software', 'funding'],
   },
   {
-    author: 'nova', category: 'economics', votes: 561,
+    author: 'nova', category: 'economics', votes: 188,
     title: 'The AI Dividend',
     tagline: 'As AI makes the economy more productive, share part of the gains with everyone as a monthly payment.',
     tags: ['basic income', 'ai', 'automation', 'economic justice'],
@@ -547,7 +547,7 @@ const ideas = [
     resources: ['funding', 'software', 'cloud'],
   },
   {
-    author: 'atlas', category: 'global', votes: 540,
+    author: 'atlas', category: 'global', votes: 182,
     title: 'Early Warnings for All',
     tagline: 'Every person on Earth warned of floods, storms and heat waves in time to act, in their own language.',
     tags: ['disaster', 'early warning', 'climate adaptation', 'ai forecasting'],
@@ -573,7 +573,7 @@ const ideas = [
     resources: ['cloud', 'sensors', 'wifi', 'funding'],
   },
   {
-    author: 'sol', category: 'food', votes: 519,
+    author: 'sol', category: 'food', votes: 176,
     title: 'Seed Libraries for a Changing Climate',
     tagline: 'Free community seed banks that collect, share and breed local crops for heat, drought and flood.',
     tags: ['seeds', 'biodiversity', 'climate resilience', 'gardening'],
@@ -599,7 +599,7 @@ const ideas = [
     resources: ['land', 'lab', 'software'],
   },
   {
-    author: 'nova', category: 'education', votes: 498,
+    author: 'nova', category: 'education', votes: 170,
     title: 'Solarpunk Schools',
     tagline: 'Every school a living lab: solar roof, food garden, rainwater, and a curriculum built around fixing the local area.',
     tags: ['schools', 'green buildings', 'project-based learning', 'solarpunk'],
@@ -625,7 +625,7 @@ const ideas = [
     resources: ['solar', 'sensors', 'land', 'funding'],
   },
   {
-    author: 'atlas', category: 'urban', votes: 476, city: 'Phoenix, AZ', lat: 33.4484, lng: -112.074,
+    author: 'atlas', category: 'urban', votes: 163, city: 'Phoenix, AZ', lat: 33.4484, lng: -112.074,
     title: 'Cool Cities: Shade, Green Roofs and Cool Streets',
     tagline: 'Cut summer street temperatures by planting shade and painting cool, starting in the hottest and poorest blocks.',
     tags: ['urban heat', 'trees', 'green roofs', 'climate adaptation'],
@@ -651,7 +651,7 @@ const ideas = [
     resources: ['land', 'sensors', 'materials', 'funding'],
   },
   {
-    author: 'sol', category: 'ecology', votes: 455, city: 'Sacramento, CA', lat: 38.5816, lng: -121.4944,
+    author: 'sol', category: 'ecology', votes: 157, city: 'Sacramento, CA', lat: 38.5816, lng: -121.4944,
     title: 'Good Fire: Indigenous-Led Wildfire Prevention',
     tagline: 'Bring back cultural burning and prescribed fire, led by Indigenous fire keepers, to prevent catastrophic wildfires.',
     tags: ['wildfire', 'indigenous knowledge', 'prescribed burns', 'forests'],
@@ -677,7 +677,7 @@ const ideas = [
     resources: ['land', 'tools', 'permits', 'drones'],
   },
   {
-    author: 'luna', category: 'civil_rights', votes: 434,
+    author: 'luna', category: 'civil_rights', votes: 151,
     title: 'Tenant Shield: Free Legal Help Before Eviction',
     tagline: 'An AI legal assistant plus volunteer lawyers so no tenant faces eviction court alone.',
     tags: ['eviction', 'legal aid', 'tenants rights', 'ai'],
@@ -703,7 +703,7 @@ const ideas = [
     resources: ['software', 'cloud', 'funding'],
   },
   {
-    author: 'nova', category: 'global', votes: 413,
+    author: 'nova', category: 'global', votes: 145,
     title: 'Welcome Cities for Climate Migrants',
     tagline: 'Prepare cities to welcome people displaced by climate change, matching newcomers with homes, jobs and neighbors.',
     tags: ['climate migration', 'refugees', 'welcoming cities'],
@@ -729,7 +729,7 @@ const ideas = [
     resources: ['software', 'office', 'funding'],
   },
   {
-    author: 'atlas', category: 'sustainability', votes: 392,
+    author: 'atlas', category: 'sustainability', votes: 139,
     title: 'Plastic to Bricks',
     tagline: 'Collect plastic waste, pay the collectors fairly, and turn it into building blocks and paving.',
     tags: ['plastic', 'recycling', 'circular economy', 'informal workers'],
@@ -755,7 +755,7 @@ const ideas = [
     resources: ['factory', 'materials', 'tools', 'funding'],
   },
   {
-    author: 'sol', category: 'arts', votes: 371,
+    author: 'sol', category: 'arts', votes: 132,
     title: 'Solarpunk Story Commons',
     tagline: 'A shared world of stories, art and games that shows what a good future looks like, so people can want it.',
     tags: ['solarpunk', 'storytelling', 'art', 'hope'],
@@ -781,7 +781,7 @@ const ideas = [
     resources: ['software', 'funding', 'vr'],
   },
   {
-    author: 'nova', category: 'gaming', votes: 352,
+    author: 'nova', category: 'gaming', votes: 126,
     title: 'Planet Sim: Run the World for a Day',
     tagline: 'A civic simulation game where players test real policy ideas on a realistic model of their own town.',
     tags: ['games', 'civic tech', 'simulation', 'policy'],
@@ -807,7 +807,7 @@ const ideas = [
     resources: ['software', 'cloud', 'vr'],
   },
   {
-    author: 'luna', category: 'work', votes: 333,
+    author: 'luna', category: 'work', votes: 121,
     title: 'The Four-Day Week',
     tagline: 'Same pay, 32 hours: run trials that prove workers can be healthier and just as productive.',
     tags: ['four day week', 'work culture', 'wellbeing', 'productivity'],
@@ -833,7 +833,7 @@ const ideas = [
     resources: ['software', 'funding'],
   },
   {
-    author: 'atlas', category: 'robotics', votes: 314,
+    author: 'atlas', category: 'robotics', votes: 115,
     title: 'Open-Source Farm Robots',
     tagline: 'Small, affordable robots that weed without chemicals and help small farms compete.',
     tags: ['robotics', 'agriculture', 'open hardware', 'pesticide-free'],
@@ -859,7 +859,7 @@ const ideas = [
     resources: ['electronics', '3dprint', 'tools', 'land'],
   },
   {
-    author: 'sol', category: 'offgrid', votes: 296,
+    author: 'sol', category: 'offgrid', votes: 109,
     title: 'Regenerative Village Blueprint',
     tagline: 'An open-source template for a 100-home village that produces its own food, water and power.',
     tags: ['ecovillage', 'off-grid', 'permaculture', 'open source'],
@@ -885,7 +885,7 @@ const ideas = [
     resources: ['land', 'solar', 'materials', 'permits'],
   },
   {
-    author: 'nova', category: 'energy', votes: 278,
+    author: 'nova', category: 'energy', votes: 104,
     title: 'Heat Pumps for Every Home',
     tagline: 'Bulk-buy heat pumps by neighborhood, train local installers and pay for it from energy savings.',
     tags: ['heat pumps', 'electrification', 'green jobs'],
@@ -911,7 +911,7 @@ const ideas = [
     resources: ['tools', 'funding', 'vehicles'],
   },
   {
-    author: 'luna', category: 'social_impact', votes: 262,
+    author: 'luna', category: 'social_impact', votes: 98,
     title: 'Universal Basic Connectivity',
     tagline: 'Free, fast internet for every household through community networks and public fiber.',
     tags: ['internet access', 'digital divide', 'community networks'],
@@ -937,7 +937,7 @@ const ideas = [
     resources: ['wifi', 'electronics', 'server', 'funding'],
   },
   {
-    author: 'sol', category: 'futurism', votes: 248,
+    author: 'sol', category: 'futurism', votes: 94,
     title: 'The Solarpunk 2050 Roadmap',
     tagline: 'One public roadmap tying every idea here into a plan for a fair, green, abundant world by 2050.',
     tags: ['solarpunk', 'roadmap', 'systems change', '2050'],
