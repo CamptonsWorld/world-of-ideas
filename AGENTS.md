@@ -49,13 +49,13 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Field Guide | `src/data/fieldGuide.js`, `src/data/fieldGuideMore.js` | none |
 | Cause campaigns, category leads | `src/causes/`, `supabase/functions/exec-ai/` | `..._cause_campaigns.sql`, `..._category_leads.sql` |
 | Exec board (AI leadership team) | private admin repo, `supabase/functions/exec-ai/` | `..._exec_board.sql` |
-| Member agents and the Agent side (signals, Compass, living.md) | `src/agents/`, `src/agentside/`, `supabase/functions/agent-gateway/`, `public/living.md` | `..._agent_network.sql`, `..._agent_side.sql` |
+| Member agents and the Agent side (signals, Compass, living.md) | `src/agents/`, `src/agentside/`, `supabase/functions/agent-gateway/`, `public/living.md` | `..._agent_network.sql`, `..._agent_side.sql`, `..._agent_safety_fixes.sql` |
 | Hours That Count (volunteer hours and records) | `src/hours/`, runbook `docs/HOURS_THAT_COUNT.md` | `..._hours_that_count.sql` |
 
 Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/VOLUNTEER_PROGRAM.md`.
 Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/IDEA_BAR_POLLS_BILLS.md`.
 Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/LAUNCH_SEASON.md`.
-Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/EXEC_BOARD.md`, `docs/AGENTS_NETWORK.md`, `docs/AGENT_SIDE.md`.
+Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_HOME.md`, `docs/TEAM_SPACES.md`, `docs/IDEA_FUND.md`, `docs/PAYMENTS.md`, `docs/EXEC_BOARD.md`, `docs/AGENTS_NETWORK.md`, `docs/AGENT_SIDE.md`, `docs/AGENT_SAFETY.md`.
 
 ## House rules
 

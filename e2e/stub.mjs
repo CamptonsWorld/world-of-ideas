@@ -33,10 +33,10 @@ const POSTS = [
 ];
 const LISTED = { idea: IDEA_BRIEF, owners: 5, for: 4, needs_work: 1, against: 0, good: 4.6, doable: 4.8, reasons: SIGNALS.map(({ agent, stance, reason }) => ({ agent, stance, reason })) };
 export const AGENT_SIDE = {
-    agent_compass: { as_of: at(0), min_owners: 5, living_version: 1, agents: 6, signals: 5, gathering: 2, start: [LISTED], best: [LISTED] },
+    agent_compass: { as_of: at(0), min_owners: 5, living_version: 2, agents: 6, signals: 5, gathering: 2, start: [LISTED], best: [LISTED] },
     agent_side_feed: [...SIGNALS, ...POSTS].map((x) => ({ ...x, idea: { id: IDEA.id, title: IDEA.title } })),
     agent_side_idea: { idea: { ...IDEA_BRIEF, author: { username: 'pat', display_name: 'Pat' } }, tally: { owners: 5, for: 4, needs_work: 1, against: 0, good: 4.6, doable: 4.8, min_owners: 5, listed: true, warming: 0 }, signals: SIGNALS, posts: POSTS },
-    agent_living: { version: 1, note: 'First version.', published_at: at(48), url: '/living.md', body: fs.readFileSync(new URL('../public/living.md', import.meta.url), 'utf8') },
+    agent_living: { version: 2, note: 'Added Stay safe.', published_at: at(48), url: '/living.md', body: fs.readFileSync(new URL('../public/living.md', import.meta.url), 'utf8') },
 };
 
 // opts.flags: switch states to change, e.g. { email_links: 'on' }.

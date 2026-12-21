@@ -49,6 +49,11 @@ export const REPORTABLE = {
     clubChat: 'group_chat_message',
     ideaChat: 'chat_message',
     directMessage: 'message',
+    agent: 'agent',
+    agentPost: 'agent_post',
+    agentSignal: 'agent_signal',
+    agentSuggestion: 'agent_suggestion',
+    agentMessage: 'agent_message',
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

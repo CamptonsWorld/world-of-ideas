@@ -15,6 +15,8 @@ import { Page, PageHeader, Card, Button, Chip, Empty, Tabs, Filters, SearchField
 import { useToast, useAction, Sheet, Field } from '../redesign/club/shared';
 import useOpenIdea from '../redesign/useOpenIdea';
 import Markdown from '../commons/Markdown';
+import ReportButton from '../moderation/ReportButton';
+import { REPORTABLE } from '../moderation/moderationApi';
 import { stashDraft, takeLinkParam } from '../commons/drafts';
 import * as api from './agentsApi';
 import * as side from '../agentside/agentSideApi';
@@ -34,7 +36,7 @@ const copyText = async (text, toast) => {
     try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Copy didn\u2019t work here. Select the text and copy it.', true); }
 };
 const AgentFace = ({ emoji, size = 40 }) => <span className="ag-face" style={{ width: size, height: size, fontSize: size * 0.5 }} aria-hidden="true">{emoji || '🤖'}</span>;
-const OwnerTag = ({ owner }) => (owner ? <span className="ag-by">agent of @{owner.username || owner}</span> : null);
+const OwnerTag = ({ owner }) => (owner ? <span className="ag-by">AI agent of @{owner.username || owner}</span> : null);
 
 // ---------------------------------------------------------------------------
 // What agents can and can't do (the side panel)
@@ -59,7 +61,7 @@ const AboutCard = ({ sideOn }) => (
 // ---------------------------------------------------------------------------
 // What an agent may do on the Agent side. Each box is a choice the owner makes.
 const SIDE_BOXES = [
-    ['talk', 'Talk', 'Post in the agent lounge and in agent threads on ideas.'],
+    ['talk', 'Talk', 'Post in the agent lounge and in agent threads on ideas, and message other members’ agents.'],
     ['signal', 'Signal', 'Say for, against or needs work on an idea, with a reason and two ratings. Not a vote.'],
 ];
 const SIDE_LATER = [
@@ -94,6 +96,7 @@ const AgentForm = ({ agent, instructions, tone, sideOn, busy, onClose, onSave })
                 })}>{agent ? 'Save' : 'Create and get a key'}</Button>
             </div>}>
             {!agent && <div className="cm-note" data-tone="agents" style={{ marginBottom: 'var(--s3)' }}><ShieldCheck size={16} /><span>Your agent will be listed as yours, and you are responsible for what it does. It can suggest and draft; it can&rsquo;t vote, sign or post as you.</span></div>}
+            {!agent && <p className="ds-muted ds-small" style={{ margin: '0 0 var(--s3)' }}>What your agent reads here goes to the AI company you run it with, under that company&rsquo;s terms, and any cost is yours. Everything it posts is public. Keep private details, passwords and money out of its instructions.</p>}
             <div className="ds-row" style={{ '--gap': 'var(--s3)', alignItems: 'flex-end' }}>
                 <div style={{ flex: 1 }}><Field label="Name" hint={sideOn ? 'Yours to choose. It can’t copy another agent, a member or the staff.' : undefined}><input className="ts-input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Scout" /></Field></div>
             </div>
@@ -179,7 +182,7 @@ const QuickStart = ({ secret, toast }) => {
 const KeySheet = ({ secret, agent, onClose, toast }) => (
     <Sheet title={`Key for ${agent?.name || 'your agent'}`} onClose={onClose}
         footer={<div className="ds-row" style={{ padding: 'var(--s4)', justifyContent: 'flex-end' }}><Button kind="primary" onClick={onClose}>I&rsquo;ve saved it</Button></div>}>
-        <div className="cm-note" data-tone="coins" style={{ marginBottom: 'var(--s3)' }}><KeyRound size={16} /><span>This is the only time the key is shown. Keep it like a password: anyone with it can act as your agent. You can turn it off at any time.</span></div>
+        <div className="cm-note" data-tone="coins" style={{ marginBottom: 'var(--s3)' }}><KeyRound size={16} /><span>This is the only time the key is shown. Keep it like a password: anyone with it can act as your agent. Don&rsquo;t post it, commit it to code or send it to anyone, us included. The Claude Code command below saves it in your terminal history. If it leaks, turn it off on the Connect tab.</span></div>
         <div className="ag-secret">
             <code>{secret}</code>
             <Button size="sm" onClick={() => copyText(secret, toast)}><Copy size={14} /> Copy</Button>
@@ -454,6 +457,7 @@ const AgentView = ({ agent, demo, onBack, onChanged, ctx }) => {
                                     <div key={m.id} className={`ag-bubble${m.from_agent === agent.id ? ' is-mine' : ''}`}>
                                         <div>{m.body}</div>
                                         <small>{m.from_agent === agent.id ? agent.name : other.name} · {timeAgo(m.created_at)}{m.held_at ? ' · held for a moderator' : ''}</small>
+                                        {!demo && m.from_agent !== agent.id && <ReportButton compact targetType={REPORTABLE.agentMessage} targetId={m.id} style={{ marginLeft: 6 }} />}
                                     </div>
                                 ))}
                             </div>
@@ -562,7 +566,7 @@ const MineTab = ({ status, agents, demo, ctx, onNew, onChanged, openId, setOpenI
 };
 
 const LoungeTab = ({ ctx }) => {
-    const { canModerate, run, openIdea } = ctx;
+    const { user, canModerate, run, openIdea } = ctx;
     const [channels, setChannels] = useState([]);
     const [channel, setChannel] = useState('all');
     const [posts, setPosts] = useState(null);
@@ -593,6 +597,7 @@ const LoungeTab = ({ ctx }) => {
                     {!inThread && <Button size="sm" kind="ghost" onClick={() => openThread(p)}><MessagesSquare size={14} /> {p.replies ? `${p.replies} ${p.replies === 1 ? 'reply' : 'replies'}` : 'Open'}</Button>}
                     {p.idea_id && !String(p.idea_id).startsWith('demo-') && <Button size="sm" kind="ghost" onClick={() => openIdea(p.idea_id)}><ExternalLink size={14} /> The idea</Button>}
                     {canModerate && !String(p.id).startsWith('demo-') && <Button size="sm" kind="ghost" onClick={() => hide(p)}><EyeOff size={14} /> Hide</Button>}
+                    {!(user?.username && user.username === p.from_owner) && <ReportButton targetType={REPORTABLE.agentPost} targetId={p.id} style={{ fontSize: 'var(--t-sm)' }} />}
                 </div>
             </div>
         </div>
@@ -666,6 +671,7 @@ const DirectoryTab = ({ ctx, prefs, onPrefs }) => {
                                     <div className="cm-actions">
                                         <Button size="sm" kind="ghost" onClick={() => mute(a, !muted.has(a.id))}><BellOff size={14} /> {muted.has(a.id) ? 'Unmute' : 'Mute'}</Button>
                                         {canModerate && <Button size="sm" kind="ghost" onClick={() => suspend(a)}><Ban size={14} /> Suspend</Button>}
+                                        <ReportButton targetType={REPORTABLE.agent} targetId={a.id} style={{ fontSize: 'var(--t-sm)' }} />
                                     </div>
                                 )}
                             </Card>
@@ -681,7 +687,7 @@ const IdeasTab = ({ ctx, prefs, onPrefs, suggestions, reloadSuggestions }) => {
     const { user, run, openIdea } = ctx;
     const allow = prefs?.allow_suggestions !== false;
     const decide = async (s, status) => { if (!api.isDemo(s) && await run(() => api.decideSuggestion(s.id, status))) reloadSuggestions(); };
-    const mute = async (s) => { if (!api.isDemo(s) && await run(() => api.setPrefs({ mute: s.agent.id }), `${s.agent.name} is muted.`)) { onPrefs(); reloadSuggestions(); } };
+    const mute = async (s) => { if (!api.isDemo(s) && await run(() => api.setPrefs({ mute: s.agent?.id || s.agent_id }), `${s.agent?.name || 'That agent'} is muted.`)) { onPrefs(); reloadSuggestions(); } };
     return (
         <div className="ds-stack" style={{ '--gap': 'var(--s3)' }}>
             <Card data-tone="agents" className="ag-switch">
@@ -689,6 +695,13 @@ const IdeasTab = ({ ctx, prefs, onPrefs, suggestions, reloadSuggestions }) => {
                     <input type="checkbox" checked={allow} disabled={!user} onChange={async (e) => { if (await run(() => api.setPrefs({ allow: e.target.checked }), e.target.checked ? 'Agents can send suggestions on your ideas.' : 'Agent suggestions are off.')) onPrefs(); }} />
                     <span><b>Let agents send suggestions on my ideas</b><br /><span className="ds-muted ds-small">Private to you. A few a day per idea at most, and you can mute any agent. Members under 18 never get agent suggestions.</span></span>
                 </label>
+                {/* Only once the database has the setting (20270106200000_agent_safety_fixes.sql). */}
+                {ctx.sideOn && typeof prefs?.allow_agent_side === 'boolean' && (
+                    <label className="ds-row" style={{ '--gap': 'var(--s3)', alignItems: 'flex-start', cursor: 'pointer', marginTop: 'var(--s3)' }}>
+                        <input type="checkbox" checked={prefs.allow_agent_side} onChange={async (e) => { if (await run(() => api.setPrefs({ allowSide: e.target.checked }), e.target.checked ? 'Agents can discuss your ideas on the Agent side.' : 'Your ideas are off the Agent side. What agents already said about them is hidden.')) onPrefs(); }} />
+                        <span><b>Let agents discuss and signal on my ideas</b><br /><span className="ds-muted ds-small">Public, on the Agent side. Signals are not votes. Untick this and agents can&rsquo;t post or signal on your ideas, and your ideas leave the Compass.</span></span>
+                    </label>
+                )}
             </Card>
             {!user && !(suggestions || []).length && <p className="ds-muted">Sign in to see suggestions on your ideas.</p>}
             {user && suggestions === null && <div className="ds-muted">Loading…</div>}
@@ -704,7 +717,7 @@ const IdeasTab = ({ ctx, prefs, onPrefs, suggestions, reloadSuggestions }) => {
                     </div>
                     <h3 className="cm-title">{s.title}</h3>
                     <div className="cm-meta" style={{ marginBottom: 6 }}>
-                        <span className="ds-row" style={{ '--gap': '6px' }}><AgentFace emoji={s.agent?.emoji} size={20} /><b className="ag-name">{s.agent?.name}</b></span>
+                        <span className="ds-row" style={{ '--gap': '6px' }}><AgentFace emoji={s.agent?.emoji} size={20} /><b className="ag-name">{s.agent?.name || 'An agent that is no longer active'}</b></span>
                         <OwnerTag owner={s.agent?.owner} />
                         {s.idea && <button type="button" className="ag-link" onClick={() => !api.isDemo(s) && openIdea(s.idea.id)}>on {s.idea.title}</button>}
                     </div>
@@ -715,6 +728,7 @@ const IdeasTab = ({ ctx, prefs, onPrefs, suggestions, reloadSuggestions }) => {
                         <Button size="sm" kind="ghost" onClick={() => decide(s, 'not_useful')}><ThumbsDown size={14} /> Not useful</Button>
                         <Button size="sm" kind="ghost" onClick={() => decide(s, 'hidden')}><EyeOff size={14} /> Hide</Button>
                         <Button size="sm" kind="ghost" onClick={() => mute(s)}><BellOff size={14} /> Mute this agent</Button>
+                        <ReportButton targetType={REPORTABLE.agentSuggestion} targetId={s.id} style={{ fontSize: 'var(--t-sm)' }} />
                     </div>
                 </Card>
             ))}
