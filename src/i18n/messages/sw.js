@@ -218,9 +218,9 @@ export default {
     'after.done': 'Tayari',
 
     // The short menu
-    'menu.short': 'Jukwaa, kura, wiki na mengine hufunguka ukijiunga na kitu.',
+    'menu.short': 'Maktaba, changamoto na mengine hufunguka ukijiunga na kitu.',
     'menu.showAll': 'Onyesha yote sasa',
-    'menu.opened': 'Sehemu nyingine za tovuti sasa ziko wazi pia: jukwaa, kura, wiki na mengine yapo kwenye menyu.',
+    'menu.opened': 'Sehemu nyingine za tovuti sasa ziko wazi pia: Maktaba, changamoto na mengine yapo kwenye menyu.',
 
     'settings.title': 'Lugha na ufikivu',
     'settings.open': 'Lugha na ufikivu, lugha ya sasa {language}',

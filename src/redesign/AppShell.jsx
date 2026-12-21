@@ -1,7 +1,7 @@
 // App shell for the Studio layout.
 // Phones: slim top bar + five-tab bottom bar (Home, Clubs, Create, Inbox, You).
-// Someone new sees Home, Globe, Clubs and Post; the rest opens once they join
-// something (src/join/newcomer.js).
+// Someone new sees Home, Globe, Clubs, Post and the Commons; the rest opens once
+// they join something (src/join/newcomer.js).
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
@@ -50,6 +50,8 @@ const SITE_TITLE = 'World of Ideas';
 
 // The desktop sidebar's core places (the first group in src/pages.js SIDE_GROUPS).
 const SIDE_CORE = SIDE_GROUPS[0].ids;
+// The five Commons places in the sidebar, which someone new also finds under More.
+const COMMONS_CORE = SIDE_GROUPS.find((g) => g.id === 'commons').ids;
 // Every page id the sidebar can list; More leaves these out on desktop.
 const SIDE_ALL = SIDE_GROUPS.flatMap((g) => g.ids);
 const FOLD_KEY = 'woi_side_folds_v1';
@@ -99,7 +101,8 @@ const AppShell = ({ variant, children }) => {
     const openNav = [...mainNav, ...commonsNav];
     const newcomer = useNewcomer();
     const sideNav = (newcomer ? NEWCOMER_NAV : SIDE_CORE).map((id) => mainNav.find((p) => p.id === id)).filter(Boolean);
-    const sideGroups = (newcomer ? [] : SIDE_GROUPS.slice(1))
+    // The Commons is there for everyone from the first visit.
+    const sideGroups = SIDE_GROUPS.slice(1).filter((g) => !newcomer || g.id === 'commons')
         .map((g) => ({ ...g, pages: g.ids.map((id) => openNav.find((p) => p.id === id)).filter(Boolean) }))
         .filter((g) => g.pages.length > 0);
     // Which sidebar groups are folded, remembered on this device.
@@ -414,7 +417,7 @@ const AppShell = ({ variant, children }) => {
             )}
 
             {(sheet === 'more' || sheet === 'more-side') && (
-                <MoreMenu mainNav={mainNav} commonsNav={commonsNav} agentNav={agentNav} newcomer={newcomer} side={sheet === 'more-side'}
+                <MoreMenu mainNav={mainNav} commonsNav={newcomer ? commonsNav.filter(({ id }) => COMMONS_CORE.includes(id)) : commonsNav} agentNav={agentNav} newcomer={newcomer} side={sheet === 'more-side'}
                     inTabBar={sheet === 'more-side' ? (studioSide && window.matchMedia?.('(min-width: 1024px)').matches ? SIDE_ALL : []) : (swipeTab ? ['swipe'] : ['groups'])} navLabel={navLabel}
                     nav={nav} onClose={() => setSheet(null)} openInbox={openInbox}
                     openSettings={() => setSheet('settings')} openNotify={() => setSheet('notify-settings')}

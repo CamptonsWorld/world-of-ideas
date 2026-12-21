@@ -106,6 +106,7 @@ body[data-variant] .feed-toolbar-search > div > div { border-radius: var(--r-pil
 /* ---------- Home: the idea grid fits its column (no clipped fourth card) ---------- */
 body[data-variant] .feed-list { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: var(--s4); }
 body[data-variant] .feed-list > * { min-width: 0; }
+body[data-variant] .feed-list > div > .idea-card { height: 100%; }
 body[data-variant] .feed-list .idea-card { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) ease; }
 @media (hover: hover) {
     body[data-variant] .feed-list .idea-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }

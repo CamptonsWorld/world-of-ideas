@@ -218,9 +218,9 @@ export default {
     'after.done': 'Selesai',
 
     // The short menu
-    'menu.short': 'Forum, polling, wiki dan lainnya terbuka setelah kamu ikut sesuatu.',
+    'menu.short': 'Perpustakaan, tantangan dan lainnya terbuka setelah kamu ikut sesuatu.',
     'menu.showAll': 'Tampilkan semua sekarang',
-    'menu.opened': 'Bagian lain situs juga sudah terbuka: forum, polling, wiki dan lainnya ada di menu.',
+    'menu.opened': 'Bagian lain situs juga sudah terbuka: Perpustakaan, tantangan dan lainnya ada di menu.',
 
     'settings.title': 'Bahasa dan aksesibilitas',
     'settings.open': 'Bahasa dan aksesibilitas, bahasa saat ini {language}',

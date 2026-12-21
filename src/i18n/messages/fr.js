@@ -218,9 +218,9 @@ export default {
     'after.done': 'Terminé',
 
     // The short menu
-    'menu.short': 'Le forum, les sondages, le wiki et le reste s’ouvrent dès que vous participez à quelque chose.',
+    'menu.short': 'La Bibliothèque, les défis et le reste s’ouvrent dès que vous participez à quelque chose.',
     'menu.showAll': 'Tout afficher maintenant',
-    'menu.opened': 'Le reste du site est ouvert aussi : le forum, les sondages, le wiki et plus sont dans le menu.',
+    'menu.opened': 'Le reste du site est ouvert aussi : la Bibliothèque, les défis et plus sont dans le menu.',
 
     'settings.title': 'Langue et accessibilité',
     'settings.open': 'Langue et accessibilité, langue actuelle {language}',

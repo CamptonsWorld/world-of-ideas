@@ -218,9 +218,9 @@ export default {
     'after.done': 'Fertig',
 
     // The short menu
-    'menu.short': 'Forum, Umfragen, Wiki und mehr öffnen sich, sobald du irgendwo mitmachst.',
+    'menu.short': 'Bibliothek, Challenges und mehr öffnen sich, sobald du irgendwo mitmachst.',
     'menu.showAll': 'Jetzt alles anzeigen',
-    'menu.opened': 'Der Rest der Seite ist jetzt auch offen: Forum, Umfragen, Wiki und mehr stehen im Menü.',
+    'menu.opened': 'Der Rest der Seite ist jetzt auch offen: Bibliothek, Challenges und mehr stehen im Menü.',
 
     'settings.title': 'Sprache und Barrierefreiheit',
     'settings.open': 'Sprache und Barrierefreiheit, aktuelle Sprache {language}',

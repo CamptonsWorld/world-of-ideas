@@ -226,9 +226,9 @@ export default {
     'after.done': 'Done',
 
     // The short menu
-    'menu.short': 'The forum, polls, wiki and more open up once you join something.',
+    'menu.short': 'The Library, challenges and more open up once you join something.',
     'menu.showAll': 'Show everything now',
-    'menu.opened': 'The rest of the site is open now too: the forum, polls, wiki and more are in the menu.',
+    'menu.opened': 'The rest of the site is open now too: the Library, challenges and more are in the menu.',
 
     // Language and accessibility settings
     'settings.title': 'Language and accessibility',

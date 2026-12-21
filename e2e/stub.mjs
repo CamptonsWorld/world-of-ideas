@@ -2,6 +2,7 @@
 // the same way every time with no live database. Anything not listed gets an
 // empty answer; outside images and scripts are blocked.
 import fs from 'node:fs';
+import { expect } from '@playwright/test';
 
 const FEATURES_FILE = new URL('../src/features.jsx', import.meta.url);
 // Every site switch, read from src/features.jsx: on, as on the live site.
@@ -62,10 +63,21 @@ export const AGENT_SIDE = {
     agent_living: { version: 2, note: 'Added Stay safe.', published_at: at(48), url: '/living.md', body: fs.readFileSync(new URL('../public/living.md', import.meta.url), 'utf8') },
 };
 
+/** Scrolls down Home until this shows: its lower parts load as they come near. */
+export async function scrollTo(page, locator) {
+    await expect(async () => {
+        await page.evaluate(() => window.scrollBy(0, 700));
+        await expect(locator).toBeVisible({ timeout: 300 });
+    }).toPass({ timeout: 15_000 });
+    await locator.scrollIntoViewIfNeeded();
+}
+
 // opts.flags: switch states to change, e.g. { email_links: 'on' }.
 // opts.agentSide: false answers the Agent side's reads as a database that has not been upgraded yet.
 // opts.member: true starts signed in as MEMBER, who has not joined anything yet;
-// { ageBand: null } is a new account that still has to finish setting up.
+// { ageBand: null } is a new account that still has to finish setting up, and
+// { welcome: true } one that has not been through the welcome.
+// opts.ideas: the ideas in the feed, instead of just IDEA.
 // opts.fullMenu: true starts with the full menu ("Show everything now").
 // opts.rpc: answers for database functions, e.g. { hours_card: (args) => ({ ok: true }) }.
 // Returns a list that collects OAuth sign-in starts (their redirect_to).
@@ -103,13 +115,16 @@ export async function stubSite(page, opts = {}) {
         if (path.startsWith('/auth/')) return json({ message: 'no session' }, 401);
         if (opts.member && path.endsWith('/rest/v1/profiles')) return json(route.request().headers().accept?.includes('vnd.pgrst.object') ? MEMBER : [MEMBER]);
         if (path.endsWith('/rest/v1/feature_flags')) return json(Object.entries(flags).map(([key, state]) => ({ key, state })));
-        if (path.endsWith('/rpc/fetch_ideas_feed')) return json([IDEA]);
+        if (path.endsWith('/rpc/fetch_ideas_feed')) return json(opts.ideas || [IDEA]);
         if (path.endsWith('/rest/v1/ideas')) {
             const id = url.searchParams.get('id');
             const one = route.request().headers().accept?.includes('vnd.pgrst.object');
             if (one) return json(IDEA);
+            if (!id && opts.ideas) return json(opts.ideas);
             return json(!id || id.includes(IDEA.id) ? [IDEA] : []);
         }
+        // Members have been through the welcome, unless opts.member.welcome says it is still to come.
+        if (opts.member && path.endsWith('/rest/v1/member_onboarding') && route.request().method() === 'GET') return json(opts.member.welcome ? [] : [{ interests: [], ways: [], completed_at: null, skipped_at: MEMBER.created_at }]);
         if (path.endsWith('/rest/v1/profile_private')) return json(ageBand ? { age_band: ageBand } : null);
         if (path.endsWith('/rpc/set_my_age_band')) { ageBand = '18+'; return json(ageBand); }
         if (path.includes('/rpc/')) {

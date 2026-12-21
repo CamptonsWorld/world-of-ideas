@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { GalleryVerticalEnd } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useT } from '../i18n/index.jsx';
 import IdeaCard from './IdeaCard';
@@ -13,6 +14,8 @@ import CategoryRequest from './CategoryRequest';
 import { rankIdeas } from '../utils/feedRanking';
 import { useFeature } from '../features';
 import { Button } from '../redesign/ui';
+import { topicsFirst } from '../onboarding/picks';
+import { useWelcome } from '../onboarding/welcomeState';
 
 import { debugInfo } from '../debug/runtimeDebug';
 import { askToJoin } from '../auth/joinPrompt';
@@ -49,17 +52,6 @@ const FeedTabIcon = ({ type }) => {
         );
     }
 
-    if (type === 'swipe') {
-        return (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="6" y="3" width="12" height="15" rx="2" />
-                <path d="M8 21h8" />
-                <path d="m10 9 2-2 2 2" />
-                <path d="M12 7v7" />
-            </svg>
-        );
-    }
-
     if (type === 'discover') {
         return (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -79,11 +71,16 @@ const FeedTabIcon = ({ type }) => {
     );
 };
 
-// `simple` is the newcomer Home: a featured idea and a few more, all real, with a way to swipe or see the rest.
+// The first ideas on Home: four rows, three across on a computer and one on a phone.
+const firstRows = () => (window.innerWidth < 760 ? 4 : 12);
+
+// `simple` is what someone new sees: real ideas only and no toolbar, until they ask for more ideas.
 const Feed = ({ simple = false }) => {
     const t = useT();
     const [showAll, setShowAll] = useState(false);
-    const topIdRef = useRef(null); // the newcomer Home keeps one featured idea while they read and vote
+    const topRef = useRef(null); // someone new keeps one featured idea while they read and vote: { id, topics }
+    const [featuredId, setFeaturedId] = useState(null);
+    const { interests } = useWelcome();
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'needs', 'groups', or categoryID
     const swipeOn = useFeature('swipe_feed');
@@ -100,7 +97,7 @@ const Feed = ({ simple = false }) => {
 
     const [viewMode, setViewMode] = useState('ideas'); // 'ideas' | 'discussions'
     const [discussions, setDiscussions] = useState([]);
-    const [visibleCount, setVisibleCount] = useState(15);
+    const [visibleCount, setVisibleCount] = useState(firstRows);
     const lastNonEmptyDisplayIdeasRef = useRef([]);
 
     useEffect(() => {
@@ -159,6 +156,7 @@ const Feed = ({ simple = false }) => {
     // Fake Loading effect for Skeleton Demo (smooth transitions)
     useEffect(() => {
         setShowFakeLoading(true);
+        setVisibleCount(firstRows());
         const timer = setTimeout(() => setShowFakeLoading(false), 800);
         return () => clearTimeout(timer);
     }, [activeTab, viewMode]);
@@ -479,18 +477,6 @@ const Feed = ({ simple = false }) => {
                         <span>{t('feed.forYou')}</span>
                     </span>
                 </button>
-                {swipeOn && (
-                    <button
-                        type="button"
-                        className="tab-btn feed-primary-tab"
-                        onClick={() => { setCurrentPage('swipe'); window.scrollTo(0, 0); }}
-                    >
-                        <span className="feed-primary-tab-content">
-                            <span className="feed-primary-tab-icon" aria-hidden="true"><FeedTabIcon type="swipe" /></span>
-                            <span>Swipe</span>
-                        </span>
-                    </button>
-                )}
                 {user && (
                     <button
                         className={`tab-btn feed-primary-tab ${activeTab === 'following' ? 'active' : ''}`}
@@ -554,40 +540,42 @@ const Feed = ({ simple = false }) => {
             </div>
     );
 
-    if (simple && !showAll) {
-        const real = displayIdeas.filter((i) => i.is_seed === false);
-        if (real.length === 0) return null;
-        const top = real.find((i) => i.id === topIdRef.current) || real[0];
-        topIdRef.current = top.id;
-        const few = real.filter((i) => i.id !== top.id).slice(0, 5);
-        return (
-            <div className="feed-container">
-                <FeaturedIdea idea={top} onOpen={handleIdeaOpen} />
-                {few.length > 0 && <>
-                    <div className="feed-toolbar"><h2 className="feed-toolbar-title is-kept">{t('join.ideas')}</h2></div>
-                    <div className="feed-main">
-                        <div className="feed-list">
-                            {few.map((idea, index) => <div key={idea.id}><IdeaCard idea={idea} rank={index + 2} onOpen={handleIdeaOpen} /></div>)}
-                        </div>
-                    </div>
-                </>}
-                <div className="jf-more">
-                    {swipeOn && <Button onClick={() => { setCurrentPage('swipe'); window.scrollTo(0, 0); }}>{t('join.swipe')}</Button>}
-                    <Button onClick={() => setShowAll(true)}>{t('join.allIdeas')}</Button>
-                </div>
-            </div>
-        );
+    // Someone new sees real ideas first, the ones in their topics on top of those.
+    const newList = simple && activeTab === 'hot' && !searchQuery.trim();
+    let shownIdeas = Array.from(new Map(ideasToRender.map((item) => [item.id, item])).values());
+    let top = null;
+    if (newList) {
+        const real = topicsFirst(shownIdeas.filter((i) => i.is_seed === false), interests);
+        const topics = interests.join();
+        top = (topRef.current?.topics === topics && real.find((i) => i.id === topRef.current.id)) || real[0] || null;
+        if (top) topRef.current = { id: top.id, topics };
+        shownIdeas = showAll ? [...real, ...shownIdeas.filter((i) => i.is_seed !== false)] : real;
     }
+    // The featured idea isn't repeated in the first rows right under it.
+    const topId = newList ? top?.id : activeTab === 'hot' && !searchQuery.trim() ? featuredId : null;
+    if (topId) shownIdeas = shownIdeas.filter((i) => i.id !== topId || i.id === newlyCreatedIdeaId);
+    const waiting = newList && shownIdeas.length > 0 ? false : isLoading;
+    const moreIdeas = shownIdeas.length > visibleCount || (newList && !showAll && ideasToRender.length > shownIdeas.length + 1);
+    const showMore = () => { setVisibleCount((n) => n + firstRows()); setShowAll(true); };
 
     return (
         <div className="feed-container">
-            <FeaturedIdea onOpen={handleIdeaOpen} />
+            <FeaturedIdea idea={top} onOpen={handleIdeaOpen} onShown={setFeaturedId} />
 
-            <div className="feed-toolbar">
-                <h2 className="feed-toolbar-title">Idea Feed</h2>
-                {primaryTabs}
-                <div className="feed-toolbar-search">{searchBox}</div>
-            </div>
+            {simple && !showAll ? shownIdeas.length > 0 && (
+                <div className="feed-toolbar is-simple">
+                    <h2 className="feed-toolbar-title is-kept">{t('join.ideas')}</h2>
+                    <button type="button" className="ds-link" onClick={() => window.dispatchEvent(new Event('woi-open-welcome'))}>
+                        {interests.length ? t('home.topicsChange', null, 'Change topics') : t('home.topics', null, 'Pick topics')}
+                    </button>
+                </div>
+            ) : (
+                <div className="feed-toolbar">
+                    <h2 className="feed-toolbar-title">{t('join.ideas')}</h2>
+                    {primaryTabs}
+                    <div className="feed-toolbar-search">{searchBox}</div>
+                </div>
+            )}
 
             {/* EXPLORE: themes, then the categories in the chosen theme. Stays open while a category is picked. */}
             {showCategories && (activeTab === 'discover' || isCategoryTab) && (
@@ -650,9 +638,9 @@ const Feed = ({ simple = false }) => {
                                 Open clubs
                             </button>
                         </div>
-                    ) : isLoading ? (
-                        // Skeleton
-                        [1, 2, 3].map(i => (
+                    ) : waiting ? (
+                        // Skeleton: as many rows as will come, so what's below doesn't jump.
+                        Array.from({ length: firstRows() }, (_, i) => (
                             <div key={i} className="card" style={{ height: '200px' }}>
                                 <div className="skeleton" style={{ width: '20%', height: '20px', marginBottom: '1rem' }}></div>
                                 <div className="skeleton" style={{ width: '60%', height: '30px', marginBottom: '1rem' }}></div>
@@ -707,8 +695,7 @@ const Feed = ({ simple = false }) => {
                     ) : (
                         // IDEAS VIEW
                         <>
-                            {/* Ensure unique ideas only */}
-                            {Array.from(new Map(ideasToRender.map(item => [item.id, item])).values())
+                            {shownIdeas
                                 .slice(0, visibleCount) // Pagination slice
                                 .map((idea, index) => (
                                     <div key={idea.id} className={idea.id === newlyCreatedIdeaId ? 'slide-in-new' : ''}>
@@ -721,7 +708,7 @@ const Feed = ({ simple = false }) => {
                                 ))}
 
                             {ideasToRender.length === 0 && (
-                                isLoading ? (
+                                waiting ? (
                                     <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '4rem' }}>
                                         <div className="spinner" style={{
                                             width: '40px', height: '40px',
@@ -760,37 +747,19 @@ const Feed = ({ simple = false }) => {
                                 )
                             )}
 
-                            {ideasToRender.length > visibleCount && (
-                                <div style={{ gridColumn: '1/-1', display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
-                                    <button
-                                        onClick={() => setVisibleCount(prev => prev + 15)}
-                                        style={{
-                                            padding: '1rem 3rem',
-                                            background: 'var(--bg-panel)',
-                                            color: 'var(--color-text-main)',
-                                            border: '1px solid var(--color-border)',
-                                            borderRadius: '30px',
-                                            fontSize: '1rem',
-                                            fontWeight: '600',
-                                            cursor: 'pointer',
-                                            boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
-                                            transition: 'all 0.2s'
-                                        }}
-                                        className="card-hover"
-                                    >
-                                        Load more ideas
-                                    </button>
-                                </div>
-                            )}
                         </>
                     )}
                 </div>
                 )}
             </div>
 
-
-
-            {/* 2. PEOPLE FEED SECTION - REMOVED */}
+            {/* After the first rows: another way to browse, or more of the same. */}
+            {activeTab !== 'needs' && activeTab !== 'groups' && viewMode === 'ideas' && !waiting && (swipeOn || moreIdeas) && (
+                <div className="jf-more feed-next">
+                    {swipeOn && <Button onClick={() => { setCurrentPage('swipe'); window.scrollTo(0, 0); }}><GalleryVerticalEnd size={16} aria-hidden="true" /> {t('join.swipe')}</Button>}
+                    {moreIdeas && <Button kind="primary" onClick={showMore}>{t('join.moreIdeas', null, 'More ideas')}</Button>}
+                </div>
+            )}
         </div >
     );
 };

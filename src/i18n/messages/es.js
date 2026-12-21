@@ -218,9 +218,9 @@ export default {
     'after.done': 'Listo',
 
     // The short menu
-    'menu.short': 'El foro, las encuestas, la wiki y más se abren cuando te unes a algo.',
+    'menu.short': 'La Biblioteca, los retos y más se abren cuando te unes a algo.',
     'menu.showAll': 'Mostrar todo ahora',
-    'menu.opened': 'El resto del sitio ya está abierto: el foro, las encuestas, la wiki y más están en el menú.',
+    'menu.opened': 'El resto del sitio ya está abierto: la Biblioteca, los retos y más están en el menú.',
 
     'settings.title': 'Idioma y accesibilidad',
     'settings.open': 'Idioma y accesibilidad, idioma actual {language}',

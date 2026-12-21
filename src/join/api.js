@@ -40,8 +40,14 @@ export const setMyTown = (town) => {
 const WANTED_KEY = 'woi_join_wanted';
 const HOUR = 36e5;
 const slim = ({ kind, id, title, place, startsAt, ends, adultsOnly }) => ({ kind, id, title, place, startsAt, ends, adultsOnly });
+let wantedNow = false;
 export const rememberWanted = (pick) => {
+    wantedNow = true;
     try { sessionStorage.setItem(WANTED_KEY, JSON.stringify({ ...slim(pick), at: Date.now() })); } catch { /* private mode */ }
+};
+/** True when they tapped Join on something in this visit: that comes before the welcome. */
+export const hasWanted = () => {
+    try { return wantedNow || !!sessionStorage.getItem(WANTED_KEY); } catch { return wantedNow; }
 };
 /** What they wanted to join, once, if it was in the last hour. */
 export const takeWanted = () => {

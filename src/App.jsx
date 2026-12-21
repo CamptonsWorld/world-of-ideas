@@ -56,7 +56,7 @@ const HoursPage = lazy(() => import('./hours/HoursPage'));
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const FlagshipPage = lazy(() => import('./components/flagship/FlagshipPage'));
 import FlagshipBanner from './components/flagship/FlagshipBanner';
-import JoinFirst from './join/JoinFirst';
+import HomeScreen from './join/HomeScreen';
 import { noteJoined } from './join/joined';
 import { useNewcomer, useNewcomerWatch } from './join/newcomer';
 const SpotsPage = lazy(() => import('./spots/SpotsPage'));
@@ -418,7 +418,7 @@ function AppContent() {
     const variant = getVariant();
     const Shell = isRedesign(variant) ? AppShell : Layout;
     const v2 = isRedesign(variant);
-    // Someone new gets the top of Home and a few real ideas; the busy parts come once they join something.
+    // Someone new sees real ideas only, in their topics first, and a short menu, until they join something.
     useNewcomerWatch(user, canModerate);
     const newHere = useNewcomer() && v2;
 
@@ -447,22 +447,23 @@ function AppContent() {
             )}
             {currentPage === 'home' && (
                 <>
-                    {/* Hide Hero/QuickSubmit when viewing an idea to prevent ghost clicks and glitches */}
-                    {/* One top for everyone: the welcome, three things to join, then the idea box. */}
-                    {!selectedIdea && v2 && <JoinFirst onPost={isFormOpen ? null : handleQuickStart} />}
-                    {!selectedIdea && !v2 && (
-                        <div className="hero-section home-hero">
-                            <HomeBrand />
-                            {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
-                        </div>
+                    {/* One Home for everyone in the new layout: src/join/HomeScreen.jsx. */}
+                    {v2 ? <HomeScreen onPost={isFormOpen ? null : handleQuickStart} newHere={newHere} /> : (
+                        <>
+                            {/* Hide Hero/QuickSubmit when viewing an idea to prevent ghost clicks and glitches */}
+                            {!selectedIdea && (
+                                <div className="hero-section home-hero">
+                                    <HomeBrand />
+                                    {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
+                                </div>
+                            )}
+                            {!selectedIdea && <ActivityFeed />}
+                            <FlagshipBanner />
+                            <Feed />
+                            <PeopleFeed />
+                            <GuidesFeed />
+                        </>
                     )}
-                    {!selectedIdea && !newHere && <ActivityFeed />}
-                    {!newHere && <FlagshipBanner />}
-                    <Feed simple={newHere} />
-
-                    {/* People & Guides moved after Feed */}
-                    {!newHere && <PeopleFeed />}
-                    {!newHere && <GuidesFeed />}
                 </>
             )}
             <Suspense fallback={<PageLoading />}>

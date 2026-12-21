@@ -152,3 +152,19 @@ body[data-variant] .cm-forum-split { grid-template-columns: 260px minmax(0, 1fr)
     body[data-variant] .cm-helper-emoji { width: 32px; height: 32px; font-size: 18px; border-radius: 10px; }
     body[data-variant] .cm-helper span:not(.cm-helper-emoji) { font-size: var(--t-xs); }
 }
+
+/* The Commons row on Home (CommonsRow.jsx). */
+.cm-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s4); }
+.cm-home-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: var(--s2); min-height: 168px; padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) ease; }
+.cm-home-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.cm-home-card:focus-visible { outline: 3px solid color-mix(in srgb, var(--info) 60%, transparent); outline-offset: 2px; }
+.cm-home-kind { display: flex; align-items: center; gap: var(--s2); font: 600 var(--t-sm)/1 var(--f-ui); color: var(--hue-ink, var(--ink-2)); }
+.cm-home-card strong { font: 600 var(--t-md)/1.35 var(--f-ui); color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.cm-home-meta { font: 400 var(--t-sm)/1.4 var(--f-ui); color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.cm-home-act { margin-top: auto; padding-top: var(--s2); font: 600 var(--t-sm)/1 var(--f-ui); color: var(--hue-ink, var(--brand-ink)); }
+@media (max-width: 760px) {
+    .cm-home { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+    .cm-home-card { min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s3); row-gap: 2px; padding: var(--s3) var(--s4); }
+    .cm-home-kind { grid-row: 1 / 4; align-self: start; font-size: 0; }
+    .cm-home-act { grid-column: 2; margin: 0; padding-top: 4px; }
+}

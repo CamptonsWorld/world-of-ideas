@@ -218,9 +218,9 @@ export default {
     'after.done': 'Pronto',
 
     // The short menu
-    'menu.short': 'O fórum, as enquetes, a wiki e mais aparecem quando você participa de algo.',
+    'menu.short': 'A Biblioteca, os desafios e mais aparecem quando você participa de algo.',
     'menu.showAll': 'Mostrar tudo agora',
-    'menu.opened': 'O resto do site também está aberto: fórum, enquetes, wiki e mais estão no menu.',
+    'menu.opened': 'O resto do site também está aberto: a Biblioteca, os desafios e mais estão no menu.',
 
     'settings.title': 'Idioma e acessibilidade',
     'settings.open': 'Idioma e acessibilidade, idioma atual {language}',

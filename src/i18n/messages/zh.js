@@ -218,9 +218,9 @@ export default {
     'after.done': '完成',
 
     // The short menu
-    'menu.short': '参加任意一项后，论坛、投票、维基等就会开放。',
+    'menu.short': '参加任意一项后，资料库、挑战等就会开放。',
     'menu.showAll': '立即显示全部',
-    'menu.opened': '网站的其余部分也已开放：论坛、投票、维基等都在菜单中。',
+    'menu.opened': '网站的其余部分也已开放：资料库、挑战等都在菜单中。',
 
     'settings.title': '语言和无障碍',
     'settings.open': '语言和无障碍，当前语言 {language}',
