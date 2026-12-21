@@ -18,13 +18,14 @@ const STAFF_TOOLS = new Set([
   'today', 'waiting', 'reports', 'calendar', 'raids', 'safety_rules', 'appeals', 'returning', 'users', 'identity',
   'requests', 'content', 'civic', 'questions', 'causes', 'ranking', 'onsite', 'launch', 'scale', 'health', 'marketing',
   'signups', 'business', 'team', 'program', 'yes', 'ask', 'board', 'ai', 'my_ideas', 'library', 'pitch', 'oversight',
+  'feedback',
 ]);
 
 const app = read('src/App.jsx');
 const listIn = (name) => [...app.match(new RegExp(`const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
 const PAGES = new Set([...listIn('LINKABLE_PAGES'), ...listIn('COMMONS_PAGES')]);
 const ITEM_PARAMS = new Set([...app.match(/const ITEM_LINKS = \{([\s\S]*?)\n\};/)[1].matchAll(/^\s+(\w+): \{/gm)].map((m) => m[1]));
-const OTHER_PARAMS = new Set(['idea', 'profile', 'club', 'messages', 'settings', 'create', 'unsubscribe', 'tab', 'thread', 'wiki', 'policy', 'mini', 'poll', 'bill', 'campaign']);
+const OTHER_PARAMS = new Set(['idea', 'profile', 'club', 'messages', 'settings', 'create', 'unsubscribe', 'tab', 'thread', 'wiki', 'policy', 'mini', 'poll', 'bill', 'campaign', 'feedback']);
 const PATHS = new Set(['/', '/rules', '/safety', '/helpers', '/apply']);
 
 // Every literal link the migrations save on a notification.
