@@ -23,6 +23,7 @@ export const STAFF_TOOL_BY_TYPE = {
     form: 'signups',
     causes: 'causes',
     exec: 'board',
+    feedback: 'feedback',
 };
 
 // Old names a saved link may still use for a console tab.
