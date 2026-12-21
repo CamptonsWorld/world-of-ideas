@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { supabase } from '../supabaseClient';
 
-const ACTIVITY_CACHE_KEY = 'woi_cached_activity_feed_v1';
-const ACTIVITY_CACHE_META_KEY = 'woi_cached_activity_feed_meta_v1';
+const ACTIVITY_CACHE_KEY = 'woi_cached_activity_feed_v2';
+const ACTIVITY_CACHE_META_KEY = 'woi_cached_activity_feed_meta_v2';
 
 const readCachedActivities = () => {
     try {
@@ -51,6 +51,7 @@ const ActivityFeed = () => {
                     userId: idea.author_id,
                     avatar: idea.author_avatar,
                     action: idea.forked_from ? 'forked' : 'created',
+                    example: !!(idea.is_seed || idea.isSeed),
                     target: idea.title,
                     targetId: idea.id,
                     time: new Date(idea.created_at || idea.timestamp || Date.now())
@@ -67,6 +68,7 @@ const ActivityFeed = () => {
                     userId: d.author_id,
                     avatar: d.author_avatar,
                     action: 'asked',
+                    example: !!d.is_seed,
                     target: d.title,
                     targetId: d.id,
                     time: new Date(d.created_at || Date.now())
@@ -75,7 +77,7 @@ const ActivityFeed = () => {
             // 3) Comments (use text column, fallback-friendly joins)
             const { data: comments } = await supabase
                 .from('idea_comments')
-                .select('id, text, created_at, user_id, idea_id, profiles(username, avatar_url), ideas(title)')
+                .select('id, text, created_at, user_id, idea_id, profiles(username, avatar_url, is_seed), ideas(title)')
                 .order('created_at', { ascending: false })
                 .limit(5);
 
@@ -89,6 +91,7 @@ const ActivityFeed = () => {
                     userId: c.user_id,
                     avatar: profile?.avatar_url,
                     action: 'commented on',
+                    example: !!profile?.is_seed,
                     target: idea?.title || 'an idea',
                     targetId: c.idea_id,
                     time: new Date(c.created_at || Date.now())
@@ -198,6 +201,16 @@ const ActivityFeed = () => {
     );
 };
 
+// Demo (is_seed) activity is labeled, so nobody takes it for real people.
+const ExampleChip = () => (
+    <span
+        title="Demo content that shows how the site works. Its people and numbers are examples, not real activity."
+        style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', padding: '1px 6px', borderRadius: '6px', color: '#92400e', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.35)' }}
+    >
+        Example
+    </span>
+);
+
 const ActivityItem = ({ activity, onClick }) => {
     const { getUser } = useAppContext();
     const [profile, setProfile] = useState(null);
@@ -250,6 +263,7 @@ const ActivityItem = ({ activity, onClick }) => {
             </div>
             <div style={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                 <span style={{ fontWeight: 'bold' }}>{displayUser}</span>
+                {activity.example && <ExampleChip />}
                 <span className="text-dim" style={{ fontSize: '0.8rem' }}>{activity.action}</span>
                 <span style={{ fontWeight: 'bold', color: 'var(--color-primary)' }}>{activity.target}</span>
                 {/* Re-calculate time or pass it in. If formatted time is passed in activity.time (which is an object), we need to format it. 
