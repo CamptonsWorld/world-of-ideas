@@ -50,6 +50,13 @@ export function composePost({ kind, data = {}, isOwner = false }) {
             ? `${members.toLocaleString('en-US')} people are building ideas together in ${name}. Come join us \u{1F447}`
             : `Starting ${name} on World of Ideas. Looking for people to build with \u{1F447}`;
     }
+    if (kind === 'mission') {
+        const title = short(data.title || 'a mission', 120);
+        const where = data.is_remote ? 'You can do it from anywhere.' : `It's in ${short([data.place_name, data.city].filter(Boolean).join(', ') || 'my area', 60)}.`;
+        return isOwner
+            ? `I posted a mission: ${title}\n\n${where} Who's in? \u{1F447}`
+            : `${title}\n\n${where} I'm in. Who's coming? \u{1F447}`;
+    }
     if (kind === 'flagship') {
         const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : '';
         return `${short(data.share?.line || `${data.name || 'A flagship mission'}: join a crew near you or start one.`, 200)} \u{1F447}${tags}`;

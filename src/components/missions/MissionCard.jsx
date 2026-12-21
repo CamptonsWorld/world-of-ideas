@@ -1,7 +1,7 @@
 // One mission: details, taking it (with the age step for in-person and paid
 // missions), sending proof, the poster's review of proofs, reporting, and the
 // moderator's review.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { usePlans } from '../../context/PlansContext';
 import { FieldGuideLink } from '../FieldGuide';
@@ -15,6 +15,8 @@ import {
     MISSION_KINDS, MISSION_CATEGORIES, EFFORTS, CLAIM_LABELS, REPORT_REASONS, formatReward, daysLeft, formatKm, missionLink,
     listClaims, claimMission, dropMission, submitProof, reviewClaim, cancelMission, reviewMission, reportMission,
 } from './api';
+
+const ShareSheet = lazy(() => import('../../share/ShareSheet'));
 
 const STATUS_CHIPS = {
     review: { text: 'Waiting for a moderator', color: '#e17055' },
@@ -99,6 +101,7 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
     const [proofUrl, setProofUrl] = useState('');
     const [proofNote, setProofNote] = useState('');
     const [reporting, setReporting] = useState(false);
+    const [sharing, setSharing] = useState(false);
     const [reason, setReason] = useState(REPORT_REASONS[0]);
     const [details, setDetails] = useState('');
     const [modNote, setModNote] = useState('');
@@ -285,10 +288,17 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
 
                     {['open', 'full', 'done'].includes(m.status) && (
                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <button type="button" onClick={() => setSharing(true)} style={ui.btnPrimary}>📣 Share</button>
                             <button type="button" onClick={async () => {
                                 try { await navigator.clipboard.writeText(missionLink(m.id)); setNotice('Link copied. Share it with people nearby.'); }
                                 catch { setNotice(missionLink(m.id)); }
                             }} style={ui.btnGhost}>🔗 Copy link</button>
+                            {sharing && (
+                                <Suspense fallback={null}>
+                                    <ShareSheet kind="mission" id={m.id} data={m} isOwner={Boolean(isPoster)}
+                                        title="Share this mission" onClose={() => setSharing(false)} />
+                                </Suspense>
+                            )}
                             {user && onCopy && (
                                 <button type="button" onClick={() => onCopy(m)} style={ui.btnGhost}>
                                     {manage ? '🔁 Post it again' : m.is_remote ? '➕ Post one like this' : '➕ Run this in your area'}

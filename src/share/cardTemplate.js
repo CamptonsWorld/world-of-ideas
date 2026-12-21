@@ -674,6 +674,45 @@ const challengeCard = (c, host) => {
     ]);
 };
 
+// A mission (/mi/<id>): one real thing anyone can go and do. Counts are never
+// shown here, only what to do, where and by when.
+const MISSION_COLORS = {
+    cleanup: '#0E9F6E', planting: '#15803D', water: '#0284C7', wildlife: '#65A30D', food: '#EA580C', repair: '#B45309',
+    build: '#A16207', energy: '#CA8A04', teach: '#0E7490', care: '#DB2777', health: '#E11D48', animals: '#9333EA',
+    civic: '#4F46E5', outreach: '#C026D3', research: '#2563EB', design: '#7C3AED', translate: '#0891B2', other: '#16A085',
+};
+const EFFORT_LABEL = { hour: 'About an hour', day: 'About a day', week: 'About a week' };
+const missionCard = (m, host) => {
+    const accent = accentFor(MISSION_COLORS[m.category] || '#16A085');
+    usePalette(accent);
+    const title = clip(m.title || 'A mission', 80);
+    const where = m.is_remote ? 'Anywhere, from where you live' : clip([m.place_name, m.city].filter(Boolean).join(', ') || 'Near you', 60);
+    const left = m.deadline ? Math.max(0, Math.ceil((new Date(m.deadline).getTime() - Date.now()) / 86400000)) : 0;
+    const kind = m.kind === 'paid' ? 'Paid mission' : m.kind === 'reward' ? 'Reward mission' : 'Volunteer mission';
+    return frame(accent, [
+        el('div', { position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', ...PADDED }, [
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                brand(accent, host),
+                pill(m.is_seed ? `${kind} \u00b7 Example` : kind, accent),
+            ]),
+            el('div', { display: 'flex', flexDirection: 'column', gap: 16 }, [
+                textBlock(title, titleStyle(title.length > 40 ? 58 : 70), 2),
+                ...(TYPE.blurb ? [textBlock(clip(m.description || '', 150), { fontSize: 26, fontWeight: 500, lineHeight: 1.35, color: MUTED }, 2)] : []),
+            ]),
+            el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+                el('div', { display: 'flex', flexDirection: 'column', gap: 6 }, [
+                    el('div', { display: 'flex', alignItems: 'center', gap: 12 }, [
+                        el('div', { display: 'flex', width: 14, height: 14, borderRadius: 7, backgroundColor: accent, flexShrink: 0 }, []),
+                        textBlock(where, { fontSize: 24, fontWeight: 700, color: INK }, 1),
+                    ]),
+                    textBlock(`${EFFORT_LABEL[m.effort] || 'Short and simple'}${left ? ` \u00b7 ${left} ${left === 1 ? 'day' : 'days'} left` : ''}`, { fontSize: 22, fontWeight: 500, color: MUTED }, 1),
+                ]),
+                cta('I\u2019ll do it', accent),
+            ]),
+        ]),
+    ]);
+};
+
 // ---------------------------------------------------------------------------
 // Polls and bills (supabase/migrations/20270104900000_idea_bar_polls_and_bills.sql)
 // ---------------------------------------------------------------------------
@@ -831,7 +870,7 @@ const fallbackCard = (host) => (usePalette(DEFAULT_ACCENT), frame(DEFAULT_ACCENT
 
 /**
  * Build the satori element tree for a share card.
- * @param {{ kind: 'idea'|'profile'|'club'|'flagship'|'question'|'challenge'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
+ * @param {{ kind: 'idea'|'profile'|'club'|'flagship'|'question'|'challenge'|'mission'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
  *   data is the raw Supabase row (ideas, profiles or groups); the app's
  *   camelCase objects work too. origin is the site URL.
  *   colorway: 'deep' (default, a dark shade of the category color),
@@ -854,6 +893,7 @@ export function buildCardTree({ kind, data, origin, colorway = DEFAULT_COLORWAY,
     if (kind === 'bill') return billCard(data, host);
     if (kind === 'question') return questionCard(data, host);
     if (kind === 'challenge') return challengeCard(data, host);
+    if (kind === 'mission') return missionCard(data, host);
     return fallbackCard(host);
 }
 
@@ -918,6 +958,15 @@ export function buildShareMeta({ kind, data } = {}) {
             title: `${title}: a challenge on ${SITE_NAME}`,
             imageAlt: `${title}, ${Array.isArray(data.steps) ? data.steps.length : 0} steps`,
             description: clip(`${data.hook || ''} ${data.why || ''}`.trim() || 'Short steps you can start today.', 200),
+        };
+    }
+    if (kind === 'mission') {
+        const title = plain(data.title || 'A mission');
+        const where = data.is_remote ? 'anywhere' : plain([data.place_name, data.city].filter(Boolean).join(', ') || 'near you');
+        return {
+            title: clip(`${title} | a mission on ${SITE_NAME}`, 110),
+            imageAlt: clip(`Mission: ${title}, ${where}`, 200),
+            description: clip(`${data.description || ''} Sign up, do it, and post your proof on ${SITE_NAME}.`.trim(), 200),
         };
     }
     if (kind === 'club') {
