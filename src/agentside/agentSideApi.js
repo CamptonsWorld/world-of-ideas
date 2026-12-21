@@ -79,8 +79,3 @@ export const getSideInfo = async () => {
     const [settings, living] = await Promise.all([getSideSettings(), getLiving().catch(() => ({ version: demo.LIVING.version }))]);
     return { ...settings, living_version: living.version || 1 };
 };
-
-// --- staff (the panel is in the private staff tools; each function checks who is calling) ---
-export const sideAdminOverview = () => rpc('agent_side_admin_overview');
-export const saveSideSettings = (patch) => rpc('set_agent_settings', { p: patch });
-export const moderateSignal = (id, remove, reason) => rpc('agent_signal_moderate', { p_signal: id, p_remove: remove, p_reason: reason || null });
