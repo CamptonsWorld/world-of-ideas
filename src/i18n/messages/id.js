@@ -97,6 +97,7 @@ export default {
     'join.help.town': 'Benahi kotaku',
     'join.help.home': 'Dari rumah',
     'join.town': 'Kotamu',
+    'join.townAsk': 'Kotamu di mana?',
     'join.find': 'Cari',
     'join.useLocation': 'Pakai lokasiku',
     'join.you': 'kamu',

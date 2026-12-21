@@ -1,8 +1,8 @@
-// The first screen for someone new: "What can you help with?" and three real
-// things to join, near them or online. Posting an idea comes after.
+// The top of Home, the same for everyone: the welcome, "What can you help with?"
+// with three real things to join near them or online, then the idea box.
 // Which three is decided in picks.js.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Lightbulb, LocateFixed, MapPin, RefreshCw } from 'lucide-react';
+import { LocateFixed, MapPin, RefreshCw } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { usePlans } from '../context/PlansContext';
 import { useI18n } from '../i18n/index.jsx';
@@ -11,6 +11,8 @@ import { searchPlaces } from '../components/missions/geocode';
 import { MISSION_CATEGORIES } from '../components/missions/api';
 import { kindInfo } from '../components/volunteer/api';
 import { Button, go } from '../redesign/ui';
+import HomeBrand from '../components/HomeBrand';
+import QuickSubmit from '../components/QuickSubmit';
 import { HELP_WITH, pickThree } from './picks';
 import { getMyTown, isOneTap, joinPick, loadJoinables, openPick, rememberWanted, setMyTown, showAfterJoin } from './api';
 import './join.css';
@@ -55,8 +57,7 @@ function TownRow({ town, onTown }) {
     return (
         <div className="jf-town-box">
             <form className="jf-town" role="search" onSubmit={find}>
-                <MapPin size={16} aria-hidden="true" />
-                <input value={text} onChange={(e) => { setText(e.target.value); setResults([]); }} aria-label={t('join.town')} placeholder={t('join.town')} autoComplete="address-level2" enterKeyHint="search" maxLength={80} />
+                <input value={text} onChange={(e) => { setText(e.target.value); setResults([]); }} aria-label={t('join.town')} placeholder={t('join.townAsk')} autoComplete="address-level2" enterKeyHint="search" maxLength={80} />
                 <Button size="sm" type="submit" disabled={busy}>{t('join.find')}</Button>
                 <button type="button" className="jf-locate" onClick={locate} title={t('join.useLocation')} aria-label={t('join.useLocation')}><LocateFixed size={18} aria-hidden="true" /></button>
             </form>
@@ -132,16 +133,17 @@ export default function JoinFirst({ onPost }) {
         ? (shown.matched ? t('join.few', { count: shown.matched }) : t('join.none')) : null;
 
     return (
+        <>
+        <div className="hero-section home-hero">
+            <HomeBrand />
+            <TownRow town={town} onTown={pickTown} />
+        </div>
         <div className="jf" role="region" aria-labelledby="jf-title">
-            <h1 id="jf-title" className="jf-title">{t('join.title')}</h1>
-            <p className="jf-sub">{t('home.tagline')}</p>
-            <div className="jf-ask">
-                <div className="jf-help" role="group" aria-labelledby="jf-title">
-                    {HELP_WITH.map((h) => (
-                        <button key={h.id} type="button" aria-pressed={help === h.id} onClick={() => choose(h.id)}><span aria-hidden="true">{h.emoji}</span> {t(`join.help.${h.id}`)}</button>
-                    ))}
-                </div>
-                <TownRow town={town} onTown={pickTown} />
+            <h2 id="jf-title" className="jf-title">{t('join.title')}</h2>
+            <div className="jf-help" role="group" aria-labelledby="jf-title">
+                {HELP_WITH.map((h) => (
+                    <button key={h.id} type="button" aria-pressed={help === h.id} onClick={() => choose(h.id)}><span aria-hidden="true">{h.emoji}</span> {t(`join.help.${h.id}`)}</button>
+                ))}
             </div>
 
             {note && !loading && <p className="jf-note" role="status">{note}</p>}
@@ -158,11 +160,13 @@ export default function JoinFirst({ onPost }) {
                 <button type="button" className="ds-link" onClick={() => go(setCurrentPage, 'missions')}>{t('join.map')}</button>
             </div>
 
-            <div className="jf-post">
-                <Lightbulb size={18} aria-hidden="true" />
-                <span>{t('join.ownIdea')}</span>
-                <Button size="sm" onClick={onPost}>{t('create.idea')}</Button>
-            </div>
+            {onPost && (
+                <div className="jf-idea home-hero">
+                    <h2 className="jf-title">{t('join.ownIdea')}</h2>
+                    <QuickSubmit onExpand={onPost} />
+                </div>
+            )}
         </div>
+        </>
     );
 }

@@ -97,6 +97,7 @@ export default {
     'join.help.town': 'Melhorar minha cidade',
     'join.help.home': 'De casa',
     'join.town': 'Sua cidade',
+    'join.townAsk': 'Qual é a sua cidade?',
     'join.find': 'Buscar',
     'join.useLocation': 'Usar minha localização',
     'join.you': 'você',

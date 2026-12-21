@@ -97,6 +97,7 @@ export default {
     'join.help.town': 'Kuboresha mji wangu',
     'join.help.home': 'Kutoka nyumbani',
     'join.town': 'Mji wako',
+    'join.townAsk': 'Mji wako ni upi?',
     'join.find': 'Tafuta',
     'join.useLocation': 'Tumia mahali nilipo',
     'join.you': 'ulipo',

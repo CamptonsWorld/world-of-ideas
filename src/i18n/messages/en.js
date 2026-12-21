@@ -105,6 +105,7 @@ export default {
     'join.help.town': 'Fix my town',
     'join.help.home': 'From home',
     'join.town': 'Your town',
+    'join.townAsk': "What's your town?",
     'join.find': 'Find',
     'join.useLocation': 'Use my location',
     'join.you': 'you',

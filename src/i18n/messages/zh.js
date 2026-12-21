@@ -97,6 +97,7 @@ export default {
     'join.help.town': '改善我的城镇',
     'join.help.home': '在家参与',
     'join.town': '你所在的城镇',
+    'join.townAsk': '你在哪个城镇？',
     'join.find': '查找',
     'join.useLocation': '使用我的位置',
     'join.you': '你',
