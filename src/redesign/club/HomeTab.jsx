@@ -10,6 +10,8 @@ import { IdeaRow } from '../screens/YouScreen';
 import useOpenIdea from '../useOpenIdea';
 import { BuildCard } from '../../build/BuildSpace';
 import { buildShareLink } from '../../utils/deepLinks';
+import { useFeature } from '../../features';
+import { formatWhen, hostForClub, kindInfo, listEventChecks, listEvents, openEventById, whereLabel } from '../../components/volunteer/api';
 
 // Ideas tagged club:<id> (or filed under the club's name) belong to the club.
 const useClubIdeas = (club) => {
@@ -25,10 +27,36 @@ const useClubIdeas = (club) => {
     }, [ideas, club.id, club.name]);
 };
 
+// The next things to show up for. Leads also see their own that are waiting for a check.
+const NextEvents = ({ club, canLead }) => {
+    const { setCurrentPage } = useAppContext();
+    const [events, setEvents] = useState([]);
+    const [waiting, setWaiting] = useState([]);
+    useEffect(() => {
+        let live = true;
+        listEvents({ groupId: club.id, limit: 3 }).then((r) => { if (live) setEvents(r); }).catch(() => {});
+        if (canLead) listEventChecks('mine', club.id).then((r) => { if (live) setWaiting(r); }).catch(() => {});
+        return () => { live = false; };
+    }, [club.id, canLead]);
+    if (!canLead && !events.length) return null;
+    const toVolunteer = () => { setCurrentPage?.('volunteer'); window.scrollTo(0, 0); };
+    return (
+        <Section title="Next events" action={canLead ? 'Host an event' : null} onAction={() => { hostForClub(club); toVolunteer(); }} style={{ marginTop: 0 }}>
+            {!events.length && !waiting.length ? <Card quiet><span className="ds-muted">Nothing planned. Two hours, one small job, and a date is enough.</span></Card> : (
+                <List>
+                    {events.map((e) => <Item key={e.id} lead={<span aria-hidden="true">{kindInfo(e.kind).emoji}</span>} title={e.title} meta={`${formatWhen(e.starts_at, e.ends_at)} · ${whereLabel(e)}`} onClick={() => openEventById(e.id)} />)}
+                    {waiting.map((e) => <Item key={e.id} lead={<span aria-hidden="true">{kindInfo(e.kind).emoji}</span>} title={e.title} meta={formatWhen(e.starts_at, e.ends_at)} trailing={<Chip>{e.status === 'declined' ? 'Needs a change' : 'Waiting for a check'}</Chip>} onClick={toVolunteer} />)}
+                </List>
+            )}
+        </Section>
+    );
+};
+
 const HomeTab = ({ ctx }) => {
-    const { club, members, rules, isMember, goTab, openProfile, message, user, spaces = true } = ctx;
+    const { club, members, rules, isMember, canLead, goTab, openProfile, message, user, spaces = true } = ctx;
     const { setDraftTitle, setDraftData, setIsFormOpen, setCurrentPage } = useAppContext();
     const openIdea = useOpenIdea();
+    const eventsOn = useFeature('volunteer_days');
     const clubIdeas = useClubIdeas(club);
     const postIdea = () => {
         setDraftTitle?.('');
@@ -67,7 +95,8 @@ const HomeTab = ({ ctx }) => {
     return (
         <div className="ts-layout">
             <div>
-                {spaces && <Section title="Open votes" action={open.length ? 'All votes' : null} onAction={() => goTab('votes')} style={{ marginTop: 0 }}>
+                {eventsOn && <NextEvents club={club} canLead={canLead} />}
+                {spaces && <Section title="Open votes" action={open.length ? 'All votes' : null} onAction={() => goTab('votes')} style={eventsOn ? undefined : { marginTop: 0 }}>
                     {open.length === 0 ? (
                         <Card quiet><span className="ds-muted">No open votes. {isMember ? 'Members can propose changes on the Votes tab.' : ''}</span></Card>
                     ) : (

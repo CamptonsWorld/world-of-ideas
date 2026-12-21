@@ -9,6 +9,7 @@ import { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FILTERS, CLUB_
 import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar, Notice } from '../ui';
 import ClubSpace from '../club/ClubSpace';
 import CreateClub from '../club/CreateClub';
+import ReadyMade from '../club/ReadyMade';
 import { CLUB_KINDS } from '../../team/teamApi';
 import { useFeatures } from '../../features';
 import { askToJoin } from '../../auth/joinPrompt';
@@ -25,6 +26,7 @@ const urlWithout = (params) => {
 
 const OPEN_KEY = 'woi_open_club_id';
 const CREATE_KEY = 'woi_open_club_create';
+const START_KEY = 'woi_open_start'; // links like /?start=church
 
 const ClubCard = ({ club, members, joined, onOpen, onJoin, onCopy, busy }) => {
     const color = club.color || CLUB_CATEGORY_COLORS[inferClubCategories(club)[0]] || '#d4553f';
@@ -60,7 +62,9 @@ const ClubCard = ({ club, members, joined, onOpen, onJoin, onCopy, busy }) => {
 
 const ClubsScreen = () => {
     const { user, allUsers, getGroups, joinGroup } = useAppContext();
-    const spaces = useFeatures().isOn('club_spaces');
+    const { isOn } = useFeatures();
+    const spaces = isOn('club_spaces');
+    const readyMade = isOn('ready_made_clubs');
     const [clubs, setClubs] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [q, setQ] = useState('');
@@ -78,13 +82,19 @@ const ClubsScreen = () => {
     const [hosting, setHosting] = useState(() => {
         try { return Boolean(localStorage.getItem(CREATE_KEY)); } catch { return false; }
     });
+    // The form for a group that already exists: null, or the kind of group ('' when they pick).
+    const [starting, setStarting] = useState(() => {
+        try { return localStorage.getItem(START_KEY); } catch { return null; }
+    });
     // A deep link (/?club=) can arrive while this screen is already showing.
     useEffect(() => {
-        try { localStorage.removeItem(OPEN_KEY); localStorage.removeItem(CREATE_KEY); } catch { /* private mode */ }
+        try { localStorage.removeItem(OPEN_KEY); localStorage.removeItem(CREATE_KEY); localStorage.removeItem(START_KEY); } catch { /* private mode */ }
         const t = setInterval(() => {
             try {
                 const id = localStorage.getItem(OPEN_KEY);
                 if (id) { localStorage.removeItem(OPEN_KEY); setHosting(false); setOpenId(id); }
+                const start = localStorage.getItem(START_KEY);
+                if (start !== null) { localStorage.removeItem(START_KEY); setOpenId(null); setHosting(false); setStarting(start); }
                 if (localStorage.getItem(CREATE_KEY)) { localStorage.removeItem(CREATE_KEY); setOpenId(null); setHosting(true); }
             } catch { /* private mode */ }
         }, 500);
@@ -143,6 +153,10 @@ const ClubsScreen = () => {
         return <ClubSpace key={openId} clubId={openId} initialTab={proposalId ? 'votes' : (linkTab || undefined)} initialProposal={proposalId}
             onBack={closeClub} />;
     }
+    if (starting !== null && readyMade) {
+        const done = () => { setStarting(null); window.scrollTo(0, 0); };
+        return <ReadyMade kind={starting} onBack={() => { done(); void load(true); }} onOpenClub={(id) => { done(); setOpenId(String(id)); }} />;
+    }
     if (hosting) {
         const done = () => setHosting(false);
         return <CreateClub onBack={() => { done(); void load(true); window.scrollTo(0, 0); }}
@@ -176,6 +190,15 @@ const ClubsScreen = () => {
         <Page>
             <PageHeader icon={Users} title="Clubs" subtitle={spaces ? 'Small teams working on the same cause. Each club has chat, a forum, shared files, rules and votes.' : 'Small teams working on the same cause, with their own ideas, members and rules.'}
                 actions={<Button kind="primary" onClick={create}><Plus size={16} /> New club</Button>} />
+            {readyMade && (
+                <div className="ds-card rm-strip">
+                    <div>
+                        <h2 className="ds-h3">Already part of a church, co-op, run club or cleanup crew?</h2>
+                        <p className="ds-muted">Get a page and a first event that are ready to go. It takes about two minutes.</p>
+                    </div>
+                    <Button onClick={() => { setStarting(''); window.scrollTo(0, 0); }}>Set up our page</Button>
+                </div>
+            )}
             <div className="ds-toolbar">
                 <SearchField value={q} onChange={setQ} placeholder="Search clubs" />
             </div>

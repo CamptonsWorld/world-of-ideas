@@ -171,7 +171,13 @@ const eventArgs = (f) => ({
 // first (supabase/migrations/20270107100000_ready_made_clubs.sql). Returns
 // { id } for an event that is open now, or { checkId } for one that waits.
 export const hostEvent = async (f) => {
-    const made = unwrap(await supabase.rpc('host_event', eventArgs(f)));
+    let saved = await supabase.rpc('host_event', eventArgs(f));
+    // Before that migration has run, the older function posts it (or says why it can't).
+    if (saved.error?.code === 'PGRST202') {
+        saved = await supabase.rpc('create_event', eventArgs(f));
+        if (!saved.error) saved = { data: { event_id: (Array.isArray(saved.data) ? saved.data[0] : saved.data)?.id } };
+    }
+    const made = unwrap(saved);
     // Put an in-person event on the Missions globe (rounded to about 1 km).
     if (made?.event_id && !f.isOnline) void placeOnGlobe(made.event_id, f.city);
     return { id: made?.event_id || null, checkId: made?.check_id || null };
@@ -228,4 +234,9 @@ export const openEventById = (eventId) => {
 };
 
 // "Host an event" from a club page: the Volunteer page opens its form for that club.
-export const HOST_FOR_KEY = 'woi_host_event_for';
+const HOST_FOR_KEY = 'woi_host_event_for';
+export const hostForClub = (club) => { try { sessionStorage.setItem(HOST_FOR_KEY, JSON.stringify({ groupId: club.id, city: club.place || '' })); } catch { /* the form lets them pick */ } };
+export const peekHostFor = () => { try { return JSON.parse(sessionStorage.getItem(HOST_FOR_KEY) || 'null'); } catch { return null; } };
+export const clearHostFor = () => { try { sessionStorage.removeItem(HOST_FOR_KEY); } catch { /* nothing kept */ } };
+/** What to say after hostEvent(). */
+export const hostedNotice = (saved) => (saved?.checkId ? 'Sent. A person checks a new host’s first in-person events, and we’ll tell you when it opens.' : 'Your event is posted. People can sign up now.');

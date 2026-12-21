@@ -113,3 +113,33 @@ body[data-variant] .ts-sheet { padding: var(--s4); }
 @media (min-width: 761px) { body[data-variant] .ds-sheet:has(.ts-sheet) { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - var(--shell-top) - 24px); } }
 @media (max-width: 760px) { body[data-variant] .ts-messages { max-height: max(220px, calc(100dvh - 540px)); } }
 body[data-variant] .ts-md { margin: 8px 0; }
+
+/* A page for a group that already exists (ReadyMade), and the way in on the Clubs page */
+.rm-form { display: grid; gap: var(--s5); max-width: 760px; padding: var(--s5); }
+.rm-form > *, .rm-event { min-width: 0; }
+.rm-label { margin: 0 0 var(--s2); padding: 0; font: 600 var(--t-md)/1.3 var(--f-ui); color: var(--ink); }
+.rm-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s4); }
+body[data-variant] .rm-form .ts-field { margin-bottom: 0; }
+body[data-variant] .rm-form .ts-field-error { margin: 0; }
+body[data-variant] .rm-form .ts-input, body[data-variant] .rm-form .ts-textarea { font-size: 16px; }
+.rm-event { display: grid; gap: var(--s4); margin: 0; padding: var(--s5) 0 0; border: 0; border-top: 1px solid var(--line); }
+.rm-event > legend { float: left; margin: 0; }
+.rm-event > legend + * { clear: both; }
+.rm-tick { display: flex; align-items: flex-start; gap: 10px; min-height: 28px; font: 500 var(--t-sm)/1.45 var(--f-ui); color: var(--ink); cursor: pointer; }
+.rm-tick input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--brand); }
+.rm-form p.ds-small { margin: 0; }
+.rm-similar { display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r-md); background: var(--bg-pill); }
+.rm-details { font: 400 var(--t-sm)/1.5 var(--f-ui); color: var(--ink-2); }
+.rm-details summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.rm-details p { margin: var(--s2) 0 0; white-space: pre-line; }
+.rm-status { display: flex; align-items: flex-start; gap: 10px; margin: 0; font: 400 var(--t-md)/1.5 var(--f-ui); color: var(--ink); }
+.rm-status svg { flex: none; margin-top: 3px; color: var(--go); }
+.rm-status.is-waiting svg { color: var(--ink-2); }
+.rm-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); margin-bottom: var(--s5); padding: var(--s4) var(--s5); }
+.rm-strip h2, .rm-strip p { margin: 0; }
+.rm-strip > div { flex: 1 1 320px; }
+@media (max-width: 760px) {
+    .rm-form, .rm-strip { padding: var(--s4); }
+    .rm-form .jf-help button { height: 44px; padding: 0 var(--s3); }
+}
+@media (max-width: 520px) { .rm-row { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }

@@ -100,6 +100,8 @@ const ITEM_LINKS = {
     board: { page: 'leaderboard', key: 'woi_open_board', event: 'woi-open-board' },
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
     spot: { page: 'spots', key: 'woi_open_spot_id', event: 'woi-open-spot' },
+    // /?start=church: a ready-made page for a group that already exists (src/redesign/club/ReadyMade.jsx).
+    start: { page: 'groups', key: 'woi_open_start', event: 'woi-open-start' },
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
     helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },

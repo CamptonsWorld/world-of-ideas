@@ -42,6 +42,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Launch season: state boards, daily question, challenges, Start here | `src/launch/`, words in `src/data/challenges.js`, `src/data/usStates.js` | `..._launch_season.sql` |
 | Sponsors | `src/components/sponsors/` | `..._sponsors_and_grants.sql` |
 | Clubs / team spaces | `src/redesign/club/`, `src/team/` | `..._team_spaces.sql` |
+| Ready-made club pages, checks on a new host's first events | `src/redesign/club/ReadyMade.jsx` (words in `starters.js`), `src/components/volunteer/EventChecks.jsx` | `..._ready_made_clubs.sql` |
 | Safety, reports, strikes | `src/safety/`, `src/moderation/` | `..._moderation_queue.sql`, `..._trust_and_safety.sql`, `..._founder_inbox.sql` |
 | Raid Shield, follow-through | `src/safety/RaidShieldPanel.jsx`, `src/safety/RaidShieldAdmin.jsx`, `src/components/plan/PlanPanel.jsx` | `..._raid_shield_and_follow_through.sql` |
 | Identity, handles | `src/components/identity/`, `supabase/identity/` | `..._identity_safety.sql` |

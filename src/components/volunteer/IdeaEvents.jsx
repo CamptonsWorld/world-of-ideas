@@ -4,13 +4,14 @@ import { useAppContext } from '../../context/AppContext';
 import { ui } from '../plan/ui';
 import EventCard from './EventCard';
 import HostEventForm from './HostEventForm';
-import { listEvents } from './api';
+import { hostedNotice, listEvents } from './api';
 
 export default function IdeaEvents({ idea, canHost = false }) {
     const { setCurrentPage, setSelectedIdea } = useAppContext();
     const ideaId = idea?.id;
     const [events, setEvents] = useState(null);
     const [hosting, setHosting] = useState(false);
+    const [notice, setNotice] = useState('');
     const [key, setKey] = useState(0);
     const reload = useCallback(() => setKey((k) => k + 1), []);
 
@@ -38,9 +39,10 @@ export default function IdeaEvents({ idea, canHost = false }) {
                 {events.length === 0 && !hosting && (
                     <div style={ui.muted}>No volunteer days yet. A work day is the fastest way to get people moving on the plan.</div>
                 )}
+                {notice && <div role="status" style={ui.muted}>{notice}</div>}
                 {canHost && (hosting ? (
                     <HostEventForm preset={{ ideaId, city: idea?.city || idea?.location?.city || '' }}
-                        onCancel={() => setHosting(false)} onDone={() => { setHosting(false); reload(); }} />
+                        onCancel={() => setHosting(false)} onDone={(saved) => { setHosting(false); setNotice(saved?.checkId ? hostedNotice(saved) : ''); reload(); }} />
                 ) : (
                     <div><button type="button" onClick={() => setHosting(true)} style={ui.btnGhost}>+ Host a volunteer day</button></div>
                 ))}
