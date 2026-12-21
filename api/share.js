@@ -63,7 +63,7 @@ export default async function handler(req) {
     title: meta.title,
     description: meta.description,
     url: row ? `${origin}/${kind}/${id}${shownBadge ? `?badge=${shownBadge}` : ''}` : origin,
-    image: row ? `${origin}/og/${kind}/${id}.png?v=${version}${shownBadge ? `&badge=${shownBadge}` : ''}` : `${origin}/og-default.png`,
+    image: row ? `${origin}/og/${kind}/${id}.png?v=${version}${shownBadge ? `&badge=${shownBadge}` : ''}` : `${origin}/og-default.png?v=2`,
     imageAlt: meta.imageAlt || (row ? `${meta.title} on ${SITE_NAME}` : SITE_NAME),
     type: kind === 'u' ? 'profile' : 'article',
   });
