@@ -42,6 +42,55 @@ export const MORE_ARTICLES = [
         ],
     },
     {
+        id: 'ask-people-to-help',
+        chapter: 4,
+        title: 'How to ask people to help',
+        summary: 'Most people say yes to a small, clear ask from someone they know. Here is how to make one.',
+        sections: [
+            {
+                heading: 'Make it small and give it a date',
+                list: [
+                    'Ask for one job, not "help". "Bring ten trash bags" beats "get involved".',
+                    'Keep a first ask to two hours or less, and say when it ends as well as when it starts.',
+                    'Pick the day before you ask. "Saturday at 9, Encanto Park" is easy to answer. "Sometime soon" is not.',
+                    'Say what is already taken care of: gloves, tools, water, a place to park.',
+                ],
+            },
+            {
+                heading: 'Ask a person, not a crowd',
+                list: [
+                    'Write down five names before you post anything. Message or call each one yourself.',
+                    'Start with why you thought of them: "You\u2019re good with kids" or "You walk that path every day".',
+                    'Ask a question they can say yes or no to, then wait for the answer.',
+                    'End every ask the same way: "Bring one friend." Two people who know each other are far more likely to show up.',
+                ],
+            },
+            {
+                heading: 'A message you can copy',
+                text: '"Hi Maria, we\u2019re cleaning up the canal path on Saturday from 9 to 11. Could you bring a rake and one friend? Gloves and coffee are covered. Can I count you in?"',
+            },
+            {
+                heading: 'After they say yes',
+                list: [
+                    'Send a short reminder the day before, with the place and what to bring.',
+                    'Greet people by name and hand them something to do in the first five minutes.',
+                    'Finish on time, show what you did together, and say thank you to each person.',
+                    'Ask for the next small thing before they leave, with a date.',
+                ],
+            },
+            {
+                heading: 'Keep it open to everyone',
+                text: 'People of every party use the same sidewalk. Talk about the place and the job, and leave candidates and parties out of it. If someone wants to argue, thank them and hand them a rake.',
+                list: ['Take a no kindly, and ask again another time.', 'Never pressure anyone, and never promise something you can\u2019t give.'],
+            },
+        ],
+        check: [
+            { q: 'Which ask is easiest to say yes to?', options: ['"Get involved in our community!"', '"Can you bring a rake on Saturday from 9 to 11?"', '"Let me know if you\u2019re ever free"'], answer: 1 },
+            { q: 'How should every ask end?', options: ['"Bring one friend."', '"No pressure, whatever."', '"Share this with everyone you know."'], answer: 0 },
+            { q: 'Someone at your cleanup starts arguing about a candidate. You\u2026', options: ['Join in', 'Bring it back to the job', 'Ask them to leave at once'], answer: 1 },
+        ],
+    },
+    {
         id: 'feedback-and-conflict',
         chapter: 4,
         title: 'Feedback and conflict',

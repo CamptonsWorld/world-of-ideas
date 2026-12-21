@@ -4,9 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { usePlans } from '../../context/PlansContext';
 import { FieldGuideLink } from '../FieldGuide';
 import { ui } from '../plan/ui';
-import { EVENT_KINDS, kindInfo, listHostableSpaces, createEvent, updateEvent } from './api';
-import { setEventLocation } from '../missions/api';
-import { geocodeCity } from '../missions/geocode';
+import { EVENT_KINDS, kindInfo, listHostableSpaces, hostEvent, updateEvent } from './api';
 
 const pad = (n) => String(n).padStart(2, '0');
 const toDateInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -100,12 +98,7 @@ export default function HostEventForm({ event = null, privateDetails = null, pre
         };
         setBusy(true);
         try {
-            const saved = editing ? await updateEvent(event.id, payload) : await createEvent(payload);
-            // Put a new in-person event on the Missions globe (rounded to about
-            // 1 km). Best effort: the event is saved either way.
-            if (!editing && saved?.id && !saved.is_online && saved.city) {
-                geocodeCity(saved.city).then((p) => (p ? setEventLocation(saved.id, p.lat, p.lng) : null)).catch(() => {});
-            }
+            const saved = editing ? await updateEvent(event.id, payload) : await hostEvent(payload);
             onDone?.(saved);
         } catch (err) {
             setError(err.message);
@@ -209,7 +202,7 @@ export default function HostEventForm({ event = null, privateDetails = null, pre
 
             <label style={label}>What you'll do
                 <textarea maxLength={4000} value={form.description} onChange={(e) => set({ description: e.target.value })}
-                    placeholder="What the day looks like, and what it moves forward in the plan." style={{ ...ui.input, minHeight: '70px' }} />
+                    placeholder="One small job, how long it takes, and what is already taken care of. End with: bring one friend." style={{ ...ui.input, minHeight: '70px' }} />
             </label>
             <label style={label}>What to bring
                 <textarea maxLength={1000} value={form.bring} onChange={(e) => set({ bring: e.target.value })} style={{ ...ui.input, minHeight: '50px' }} />
@@ -223,8 +216,8 @@ export default function HostEventForm({ event = null, privateDetails = null, pre
 
             {!form.isOnline && (
                 <div style={{ ...ui.muted, padding: '0.6rem 0.75rem', borderRadius: '10px', background: 'var(--bg-panel)', border: '1px dashed var(--color-border)' }}>
-                    In-person events meet in a public place, are for adults (18+), and need Helper Trust to host.
-                    Read <FieldGuideLink articleId="before-you-meet" /> and <FieldGuideLink articleId="on-the-day" />.
+                    In-person events meet in a public place and are for adults (18+). New here? A person checks your first events before they open.
+                    Read <FieldGuideLink articleId="ask-people-to-help" />, <FieldGuideLink articleId="before-you-meet" /> and <FieldGuideLink articleId="on-the-day" />.
                 </div>
             )}
             {inPersonBlocked && <div role="alert" style={ui.error}>In-person events are hosted by adults. You can host an online one.</div>}
