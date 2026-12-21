@@ -133,6 +133,8 @@ ok('ledger balanced', await balanced());
 ok('paid missions need Builder Trust or a verified identity', /Builder Trust/.test(await fails(() => post(A, { kind: 'paid', pay: 100, currency: 'USD' }))));
 await db.exec(`update profiles set is_verified = true, verified_type = 'person', verified_name = 'Alice' where id = '${A}'`);
 ok('paid missions show their pay', /show their pay/.test(await fails(() => post(A, { kind: 'paid' }))));
+ok('paid missions refused while roles_paid is off', /open later/.test(await fails(() => post(A, { kind: 'paid', title: 'Photograph rooftops', category: 'research', pay: 150, currency: 'usd', payNote: 'Paid on delivery by bank transfer.' }))));
+await db.exec(`update feature_flags set state = 'on' where key = 'roles_paid'`);
 const paid = await post(A, { kind: 'paid', title: 'Photograph rooftops', category: 'research', pay: 150, currency: 'usd', payNote: 'Paid on delivery by bank transfer.' });
 ok('a first paid mission waits for a moderator', paid.status === 'review' && paid.pay_currency === 'USD');
 await asAnon(async () => {
