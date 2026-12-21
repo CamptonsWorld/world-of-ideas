@@ -131,6 +131,10 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
         controls.autoRotateSpeed = 0.35;
         if (!listening.current) {
             listening.current = true;
+            // Phones: a swipe up or down over the globe scrolls the page (the
+            // controls set touch-action: none); a sideways swipe still turns it.
+            const canvas = g.renderer?.()?.domElement;
+            if (canvas) canvas.style.touchAction = 'pan-y';
             controls.addEventListener('start', () => { touched.current = true; controls.autoRotate = false; });
         }
         if (focus) g.pointOfView({ lat: focus.lat, lng: focus.lng, altitude: focus.altitude ?? 0.2 }, 1500);
