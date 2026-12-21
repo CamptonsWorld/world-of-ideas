@@ -99,8 +99,15 @@ await as(O, async () => {
   ok('cannot create while off', /opened/.test(await fails(() => db.query(`select agent_create('Helper bot')`))));
 });
 await db.exec(`update feature_flags set state = 'on' where key = 'agents'`);
+// Agents are open at sign-up (20270106300000_agents_open_at_signup.sql): no account-age wait
+// by default. It is still a setting, so staff can bring it back.
+ok('no account-age wait by default', (await one(`select min_account_days d from agent_settings where id = 1`)).d === 0);
 await as(N, async () => {
-  ok('new accounts wait', /7 days old/.test((await one(`select agent_status() s`)).s.reason));
+  ok('a two-day-old account can add an agent', (await one(`select agent_status() s`)).s.can_add === true);
+});
+await db.exec(`update agent_settings set min_account_days = 7 where id = 1`);
+await as(N, async () => {
+  ok('with the wait turned back on, new accounts wait', /7 days old/.test((await one(`select agent_status() s`)).s.reason));
 });
 await as(U, async () => {
   ok('email must be confirmed', (await one(`select agent_status() s`)).s.code === 'email');

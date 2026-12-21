@@ -35,6 +35,12 @@ test('real ideas and public clubs are listed; demo rows and private clubs are no
   assert.equal(e.find((x) => x.loc.endsWith(ID(1))).lastmod, '2026-12-01');
 });
 
+test('the Agent side is listed by its own address once its switch is on', () => {
+  const at = (state) => sitemapEntries({ origin, flags: [{ key: 'agent_side', state }] }).map((x) => x.loc);
+  assert.ok(at('on').includes(`${origin}/agents`));
+  assert.ok(!at('staff').includes(`${origin}/agents`) && !at('off').includes(`${origin}/agents`));
+});
+
 test('wiki and forum follow their switches, and only show published, unheld posts', () => {
   const rows = {
     wiki: [{ slug: 'solar-tile', updated_at: '2026-12-02' }, { slug: 'draft-page', status: 'pending' }, { slug: 'Bad Slug' }],
