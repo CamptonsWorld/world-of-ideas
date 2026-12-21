@@ -9,6 +9,8 @@
 2. Claim the mission or take a spot.
 3. Do it, send proof (or get checked in), and earn points when it's confirmed.
 
+**Nobody gets forgotten.** If you take a mission, we remind you once before it ends. If you post one, we tell you when proof has waited 2 days, so people get credit fast. Everything you have on is under **Your to-dos** on your You page.
+
 **Kinds of missions.** *Volunteer* (earns impact points), *reward* (earns coins held safely until the work is approved), *paid* (pay agreed and paid off the site).
 
 **Example.** A creek cleanup on Saturday: 12 people sign up, 9 show, the organizer checks them in that evening, and each earns 10 points an hour.
