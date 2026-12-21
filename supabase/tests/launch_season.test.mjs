@@ -233,6 +233,44 @@ const st = await as(S, () => one(`select daily_bank_status() s`));
 ok('staff see the bank, what is scheduled and what to review', st.s.ready >= 80 && st.s.scheduled.length === 2 && st.s.suggested.length === 2 && st.s.next.length === 7);
 ok('members cannot see the bank status', /staff only/.test(await fails(() => as(B, () => q(`select daily_bank_status()`)))));
 
+// Staff tools for the bank (20270105400000_daily_question_staff.sql).
+ok('the staff alert opens the Daily question tab', (await one(`select link from notifications where user_id = $1 and type = 'daily_question' limit 1`, [S])).link === '/?founder=questions');
+const add = (who, text, choices, theme = 'fun', next = false) => as(who, () => one(`select daily_add($1, $2, $3, $4) id`, [text, choices, theme, next]));
+ok('members cannot add to the bank', /only staff/.test(await fails(() => add(B, 'Which park needs a cleanup most?', ['North', 'South']))));
+ok('staff questions get the same checks', /2 to 4/.test(await fails(() => add(S, 'Which park needs a cleanup most?', ['North'])))
+  && /topic/.test(await fails(() => add(S, 'Which park needs a cleanup most?', ['North', 'South'], 'politics'))));
+const a1 = (await add(S, '  Which park   needs a cleanup most? ', [' North park ', 'South park', ''])).id;
+const a1row = await one(`select status, question, choices, sort, (select max(sort) from daily_questions where status = 'ready') m from daily_questions where id = $1`, [a1]);
+ok('added: tidied, in the bank, at the end of the line', a1row.status === 'ready' && a1row.question === 'Which park needs a cleanup most?'
+  && a1row.choices.join('|') === 'North park|South park' && a1row.sort === a1row.m);
+const a2 = (await add(S, 'What should the first crew snack be?', ['Oranges', 'Granola bars'], 'fun', true)).id;
+ok('"ask it next" puts it first in line', (await one(`select sort = (select min(sort) from daily_questions where status = 'ready') b from daily_questions where id = $1`, [a2])).b === true);
+ok('the same question twice is refused', /already in the bank/.test(await fails(() => add(S, 'which park needs a cleanup MOST?', ['A', 'B']))));
+const sortBefore = (await one(`select sort from daily_questions where id = $1`, [a1])).sort;
+await as(S, () => q(`select daily_edit($1, $2, $3, 'city')`, [a1, 'Which park needs a cleanup first?', ['North park', 'South park', 'River park']]));
+const a1edit = await one(`select question, choices, theme, sort from daily_questions where id = $1`, [a1]);
+ok('edit fixes the words and keeps its place', a1edit.question === 'Which park needs a cleanup first?' && a1edit.choices.length === 3 && a1edit.theme === 'city' && a1edit.sort === sortBefore);
+ok('members cannot edit', /only staff/.test(await fails(() => as(B, () => q(`select daily_edit($1, 'Which park needs it most now?', '{A,B}')`, [a1])))));
+ok('a question that went out cannot be edited', /already gone out/.test(await fails(() => as(S, () => q(`select daily_edit($1, 'A brand new wording here?', '{A,B}')`, [t.id]))))
+  && /already gone out/.test(await fails(() => as(S, () => q(`select daily_edit($1, 'A brand new wording here?', '{A,B}')`, [t2.id])))));
+await as(S, () => q(`select daily_edit($1, 'Which street in town needs a fresh coat of paint, most of all?', '{Main street,Side street}')`, [nextReady]));
+ok('a question on a day two or more days out can still be fixed', /most of all/.test((await one(`select question from daily_questions where id = $1`, [nextReady])).question));
+ok('tomorrow\'s question cannot be taken off its day', /already gone out/.test(await fails(() => as(S, () => q(`select daily_unschedule($1)`, [t2.id])))));
+await as(S, () => q(`select daily_unschedule($1)`, [nextReady]));
+const un = await one(`select status, ask_on, sort = (select min(sort) from daily_questions where status = 'ready') first from daily_questions where id = $1`, [nextReady]);
+ok('taken off its day: back in the bank, next in line', un.status === 'ready' && un.ask_on === null && un.first === true);
+ok('members cannot unschedule', /only staff/.test(await fails(() => as(B, () => q(`select daily_unschedule($1)`, [nextReady])))));
+const s3 = (await one(`select id from daily_questions where status = 'suggested' order by created_at limit 1`)).id;
+await as(S, () => q(`select daily_review($1, false, 'Too close to one we already have')`, [s3]));
+const st2 = (await as(S, () => one(`select daily_bank_status() s`))).s;
+const pastT = st2.recent.find((x) => x.id === t.id);
+ok('bank status: the switch, recent questions with real answers only, and recent declines', st2.switch === 'on' && st2.today === today
+  && pastT && pastT.answers === 3 && pastT.counts.join() === '1,2,0,0' && st2.recent.some((x) => x.id === t2.id)
+  && st2.declined.length === 1 && st2.declined[0].reason === 'Too close to one we already have' && st2.suggested.length === 1);
+ok('bank status: next in line starts with the unscheduled question', st2.next[0].id === nextReady && st2.next.some((x) => x.id === a2));
+await as(S, () => q(`select daily_review($1, true)`, [s3]));
+ok('a decline can be undone', (await one(`select status from daily_questions where id = $1`, [s3])).status === 'ready');
+
 // --- challenges ----------------------------------------------------------------------------------
 const cj = (who, slug) => as(who, () => one(`select * from challenge_join($1)`, [slug]));
 const step = (who, slug, n, on = true) => as(who, () => one(`select * from challenge_step($1, $2, $3)`, [slug, n, on]));

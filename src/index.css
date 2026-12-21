@@ -2680,3 +2680,21 @@ body.dark-mode .clubhouse-field::placeholder {
     font-size: 0.82rem !important;
   }
 }
+
+/* Home big-day banner: the live "states lit" dot (FlagshipBanner.jsx). */
+.woi-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: var(--dot, #2e7d32);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot, #2e7d32) 55%, transparent);
+    animation: woi-live-pulse 2.4s ease-out infinite;
+}
+@keyframes woi-live-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot, #2e7d32) 55%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .woi-live-dot { animation: none; }
+}
