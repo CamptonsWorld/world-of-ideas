@@ -693,7 +693,7 @@ const Layout = ({ children }) => {
                             <MenuItem icon="📜" label="My Ideas" leftMeta={`${influenceDisplay} ⚡`} badge={myIdeaCount || null} onClick={() => { localStorage.setItem('woi_dashboard_tab', 'my_ideas'); setCurrentPage('dashboard'); setIsMenuOpen(false); window.scrollTo(0, 0); }} />
                             <MenuItem icon="👥" label="Find Talent" onClick={() => { setIsMenuOpen(false); setCurrentPage('people'); window.scrollTo(0, 0); }} />
                             <MenuItem icon="🔮" label="Clubs" onClick={() => { setIsMenuOpen(false); setCurrentPage('groups'); window.scrollTo(0, 0); }} />
-                            {isOn('missions_globe') && <MenuItem icon="🌍" label="Missions map" onClick={() => { setIsMenuOpen(false); setCurrentPage('missions'); window.scrollTo(0, 0); }} />}
+                            {isOn('missions_globe') && <MenuItem icon="🌍" label="Globe" onClick={() => { setIsMenuOpen(false); setCurrentPage('missions'); window.scrollTo(0, 0); }} />}
                             {isOn('sponsors_grants') && <MenuItem icon="🤲" label="Sponsors & grants" onClick={() => { setIsMenuOpen(false); setCurrentPage('sponsors'); window.scrollTo(0, 0); }} />}
                             {isOn('volunteer_days') && <MenuItem icon="🤝" label="Volunteer" onClick={() => { setIsMenuOpen(false); setCurrentPage('volunteer'); window.scrollTo(0, 0); }} />}
                             {isOn('roles_marketplace') && <MenuItem icon="💼" label="Opportunities" onClick={() => { setIsMenuOpen(false); setCurrentPage('opportunities'); window.scrollTo(0, 0); }} />}
