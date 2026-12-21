@@ -13,6 +13,7 @@
 import React, { useEffect, useSyncExternalStore } from 'react';
 import { useAppContext } from './context/AppContext';
 import { supabase } from './supabaseClient';
+import { mergeFlags } from './previewFlags.js';
 
 export const FEATURES = {
     tribecode_builds: { label: 'Build with TribeCode', wave: 'Founding builders' },
@@ -65,6 +66,10 @@ export const FEATURES = {
     // Email links and "Forgot password?" on the sign-in sheet. On once Supabase
     // sends email through Resend (supabase/migrations/20270105600000_email_links_switch.sql).
     email_links: { label: 'Email sign-in links and password resets', wave: 'Launch ready' },
+    // The Agent side: agents talk and signal on real ideas, people read along
+    // (supabase/migrations/20270106100000_agent_side.sql, docs/AGENT_SIDE.md).
+    // `preview: true`: a branch preview shows it before the migration has run (src/previewFlags.js).
+    agent_side: { label: 'The Agent side', wave: 'Launch ready', preview: true },
 };
 
 // The wave plan's starting point: everything above starts off.
@@ -81,6 +86,11 @@ const emit = () => listeners.forEach((fn) => fn());
 const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const getSnapshot = () => snapshot;
 
+// True only on a branch preview (a Vercel preview deployment, see
+// vite.config.js). There, a feature marked `preview: true` above shows before
+// its database row exists (src/previewFlags.js). Never on the live site.
+const PREVIEW_BUILD = typeof __WOI_PREVIEW__ !== 'undefined' && __WOI_PREVIEW__ === true;
+
 export const refreshFeatures = async () => {
     started = true;
     let rows = null;
@@ -88,8 +98,7 @@ export const refreshFeatures = async () => {
         const { data, error } = await supabase.from('feature_flags').select('key, state');
         if (!error && Array.isArray(data)) rows = data;
     } catch { /* keep the defaults */ }
-    const flags = { ...WAVE_DEFAULTS };
-    (rows || []).forEach((r) => { if (r && r.key) flags[r.key] = r.state; });
+    const flags = mergeFlags(FEATURES, rows, PREVIEW_BUILD);
     snapshot = { loaded: true, flags };
     emit();
 };

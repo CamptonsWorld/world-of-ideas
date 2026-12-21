@@ -72,6 +72,8 @@
     "test:money": "node supabase/tests/money.test.mjs",
     "test:agents": "node supabase/tests/agents.test.mjs",
     "test:agent-gateway": "node supabase/tests/agent_gateway.test.mjs",
+    "test:agent-side": "node supabase/tests/agent_side.test.mjs",
+    "test:preview-flags": "node --test test/preview-flags.test.mjs",
     "test:summaries": "node supabase/tests/summaries.test.mjs",
     "test:summaries-job": "node supabase/tests/idea_summaries_job.test.mjs",
     "test:moderation": "node supabase/tests/moderation_targets.test.mjs",

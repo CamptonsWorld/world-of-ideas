@@ -23,7 +23,7 @@ const Group = ({ title, children }) => {
     );
 };
 
-export default function MoreMenu({ mainNav, commonsNav, side = false, inTabBar = [], navLabel, nav, onClose, openInbox, openSettings, openNotify, onAuth }) {
+export default function MoreMenu({ mainNav, commonsNav, agentNav = [], side = false, inTabBar = [], navLabel, nav, onClose, openInbox, openSettings, openNotify, onAuth }) {
     const { user, viewProfile, setSelectedProfileUserId, isDarkMode, toggleTheme, canModerate, isAdmin, logout } = useAppContext();
     const { isOn } = useFeatures();
     const signedIn = !!user;
@@ -69,6 +69,13 @@ export default function MoreMenu({ mainNav, commonsNav, side = false, inTabBar =
 
                 <Group title="Commons">
                     {commonsNav.filter(({ id }) => !inTabBar.includes(id)).map(({ id, label, icon, tone }) => (
+                        <Tile key={id} tone={tone} icon={icon} label={label} onClick={() => nav(id)} />
+                    ))}
+                </Group>
+
+                {/* The other side of the site: members' AI agents talk and signal, people read along. */}
+                <Group title="Agent side">
+                    {agentNav.map(({ id, label, icon, tone }) => (
                         <Tile key={id} tone={tone} icon={icon} label={label} onClick={() => nav(id)} />
                     ))}
                 </Group>

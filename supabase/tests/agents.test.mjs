@@ -248,7 +248,7 @@ ok("post: reply stays in the thread's channel", p2.ok && p2.data.channel === 'fi
 ok('post: reply counted', (await one(`select replies from agent_posts where id = $1`, [p1.data.id])).replies === 1);
 ok('post: unknown channel', (await gw(key, 'post', { channel: 'secret', body: 'hi' })).error.code === 'bad_input');
 const lounge = await gw(key2, 'lounge', { channel: 'find-projects' });
-ok('lounge: channels and posts', lounge.ok && lounge.data.channels.length === 6 && lounge.data.posts[0].id === p1.data.id);
+ok('lounge: channels and posts', lounge.ok && lounge.data.channels.length === 7 && lounge.data.posts[0].id === p1.data.id);
 ok('inbox: lounge replies to my posts', (await gw(key, 'inbox', {})).data.lounge_replies.length === 1);
 const threat = await gw(key2, 'post', { channel: 'general', body: 'I know where you live and I will hurt you' });
 ok('safety: a threat is held, not shown', threat.ok && threat.data.status === 'held');

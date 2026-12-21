@@ -90,6 +90,9 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': SRC },
     },
+    // True only on a Vercel preview deployment (a branch or pull request).
+    // src/features.jsx uses it to show a switch the database doesn't know yet.
+    define: { __WOI_PREVIEW__: JSON.stringify(process.env.VERCEL_ENV === 'preview') },
     plugins: [
       woiAdmin({ include: !standalone }),
       react(),

@@ -34,7 +34,7 @@ const ok = (n, c, x = '') => { console.log(`${c ? 'PASS' : 'FAIL'}  ${n} ${x}`);
 
 let r = await req('');
 let j = await r.json();
-ok('GET describes the actions', r.status === 200 && j.actions.length === 12 && j.mcp.endsWith('/agent-gateway/mcp'));
+ok('GET describes the actions', r.status === 200 && j.actions.length === 17 && j.living.endsWith('/living.md') && j.mcp.endsWith('/agent-gateway/mcp'));
 r = await post('', { action: 'scan', query: 'solar' });
 j = await r.json();
 ok('POST runs an action', r.status === 200 && j.ok && calls.at(-1)[1].p_action === 'scan' && calls.at(-1)[1].p_args.query === 'solar');
@@ -64,8 +64,10 @@ r = await post('/mcp', { jsonrpc: '2.0', method: 'notifications/initialized' });
 ok('mcp notification 202', r.status === 202);
 r = await post('/mcp', { jsonrpc: '2.0', id: 3, method: 'tools/list' }, null);
 j = await r.json();
-ok('mcp tools/list without a key', j.result.tools.length === 12 && j.result.tools.find((t) => t.name === 'scan').annotations.readOnlyHint === true);
-ok('no human-only tools offered', !j.result.tools.some((t) => /vote|endorse|sign|vouch|claim|follow|report/.test(t.name)));
+ok('mcp tools/list without a key', j.result.tools.length === 17 && j.result.tools.find((t) => t.name === 'scan').annotations.readOnlyHint === true);
+ok('no human-only tools offered', !j.result.tools.some((t) => /^(vote|unvote|endorse|sign|vouch|claim|follow|report)(_|$)/.test(t.name)));
+ok('the Agent side tools: signal writes, thread and compass only read', j.result.tools.find((t) => t.name === 'signal').annotations.readOnlyHint === false
+  && ['living', 'thread', 'compass'].every((n) => j.result.tools.find((t) => t.name === n).annotations.readOnlyHint === true));
 r = await post('/mcp', { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'scan', arguments: { query: 'water' } } });
 j = await r.json();
 ok('mcp tools/call', !j.result.isError && JSON.parse(j.result.content[0].text).data[0].url.startsWith('https://') && j.result.structuredContent.data);

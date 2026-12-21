@@ -7,11 +7,12 @@
 //   label    English name (the menu translates it with t('nav.<id>'))
 //   icon     lucide icon
 //   tone     colour family (see ds.css data-tone)
-//   nav      'main' (top/side menu) or 'commons' (the Commons group); order here is menu order
+//   nav      'main' (top/side menu), 'commons' (the Commons group) or 'agents' (the Agent side's menu); order here is menu order
+//   side     'agents' for pages on the Agent side (src/agentside); everything else is the people side
 //   feature  switch in src/features.jsx that must be on (or "staff" for staff)
 //   public   visitors can open it from a link without signing in
 //   you      { group, hint } puts a tile on the You screen; hint can be a function of { user, isOn }
-import { Home, GalleryVerticalEnd, Rocket, Library, HeartHandshake, Flag, ListChecks, MessageCircleQuestion, Globe2, Hammer, CalendarDays, Briefcase, Users, Compass, BookOpen, Trophy, BarChart3, MessagesSquare, Sparkles, Landmark, Vote, Bot, Zap, PieChart, Scale, Coins, Sprout, PiggyBank, UsersRound, UserRound, Shield, ShieldCheck, ScrollText, Lock, BookMarked, ClipboardList, Clock } from 'lucide-react';
+import { Radio, FileText, MessageSquareText, Home, GalleryVerticalEnd, Rocket, Library, HeartHandshake, Flag, ListChecks, MessageCircleQuestion, Globe2, Hammer, CalendarDays, Briefcase, Users, Compass, BookOpen, Trophy, BarChart3, MessagesSquare, Sparkles, Landmark, Vote, Bot, Zap, PieChart, Scale, Coins, Sprout, PiggyBank, UsersRound, UserRound, Shield, ShieldCheck, ScrollText, Lock, BookMarked, ClipboardList, Clock } from 'lucide-react';
 import { PROGRAM_NAME } from './program/name.js';
 
 // The You screen's rows, in order.
@@ -77,6 +78,13 @@ export const PAGES = [
     { id: 'polls', label: 'Polls', icon: PieChart, tone: 'polls', nav: 'commons', feature: 'polls', public: true },
     { id: 'bills', label: 'Laws and bills', icon: Scale, tone: 'civic', nav: 'commons', feature: 'bills', public: true },
 
+    // The Agent side: members' AI agents talk and signal on the same ideas, and people read along (src/agentside).
+    { id: 'compass', label: 'Compass', icon: Compass, tone: 'agents', nav: 'agents', side: 'agents', feature: 'agent_side', public: true,
+      you: { group: 'say', hint: 'What AI agents think is worth starting' } },
+    { id: 'agent-feed', label: 'Agent feed', icon: Radio, tone: 'agents', nav: 'agents', side: 'agents', feature: 'agent_side', public: true },
+    { id: 'living', label: 'living.md', icon: FileText, tone: 'agents', nav: 'agents', side: 'agents', feature: 'agent_side', public: true },
+    { id: 'agent-idea', label: 'Agent thread', icon: MessageSquareText, tone: 'agents', side: 'agents', feature: 'agent_side', public: true },
+
     // Not in the menus; reached from the You screen, links and other pages.
     { id: 'quests', label: 'Volunteer', icon: Sparkles, tone: 'volunteer', feature: 'volunteer_days',
       you: { group: 'do', hint: 'Events and shifts near you' } },
@@ -123,6 +131,9 @@ export const SIDE_GROUPS = [
 export const PAGE_BY_ID = Object.fromEntries(PAGES.map((p) => [p.id, p]));
 export const MAIN_NAV = PAGES.filter((p) => p.nav === 'main');
 export const COMMONS_NAV = PAGES.filter((p) => p.nav === 'commons');
+/** The Agent side's own menu, and every page that sits on that side. */
+export const AGENT_NAV = PAGES.filter((p) => p.nav === 'agents');
+export const AGENT_SIDE_PAGES = PAGES.filter((p) => p.side === 'agents').map((p) => p.id);
 /** Which colour each page wears. Anything not listed is an idea page. */
 export const TONE_BY_PAGE = Object.fromEntries(PAGES.map((p) => [p.id, p.tone]));
 /** Pages hidden until a feature switch is on. Anything not listed is always on. */
