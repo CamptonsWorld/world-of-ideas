@@ -22,7 +22,7 @@
     background: var(--a-surface); color: var(--a-ink);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
     font-family: var(--f-ui, 'Inter', system-ui, sans-serif);
-    display: flex; flex-direction: column; gap: 14px;
+    display: flex; flex-direction: column; gap: 16px;
 }
 @media (max-width: 520px) {
     .woi-auth-scrim { align-items: flex-end; padding: 0; }
@@ -41,13 +41,6 @@
 .woi-auth-title { margin: 0; padding-right: 36px; font: 700 24px/1.2 var(--f-head, 'Lexend', system-ui, sans-serif); color: var(--a-ink); }
 .woi-auth-sub { margin: -6px 0 0; font-size: 14px; line-height: 1.5; color: var(--a-ink-2); }
 
-.woi-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; border-radius: 999px; background: var(--a-pill); }
-.woi-auth-tabs button {
-    height: 34px; border: 0; border-radius: 999px; background: transparent; color: var(--a-ink-2);
-    font-weight: 600; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer;
-}
-.woi-auth-tabs button.is-on { background: var(--a-surface); color: var(--a-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
-
 .woi-auth-providers { display: grid; gap: 8px; }
 .woi-auth-provider {
     display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -65,10 +58,39 @@ body.dark-mode .woi-auth-provider.is-apple { background: #fff; color: #000; bord
 .woi-auth-providers.is-loading span { display: block; height: 44px; border-radius: 12px; background: var(--a-pill); animation: woi-auth-pulse 1.2s ease-in-out infinite; }
 @keyframes woi-auth-pulse { 50% { opacity: 0.5; } }
 
+/* Two or three sign-in buttons sit side by side; more stack. */
+.woi-auth-providers.is-row { grid-auto-flow: column; grid-auto-columns: 1fr; }
+.woi-auth-providers.is-row .woi-auth-provider { padding: 0 10px; gap: 8px; font-size: 14px; }
+.woi-auth-providers.is-loading { grid-template-columns: repeat(3, 1fr); }
+
+/* Age range: three chips instead of a dropdown. */
+.woi-auth-age { border: 0; margin: 0; padding: 0; min-width: 0; }
+.woi-auth-age legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--a-ink); }
+.woi-auth-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.woi-auth-chips label {
+    display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 6px;
+    border: 1px solid var(--a-line); border-radius: 999px; cursor: pointer; text-align: center;
+    font-size: 13px; font-weight: 600; color: var(--a-ink-2); background: var(--a-surface);
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.woi-auth-chips label:hover { background: var(--a-pill); }
+.woi-auth-chips label.is-on { border-color: var(--a-brand); color: var(--a-brand); background: color-mix(in srgb, var(--a-brand) 8%, transparent); }
+.woi-auth-chips input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.woi-auth-chips label:has(input:focus-visible) { outline: 2px solid var(--a-brand); outline-offset: 2px; }
+
 .woi-auth-or { display: flex; align-items: center; gap: 10px; color: var(--a-ink-2); font-size: 13px; }
 .woi-auth-or::before, .woi-auth-or::after { content: ''; flex: 1; height: 1px; background: var(--a-line); }
 
-.woi-auth-form { display: flex; flex-direction: column; gap: 12px; }
+.woi-auth-form { display: flex; flex-direction: column; gap: 10px; }
+.woi-auth-input {
+    box-sizing: border-box; width: 100%; height: 46px; padding: 0 14px;
+    border-radius: 12px; border: 1px solid var(--a-line); background: var(--a-field); color: var(--a-ink);
+    font-weight: 400; font-size: 15px; line-height: 1; font-family: inherit;
+}
+.woi-auth-input::placeholder { color: var(--a-ink-2); opacity: 0.8; }
+.woi-auth-input:focus { outline: none; border-color: var(--a-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-brand) 18%, transparent); }
+.woi-auth-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.woi-auth-link.is-quiet { color: var(--a-ink-2); font-weight: 500; font-size: 13px; }
 .woi-auth-field { display: flex; flex-direction: column; gap: 6px; }
 .woi-auth-field label { font-size: 13px; font-weight: 600; color: var(--a-ink); }
 .woi-auth-field input, .woi-auth-field select, .woi-auth-handle {
@@ -87,7 +109,8 @@ body.dark-mode .woi-auth-provider.is-apple { background: #fff; color: #000; bord
 .woi-auth-ok { font-size: 12px; color: var(--go, #0b7a5a); font-weight: 600; }
 .woi-auth-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .woi-auth-suggest button { border: 1px solid var(--a-line); background: var(--a-surface); color: var(--a-ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-.woi-auth-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--a-ink-2); user-select: none; }
+.woi-auth-check input { accent-color: var(--a-brand); }
+.woi-auth-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--a-ink-2); user-select: none; }
 
 .woi-auth-error {
     padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45;
@@ -99,12 +122,13 @@ body.dark-mode .woi-auth-provider.is-apple { background: #fff; color: #000; bord
 }
 .woi-auth-submit:hover:not(:disabled) { background: color-mix(in srgb, var(--a-brand) 85%, #000); }
 .woi-auth-submit:disabled { opacity: 0.6; cursor: default; }
+.woi-auth-form .woi-auth-submit { margin-top: 4px; }
 .woi-auth-link {
     align-self: center; border: 0; background: none; padding: 4px; cursor: pointer;
     color: var(--a-brand); font-weight: 600; font-size: 14px; line-height: 1.3; font-family: inherit;
 }
 .woi-auth-link:hover { text-decoration: underline; }
-.woi-auth-foot { margin: 2px 0 0; text-align: center; font-size: 14px; color: var(--a-ink-2); }
+.woi-auth-foot { margin: 0; padding-top: 14px; border-top: 1px solid var(--a-line); text-align: center; font-size: 14px; color: var(--a-ink-2); }
 .woi-auth-foot .woi-auth-link { padding: 0; }
 
 .woi-auth-sent { text-align: center; padding: 8px 4px; }
