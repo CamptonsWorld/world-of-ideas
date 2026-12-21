@@ -151,3 +151,16 @@ html:has(body[data-variant]) { scroll-padding-top: calc(var(--shell-top, 56px) +
     }
     body[data-variant] .ds-sheet.ds-more.is-side .ds-more-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ---------- Sidebar groups (Commons, Take part): a small heading that folds ---------- */
+.ds-side-group { display: flex; flex-direction: column; gap: var(--s1); }
+.ds-side-fold {
+    all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;
+    width: 100%; cursor: pointer; border-radius: var(--r-sm);
+    font: 600 var(--t-xs)/1 var(--f-ui); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em;
+    padding: var(--s3) var(--s2) var(--s2);
+}
+.ds-side-fold:hover { color: var(--ink); }
+.ds-side-fold:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ds-side-chev { transition: transform var(--dur-2, .2s) ease; }
+.ds-side-fold[aria-expanded='false'] .ds-side-chev { transform: rotate(-90deg); }

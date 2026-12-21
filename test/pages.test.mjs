@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGES, MAIN_NAV, COMMONS_NAV, TONE_BY_PAGE, PAGE_FEATURE, PUBLIC_PAGES, YOU_GROUPS, youTiles } from '../src/pages.js';
+import { PAGES, MAIN_NAV, COMMONS_NAV, SIDE_GROUPS, PAGE_BY_ID, TONE_BY_PAGE, PAGE_FEATURE, PUBLIC_PAGES, YOU_GROUPS, youTiles } from '../src/pages.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -68,4 +68,13 @@ test('the shell, context and switches read the list instead of their own copies'
   const you = read('src/redesign/screens/YouScreen.jsx');
   assert.match(you, /youTiles\(/);
   assert.doesNotMatch(you, /<Tile[^>]*nav\('(forum|wiki|needs|library|fund|store)'\)/, 'page tiles come from src/pages.js');
+});
+
+test('the sidebar groups stay short and only name real menu pages', () => {
+  const ids = SIDE_GROUPS.flatMap((g) => g.ids);
+  assert.equal(new Set(ids).size, ids.length, 'a page sits in two sidebar groups');
+  for (const id of ids) assert.ok(PAGE_BY_ID[id]?.nav, `${id} is not a menu page`);
+  for (const g of SIDE_GROUPS) assert.ok(g.ids.length <= 7, `${g.id} is too long`);
+  assert.ok(SIDE_GROUPS[0].ids.includes('missions'), 'the Globe sits in the core places');
+  assert.equal(SIDE_GROUPS.find((g) => g.id === 'commons')?.label, 'Commons');
 });
