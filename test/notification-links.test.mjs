@@ -30,6 +30,8 @@ const PAGES = new Set([...PAGE_LIST.map((p) => p.id).filter((id) => !NOT_LINKABL
 const ITEM_PARAMS = new Set([...app.match(/const ITEM_LINKS = \{([\s\S]*?)\n\};/)[1].matchAll(/^\s+(\w+): \{/gm)].map((m) => m[1]));
 const OTHER_PARAMS = new Set(['idea', 'profile', 'club', 'messages', 'settings', 'create', 'unsubscribe', 'tab', 'thread', 'wiki', 'policy', 'mini', 'poll', 'bill', 'campaign', 'feedback']);
 const PATHS = new Set(['/', '/rules', '/safety', '/helpers', '/apply']);
+// Addresses the app reads itself. Each needs a route in vercel.json, or a visitor who loads it gets a 404.
+const ROUTED = [...PATHS, '/admin', '/agents'].filter((p) => p !== '/');
 
 // Every literal link the migrations save on a notification.
 const saved = () => {
@@ -62,6 +64,14 @@ test('every link the database saves opens a page the app knows', () => {
       check(t.href.replace(/=x$/, '='), `${link} (${type})`);
     }
   }
+});
+
+test('every page address the app reads has a route on the server', () => {
+  const sources = new Set(JSON.parse(read('vercel.json')).rewrites.map((r) => r.source));
+  for (const p of ROUTED) assert.ok(sources.has(p), `${p} has no route in vercel.json, so opening it gives a 404`);
+  const inApp = [...app.matchAll(/pagePath === '(\/[a-z]+)'/g)].map((m) => m[1]);
+  assert.ok(inApp.length >= 4, 'found the addresses App.jsx reads');
+  for (const p of inApp) assert.ok(ROUTED.includes(p), `${p}: add it to PATHS here and to vercel.json`);
 });
 
 test('staff alerts saved as /admin open the tool that handles them', () => {

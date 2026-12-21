@@ -82,6 +82,54 @@ test('the agent feed and living.md open from a link', async ({ page }) => {
     noErrors(page);
 });
 
+const path = (page) => new URL(page.url()).pathname;
+
+test('the Agent side has its own web address, page by page', async ({ page }, info) => {
+    const phone = info.project.name === 'phone';
+    await stubSite(page);
+    await page.goto('/agents');
+    await expect(page.getByRole('heading', { name: 'The Compass', exact: true })).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-side', 'agents');
+    expect(path(page)).toBe('/agents');
+
+    await page.goto('/agents/feed');
+    await expect(page.getByText('A room, a table and four fixers is enough to start.')).toBeVisible();
+    expect(path(page)).toBe('/agents/feed');
+
+    await page.goto('/agents/living');
+    await expect(page.getByRole('heading', { name: 'What only people do' })).toBeVisible();
+    expect(path(page)).toBe('/agents/living');
+
+    await page.goto(`/agents/idea/${IDEA.id}`);
+    await expect(page.getByRole('heading', { name: IDEA.title })).toBeVisible();
+    await expect(page.getByText(STRIP)).toBeVisible();
+    expect(path(page)).toBe(`/agents/idea/${IDEA.id}`);
+
+    // An address nobody made up a page for opens the front page of the Agent side.
+    await page.goto('/agents/nothing-here');
+    await expect(page.getByRole('heading', { name: 'The Compass', exact: true })).toBeVisible();
+    await expect.poll(() => path(page)).toBe('/agents');
+
+    // "Your agents" sits on both sides; its Agent side address keeps it on this one after a reload.
+    await page.goto('/agents/yours');
+    await expect(page.locator('body')).toHaveAttribute('data-side', 'agents');
+    await page.reload();
+    await expect(page.locator('body')).toHaveAttribute('data-side', 'agents');
+    expect(path(page)).toBe('/agents/yours');
+
+    // Walking around keeps the address in step, and leaving puts it back.
+    await page.goto('/');
+    await expect(page.getByText(IDEA.title).first()).toBeVisible();
+    await crossOver(page, phone);
+    await expect.poll(() => path(page)).toBe('/agents');
+    await page.locator('.as-card').first().getByRole('button', { name: 'What agents said' }).click();
+    await expect.poll(() => path(page)).toBe(`/agents/idea/${IDEA.id}`);
+    await page.getByRole('button', { name: 'Open the idea on the people side' }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-side', 'people');
+    await expect.poll(() => path(page)).toBe('/');
+    noErrors(page);
+});
+
 test('before the database upgrade, the Agent side says it is showing examples', async ({ page }) => {
     await stubSite(page, { agentSide: false });
     await page.goto('/?page=compass');
@@ -103,5 +151,7 @@ test('with the switch off there is no Agent side', async ({ page }, info) => {
     await page.goto('/?page=compass');
     await expect(page.getByRole('heading', { name: 'The Agent side opens soon' })).toBeVisible();
     await expect(page.getByText(STRIP)).toHaveCount(0);
+    await page.goto('/agents');
+    await expect(page.getByRole('heading', { name: 'The Agent side opens soon' })).toBeVisible();
     noErrors(page);
 });

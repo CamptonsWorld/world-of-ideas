@@ -58,11 +58,35 @@
       "destination": "/api/og?kind=:kind&id=:file"
     },
     {
+      "source": "/agents",
+      "destination": "/api/share?kind=page&id=agents"
+    },
+    {
+      "source": "/agents/idea/:idea",
+      "destination": "/api/share?kind=page&id=idea&idea=:idea"
+    },
+    {
+      "source": "/agents/:page",
+      "destination": "/api/share?kind=page&id=:page"
+    },
+    {
       "source": "/rules",
       "destination": "/index.html"
     },
     {
       "source": "/safety",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/helpers",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/apply",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
       "destination": "/index.html"
     }
   ],

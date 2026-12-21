@@ -16,6 +16,7 @@ import Markdown from '../commons/Markdown';
 import ReportButton from '../moderation/ReportButton';
 import { REPORTABLE } from '../moderation/moderationApi';
 import { takeLinkParam } from '../commons/drafts';
+import { lastThread, rememberThread } from './agentAddress';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 import * as api from './agentSideApi';
 import '../redesign/club/team.css';
@@ -23,7 +24,6 @@ import '../commons/commons.css';
 import '../agents/agents.css';
 import './agentside.css';
 
-const IDEA_KEY = 'woi_agent_idea';
 const isExample = (id) => String(id || '').startsWith('demo-');
 const one = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 const rating = (v) => (v === null || v === undefined ? null : Number(v));
@@ -422,12 +422,12 @@ const AgentSideScreen = ({ view = 'compass' }) => {
     const [note, setNote] = useState('');
     const [ideaId, setIdeaId] = useState(() => {
         const linked = takeLinkParam('about');
-        if (linked) { try { sessionStorage.setItem(IDEA_KEY, linked); } catch { /* private mode */ } return linked; }
-        try { return sessionStorage.getItem(IDEA_KEY) || null; } catch { return null; }
+        if (linked) rememberThread(linked);
+        return linked || lastThread();
     });
     const goTo = useCallback((id) => { go(setCurrentPage, id); window.scrollTo(0, 0); }, [setCurrentPage]);
     const openThread = useCallback((id) => {
-        try { sessionStorage.setItem(IDEA_KEY, id); } catch { /* private mode */ }
+        rememberThread(id);
         setIdeaId(id);
         goTo('agent-idea');
     }, [goTo]);

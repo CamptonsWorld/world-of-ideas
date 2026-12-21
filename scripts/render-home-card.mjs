@@ -1,7 +1,7 @@
-// Renders the home page's link preview, public/og-default.png (1200x630),
-// from scripts/home-card/home-card.html with a headless browser, so the card
-// uses the site's real fonts, icon and colors.
-//   npm run cards:home
+// Renders the fixed link previews (1200x630) with a headless browser, so the
+// cards use the site's real fonts, icon and colors.
+//   npm run cards:home     scripts/home-card/home-card.html -> public/og-default.png
+//   npm run cards:agents   scripts/agents-card/agents-card.html -> public/og-agents.png
 // Needs Playwright with Chromium (npx playwright install chromium) once.
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -17,8 +17,13 @@ if (!chromium) {
     process.exit(1);
 }
 
-const page = fileURLToPath(new URL('./home-card/home-card.html', import.meta.url));
-const out = fileURLToPath(new URL('../public/og-default.png', import.meta.url));
+const CARDS = {
+    home: ['./home-card/home-card.html', 'public/og-default.png'],
+    agents: ['./agents-card/agents-card.html', 'public/og-agents.png'],
+};
+const [from, to] = CARDS[process.argv[2] || 'home'];
+const page = fileURLToPath(new URL(from, import.meta.url));
+const out = fileURLToPath(new URL(`../${to}`, import.meta.url));
 
 const browser = await chromium.launch();
 try {
@@ -27,7 +32,7 @@ try {
     await tab.evaluate(() => document.fonts.ready);
     await tab.waitForLoadState('networkidle');
     await tab.screenshot({ path: out, type: 'png' });
-    console.log('public/og-default.png');
+    console.log(to);
 } finally {
     await browser.close();
 }
