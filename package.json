@@ -8,6 +8,7 @@
     "build": "node scripts/fetch-admin.mjs && vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
+    "e2e": "playwright test",
     "test:db": "node supabase/tests/schema.test.mjs",
     "test:ranking": "node supabase/tests/feed_ranking.test.mjs",
     "test:identity": "node supabase/tests/identity.test.mjs",
@@ -100,6 +101,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@fontsource/lexend": "^5.3.1",
+    "@playwright/test": "^1.63.0",
     "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",

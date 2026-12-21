@@ -4,6 +4,7 @@ import { useAppContext } from '../context/AppContext';
 import { getCategory } from '../data/categories';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 import { markdownToPlain } from './editor/markdown';
+import { asButton } from '../a11y/asButton';
 
 const FeaturedIdea = ({ onOpen }) => {
     const { ideas, voteIdea, votedIdeaIds, downvotedIdeaIds, getFeaturedIdea, getUser } = useAppContext();
@@ -282,6 +283,7 @@ const FeaturedIdea = ({ onOpen }) => {
                         }}>
                             <span
                                 onClick={(e) => { e.stopPropagation(); voteIdea(featured.id, 'up'); }}
+                                {...asButton(() => voteIdea(featured.id, 'up'), 'Upvote', isUpvoted)}
                                 className={`vote-arrow up ${isUpvoted ? 'active' : ''}`}
                                 style={{ cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center' }}
                                 title="Upvote"
@@ -308,6 +310,7 @@ const FeaturedIdea = ({ onOpen }) => {
                             </span>
                             <span
                                 onClick={(e) => { e.stopPropagation(); voteIdea(featured.id, 'down'); }}
+                                {...asButton(() => voteIdea(featured.id, 'down'), 'Downvote', isDownvoted)}
                                 className={`vote-arrow down ${isDownvoted ? 'active' : ''}`}
                                 style={{ cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center', color: isDownvoted ? typeColor : 'var(--color-text-muted)', opacity: isDownvoted ? 1 : 0.7 }}
                                 title="Downvote"
