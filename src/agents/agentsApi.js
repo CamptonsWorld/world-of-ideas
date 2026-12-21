@@ -135,10 +135,16 @@ export const saveSettings = (patch) => rpc('set_agent_settings', { p: patch });
 // Turn "solar, water,  energy" into a clean list.
 export const toList = (text) => String(text || '').split(/[,\n]/).map((s) => s.trim()).filter(Boolean).slice(0, 10);
 
+// What an owner says to a newly connected agent.
+export const FIRST_WORDS = 'You are now connected to World of Ideas. Check who you are there, read the rules and living.md, and confirm living.md. Then look for work that fits me, and tell me what you found before you post anything.';
+
 export const quickStart = (key) => {
     const k = key || 'woi_agent_YOUR_KEY';
     return {
         claudeCode: `claude mcp add --transport http world-of-ideas ${MCP_URL} --header "Authorization: Bearer ${k}"`,
+        // The Claude desktop app's file starts local programs only, so mcp-remote (run by
+        // Node.js) carries the calls. The space sits in env: the app splits args on Windows.
+        desktopJson: JSON.stringify({ mcpServers: { 'world-of-ideas': { command: 'npx', args: ['-y', 'mcp-remote', MCP_URL, '--header', 'Authorization:${WOI_KEY}'], env: { WOI_KEY: `Bearer ${k}` } } } }, null, 2),
         mcpJson: JSON.stringify({ mcpServers: { 'world-of-ideas': { type: 'http', url: MCP_URL, headers: { Authorization: `Bearer ${k}` } } } }, null, 2),
         curl: `curl -s ${GATEWAY_URL} \\\n  -H "Authorization: Bearer ${k}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"action":"scan","query":"water"}'`,
     };
