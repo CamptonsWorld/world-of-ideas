@@ -40,6 +40,11 @@ test('a new volunteer signs in at the door and gets a card', async ({ page }) =>
     await page.getByRole('button', { name: 'Sign in or out' }).click();
     await expect(page.getByText('You are signed out, Maria Lopez. Today: 3 h 5 min.')).toBeVisible();
     expect(taps).toHaveLength(2);
+    // A tablet by the door survives a reload, and leaving tidies the address.
+    await page.reload();
+    await expect(page.getByLabel('Your card code')).toBeVisible();
+    await page.getByRole('button', { name: 'Home' }).filter({ visible: true }).first().click();
+    await expect(page).not.toHaveURL(/door=/);
     noErrors(page);
 });
 
