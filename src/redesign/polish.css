@@ -138,3 +138,16 @@ body[data-variant] .feed-container h2.section-title {
 body[data-variant] ::selection { background: color-mix(in srgb, var(--hue, var(--brand)) 22%, transparent); }
 /* Smooth scrolling for in-page jumps (not for page changes, which jump to the top). */
 html:has(body[data-variant]) { scroll-padding-top: calc(var(--shell-top, 56px) + 12px); }
+
+/* ---------- Sidebar: a few core places, the rest under More ---------- */
+.ds-side-more { color: var(--ink-2); }
+.ds-side-more[aria-expanded='true'] { background: var(--bg-pill); color: var(--ink); }
+/* More from the desktop sidebar opens as a wide panel beside the sidebar. */
+@media (min-width: 1024px) {
+    body[data-variant] .ds-sheet.ds-more.is-side {
+        top: 12px; bottom: 12px; left: calc(var(--shell-side) + 12px); right: auto;
+        width: min(620px, calc(100vw - var(--shell-side) - 24px)); max-height: none;
+        transform-origin: top left;
+    }
+    body[data-variant] .ds-sheet.ds-more.is-side .ds-more-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
