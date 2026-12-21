@@ -20,6 +20,7 @@
     "test:licenses": "node supabase/tests/licenses.test.mjs",
     "test:spread": "node supabase/tests/spread.test.mjs",
     "test:missions": "node supabase/tests/missions.test.mjs",
+    "test:follow-through": "node supabase/tests/follow_through_nudges.test.mjs",
     "test:open-work": "node supabase/tests/open_work.test.mjs",
     "test:flagship": "node supabase/tests/flagship.test.mjs",
     "test:open-work-outside": "node supabase/tests/open_work_outside.test.mjs",
@@ -82,8 +83,7 @@
     "test:pages": "node --test test/pages.test.mjs",
     "test:covers": "node supabase/tests/idea_covers.test.mjs",
     "test:notify-links": "node --test test/notification-links.test.mjs",
-    "test:small-platform": "node supabase/tests/small_platform.test.mjs",
-    "test:follow-through": "node supabase/tests/follow_through_nudges.test.mjs"
+    "test:small-platform": "node supabase/tests/small_platform.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
