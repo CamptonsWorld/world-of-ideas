@@ -37,7 +37,7 @@ body[data-variant] .ds-shell-main > .home-hero,
 body[data-variant] .ds-shell-main > .feed-container,
 body[data-variant] .ds-shell-main > .people-feed-section,
 body[data-variant] .ds-shell-main > .guides-feed-section {
-    animation: ds-rise var(--dur-3) var(--ease-out) both;
+    animation: ds-rise var(--dur-3) var(--ease-out) backwards;
 }
 body[data-variant] .ds-page > :nth-child(2) { animation-delay: 30ms; }
 body[data-variant] .ds-page > :nth-child(3) { animation-delay: 60ms; }
@@ -46,13 +46,22 @@ body[data-variant] .ds-page > :nth-child(n+5) { animation-delay: 120ms; }
 body[data-variant] .ds-shell-main > .feed-container { animation-delay: 50ms; }
 
 /* Cards in a grid cascade in, a few at a time. */
-body[data-variant] .ds-grid > * { animation: ds-rise var(--dur-3) var(--ease-out) both; }
+body[data-variant] .ds-grid > * { animation: ds-rise var(--dur-3) var(--ease-out) backwards; }
 body[data-variant] .ds-grid > :nth-child(2) { animation-delay: 25ms; }
 body[data-variant] .ds-grid > :nth-child(3) { animation-delay: 50ms; }
 body[data-variant] .ds-grid > :nth-child(4) { animation-delay: 75ms; }
 body[data-variant] .ds-grid > :nth-child(5) { animation-delay: 100ms; }
 body[data-variant] .ds-grid > :nth-child(6) { animation-delay: 125ms; }
 body[data-variant] .ds-grid > :nth-child(n+7) { animation-delay: 150ms; }
+
+/* A page that opens with a pop-up already showing (an idea link, a profile
+   link) skips the rise: while anything is moving with a transform, a fixed
+   pop-up inside it is sized to that box instead of the screen. The fill mode
+   above is "backwards" for the same reason, so nothing keeps a transform once
+   the rise is over. */
+body[data-variant] .ds-shell-main > :has(.dimmer-overlay, .ds-overlay, .ds-sheet, [aria-modal='true']),
+body[data-variant] .ds-page > :has(.dimmer-overlay, .ds-overlay, .ds-sheet, [aria-modal='true']),
+body[data-variant] .ds-grid > :has(.dimmer-overlay, .ds-overlay, .ds-sheet, [aria-modal='true']) { animation: none !important; }
 
 /* ---------- gliding highlight (motion.js useGlide) ---------- */
 .ds-tabs.has-glide,
@@ -122,13 +131,13 @@ body[data-variant] :is(.ds-btn, .ds-create, .ds-tab-create, .ds-tile, .ds-iconbt
 /* ---------- sheets and overlays: a softer arrival ---------- */
 .ds-scrim { animation: ds-fade var(--dur-2) ease both; }
 @media (min-width: 761px) {
-    .ds-sheet { animation: ds-pop var(--dur-2) var(--ease-out) both; transform-origin: top right; }
+    .ds-sheet { animation: ds-pop var(--dur-2) var(--ease-out) backwards; transform-origin: top right; }
 }
 @media (max-width: 760px) {
-    .ds-sheet { animation: ds-up var(--dur-3) var(--ease-out) both; }
+    .ds-sheet { animation: ds-up var(--dur-3) var(--ease-out) backwards; }
 }
 @keyframes ds-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
-.ds-overlay { animation: ds-overlay-in var(--dur-3) var(--ease-out) both; }
+.ds-overlay { animation: ds-overlay-in var(--dur-3) var(--ease-out) backwards; }
 @keyframes ds-overlay-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* ---------- loading ---------- */
