@@ -42,11 +42,32 @@
   box-shadow: 0 0 0 1px var(--color-border) !important;
 }
 .idea-page-cover {
+  position: relative;
   height: 200px;
   flex-shrink: 0;
   background-size: cover;
   background-position: center;
   transition: height 0.3s ease;
+}
+.idea-page-cover-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  max-width: calc(100% - 16px);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff !important;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.idea-page-cover-credit:hover,
+.idea-page-cover-credit:focus-visible {
+  text-decoration: underline;
 }
 .idea-page .idea-details-title {
   font-size: clamp(1.8rem, 5vw, 2.8rem) !important;

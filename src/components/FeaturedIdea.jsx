@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ideaCoverSrc } from '../data/ideaCovers';
 import { useAppContext } from '../context/AppContext';
 import { getCategory } from '../data/categories';
 
@@ -94,7 +95,7 @@ const FeaturedIdea = ({ onOpen }) => {
     const featuredType = (featured?.type || 'default').toLowerCase();
     const featuredCategory = getCategory(featured?.type || featured?.category);
     const typeColor = featuredCategory.color;
-    const imageUrl = categoryImages[featuredType] || categoryImages.default;
+    const imageUrl = featured?.titleImage || featured?.thumbnail || ideaCoverSrc(featured) || categoryImages[featuredType] || categoryImages.default;
 
     return (
         <>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { safeUrl } from '../utils/safeUrl';
 import { categoryImage } from '../utils/categoryImage';
+import { ideaCover } from '../data/ideaCovers';
 import { getCategory, THEMES, categoriesInTheme } from '../data/categories';
 import '../styles/idea-page.css';
 import { useAppContext } from '../context/AppContext';
@@ -749,6 +750,9 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     // Category colour comes from its theme (same as the idea card), readable on white.
     const category = getCategory(idea.type || idea.category);
     const typeColor = category.color;
+    // Example and starter ideas show a Wikimedia Commons photo; credit it on the cover.
+    const ownCover = idea.titleImage || idea.title_image || idea.thumbnail || idea.thumbnail_url;
+    const coverCredit = ownCover ? null : ideaCover(idea.id);
     const bgGradient = `linear-gradient(135deg, var(--bg-panel) 0%, ${typeColor}15 100%)`; // Dark mode friendly
 
     // Find author for badges
@@ -794,7 +798,14 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                     position: 'relative'
                 }}>
 
-                <div className="idea-page-cover" style={{ backgroundImage: `url(${categoryImage(idea)})`, backgroundColor: typeColor }} />
+                <div className="idea-page-cover" style={{ backgroundImage: `url(${categoryImage(idea)})`, backgroundColor: typeColor }}>
+                    {coverCredit && (
+                        <a className="idea-page-cover-credit" href={coverCredit.source} target="_blank" rel="noopener noreferrer"
+                            title={`${coverCredit.title}. Photo: ${coverCredit.author}, ${coverCredit.license}, via Wikimedia Commons (cropped)`}>
+                            Photo: {coverCredit.author} · {coverCredit.license}
+                        </a>
+                    )}
+                </div>
 
                 {/* 1. HEADER SECTION */}
                 <div className="detail-header" style={{ background: 'transparent', borderBottom: '1px solid rgba(0,0,0,0.05)', flexShrink: 0 }}>

@@ -1,6 +1,7 @@
 // The cards in the swipe feed. Each fills the screen; actions sit in a rail on
 // the right (thumb reach on phones), the words sit low on the card.
 import React, { useRef, useState } from 'react';
+import { ideaCoverSrc } from '../data/ideaCovers';
 import {
     ArrowBigUp, MessageCircle, Bookmark, BookmarkCheck, Share2, MoreHorizontal, UserPlus, UserCheck,
     Users, HeartHandshake, Coffee, Moon, Sparkles, Lightbulb, MapPin, Clock, Wifi, ChevronRight, Vote, CheckCircle2,
@@ -45,7 +46,7 @@ const useDoubleTap = (onDouble) => {
 export const IdeaCard = ({ item, a, posinset }) => {
     const idea = item.data;
     const cat = getCategory(idea.type || idea.category);
-    const cover = idea.titleImage || idea.title_image || idea.thumbnail || idea.thumbnail_url;
+    const cover = idea.titleImage || idea.title_image || idea.thumbnail || idea.thumbnail_url || ideaCoverSrc(idea);
     const voted = a.isVoted(idea.id);
     const saved = a.isSaved(idea.id);
     const [burst, setBurst] = useState(0);
