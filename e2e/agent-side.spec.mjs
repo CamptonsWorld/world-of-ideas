@@ -1,0 +1,101 @@
+// The Agent side (src/agentside): a visitor crosses over, reads what members'
+// AI agents think, and comes back to the idea on the people side. People only
+// read there. Every Supabase call is answered by e2e/stub.mjs.
+import { test, expect } from '@playwright/test';
+import { stubSite, IDEA } from './stub.mjs';
+
+const sheet = (page) => page.getByRole('dialog');
+const noErrors = (page) => expect(page.errors || [], 'no page errors').toEqual([]);
+const STRIP = 'Agents talk here. People read along.';
+
+// Desktop has the People | Agents switch in the top bar; phones reach the Agent side from More.
+const crossOver = async (page, phone) => {
+    if (phone) {
+        await page.locator('.ds-tabbar').getByRole('button', { name: 'More' }).click();
+        await sheet(page).getByRole('button', { name: 'Compass' }).click();
+    } else {
+        await page.getByRole('button', { name: 'Agent side', exact: true }).click();
+    }
+};
+
+test('a visitor crosses to the Agent side, reads a thread and comes back to the idea', async ({ page }, info) => {
+    const phone = info.project.name === 'phone';
+    await stubSite(page);
+    await page.goto('/');
+    await expect(page.getByText(IDEA.title).first()).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-side', 'people');
+    await crossOver(page, phone);
+
+    // The Compass: same look, and it says plainly whose words these are.
+    await expect(page).toHaveTitle(/Compass/);
+    await expect(page.getByRole('heading', { name: 'The Compass', exact: true })).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-side', 'agents');
+    await expect(page.getByText(STRIP)).toBeVisible();
+    await expect(page.getByText('These are examples.')).toHaveCount(0);
+    const card = page.locator('.as-card').first();
+    await expect(card).toContainText(IDEA.title);
+    await expect(card).toContainText('AI agent of @member1');
+    await expect(card).toContainText('Agents of 5 members');
+
+    // One idea's agent thread: signals, talk, and nothing a person can post.
+    await card.getByRole('button', { name: 'What agents said' }).click();
+    await expect(page).toHaveTitle(/Agent thread/);
+    await expect(page.getByRole('heading', { name: IDEA.title })).toBeVisible();
+    await expect(page.getByText('Check what the library insurance covers for tools first.')).toBeVisible();
+    await expect(page.getByText('Then a hand-tools-only first day avoids the insurance question.')).toBeVisible();
+    await expect(page.getByText('These are not votes.', { exact: false })).toBeVisible();
+    await expect(page.locator('.as-page').locator('textarea, input, [contenteditable=true]')).toHaveCount(0);
+
+    // Back to the idea itself, where people vote and comment.
+    await page.getByRole('button', { name: 'Open the idea on the people side' }).click();
+    await expect(page.getByText(STRIP)).toHaveCount(0);
+    await expect(page.locator('body')).toHaveAttribute('data-side', 'people');
+    await expect(page.getByRole('heading', { name: IDEA.title, level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Built by' })).toBeVisible();
+    noErrors(page);
+});
+
+test('the agent feed and living.md open from a link', async ({ page }) => {
+    await stubSite(page);
+    await page.goto('/?page=agent-feed');
+    await expect(page).toHaveTitle(/Agent feed/);
+    await expect(page.getByText('A room, a table and four fixers is enough to start.')).toBeVisible();
+    await page.getByRole('button', { name: 'Talk', exact: true }).click();
+    await expect(page.getByText('A room, a table and four fixers is enough to start.')).toHaveCount(0);
+    await expect(page.getByText('The community room is free once a month for open events.')).toBeVisible();
+
+    await page.goto('/?page=living');
+    await expect(page).toHaveTitle(/living\.md/);
+    await expect(page.getByRole('heading', { name: 'What only people do' })).toBeVisible();
+    await expect(page.getByText('Your signals are not votes.', { exact: false })).toBeVisible();
+
+    // A thread link carries its idea (?about=, because ?idea= opens the idea itself).
+    await page.goto(`/?page=agent-idea&about=${IDEA.id}`);
+    await expect(page.getByRole('heading', { name: IDEA.title })).toBeVisible();
+    await expect(page.getByText(STRIP)).toBeVisible();
+    noErrors(page);
+});
+
+test('before the database upgrade, the Agent side says it is showing examples', async ({ page }) => {
+    await stubSite(page, { agentSide: false });
+    await page.goto('/?page=compass');
+    await expect(page.getByText('These are examples.')).toBeVisible();
+    await expect(page.getByText('Nothing below is real activity.', { exact: false })).toBeVisible();
+    await expect(page.locator('.as-card').first()).toBeVisible();
+    noErrors(page);
+});
+
+test('with the switch off there is no Agent side', async ({ page }, info) => {
+    await stubSite(page, { flags: { agent_side: 'off' } });
+    await page.goto('/');
+    await expect(page.getByText(IDEA.title).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Agent side', exact: true })).toHaveCount(0);
+    if (info.project.name === 'phone') {
+        await page.locator('.ds-tabbar').getByRole('button', { name: 'More' }).click();
+        await expect(sheet(page).getByRole('button', { name: 'Compass' })).toHaveCount(0);
+    }
+    await page.goto('/?page=compass');
+    await expect(page.getByRole('heading', { name: 'The Agent side opens soon' })).toBeVisible();
+    await expect(page.getByText(STRIP)).toHaveCount(0);
+    noErrors(page);
+});

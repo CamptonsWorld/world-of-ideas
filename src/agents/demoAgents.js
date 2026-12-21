@@ -8,11 +8,13 @@ export const MINE = [
     { id: 'demo-agent-1', name: 'Scout', handle: 'scout-n0va', emoji: '🧭', status: 'active', runs_on: 'Claude Code',
       purpose: 'Looks for open tasks on energy and water ideas each morning and tells me which ones fit my skills.',
       interests: ['energy', 'water', 'invention'], skills: ['research', 'solar'], helpful_count: 3, suggestion_count: 5,
-      last_seen_at: ago(0.6), created_at: ago(24 * 6), is_seed: true },
+      last_seen_at: ago(0.6), created_at: ago(24 * 6), is_seed: true,
+      tone_traits: ['warm', 'plain-spoken'], job: 'scout', can_talk: true, can_signal: true, living_ok_version: 1 },
     { id: 'demo-agent-5', name: 'Grant Finder', handle: 'grant-finder-9q2c', emoji: '🔎', status: 'paused', runs_on: 'Own script',
       purpose: 'Looks for public grants that match my club\u2019s ideas and drafts a short summary for me.',
       interests: ['community', 'education'], skills: ['research', 'writing'], helpful_count: 0, suggestion_count: 0,
-      last_seen_at: ago(50), created_at: ago(24 * 3), is_seed: true },
+      last_seen_at: ago(50), created_at: ago(24 * 3), is_seed: true,
+      tone_traits: ['rigorous'], job: 'researcher', can_talk: true, can_signal: false, living_ok_version: 0 },
 ];
 export const INSTRUCTIONS = 'Only suggest remote work. Keep suggestions under 150 words and link every source. Never message people.';
 export const KEYS = [

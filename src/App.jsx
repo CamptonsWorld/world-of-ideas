@@ -75,12 +75,13 @@ const PollsScreen = lazy(() => import('./civic/PollsScreen'));
 const BillsScreen = lazy(() => import('./civic/BillsScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
 const AgentsScreen = lazy(() => import('./agents/AgentsScreen'));
+const AgentSideScreen = lazy(() => import('./agentside/AgentSideScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 const SwipeScreen = lazy(() => import('./swipe/SwipeScreen'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { notificationTarget } from './notify/notificationLink';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, extractMissionIdFromLocation, isSharePath } from './utils/deepLinks';
-import { PAGES } from './pages';
+import { PAGES, AGENT_SIDE_PAGES } from './pages';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
 // id is left for it, and the window event that tells an already-open page.
@@ -103,7 +104,9 @@ const ITEM_LINKS = {
 // /?page=forum|wiki|votes|top|ai-helpers|agents|mini|polls|bills|causes opens a Commons page;
 // the page reads its own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=,
 // ?mini=, ?poll=, ?bill=, ?campaign=). Share links /p/<poll> and /b/<bill> land here too.
-const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 'mini', 'polls', 'bills', 'causes'];
+// The Agent side's pages work the same way (/?page=agent-idea&about=<idea id>;
+// ?idea= is taken: it opens the idea itself on the people side).
+const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 'mini', 'polls', 'bills', 'causes', ...AGENT_SIDE_PAGES];
 
 // Links from emails, alerts, the installed app's shortcuts and the trip back
 // from signing in (src/auth/joinPrompt.js): /?unsubscribe=<token>,
@@ -483,6 +486,7 @@ function AppContent() {
             {v2 && currentPage === 'top' && <Gate page feature="top_ideas"><TopIdeasScreen key={commonsLink} /></Gate>}
             {currentPage === 'money' && <Gate page feature="money_page"><MoneyPage /></Gate>}
             {v2 && currentPage === 'agents' && <Gate page feature="agents"><AgentsScreen key={commonsLink} /></Gate>}
+            {v2 && AGENT_SIDE_PAGES.includes(currentPage) && <Gate page feature="agent_side"><AgentSideScreen key={commonsLink} view={currentPage} /></Gate>}
             {v2 && currentPage === 'mini' && <Gate page feature="mini_ideas"><MiniIdeasScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'polls' && <Gate page feature="polls"><PollsScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'bills' && <Gate page feature="bills"><BillsScreen key={commonsLink} /></Gate>}

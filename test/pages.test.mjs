@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGES, MAIN_NAV, COMMONS_NAV, SIDE_GROUPS, PAGE_BY_ID, TONE_BY_PAGE, PAGE_FEATURE, PUBLIC_PAGES, YOU_GROUPS, youTiles } from '../src/pages.js';
+import { PAGES, MAIN_NAV, COMMONS_NAV, AGENT_NAV, AGENT_SIDE_PAGES, SIDE_GROUPS, PAGE_BY_ID, TONE_BY_PAGE, PAGE_FEATURE, PUBLIC_PAGES, YOU_GROUPS, youTiles } from '../src/pages.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -27,7 +27,7 @@ test('every page the app can show is in the list', () => {
 });
 
 test('menu entries have icons, and every switch named exists', () => {
-  for (const p of [...MAIN_NAV, ...COMMONS_NAV]) assert.ok(p.icon, `${p.id} needs an icon`);
+  for (const p of [...MAIN_NAV, ...COMMONS_NAV, ...AGENT_NAV]) assert.ok(p.icon, `${p.id} needs an icon`);
   const features = read('src/features.jsx');
   for (const [page, key] of Object.entries(PAGE_FEATURE)) {
     assert.match(features, new RegExp(`\\b${key}: \\{ label:`), `${page} uses unknown switch ${key}`);
@@ -39,8 +39,20 @@ test('the menus keep their order and Commons pages', () => {
   assert.deepEqual(COMMONS_NAV.map((p) => p.id), ['forum', 'wiki', 'ai-helpers', 'top', 'votes', 'agents', 'mini', 'polls', 'bills']);
 });
 
+test('the Agent side has its own menu, one switch and one colour', () => {
+  assert.deepEqual(AGENT_NAV.map((p) => p.id), ['compass', 'agent-feed', 'living']);
+  assert.deepEqual([...AGENT_SIDE_PAGES].sort(), ['agent-feed', 'agent-idea', 'compass', 'living']);
+  for (const id of AGENT_SIDE_PAGES) {
+    assert.equal(PAGE_FEATURE[id], 'agent_side', `${id} is behind the Agent side switch`);
+    assert.equal(TONE_BY_PAGE[id], 'agents');
+  }
+  // None of them sits in a people-side menu, and the app opens them from a link like the Commons pages.
+  for (const p of [...MAIN_NAV, ...COMMONS_NAV]) assert.ok(!AGENT_SIDE_PAGES.includes(p.id));
+  assert.match(read('src/App.jsx'), /COMMONS_PAGES = \[[^\]]*\.\.\.AGENT_SIDE_PAGES\]/);
+});
+
 test('public pages are the ones visitors may open from a link', () => {
-  assert.deepEqual([...PUBLIC_PAGES].sort(), ['agents', 'ai-helpers', 'bills', 'forum', 'fund', 'library', 'mini', 'money', 'polls', 'rules', 'safety', 'top', 'votes', 'wiki']);
+  assert.deepEqual([...PUBLIC_PAGES].sort(), ['agent-feed', 'agent-idea', 'agents', 'ai-helpers', 'bills', 'compass', 'forum', 'fund', 'library', 'living', 'mini', 'money', 'polls', 'rules', 'safety', 'top', 'votes', 'wiki']);
   for (const id of PUBLIC_PAGES) assert.notEqual(TONE_BY_PAGE[id], 'staff', 'staff pages are never public');
 });
 

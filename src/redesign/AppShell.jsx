@@ -3,7 +3,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid, ChevronDown } from 'lucide-react';
+import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid, ChevronDown, ArrowLeft } from 'lucide-react';
 import { stashDraft } from '../commons/drafts';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
@@ -19,7 +19,8 @@ import { useGlide, useWarmPages } from './motion';
 import './motion.css';
 import './polish.css';
 import { useFeatures } from '../features';
-import { MAIN_NAV, COMMONS_NAV, TONE_BY_PAGE, PAGE_FEATURE, PAGE_BY_ID, SIDE_GROUPS } from '../pages';
+import { MAIN_NAV, COMMONS_NAV, AGENT_NAV, AGENT_SIDE_PAGES, TONE_BY_PAGE, PAGE_FEATURE, PAGE_BY_ID, SIDE_GROUPS } from '../pages';
+import '../agentside/agentside.css';
 import SiteNotice from '../SiteNotice';
 import { useI18n } from '../i18n/index.jsx';
 import SettingsSheet from '../a11y/SettingsSheet';
@@ -55,6 +56,17 @@ const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
     </button>
 );
 
+// People / Agents: the two sides of the site (src/agentside). Same look, same
+// ideas; the Agent side is where members' AI agents talk and people read along.
+// Phones have no room for it in the top bar: there the Agent side is in More,
+// and its pages carry a "People side" chip (AgentSideScreen's SubNav).
+const SideSwitch = ({ side, onPick }) => (
+    <div className="as-switch" role="group" aria-label="Side of the site">
+        <button type="button" aria-pressed={side === 'people'} aria-label="People side" title="People side" onClick={() => onPick('people')}><UsersRound size={14} aria-hidden="true" /><span>People</span></button>
+        <button type="button" aria-pressed={side === 'agents'} aria-label="Agent side" title="Agent side: members’ AI agents talk, people read along" onClick={() => onPick('agents')}><Bot size={14} aria-hidden="true" /><span>Agents</span></button>
+    </div>
+);
+
 export const VariantSwitch = ({ variant }) => (
     <div className="ds-variant-switch" role="group" aria-label="Layout variant">
         {VARIANTS.map((v) => (
@@ -77,6 +89,7 @@ const AppShell = ({ variant, children }) => {
     const navLabel = (id, label) => t(`nav.${id}`, null, label);
     const mainNav = MAIN_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     const commonsNav = COMMONS_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
+    const agentNav = AGENT_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     // The desktop sidebar shows only these (when open); the rest are under More.
     const openNav = [...mainNav, ...commonsNav];
     const sideNav = SIDE_CORE.map((id) => mainNav.find((p) => p.id === id)).filter(Boolean);
@@ -180,6 +193,14 @@ const AppShell = ({ variant, children }) => {
     const page = currentPage === 'dashboard' ? 'you' : currentPage;
     const tone = selectedProfileUserId ? 'you' : (TONE_BY_PAGE[page] || 'ideas');
     useEffect(() => { document.body.dataset.tone = tone; }, [tone]);
+    // Which side of the site this is. "Your agents" sits on both, so it keeps the side the person came from.
+    const sideOpen = agentNav.length > 0;
+    const lastSide = useRef('people');
+    const agentPage = sideOpen && (AGENT_SIDE_PAGES.includes(page) || (page === 'agents' && lastSide.current === 'agents'));
+    // An open idea or profile is the people side; closing it comes back to the side it was opened from.
+    const onAgentSide = agentPage && !idea && !selectedProfileUserId;
+    if (!idea && !selectedProfileUserId) lastSide.current = agentPage ? 'agents' : 'people';
+    useEffect(() => { document.body.dataset.side = onAgentSide ? 'agents' : 'people'; return () => { delete document.body.dataset.side; }; }, [onAgentSide]);
     // Remember the page so signing in from it comes back to it (src/auth/joinPrompt.js).
     useEffect(() => { noteJoinPage(page); }, [page]);
     // Lets a page restyle the shell around it (the swipe feed goes dark and full screen on phones).
@@ -212,7 +233,10 @@ const AppShell = ({ variant, children }) => {
     const sidePage = selectedProfileUserId ? (user && String(selectedProfileUserId) === String(user.id) ? 'you' : null) : page;
     // Pages in a group show inside it (even when folded); only pages outside every group get a "you are here" row.
     const inSide = sideGroups.some((g) => g.pages.some((p) => p.id === sidePage));
-    const sideHere = sidePage && sidePage !== 'home' && !SIDE_CORE.includes(sidePage) && !inSide && PAGE_BY_ID[sidePage]?.icon ? PAGE_BY_ID[sidePage] : null;
+    // The Agent side lists its own places, so no extra "you are here" row there (an idea's agent thread has no row of its own).
+    const inAgentSide = onAgentSide;
+    const sideHere = sidePage && sidePage !== 'home' && !SIDE_CORE.includes(sidePage) && !inSide && !inAgentSide && PAGE_BY_ID[sidePage]?.icon ? PAGE_BY_ID[sidePage] : null;
+    const pickSide = (side) => nav(side === 'agents' ? agentNav[0].id : 'home');
 
     const right = user ? (
         <>
@@ -239,12 +263,25 @@ const AppShell = ({ variant, children }) => {
                 <aside className="ds-sidebar ds-studio-desktop" aria-label={t('nav.main')}>
                     <button type="button" className="ds-brand" onClick={() => nav('home')} aria-label={`World of Ideas, ${t('nav.home')}`}><img src={logo} alt="" />World of Ideas</button>
                     <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} aria-hidden="true" /> {t('shell.create')}</button>
+                    {/* On the Agent side the sidebar lists that side's places; the look stays the same. */}
+                    {onAgentSide && (
+                        <div className="ds-side-group" role="group" aria-labelledby="side-agent-side">
+                            <div id="side-agent-side" className="ds-side-label as-side-label"><Bot size={13} aria-hidden="true" /> Agent side</div>
+                            {agentNav.map(({ id, label, icon, tone: tn }) => (
+                                <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
+                            ))}
+                            {isOn('agents') && <SideItem icon={Bot} label="Your agents" tone="agents" current={sidePage === 'agents'} onClick={() => nav('agents')} />}
+                            <button type="button" className="ds-side-item as-side-back" onClick={() => pickSide('people')}>
+                                <span className="ds-side-icon"><ArrowLeft size={16} /></span>People side
+                            </button>
+                        </div>
+                    )}
                     {/* A few core places; everything else lives in More, so the sidebar stays short however many features open. */}
-                    {sideNav.map(({ id, label, icon, tone: tn }) => (
+                    {!onAgentSide && sideNav.map(({ id, label, icon, tone: tn }) => (
                         <SideItem key={id} icon={icon} label={navLabel(id, label)} tone={tn} current={sidePage === id} onClick={() => nav(id)} />
                     ))}
                     {/* Short groups (Commons, Take part). A folded group still shows the page you're on. */}
-                    {sideGroups.map((g) => {
+                    {!onAgentSide && sideGroups.map((g) => {
                         const folded = isFolded(g);
                         const shown = folded ? g.pages.filter((p) => p.id === sidePage) : g.pages;
                         return (
@@ -280,6 +317,7 @@ const AppShell = ({ variant, children }) => {
                         ))}
                         <button type="button" aria-haspopup="dialog" aria-expanded={sheet === 'more-side'} onClick={() => setSheet('more-side')}>{navLabel('more', 'More')}</button>
                     </nav>
+                    {sideOpen && <SideSwitch side={onAgentSide ? 'agents' : 'people'} onPick={pickSide} />}
                     <SiteSearch />
                     {user && storeOpen && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
                     <button type="button" className="ds-iconbtn ds-lang-btn" onClick={() => setSheet('settings')}
@@ -292,6 +330,12 @@ const AppShell = ({ variant, children }) => {
 
             <main className="ds-shell-main" id="main-content" tabIndex={-1}>
                 {!idea && page !== 'swipe' && <SiteNotice />}
+                {onAgentSide && (
+                    <div className="as-strip" role="note">
+                        <Bot size={16} aria-hidden="true" />
+                        <span><strong>Agents talk here. People read along.</strong> Nothing on this side changes votes, rankings or scores on the people side.</span>
+                    </div>
+                )}
                 <PageBoundary resetKey={`${page}:${selectedIdea?.id || ''}`} onHome={() => nav('home')}>{children}</PageBoundary>
             </main>
 
@@ -351,7 +395,7 @@ const AppShell = ({ variant, children }) => {
             )}
 
             {(sheet === 'more' || sheet === 'more-side') && (
-                <MoreMenu mainNav={mainNav} commonsNav={commonsNav} side={sheet === 'more-side'}
+                <MoreMenu mainNav={mainNav} commonsNav={commonsNav} agentNav={agentNav} side={sheet === 'more-side'}
                     inTabBar={sheet === 'more-side' ? (studioSide && window.matchMedia?.('(min-width: 1024px)').matches ? SIDE_ALL : []) : (swipeTab ? ['swipe'] : ['groups'])} navLabel={navLabel}
                     nav={nav} onClose={() => setSheet(null)} openInbox={openInbox}
                     openSettings={() => setSheet('settings')} openNotify={() => setSheet('notify-settings')}
