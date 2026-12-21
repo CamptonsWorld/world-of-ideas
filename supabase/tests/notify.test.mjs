@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { encryptPayload, vapidAuthHeader, b64url, fromB64url } from '../functions/_shared/webpush.mjs';
 import { renderDigest, digestSubject } from '../functions/_shared/digestEmail.mjs';
+import { build } from 'esbuild';
 process.on('uncaughtException', (e) => { console.log('ERROR:', e.message, e.where || '', e.detail || ''); process.exit(2); });
 process.on('unhandledRejection', (e) => { console.log('ERROR:', e.message, e.where || '', e.detail || ''); process.exit(2); });
 
@@ -48,6 +49,14 @@ await db.exec(`
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+`);
+// A stand-in for Supabase Vault, where the server keeps its own secrets.
+await db.exec(`
+  create schema vault;
+  create table vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, description text, secret text);
+  create view vault.decrypted_secrets as select id, name, description, secret as decrypted_secret from vault.secrets;
+  create function vault.create_secret(new_secret text, new_name text default null, new_description text default '')
+  returns uuid language sql as $$ insert into vault.secrets (secret, name, description) values (new_secret, new_name, new_description) returning id $$;
 `);
 for (const f of fs.readdirSync(`${dir}/migrations`).filter((f) => f.endsWith('.sql')).sort()) {
   await db.exec(fs.readFileSync(`${dir}/migrations/${f}`, 'utf8'));
@@ -273,6 +282,88 @@ await db.exec(`insert into auth.users (id, email, email_confirmed_at, raw_user_m
   delete from idea_votes; delete from idea_comments; delete from follows; update notifications set read = true; delete from group_members where user_id = '${Q}';`);
 await batch();
 ok('a quiet week is skipped, not emailed', (await one(`select status from email_log where user_id = '${Q}'`))?.status === 'skipped');
+
+// --- the notify function itself, on this database, with Resend standing in ----------------
+const bundle = await build({
+  entryPoints: [`${dir}/functions/notify/index.ts`], bundle: true, format: 'esm', write: false, platform: 'neutral', logLevel: 'error',
+  plugins: [{ name: 'fake', setup(b) {
+    b.onResolve({ filter: /^npm:@supabase/ }, () => ({ path: 'fake-supabase', namespace: 'fake' }));
+    b.onLoad({ filter: /.*/, namespace: 'fake' }, () => ({ contents: 'export const createClient = () => globalThis.__fakeClient;', loader: 'js' }));
+  } }],
+});
+const fnEnv = { SUPABASE_URL: 'https://x.supabase.co' };
+let handler;
+globalThis.Deno = { env: { get: (k) => fnEnv[k] }, serve: (fn) => { handler = fn; } };
+globalThis.__fakeClient = { rpc: async (fn, args = {}) => {
+  const names = Object.keys(args);
+  const values = names.map((n) => (args[n] !== null && typeof args[n] === 'object' ? JSON.stringify(args[n]) : args[n]));
+  try {
+    const row = await asService(() => one(`select ${fn}(${names.map((n, i) => `${n} => $${i + 1}`).join(', ')}) r`, values));
+    return { data: row.r, error: null };
+  } catch (e) { return { data: null, error: { message: e.message } }; }
+} };
+// Resend's free plan: counts what is used today and refuses past 100.
+let usedToday = 0; let paidPlan = false; const mailed = [];
+globalThis.fetch = async (url, init) => {
+  if (!String(url).startsWith('https://api.resend.com/')) throw new Error(`unexpected request to ${url}`);
+  const list = JSON.parse(init.body);
+  if (!paidPlan && usedToday + list.length > 100) {
+    return new Response(JSON.stringify({ name: 'daily_quota_exceeded', message: 'Daily quota reached' }), { status: 429, headers: { 'x-resend-daily-quota': String(usedToday) } });
+  }
+  usedToday += list.length; mailed.push(...list);
+  return new Response(JSON.stringify({ data: list.map((_, i) => ({ id: `re_${mailed.length}_${i}` })) }),
+    { status: 200, headers: { 'x-resend-monthly-quota': String(usedToday), ...(paidPlan ? {} : { 'x-resend-daily-quota': String(usedToday) }) } });
+};
+await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString('base64')}`);
+const cronSecret = (await one(`select decrypted_secret s from vault.decrypted_secrets where name = 'notify_cron_secret'`))?.s;
+const runJob = async (job, secret = cronSecret) => {
+  const res = await handler(new Request('https://x.supabase.co/functions/v1/notify', { method: 'POST', headers: { 'x-notify-cron': secret }, body: JSON.stringify({ job }) }));
+  return { status: res.status, ...(await res.json()) };
+};
+ok('the server made its own timer secret', /^[0-9a-f]{64}$/.test(cronSecret || ''));
+ok('a wrong or missing timer secret is refused', (await runJob('digest', 'x'.repeat(64))).status === 401 && (await runJob('digest', '')).status === 401);
+const askKey = async () => (await (await handler(new Request('https://x.supabase.co/functions/v1/notify?vapid=1'))).json()).publicKey;
+const pushKey = await askKey();
+ok('the function makes a push key pair on first use', /^[A-Za-z0-9_-]{87}$/.test(pushKey || ''));
+const otherPair = [b64url(crypto.randomBytes(65)), b64url(crypto.randomBytes(32))];
+ok('...and a second pair never replaces it', (await asService(() => one(`select notify_push_keys($1, $2) k`, otherPair))).k.publicKey === pushKey
+  && (await askKey()) === pushKey && (await one(`select count(*)::int n from vault.secrets where name = 'notify_vapid'`)).n === 1);
+for (const call of [`woi_vault_secret('notify_vapid')`, `notify_push_keys()`, `notify_cron_ok('x')`, `digest_test_batch()`, `woi_notify_kick('push')`]) {
+  ok(`members and admins can't call ${call}`, /permission denied/.test(await fails(() => as(M, () => q(`select ${call}`)))));
+}
+ok('even the sender can\'t read other Vault secrets', /permission denied/.test(await fails(() => asService(() => q(`select woi_vault_secret('notify_vapid')`)))));
+ok('no Resend key: nothing is claimed or sent', (await runJob('digest')).skipped && mailed.length === 0);
+fnEnv.RESEND_API_KEY = 're_test';
+
+// 130 members with news.
+await db.exec(`
+  insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data)
+    select ('77777777-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, 'n' || g || '@test.dev', now(), jsonb_build_object('display_name', 'N' || g, 'age_band', '18+')
+    from generate_series(1, 130) g;
+  update profiles set created_at = now() - interval '30 days' where id::text like '77777777-%';
+  insert into follows (follower_id, following_id) select '${B}', id from profiles where id::text like '77777777-%';
+  update notify_settings set digest_daily_cap = 1000;`);
+const logged = async (status) => (await one(`select count(*)::int n from email_log where kind = 'digest' and status = '${status}' and user_id::text like '77777777-%'`)).n;
+usedToday = 20; // sign-in emails already sent today
+let run = await runJob('digest');
+ok('the digest leaves half the day for sign-in emails', run.sent === 30 && usedToday === 50, JSON.stringify(run));
+usedToday = 70;
+run = await runJob('digest');
+ok('a busy sign-in day: only the first few go', run.sent === 5 && usedToday === 75, JSON.stringify(run));
+usedToday = 98;
+run = await runJob('digest');
+ok('Resend full: nobody is lost for the week', run.sent === 0 && run.waiting === 5 && run.failed === 0 && (await logged('failed')) === 0 && (await logged('sending')) === 0, JSON.stringify(run));
+usedToday = 0; paidPlan = true;
+run = await runJob('digest');
+ok('on a paid plan everyone left gets theirs', (await logged('sent')) === 130, JSON.stringify(run));
+ok('nobody got two', new Set(mailed.map((m) => m.to[0])).size === mailed.length);
+ok('every email has a one-click unsubscribe', mailed.every((m) => m.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click' && /notify\?unsubscribe=/.test(m.headers['List-Unsubscribe'])));
+await setFlag('email_digest', 'off');
+const mailedSoFar = mailed.length;
+run = await runJob('digest_test');
+ok('a test copy goes to admins only, even with the switch off', run.sent === 1 && mailed.length === mailedSoFar + 1 && mailed.at(-1).to[0] === 'm@test.dev' && mailed.at(-1).subject.startsWith('[Test]'), JSON.stringify(run));
+ok('switch off: the timer sends nothing', (await runJob('digest')).sent === 0 && mailed.length === mailedSoFar + 1);
+await setFlag('email_digest', 'on');
 
 // --- unsubscribe -------------------------------------------------------------------------
 const token = (await one(`select unsub_token from notification_prefs where user_id = '${A}'`)).unsub_token;

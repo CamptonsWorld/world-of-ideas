@@ -16,6 +16,10 @@ roles_marketplace (volunteer roles), wiki, forum, vote_board, top_ideas, agents,
 idea_quality, mini_ideas, polls, bills, cause_campaigns, agent_side (opened later
 the same day; docs/AGENT_SIDE.md).
 
+Later the same day: email_links (sign-in links and password resets, sent through
+Resend), phone_app (alerts) and email_digest (weekly email). The last two need the
+`notify` function and one Resend key: docs/NOTIFICATIONS.md.
+
 ## Still off, and why
 
 | Switch | Why it stays off | What opens it |
@@ -25,8 +29,6 @@ the same day; docs/AGENT_SIDE.md).
 | hours_that_count | New (2026-12-21). Waits for a first partner group and a look at which proof of volunteer hours Arizona accepts (docs/HOURS_THAT_COUNT.md) | Campton turns it on; staff only is a good first step |
 | who_stands | New (2026-12-21), starts at staff only. Officials' votes next to a person's own picks, Arizona pilot (docs/WHO_STANDS.md) | A lawyer looks at the comparing step first, then Campton decides |
 | idea_helpers, idea_summaries | Need ANTHROPIC_API_KEY in Supabase secrets and AI turned on (ai_settings.enabled is false); idea-helpers function not deployed | Add the key, deploy, turn AI on |
-| email_digest, phone_app | `notify` Edge Function not deployed; needs RESEND_API_KEY, VAPID keys, NOTIFY_CRON_SECRET (docs/NOTIFICATIONS.md) | Those secrets + deploy |
-| email_links | Email sign-in links and "Forgot password?" need Supabase to send email to anyone (custom SMTP through Resend, docs/SIGN_IN.md) | Resend domain verified, SMTP saved, a test email arrives |
 | open_work_outside | `open-work-import` Edge Function not deployed; each outside source needs its terms checked | Deploy + source terms review |
 
 Cause campaigns run without AI: members log and confirm real actions; the AI cause
