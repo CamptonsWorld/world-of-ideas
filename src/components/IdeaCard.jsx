@@ -147,8 +147,10 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                             {category.label}
                         </span>
 
+                        {/* Avatars and name stay together when the header wraps. */}
+                        <span className="idea-card-byline" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.8rem', minWidth: 0 }}>
                         {/* Collaborator Cluster */}
-                        <div style={{ display: 'flex', paddingLeft: '12px' }}>
+                        <div style={{ display: 'flex', paddingLeft: '12px', flexShrink: 0 }}>
                             <img
                                 src={displayAvatar}
                                 alt={displayAuthor}
@@ -173,6 +175,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         {/* Author Name */}
                         <span style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)', marginLeft: '-0.3rem' }}>
                             {displayAuthor}
+                        </span>
                         </span>
 
                         {/* Demo ideas are labeled; the team account's posts say who posted them. */}
