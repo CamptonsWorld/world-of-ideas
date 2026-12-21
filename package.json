@@ -30,6 +30,7 @@
     "test:clubs": "node supabase/tests/club_types.test.mjs",
     "test:dms": "node supabase/tests/dm_requests.test.mjs",
     "seed:solarpunk": "node supabase/seeds/solarpunk_ideas.mjs",
+    "seed:starter": "node supabase/seeds/starter_content.mjs",
     "seed:comments": "node supabase/seeds/demo_comments.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",
@@ -75,6 +76,7 @@
     "test:civic-ranking": "node supabase/tests/civic_ranking.test.mjs",
     "test:launch": "node supabase/tests/launch_season.test.mjs",
     "test:exec": "node supabase/tests/exec_board.test.mjs",
+    "test:starter": "node supabase/tests/starter_content.test.mjs",
     "test:feed-scan": "node supabase/tests/feed_ai_scan.test.mjs",
     "test:pages": "node --test test/pages.test.mjs"
   },
