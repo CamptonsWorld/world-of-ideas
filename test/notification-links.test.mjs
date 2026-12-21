@@ -19,7 +19,7 @@ const STAFF_TOOLS = new Set([
   'today', 'waiting', 'reports', 'calendar', 'raids', 'safety_rules', 'appeals', 'returning', 'users', 'identity',
   'requests', 'content', 'civic', 'questions', 'causes', 'ranking', 'onsite', 'launch', 'scale', 'health', 'marketing',
   'signups', 'business', 'team', 'program', 'yes', 'ask', 'board', 'ai', 'my_ideas', 'library', 'pitch', 'oversight',
-  'feedback',
+  'feedback', 'hours',
 ]);
 
 const app = read('src/App.jsx');

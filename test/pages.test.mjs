@@ -40,7 +40,7 @@ test('the menus keep their order and Commons pages', () => {
 });
 
 test('public pages are the ones visitors may open from a link', () => {
-  assert.deepEqual([...PUBLIC_PAGES].sort(), ['agents', 'ai-helpers', 'bills', 'forum', 'fund', 'library', 'mini', 'money', 'polls', 'rules', 'safety', 'top', 'votes', 'wiki']);
+  assert.deepEqual([...PUBLIC_PAGES].sort(), ['agents', 'ai-helpers', 'bills', 'forum', 'fund', 'hours', 'library', 'mini', 'money', 'polls', 'rules', 'safety', 'top', 'votes', 'wiki']);
   for (const id of PUBLIC_PAGES) assert.notEqual(TONE_BY_PAGE[id], 'staff', 'staff pages are never public');
 });
 

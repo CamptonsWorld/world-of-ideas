@@ -17,6 +17,7 @@ export const IDEA = {
 };
 
 // opts.flags: switch states to change, e.g. { email_links: 'on' }.
+// opts.rpc: answers for database functions, e.g. { hours_card: (args) => ({ ok: true }) }.
 // Returns a list that collects OAuth sign-in starts (their redirect_to).
 export async function stubSite(page, opts = {}) {
     const flags = { ...Object.fromEntries(SWITCHES.map((k) => [k, 'on'])), email_links: 'off', ...(opts.flags || {}) };
@@ -43,7 +44,11 @@ export async function stubSite(page, opts = {}) {
             if (one) return json(IDEA);
             return json(!id || id.includes(IDEA.id) ? [IDEA] : []);
         }
-        if (path.includes('/rpc/')) return json(null);
+        if (path.includes('/rpc/')) {
+            const answer = opts.rpc?.[path.split('/').pop()];
+            if (answer) return json(answer(route.request().postDataJSON() || {}));
+            return json(null);
+        }
         return json([]);
     });
     return { oauth };
