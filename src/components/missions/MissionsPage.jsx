@@ -277,10 +277,10 @@ export default function MissionsPage() {
                         <button type="button" onClick={() => { setFocus({ lat: 20, lng: 0, altitude: 2.2 }); setOrigin(null); setDraft(null); }} style={ui.btnLink}>Whole world</button>
                     </div>
                 </div>
-                <Suspense fallback={<div style={{ height: 520, borderRadius: 20, background: '#020409', color: '#dfe6e9', display: 'grid', placeItems: 'center' }}>Loading the globe…</div>}>
+                <Suspense fallback={<div style={{ height: typeof window !== 'undefined' && window.innerWidth < 640 ? Math.round(Math.min(300, window.innerHeight * 0.38)) : 520, borderRadius: 20, background: '#020409', color: '#dfe6e9', display: 'grid', placeItems: 'center' }}>Loading the globe…</div>}>
                     <MissionGlobe pins={shownPins} onSelect={onSelectPin} focus={focus} draft={draft}
                         onDropPin={(spot) => { setDraft(spot); setNotice(''); }} onZoomChange={setCanDrop}
-                        height={typeof window !== 'undefined' && window.innerWidth < 640 ? 400 : 520} />
+                        height={typeof window !== 'undefined' && window.innerWidth < 640 ? Math.round(Math.min(300, window.innerHeight * 0.38)) : 520} />
                 </Suspense>
                 {draft && !posting && (
                     <div role="status" style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap', marginTop: '0.5rem', padding: '0.55rem 0.8rem',
