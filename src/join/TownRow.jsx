@@ -43,8 +43,7 @@ export default function TownRow({ town, onTown, named = false }) {
     return (
         <div className="jf-town-box">
             <form className="jf-town" role="search" onSubmit={find}>
-                <MapPin size={16} aria-hidden="true" />
-                <input value={text} onChange={(e) => { setText(e.target.value); setResults([]); }} aria-label={t('join.town')} placeholder={t('join.town')} autoComplete="address-level2" enterKeyHint="search" maxLength={80} />
+                <input value={text} onChange={(e) => { setText(e.target.value); setResults([]); }} aria-label={t('join.town')} placeholder={t('join.townAsk')} autoComplete="address-level2" enterKeyHint="search" maxLength={80} />
                 <Button size="sm" type="submit" disabled={busy}>{t('join.find')}</Button>
                 {!named && <button type="button" className="jf-locate" onClick={locate} title={t('join.useLocation')} aria-label={t('join.useLocation')}><LocateFixed size={18} aria-hidden="true" /></button>}
             </form>

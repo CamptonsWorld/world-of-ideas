@@ -1,4 +1,4 @@
-// "What can you help with?": picks the three things a newcomer sees on Home.
+// "What can you help with?": picks the three things to join at the top of Home.
 // Only real, open things count: missions, volunteer days and ideas that people
 // posted. Demo rows (is_seed) are never offered. Pure functions, no React, so
 // `npm run test:join-first` runs the same code.
@@ -128,7 +128,7 @@ export function pickThree({ missions = [], events = [], ideas = [], origin = nul
 export const SHORT_MENU_FROM = Date.parse('2026-12-22T00:00:00Z');
 
 /**
- * Who gets the short menu and the "What can you help with?" Home: visitors, and
+ * Who gets the short menu and the quiet Home (no banners or full feed): visitors, and
  * members who signed up after the change and have not joined anything yet.
  */
 export function isNewcomer({ signedIn = false, createdAt = null, staff = false, joined = false, fullMenu = false } = {}) {

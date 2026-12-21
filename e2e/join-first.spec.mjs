@@ -11,14 +11,15 @@ const joinButton = (page, title) => page.getByRole('button', { name: `Join: ${ti
 test('a visitor is asked what they can help with and offered three real things', async ({ page }) => {
     await stubSite(page);
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'What can you help with?' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What can you help with?' })).toBeVisible();
     await expect(cards(page)).toHaveCount(3);
     await expect(page.getByText('Demo beach cleanup')).toHaveCount(0);
     await page.getByRole('button', { name: 'From home' }).click();
     await expect(cards(page).first()).toContainText('Welcome three new members');
     await expect(page.getByText('Only 1 open for that right now')).toBeVisible();
     // Posting comes second, and the ideas below are real ones.
-    await expect(page.getByRole('button', { name: 'Post an idea' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start a new idea' })).toBeVisible();
     await expect(page.getByText(IDEA.title).first()).toBeVisible();
     noErrors(page);
 });
@@ -34,7 +35,7 @@ test('the menu is short until they ask for everything', async ({ page, isMobile 
     await sheet(page).getByRole('button', { name: 'Show everything now' }).click();
     await expect(sheet(page).getByRole('button', { name: /Forum/ }).or(menu.getByRole('button', { name: 'Forum' })).first()).toBeVisible();
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: isMobile ? 'Inbox' : 'Forum', exact: true })).toBeVisible();
 });
 
 test('a link to a page outside the short menu still opens it', async ({ page }) => {
@@ -58,6 +59,10 @@ test('Join asks a visitor to sign up and remembers what they picked', async ({ p
 test('a new member joins in one tap, picks a day, brings a friend, and the menu opens', async ({ page, isMobile }) => {
     const claims = [];
     await stubSite(page, { member: true, rpc: { claim_mission: (a) => { claims.push(a.p_mission_id); return { id: 'c1', status: 'claimed' }; } } });
+    // The "have they joined anything?" check answers late: it must not close the menu again.
+    let answer;
+    const late = new Promise((done) => { answer = done; });
+    await page.route(/rest\/v1\/commitments/, async (route) => { await late; await route.fallback(); });
     await page.goto('/');
     await joinButton(page, MISSIONS[0].title).click();
     await expect(sheet(page)).toContainText("You're in");
@@ -69,6 +74,9 @@ test('a new member joins in one tap, picks a day, brings a friend, and the menu 
     await expect(sheet(page)).toContainText('Bring one friend');
     await expect(sheet(page)).toContainText(`/mi/${MISSIONS[0].id}`);
     await expect(sheet(page)).toContainText('The rest of the site is open now too');
+    const checked = page.waitForResponse(/rest\/v1\/commitments/);
+    answer();
+    await checked;
     await sheet(page).getByRole('button', { name: 'Done' }).click();
     if (isMobile) await expect(page.getByRole('navigation', { name: 'Main' }).filter({ visible: true }).getByRole('button', { name: 'Inbox' })).toBeVisible();
     else await expect(page.getByRole('complementary', { name: 'Main' }).getByRole('button', { name: 'Forum' })).toBeVisible();
@@ -92,7 +100,7 @@ test('signing up from a mission finishes joining it', async ({ page }) => {
     expect(claims).toEqual([MISSIONS[2].id]);
 });
 
-test('someone who joined before the change keeps the full Home and menu', async ({ page }) => {
+test('someone who joined before the change gets the same top of Home, with the full menu', async ({ page, isMobile }) => {
     const created = MEMBER.created_at;
     MEMBER.created_at = '2026-12-01T00:00:00Z';
     try {
@@ -100,6 +108,9 @@ test('someone who joined before the change keeps the full Home and menu', async 
         await page.goto('/');
         await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
         await expect(page.getByText('Fix something in your town. Find people to help.').first()).toBeVisible();
+        await expect(cards(page)).toHaveCount(3);
+        const menu = page.getByRole(isMobile ? 'navigation' : 'complementary', { name: 'Main' }).filter({ visible: true });
+        await expect(menu.getByRole('button', { name: isMobile ? 'Inbox' : 'Forum', exact: true })).toBeVisible();
     } finally { MEMBER.created_at = created; }
 });
 

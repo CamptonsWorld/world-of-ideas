@@ -97,6 +97,7 @@ export default {
     'join.help.town': 'تحسين مدينتي',
     'join.help.home': 'من المنزل',
     'join.town': 'مدينتك',
+    'join.townAsk': 'ما مدينتك؟',
     'join.find': 'بحث',
     'join.useLocation': 'استخدام موقعي',
     'join.you': 'موقعك',

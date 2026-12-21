@@ -97,6 +97,7 @@ export default {
     'join.help.town': 'शहर सुधारना',
     'join.help.home': 'घर से',
     'join.town': 'आपका शहर',
+    'join.townAsk': 'आपका शहर कौन सा है?',
     'join.find': 'खोजें',
     'join.useLocation': 'मेरी लोकेशन इस्तेमाल करें',
     'join.you': 'आपके',

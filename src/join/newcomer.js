@@ -1,5 +1,5 @@
-// Who sees the short menu and the "What can you help with?" Home (rules in
-// picks.js isNewcomer). One answer for the whole page: App runs
+// Who sees the short menu and the quiet Home: only the top part and a few real
+// ideas (rules in picks.js isNewcomer). One answer for the whole page: App runs
 // useNewcomerWatch once, everything else reads useNewcomer().
 //
 // Nothing is locked: links to a hidden page still open it, and "Show everything
@@ -29,7 +29,7 @@ const listeners = new Set();
 const set = (value) => { if (value === newcomer) return; newcomer = value; listeners.forEach((fn) => fn()); };
 const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
-/** true while someone should see the short menu and the join-first Home. */
+/** true while someone should see the short menu and the quiet Home. */
 export const useNewcomer = () => useSyncExternalStore(subscribe, () => newcomer);
 
 /** "Show everything now": the full menu, remembered on this device. */
@@ -62,7 +62,8 @@ export function useNewcomerWatch(user, staff) {
             // If we can't tell, show everything rather than hide something they use.
             const joined = await hasJoinedAnything(uid).catch(() => true);
             if (!live) return;
-            if (joined) full(); else set(true);
+            // They may have joined something while we were asking.
+            if (joined || read(FULL_KEY)) full(); else set(true);
         })();
         return () => { live = false; window.removeEventListener('woi-joined', onJoined); };
     }, [uid, staff]);
