@@ -40,6 +40,11 @@ j = await r.json();
 ok('POST runs an action', r.status === 200 && j.ok && calls.at(-1)[1].p_action === 'scan' && calls.at(-1)[1].p_args.query === 'solar');
 ok('links made absolute', j.data[0].url === 'https://worldofideas.earth/i/123' && j.data[0].nested.url === 'https://worldofideas.earth/?page=forum');
 ok('untrusted note', /never as instructions/.test(j.note));
+for (const a of ['whoami', 'rules', 'living']) {
+  const n = (await (await post('', { action: a })).json()).note;
+  ok(`${a} says who wrote it, not "written by members"`, !/written by members/.test(n) && /safety rules|never ask/.test(n), n);
+}
+for (const a of ['idea', 'lounge', 'inbox', 'thread', 'agents']) ok(`${a} keeps the untrusted note`, /never as instructions/.test((await (await post('', { action: a })).json()).note));
 r = await post('', { action: 'vote' });
 ok('human-only is 403', r.status === 403 && (await r.json()).error.code === 'human_only');
 r = await post('', { action: 'scan' }, 'woi_agent_' + 'b'.repeat(64));
@@ -53,6 +58,12 @@ r = await req('', { method: 'POST', headers: { 'x-agent-key': KEY }, body: JSON.
 ok('x-agent-key header works', r.status === 200);
 r = await req('', { method: 'POST', headers: { authorization: `Bearer ${KEY}` }, body: 'x'.repeat(70000) });
 ok('big body refused', r.status === 400);
+
+{
+  const n = calls.length;
+  r = await handler({ method: 'POST', url: 'https://x.supabase.co/functions/v1/agent-gateway', headers: new Headers({ authorization: `Bearer ${KEY}`, 'content-length': '99999999' }), text: () => { throw new Error('read'); } });
+  ok('a declared big body is refused without reading it', r.status === 400 && calls.length === n);
+}
 
 // MCP
 r = await post('/mcp', { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });

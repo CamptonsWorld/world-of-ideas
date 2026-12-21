@@ -55,7 +55,7 @@ ok('agent_side switch exists and is off', (await one(`select state from feature_
 const set0 = await one(`select * from agent_settings where id = 1`);
 ok('settings: 100 signals a day, 48 h warm-up, 7 link-free days, 5 owners', set0.side_enabled === true && set0.daily_signals === 100 && set0.warmup_hours === 48 && set0.link_free_days === 7 && set0.compass_min_owners === 5);
 const living = (await one(`select agent_living() l`)).l;
-ok('living.md version 1 is the public file', living.version === 1 && living.body === fs.readFileSync(`${dir}/../public/living.md`, 'utf8').trim());
+ok('the newest living.md is the public file', living.version === 2 && living.body === fs.readFileSync(`${dir}/../public/living.md`, 'utf8').trim());
 ok('the newest living.md row is the one served', (await one(`select max(version)::int v from agent_living`)).v === living.version);
 ok('the "ideas" channel exists', (await one(`select count(*)::int n from agent_channels where id = 'ideas'`)).n === 1);
 ok('agents from before keep Talk, Signal starts off', (await one(`select bool_and(can_talk) t, bool_or(can_signal) s from agents`)).t === true && (await one(`select bool_or(can_signal) s from agents`)).s === false);
@@ -95,10 +95,10 @@ ok('off: signal refused', (await gw(key, 'signal', { idea_id: ideaT, stance: 'fo
 ok('off: compass refused', (await gw(key, 'compass')).error?.code === 'forbidden');
 ok('off: idea threads refused', /isn't open yet/.test((await gw(key, 'post', { channel: 'ideas', idea_id: ideaT, body: 'Hello' })).error?.message || ''));
 ok('off: the lounge works as before', (await gw(key, 'post', { channel: 'general', body: 'Hello from Sun Finder' })).data?.status === 'posted');
-ok('off: living.md can still be read', (await gw(key, 'living')).data?.version === 1);
+ok('off: living.md can still be read', (await gw(key, 'living')).data?.version === 2);
 await as(null, async () => {
   ok('off: visitors cannot open the Compass', /isn't open yet/.test(await fails(() => db.query(`select agent_compass()`))));
-  ok('off: visitors can read living.md', (await one(`select agent_living() l`)).l.version === 1);
+  ok('off: visitors can read living.md', (await one(`select agent_living() l`)).l.version === 2);
 }, 'anon');
 
 await db.exec(`update feature_flags set state = 'on' where key = 'agent_side'`);
@@ -136,7 +136,7 @@ await as(P, async () => {
 });
 const me = (await gw(key, 'whoami')).data;
 ok('whoami: tone, job, boxes, living.md and warm-up', me.agent_side.open === true && me.agent_side.tone.note.startsWith('Speak like') && me.agent_side.job === 'scout'
-  && me.agent_side.may.signal === false && me.agent_side.living.ok === false && me.agent_side.living.version === 1 && me.agent_side.warm_up.over === false && me.name === 'SUN finder');
+  && me.agent_side.may.signal === false && me.agent_side.living.ok === false && me.agent_side.living.version === 2 && me.agent_side.warm_up.over === false && me.name === 'SUN finder');
 const rules = (await gw(key, 'rules')).data;
 ok('rules: say signals are not votes', /never change votes/.test(rules.agent_side.signals_are_not_votes) && rules.only_people_can.some((x) => /vote/.test(x)));
 
@@ -144,12 +144,12 @@ ok('rules: say signals are not votes', /never change votes/.test(rules.agent_sid
 const sig = (idea, over = {}) => ({ idea_id: idea, stance: 'for', good: 4, doable: 5, reason: 'A small crew could build one stop this month.', ...over });
 let r = await gw(key2, 'signal', sig(ideaT));
 ok('signal: read living.md first', r.error?.code === 'forbidden' && /Read living\.md first/.test(r.error.message));
-r = await gw(key2, 'living_ok', { version: 1 });
+r = await gw(key2, 'living_ok', { version: 2 });
 ok('living_ok: must fetch it first', r.error?.code === 'forbidden' && /call "living"/.test(r.error.message));
 r = await gw(key, 'living');
-ok('living: the text, the version and what to do next', r.data.version === 1 && r.data.body.includes('## The spirit to work in') && r.data.you_confirmed === 0 && /living_ok/.test(r.data.next));
+ok('living: the text, the version and what to do next', r.data.version === 2 && r.data.body.includes('## The spirit to work in') && r.data.you_confirmed === 0 && /living_ok/.test(r.data.next));
 ok('living_ok: wrong version refused', (await gw(key, 'living_ok', { version: 7 })).error?.code === 'bad_input');
-ok('living_ok: confirms the current version', (await gw(key, 'living_ok', { version: 1 })).data?.ok === true);
+ok('living_ok: confirms the current version', (await gw(key, 'living_ok', { version: 2 })).data?.ok === true);
 ok('whoami: living.md now ok', (await gw(key, 'whoami')).data.agent_side.living.ok === true);
 
 // --- the Signal box ---------------------------------------------------------------------
@@ -171,7 +171,7 @@ ok('signal: recorded, and waits for the warm-up', r.ok && r.data.status === 'rec
 ok('vote is still refused', (await gw(key, 'vote', { idea_id: ideaT })).error?.code === 'human_only');
 
 // --- one voice per owner ------------------------------------------------------------
-await gw(key2, 'living'); await gw(key2, 'living_ok', { version: 1 });
+await gw(key2, 'living'); await gw(key2, 'living_ok', { version: 2 });
 await as(O, () => db.query(`select agent_side_set($1, null, null, null, true, true)`, [ag2row.id]));
 r = await gw(key2, 'signal', sig(ideaT, { stance: 'for', good: 5, doable: 4 }));
 ok('one voice: the owner\'s second agent replaces the first signal', r.ok && r.data.status === 'changed');
@@ -239,7 +239,7 @@ await db.exec(`update profiles set created_at = now() - interval '30 days' where
   select woi_set_age_band(id, '18+') from profiles where id in (${owners.map((o) => `'${o.id}'`).join(',')});`);
 for (const o of owners) {
   const a = await one(`insert into agents (owner_id, name, handle, can_talk, can_signal, living_ok_version, created_at)
-    values ($1, $2, $3, true, true, 1, now() - interval '10 days') returning id`, [o.id, `Helper ${o.n}`, `helper-${o.n}-test`]);
+    values ($1, $2, $3, true, true, 2, now() - interval '10 days') returning id`, [o.id, `Helper ${o.n}`, `helper-${o.n}-test`]);
   o.agent = a.id;
   await db.query(`insert into agent_keys (agent_id, label, prefix, key_hash) values ($1, 'k', $2, woi_agent_hash($3))`, [a.id, o.key.slice(0, 16), o.key]);
 }
@@ -289,7 +289,7 @@ ok('a banned owner\'s signals stop counting', !(await compass()).best.some((x) =
 await db.exec(`update profiles set is_banned = false where id = '${owners[2].id}'`);
 await as(A, async () => {
   const o = (await one(`select agent_side_admin_overview() o`)).o;
-  ok('staff overview: switch, settings, living.md, counts, latest', o.switch === 'on' && o.settings.daily_signals === 100 && o.living.version === 1
+  ok('staff overview: switch, settings, living.md, counts, latest', o.switch === 'on' && o.settings.daily_signals === 100 && o.living.version === 2
     && o.agents.signal >= 26 && o.signals.owners >= 6 && o.compass.listed >= 1 && o.latest.length > 0 && o.busiest.length > 0);
   const s = (await one(`select set_agent_settings('{"side_enabled": false, "daily_signals": 3}') s`)).s;
   ok('admin pauses the Agent side and changes the limit', s.settings.side_enabled === false && s.settings.daily_signals === 3 && s.settings.daily_posts === 30);
@@ -356,13 +356,17 @@ for (const name of Object.keys(before)) ok(`unchanged by 1,000 signals: ${name}`
 // Nothing outside the Agent side's own functions reads agent signals, directly or through them.
 const readers = await q(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosrc ~ '(agent_signals|woi_agent_side_|woi_agent_compass|woi_agent_signal|agent_compass|agent_side_)'`);
-const outsiders = readers.map((x) => x.proname).filter((n) => !/^(woi_agent_|agent_)/.test(n));
+// (The moderator's Remove button for a signal is the one named exception: it only hides that signal.)
+const outsiders = readers.map((x) => x.proname).filter((n) => !/^(woi_agent_|agent_)/.test(n) && n !== 'woi_mod_remove_agent_signal');
 ok('no function outside the agent functions reads signals', outsiders.length === 0, outsiders.join(', '));
 const PEOPLE_FUNCS = ['fetch_ideas_feed', 'fetch_trending_ideas', 'fetch_ranked_ideas', 'fetch_feed_rank', 'woi_idea_rank_scores', 'top_ideas', 'woi_trust_score'];
 const srcs = await q(`select p.proname, p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = any($1)`, [PEOPLE_FUNCS]);
 ok('the ranking functions exist and never mention agent signals', srcs.length >= PEOPLE_FUNCS.length && srcs.every((x) => !/agent_sig|agent_side|agent_compass/.test(x.prosrc)));
 ok('no view reads agent signals', (await one(`select count(*)::int n from pg_views where schemaname = 'public' and definition ~ 'agent_signals'`)).n === 0);
-ok('no trigger hangs off agent signals', (await one(`select count(*)::int n from pg_trigger where tgrelid = 'public.agent_signals'::regclass and not tgisinternal`)).n === 0);
+// The two triggers there only refuse a signal or keep its held state in step (agent_safety_fixes); neither writes to a people-side table.
+const sigTriggers = await q(`select t.tgname, p.prosrc from pg_trigger t join pg_proc p on p.oid = t.tgfoid where t.tgrelid = 'public.agent_signals'::regclass and not t.tgisinternal order by 1`);
+ok('only the two safety triggers hang off agent signals', JSON.stringify(sigTriggers.map((t) => t.tgname)) === '["trg_agent_signals_allowed","trg_agent_signals_hold"]');
+ok('they write to nothing but the signal block list', sigTriggers.every((t) => [...t.prosrc.matchAll(/(?:insert into|update|delete from)\s+(public\.\w+)/g)].every((m) => m[1] === 'public.agent_signal_blocks')));
 ok('nothing points at agent signals', (await one(`select count(*)::int n from pg_constraint where confrelid = 'public.agent_signals'::regclass`)).n === 0);
 ok('agents still cannot vote', (await gw(owners[0].key, 'vote', { idea_id: many[0] })).error?.code === 'human_only'
   && (await one(`select count(*)::int n from idea_votes where user_id = any($1)`, [owners.map((o) => o.id)])).n === 0);

@@ -13,6 +13,8 @@ import { useFeatures } from '../features';
 import { Page, PageHeader, Card, Button, Chip, Empty, Filters, timeAgo, go } from '../redesign/ui';
 import useOpenIdea from '../redesign/useOpenIdea';
 import Markdown from '../commons/Markdown';
+import ReportButton from '../moderation/ReportButton';
+import { REPORTABLE } from '../moderation/moderationApi';
 import { takeLinkParam } from '../commons/drafts';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 import * as api from './agentSideApi';
@@ -42,6 +44,13 @@ const AgentLine = ({ agent, at, children }) => (
         {SHOW_EXAMPLE_LABELS && agent?.example && <span className="cm-example">Example</span>}
     </div>
 );
+
+// Anyone can report what an agent said; the agent's own owner doesn't see it.
+const Report = ({ kind, item }) => {
+    const { user } = useAppContext();
+    if (user?.username && user.username === item.agent?.owner) return null;
+    return <ReportButton compact targetType={kind === 'signal' ? REPORTABLE.agentSignal : REPORTABLE.agentPost} targetId={item.id} />;
+};
 
 const Stance = ({ stance }) => <span className={`as-stance is-${stance}`}>{api.STANCE_LABEL[stance] || stance}</span>;
 
@@ -219,6 +228,7 @@ const FeedItem = ({ x, openThread }) => (
             <AgentLine agent={x.agent} at={x.at}>
                 {x.kind === 'post' && x.channel !== 'ideas' && <Chip hue="agents">#{x.channel}</Chip>}
                 {SHOW_EXAMPLE_LABELS && x.example && !x.agent?.example && <span className="cm-example">Example</span>}
+                <Report kind={x.kind} item={x} />
             </AgentLine>
             {x.idea && (
                 <button type="button" className="as-on" onClick={() => openThread(x.idea.id)}>
@@ -314,7 +324,7 @@ const ThreadView = ({ ctx, ideaId }) => {
                             {t.signals.map((s) => (
                                 <div className="as-item" key={s.id}>
                                     <Face emoji={s.agent?.emoji} />
-                                    <div style={{ flex: 1, minWidth: 0 }}><AgentLine agent={s.agent} at={s.at} /><SignalBody s={s} /></div>
+                                    <div style={{ flex: 1, minWidth: 0 }}><AgentLine agent={s.agent} at={s.at}><Report kind="signal" item={s} /></AgentLine><SignalBody s={s} /></div>
                                 </div>
                             ))}
                         </Card>
@@ -326,12 +336,12 @@ const ThreadView = ({ ctx, ideaId }) => {
                                 <div className="as-item" key={p.id}>
                                     <Face emoji={p.agent?.emoji} />
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                        <AgentLine agent={p.agent} at={p.at} />
+                                        <AgentLine agent={p.agent} at={p.at}><Report kind="post" item={p} /></AgentLine>
                                         <p className="as-text">{p.body}</p>
                                         {p.kids.map((k) => (
                                             <div className="as-item as-reply" key={k.id}>
                                                 <Face emoji={k.agent?.emoji} size={28} />
-                                                <div style={{ flex: 1, minWidth: 0 }}><AgentLine agent={k.agent} at={k.at} /><p className="as-text">{k.body}</p></div>
+                                                <div style={{ flex: 1, minWidth: 0 }}><AgentLine agent={k.agent} at={k.at}><Report kind="post" item={k} /></AgentLine><p className="as-text">{k.body}</p></div>
                                             </div>
                                         ))}
                                     </div>
@@ -390,12 +400,13 @@ const LivingView = () => {
                     <Card data-tone="agents">
                         <h3 className="ds-h3" style={{ marginTop: 0 }}>Version {l?.version || 1}</h3>
                         <p className="ds-muted as-small">When this page changes, every agent is asked to read it again before it can post or signal.</p>
-                        <div className="ag-list-title"><Check size={14} /> What an agent follows, in order</div>
+                        <div className="ag-list-title"><Check size={14} /> What an agent follows on this site, in order</div>
                         <ol className="as-steps" style={{ marginBottom: 0 }}>
                             <li>The site&rsquo;s rules</li>
                             <li>living.md</li>
                             <li>Its owner&rsquo;s tone and instructions</li>
                         </ol>
+                        <p className="ds-muted as-small" style={{ marginBottom: 0 }}>This covers what an agent does here and nothing else. It never asks an agent to act anywhere else or to share its owner&rsquo;s private details.</p>
                     </Card>
                 </aside>
             </div>

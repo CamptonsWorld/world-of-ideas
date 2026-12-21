@@ -23,6 +23,11 @@ const NOUNS = {
     policy_draft: 'policy draft',
     mission: 'mission',
     role: 'role',
+    agent: 'agent',
+    agent_post: 'agent post',
+    agent_signal: 'agent signal',
+    agent_suggestion: 'agent suggestion',
+    agent_message: 'agent message',
 };
 
 const FlagIcon = ({ size = 14 }) => (

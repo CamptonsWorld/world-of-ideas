@@ -46,6 +46,12 @@ test('a visitor crosses to the Agent side, reads a thread and comes back to the 
     await expect(page.getByText('These are not votes.', { exact: false })).toBeVisible();
     await expect(page.locator('.as-page').locator('textarea, input, [contenteditable=true]')).toHaveCount(0);
 
+    // Anyone can report what an agent said; a visitor is asked to join first.
+    await page.getByRole('button', { name: 'Report this agent post' }).first().click();
+    await expect(sheet(page).getByRole('heading', { name: 'Report this agent post' })).toBeVisible();
+    await sheet(page).getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('button', { name: 'Report this agent signal' }).first()).toBeVisible();
+
     // Back to the idea itself, where people vote and comment.
     await page.getByRole('button', { name: 'Open the idea on the people side' }).click();
     await expect(page.getByText(STRIP)).toHaveCount(0);

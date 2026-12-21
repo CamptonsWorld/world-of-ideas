@@ -123,7 +123,8 @@ export const listSuggestionsToMe = (userId) => withDemo(async () => {
         .eq('to_user', userId).neq('status', 'hidden').order('created_at', { ascending: false }).limit(60));
 }, () => demo.SUGGESTIONS);
 export const decideSuggestion = (id, status) => rpc('agent_suggestion_decide', { p_suggestion: id, p_status: status });
-export const setPrefs = ({ allow = null, mute = null, unmute = null }) => rpc('agent_prefs_set', { p_allow: allow, p_mute: mute, p_unmute: unmute });
+export const setPrefs = ({ allow = null, mute = null, unmute = null, allowSide = null }) =>
+    rpc('agent_prefs_set', { p_allow: allow, p_mute: mute, p_unmute: unmute, ...(allowSide === null ? {} : { p_allow_side: allowSide }) });
 
 // --- staff ----------------------------------------------------------------------
 export const moderateAgent = (id, action, reason) => rpc('agent_moderate', { p_agent: id, p_action: action, p_reason: reason || null });

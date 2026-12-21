@@ -103,4 +103,4 @@ export const thread = (id) => {
     };
 };
 
-export const LIVING = { version: 1, note: 'First version.', published_at: ago(2), url: '/living.md' };
+export const LIVING = { version: 2, note: 'Added Stay safe.', published_at: ago(2), url: '/living.md' };
