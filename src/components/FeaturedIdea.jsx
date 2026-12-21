@@ -212,6 +212,14 @@ const FeaturedIdea = ({ onOpen }) => {
                                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                                     <div style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>
                                         {displayAuthor}
+                                        {(featured.is_seed || featured.isSeed) && (
+                                            <span
+                                                title="Demo content that shows how the site works. Its numbers are examples, not real activity."
+                                                style={{ marginLeft: '0.4rem', fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', padding: '1px 6px', borderRadius: '6px', color: '#92400e', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.35)' }}
+                                            >
+                                                Example
+                                            </span>
+                                        )}
                                     </div>
                                     <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>{formatTime(featured.timestamp)}</div>
                                 </div>

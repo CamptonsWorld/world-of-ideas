@@ -7,6 +7,9 @@ import ForkIcon from './icons/ForkIcon';
 import StageBadge from './plan/StageBadge';
 import { licenseInfo } from './legal/api';
 
+// The verified "World of Ideas Team" account (supabase/seed_starter.sql).
+const TEAM_ACCOUNT_ID = '0a7e0000-0000-4000-8000-00000000c0de';
+
 const formatTime = (timestamp) => {
     if (!timestamp) return '2h ago';
     const normalizedTs = typeof timestamp === 'number' ? timestamp : new Date(timestamp).getTime();
@@ -165,6 +168,24 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         <span style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)', marginLeft: '-0.3rem' }}>
                             {displayAuthor}
                         </span>
+
+                        {/* Demo ideas are labeled; the team account's posts say who posted them. */}
+                        {(idea.is_seed || idea.isSeed) && (
+                            <span
+                                title="Demo content that shows how the site works. Its numbers are examples, not real activity."
+                                style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', padding: '2px 7px', borderRadius: '6px', color: '#92400e', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.35)' }}
+                            >
+                                Example
+                            </span>
+                        )}
+                        {idea.author_id === TEAM_ACCOUNT_ID && (
+                            <span
+                                title="Posted by the World of Ideas team"
+                                style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', padding: '2px 7px', borderRadius: '6px', color: '#166534', background: 'rgba(22,163,74,0.12)', border: '1px solid rgba(22,163,74,0.3)' }}
+                            >
+                                ✓ Team
+                            </span>
+                        )}
 
                         {/* Author Badge */}
                         {(isPro || isVisionary) && (

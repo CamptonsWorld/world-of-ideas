@@ -992,9 +992,9 @@ export const AppProvider = ({ children }) => {
                 'lat', 'lng', 'city',
                 'title_image', 'thumbnail_url',
                 'comment_count', 'view_count', 'shares',
-                'created_at'
+                'created_at', 'is_seed'
             ].join(', ');
-            const tinyColumns = 'id,title,author_id,author_name,author_avatar,created_at,votes,status,category';
+            const tinyColumns = 'id,title,author_id,author_name,author_avatar,created_at,votes,status,category,is_seed';
             const fetchEmergencyIdeas = async (limit = 40) => {
                 const tinyRes = await withTimeout(
                     supabase
