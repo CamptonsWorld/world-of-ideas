@@ -25,6 +25,14 @@ function cluster(pins, deg) {
     return out;
 }
 
+// A group of different pins gets a ring that shows how much of each colour is in it.
+const ringFor = (items) => {
+    const share = {};
+    for (const p of items) share[colorFor(p)] = (share[colorFor(p)] || 0) + 100 / items.length;
+    let at = 0;
+    const stops = Object.entries(share).map(([color, part]) => { const from = at; at += part; return `${color} ${from}% ${at}%`; });
+    return `radial-gradient(circle closest-side, #2d3436 72%, transparent 75%), conic-gradient(${stops.join(',')})`;
+};
 const colorFor = (p) => (p.pin_type === 'mission' ? (MISSION_KINDS[p.kind]?.color || PIN_COLORS.mission) : PIN_COLORS[p.pin_type] || '#2d3436');
 const shortDate = (d) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
@@ -60,9 +68,9 @@ function buildPin(c, { onSelect, onZoomTo, onHover }) {
     root.onpointerdown = (e) => e.stopPropagation();
     if (c.items.length > 1) {
         const types = new Set(c.items.map((p) => p.pin_type));
-        const color = types.size === 1 ? colorFor(c.items[0]) : '#2d3436';
+        const color = types.size === 1 ? colorFor(c.items[0]) : ringFor(c.items);
         const allDone = types.size === 1 && types.has('done');
-        const size = allDone ? 24 : 32;
+        const size = allDone ? 24 : 34;
         const bubble = el('div', `display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:50%;
             background:${color};border:2px solid #fff;color:#fff;font:800 ${allDone ? 11 : 13}px system-ui,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.35);
             opacity:${allDone ? 0.85 : 1};transform: translateY(${size / 2}px);`, allDone ? `✓${c.items.length}` : String(c.items.length));
