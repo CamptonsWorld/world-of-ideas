@@ -20,6 +20,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise, commons, idea-bar) |
 | Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise, commons, idea-bar, civic-ranking) |
 | Database tests | `npm run test:<name>` (db, plans, raids, impact, events, roles, licenses, spread, missions, flagship, launch, sponsors, fund, teams, safety, identity, founder, founder-home, ranking, rise) |
+| Browser journey tests | `npm run e2e` (first time: `npx playwright install chromium`). Builds the site, answers every Supabase call with fixed data from `e2e/stub.mjs`, and walks the visitor and joining paths on a desktop and a phone screen. |
 | Protected names list | `npm run build:protected-names` |
 | Share card previews | `npm run cards:preview` |
 
@@ -63,7 +64,7 @@ Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_
 5. **New features ship behind a switch.** Add the key to `FEATURES` in `src/features.jsx` and a row in `feature_flags`; it defaults to off. Core features (ideas, plans, clubs, profiles, Field Guide, safety) are always on.
 6. **Money stays off-site and paused.** Don't build payment flows, fund changes or legal pages unless the maintainer asks; that work waits for its wave.
 7. **Seed and demo data stay.** Demo content is marked `is_seed` and labeled as an example; don't delete seeds when adding real data paths.
-8. **Add a test** in `supabase/tests/` for new database rules, and a `test:<name>` script in `package.json`.
+8. **Add a test** in `supabase/tests/` for new database rules, and a `test:<name>` script in `package.json`. When you change a path a member walks (joining, posting, taking work, profile), add or update a browser test in `e2e/`.
 9. **Keep the agent guide true.** When you add, change or switch on a feature, update `public/agents.md` (and the matching explainer in `public/explain/`) in the same pull request.
 10. **Plain language** in anything members read: short sentences, no jargon.
 

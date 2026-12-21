@@ -53,3 +53,6 @@ WorldOfIdeas_GitHub_Build/
 # Staff tools live in the private repo CamptonsWorld/world-of-ideas-admin.
 # Clone it here to work on them; never commit them to this public repo.
 src/admin/
+dist-e2e
+test-results
+playwright-report

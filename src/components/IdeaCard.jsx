@@ -9,6 +9,7 @@ import ForkIcon from './icons/ForkIcon';
 import StageBadge from './plan/StageBadge';
 import { licenseInfo } from './legal/api';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import { asButton } from '../a11y/asButton';
 
 // The verified "World of Ideas Team" account (supabase/seed_starter.sql).
 const TEAM_ACCOUNT_ID = '0a7e0000-0000-4000-8000-00000000c0de';
@@ -297,6 +298,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                     }}>
                         <span
                             onClick={(e) => { e.stopPropagation(); voteIdea(idea.id, 'up'); }}
+                            {...asButton(() => voteIdea(idea.id, 'up'), 'Upvote', isUpvoted)}
                             className={`vote-arrow up ${isUpvoted ? 'active' : ''}`}
                             style={{ cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center' }}
                             title="Upvote"
@@ -324,6 +326,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         </span>
                         <span
                             onClick={(e) => { e.stopPropagation(); voteIdea(idea.id, 'down'); }}
+                            {...asButton(() => voteIdea(idea.id, 'down'), 'Downvote', isDownvoted)}
                             className={`vote-arrow down ${isDownvoted ? 'active' : ''}`}
                             style={{ cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center', color: isDownvoted ? typeColor : 'var(--color-text-muted)', opacity: isDownvoted ? 1 : 0.7 }}
                             title="Downvote"

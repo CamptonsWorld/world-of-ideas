@@ -29,6 +29,7 @@ import { flagshipSlugForIdea } from '../data/library/flagshipIndex';
 import TranslateButton from '../i18n/TranslateButton';
 import SummaryCard from '../summaries/SummaryCard';
 import { askToJoin } from '../auth/joinPrompt';
+import { asButton } from '../a11y/asButton';
 
 // Full blueprint, budget and financials for flagship ideas (loaded on first open).
 const FlagshipTab = lazy(() => import('../library/FlagshipTab'));
@@ -2467,6 +2468,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                         >
                             <span
                                 onClick={(e) => { e.stopPropagation(); voteIdea(idea.id, 'up'); }}
+                                {...asButton(() => voteIdea(idea.id, 'up'), 'Upvote', isUpvoted)}
                                 className={`vote-arrow up ${isUpvoted ? 'active' : ''}`}
                                 style={{ cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center' }}
                             >
@@ -2494,6 +2496,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             </span>
                             <span
                                 onClick={(e) => { e.stopPropagation(); voteIdea(idea.id, 'down'); }}
+                                {...asButton(() => voteIdea(idea.id, 'down'), 'Downvote', isDownvoted)}
                                 className={`vote-arrow down ${isDownvoted ? 'active' : ''}`}
                                 style={{ cursor: 'pointer', padding: '2px', display: 'flex', alignItems: 'center', color: isDownvoted ? typeColor : 'var(--color-text-muted)', opacity: isDownvoted ? 1 : 0.7 }}
                             >
