@@ -28,6 +28,7 @@ import { HELPER_IDEA_KEY } from '../commons/drafts';
 import { flagshipSlugForIdea } from '../data/library/flagshipIndex';
 import TranslateButton from '../i18n/TranslateButton';
 import SummaryCard from '../summaries/SummaryCard';
+import { askToJoin } from '../auth/joinPrompt';
 
 // Full blueprint, budget and financials for flagship ideas (loaded on first open).
 const FlagshipTab = lazy(() => import('../library/FlagshipTab'));
@@ -224,7 +225,7 @@ const FeatureChat = ({ ideaId }) => {
     const handleSend = async (e) => {
         e.preventDefault();
         if (!inputText.trim()) return;
-        if (!user) return alert("Login to chat");
+        if (!user) return askToJoin('Join to chat with the people building this idea.');
 
         await sendChatMessage(ideaId, inputText);
         setInputText("");
@@ -589,7 +590,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
 
 
     const handleFork = async () => {
-        if (!user) return alert('Please log in to fork this idea');
+        if (!user) return askToJoin('Join to fork this idea and make your own version.');
         const result = await forkIdea(idea.id);
         if (result.success) {
             // Initialize Evolution Studio with parent idea data
@@ -685,7 +686,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
         return 'Resource';
     };
     const handleWikiSubmit = async () => {
-        if (!user) return alert('Please log in to add wiki entries');
+        if (!user) return askToJoin('Join to add to this idea’s wiki.');
         if (!wikiDraft.title.trim()) return alert('Please add a title');
         if ((wikiDraft.type === 'media' || wikiDraft.type === 'links') && !wikiDraft.url.trim()) {
             return alert('Add a URL or upload an image first');
@@ -765,7 +766,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
     const handleToggleSaveIdea = async (event) => {
         event.stopPropagation();
         if (!user) {
-            alert('Please log in to save ideas.');
+            askToJoin('Join to save ideas for later.');
             return;
         }
         const result = await saveIdea(idea.id);
@@ -1231,7 +1232,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                             <h3 style={{ margin: 0 }}>📦 Resource Vault</h3>
                                             <button
                                                 onClick={() => {
-                                                    if (!user) return alert('Login required');
+                                                    if (!user) return askToJoin('Join to pledge resources to this idea.');
                                                     setActiveModal('pledge');
                                                 }}
                                                 style={{ background: '#2d3436', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '20px', cursor: 'pointer' }}
@@ -1362,7 +1363,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         ) : (
                                             <button
                                                 onClick={() => {
-                                                    if (!user) return alert("Please log in to suggest a role.");
+                                                    if (!user) return askToJoin('Join to suggest a role.');
                                                     setActiveModal('suggest_role');
                                                 }}
                                                 style={{ padding: '0.5rem 1rem', background: 'transparent', color: 'var(--color-primary)', border: '1px solid var(--color-primary)', borderRadius: '20px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem' }}
@@ -1448,7 +1449,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                     </div>
                                                     <button
                                                         onClick={() => {
-                                                            if (!user) return alert('Please log in to apply');
+                                                            if (!user) return askToJoin('Join to apply for this role.');
                                                             setActiveModal('apply');
                                                             setModalData({ role: (typeof role === 'string' ? role : role.title), ideaTitle: idea.title });
                                                         }}
@@ -1565,7 +1566,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         </div>
                                         <button
                                             onClick={async () => {
-                                                if (!user) return alert('Please log in to pledge resources');
+                                                if (!user) return askToJoin('Join to pledge resources to this idea.');
                                                 const name = prompt('Resource Name (e.g., "5 acres farmland", "Office space NYC"):');
                                                 if (!name) return;
                                                 const type = prompt('Type (land, materials, opportunity, equipment, other):') || 'other';
@@ -1806,7 +1807,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                     <div style={{ textAlign: 'right' }}>
                                         <button
                                             onClick={async () => {
-                                                if (!user) return alert('Please log in to post feedback');
+                                                if (!user) return askToJoin('Join to post feedback.');
                                                 if (!redTeamContent.trim()) return alert('Please enter your critique');
                                                 const newAnalysis = await addRedTeamAnalysis({
                                                     ideaId: idea.id,
@@ -2180,7 +2181,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                         />
                                         <button
                                             onClick={async () => {
-                                                if (!user) return alert('Please log in to ask a question');
+                                                if (!user) return askToJoin('Join to ask a question.');
                                                 if (!amaInput.trim()) return;
                                                 await askAMAQuestion({
                                                     ideaId: idea.id,

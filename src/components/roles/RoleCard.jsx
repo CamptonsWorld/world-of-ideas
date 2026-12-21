@@ -14,6 +14,7 @@ import {
     listApplications, applyToRole, withdrawApplication, decideApplication, completeRoleWork,
     closeRole, reviewRole, reportRole,
 } from './api';
+import { askToJoin } from '../../auth/joinPrompt';
 
 const APP_LABELS = {
     applied: 'Applied', shortlisted: 'Shortlisted', accepted: 'Accepted', declined: 'Not this time',
@@ -117,7 +118,7 @@ export default function RoleCard({ role, onChanged, defaultOpen = false, compact
 
     const startApply = () => {
         setError(''); setNotice('');
-        if (!user) { setError('Log in to apply.'); return; }
+        if (!user) { askToJoin('Join to apply for this role.', { role: role.id }); return; }
         if (adultsOnly && ageBand && ageBand !== '18+') {
             setError(`${paid ? 'Paid' : 'In-person'} roles are for adults (18+). Remote volunteer roles are open to you.`);
             return;

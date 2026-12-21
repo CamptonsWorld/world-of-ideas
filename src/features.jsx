@@ -60,6 +60,9 @@ export const FEATURES = {
     signup_forms: { label: 'Sign-ups and applications', wave: 'Founding builders' },
     // supabase/migrations/20270104700000_swipe_feed.sql
     swipe_feed: { label: 'Swipe feed', wave: 'Founding members' },
+    // Email links and "Forgot password?" on the sign-in sheet. On once Supabase
+    // sends email through Resend (supabase/migrations/20270105600000_email_links_switch.sql).
+    email_links: { label: 'Email sign-in links and password resets', wave: 'Launch ready' },
 };
 
 // The wave plan's starting point: everything above starts off.

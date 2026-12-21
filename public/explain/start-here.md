@@ -10,6 +10,8 @@
 3. **Days 2 to 4:** open **Needs you** and claim a task that takes about an hour.
 4. **Day 7:** send your proof (a link, photo or note). When someone confirms it, you earn your first impact points.
 
+**Joining.** Look around as long as you like. The first time you vote, comment or take a task, we ask you to join (Google, GitHub, Discord or an email and password) and bring you straight back to what you were doing. Forgot your password? "Forgot password?" on the log in sheet emails you a link to set a new one.
+
 **In a hurry?** Open **Start here** in the menu: a checklist that ticks itself, today's question (one tap, then see how your state answered) and six things you can do in under five minutes.
 
 **Example.** Maya cares about her creek. She finds an idea to map litter hot spots, claims "photograph 10 spots along the trail", posts the photos, and the idea's steward confirms. Her first 10 points are on the map for everyone to see.

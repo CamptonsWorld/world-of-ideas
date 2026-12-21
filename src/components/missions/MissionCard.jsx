@@ -16,6 +16,7 @@ import {
     listClaims, claimMission, dropMission, submitProof, reviewClaim, cancelMission, reviewMission, reportMission,
 } from './api';
 import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
+import { askToJoin } from '../../auth/joinPrompt';
 
 const ShareSheet = lazy(() => import('../../share/ShareSheet'));
 
@@ -128,7 +129,7 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
 
     const take = async () => {
         setError(''); setNotice('');
-        if (!user) { setError('Log in to take a mission.'); return; }
+        if (!user) { askToJoin('Join to take this mission. It’s free.', { mission: m.id }); return; }
         if (adultsOnly && ageBand && ageBand !== '18+') {
             setError('In-person and paid missions are for adults (18+). Remote missions are open to you.');
             return;

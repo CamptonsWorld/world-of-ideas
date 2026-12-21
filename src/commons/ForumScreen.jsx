@@ -13,6 +13,7 @@ import '../redesign/club/team.css';
 import './commons.css';
 import SummaryCard from '../summaries/SummaryCard';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import JoinLink from '../auth/JoinLink';
 
 // Photos go to our own storage (the same uploader as idea and club posts), so
 // they show inline; signed-out visitors get no photo button.
@@ -158,7 +159,7 @@ const ThreadView = ({ id, boards, onBack, ctx, initialReply }) => {
                 </div>
             )}
             {t.locked && <p className="ds-muted ds-small">This thread is locked.</p>}
-            {!user && <p className="ds-muted">Log in to reply.</p>}
+            {!user && <p><JoinLink>Join to reply</JoinLink></p>}
         </div>
     );
 };

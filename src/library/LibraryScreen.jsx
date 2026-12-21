@@ -19,6 +19,7 @@ import FlagshipPlan from './FlagshipPlan';
 import { ItemCard, ItemSheet, TuneForYou, SuggestForm, ReviewQueue } from './LibraryParts';
 import * as api from './api';
 import './library.css';
+import { askToJoin } from '../auth/joinPrompt';
 
 const FLAGSHIP_ITEMS = FLAGSHIPS.map((p) => ({
     id: `plan:${p.slug}`, kind: 'flagship', slug: p.slug, title: p.title, summary: p.tagline, themes: [p.theme],
@@ -134,7 +135,7 @@ export default function LibraryScreen() {
         if (!idea || !(await openIdea(idea))) setNotice('That idea is not on the site yet. Post it from the plan to get it started.');
     };
     const postIdea = (item) => {
-        if (!user) { setNotice('Sign in to post an idea.'); return; }
+        if (!user) { askToJoin('Join to post your idea. It’s free.'); return; }
         setDraftTitle?.(item.title); setIsFormOpen?.(true);
     };
 

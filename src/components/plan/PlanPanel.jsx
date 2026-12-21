@@ -7,6 +7,7 @@ import { SIZE_LABELS, ui } from './ui';
 import IdeaEvents from '../volunteer/IdeaEvents';
 import IdeaRoles from '../roles/IdeaRoles';
 import { Gate } from '../../features';
+import { askToJoin } from '../../auth/joinPrompt';
 
 const PLAN_TEMPLATES = {
     local: {
@@ -247,7 +248,7 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
 
     const startClaim = (task) => {
         setError(''); setNotice('');
-        if (!user?.id) { setError('Log in to take a task.'); return; }
+        if (!user?.id) { askToJoin('Join to take this task. It’s free.'); return; }
         if (!task.is_remote) {
             if (!ageBand) { setGate({ kind: 'age', task }); return; }
             if (ageBand !== '18+') { setError('In-person tasks are for adults. Remote tasks are open to you.'); return; }

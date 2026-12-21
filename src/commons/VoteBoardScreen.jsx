@@ -12,6 +12,7 @@ import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import JoinLink from '../auth/JoinLink';
 
 const timeLeft = (ts) => {
     const ms = new Date(ts || 0).getTime() - Date.now();
@@ -168,7 +169,7 @@ const PollCard = ({ poll, ctx, onChanged }) => {
                     {mine.length > 0 && <Button kind="ghost" disabled={busy} onClick={() => cast([])}>Take my vote back</Button>}
                 </div>
             )}
-            {open && !user && !demo && <p className="ds-muted ds-small" style={{ marginBottom: 0 }}>Log in to vote.</p>}
+            {open && !user && !demo && <p className="ds-small" style={{ marginBottom: 0 }}><JoinLink>Join to vote. It&rsquo;s free.</JoinLink></p>}
 
             {poll.status === 'closed' && (poll.response ? (
                 <div className="cm-response"><b style={{ display: 'block', marginBottom: 4 }}><MessageSquareReply size={14} style={{ verticalAlign: -2 }} /> The team&rsquo;s answer</b>{poll.response}</div>

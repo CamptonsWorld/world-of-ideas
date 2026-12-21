@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import GuideCard from './GuideCard';
 import GuideDetails from './GuideDetails';
+import { askToJoin } from '../auth/joinPrompt';
 
 const GuidesFeed = () => {
     const { guides, addGuide, user } = useAppContext();
@@ -31,7 +32,7 @@ const GuidesFeed = () => {
     }, [openId, guides]);
 
     const handleCreateWrapper = () => {
-        if (!user) return alert("Please log in to write a guide.");
+        if (!user) return askToJoin('Join to write a guide.');
         setIsCreating(true);
     };
 

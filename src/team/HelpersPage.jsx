@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { HOURS, MY_STATUS, fetchMyOffers, fetchOpenTeams, offerToHelp, withdrawOffer } from './helpersApi';
 import './helpers.css';
+import JoinLink from '../auth/JoinLink';
 
 export const OPEN_HELPERS_KEY = 'woi_open_helpers';
 const peekOpen = () => { try { return localStorage.getItem(OPEN_HELPERS_KEY) || null; } catch { return null; } };
@@ -158,7 +159,7 @@ const OfferForm = ({ team, user, onCancel, onSent }) => {
     const first = useRef(null);
     useEffect(() => { first.current?.focus(); }, []);
     const set = (p) => setF((x) => ({ ...x, ...p }));
-    if (!user) return <p className="tm-small tm-muted">Log in to offer help.</p>;
+    if (!user) return <p className="tm-small"><JoinLink>Join to offer help</JoinLink></p>;
     const tooShort = f.why.trim().length < 20;
     const submit = async (e) => {
         e.preventDefault();

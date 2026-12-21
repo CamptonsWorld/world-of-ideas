@@ -36,15 +36,16 @@ const loadTurnstile = () => {
  * Props:
  *   onToken(token|null) - called with a fresh token, or null when it expires or fails
  *   onError(message)    - called when the check cannot load or run
+ *   onInteractive(bool) - true while Cloudflare wants a tick in its box, false after
  *   action              - label shown in Cloudflare analytics ('login', 'signup', ...)
  * Ref:
  *   reset()             - get a new token (each token can be used once)
  */
-const TurnstileWidget = forwardRef(({ onToken, onError, action = 'auth', theme = 'auto' }, ref) => {
+const TurnstileWidget = forwardRef(({ onToken, onError, onInteractive, action = 'auth', theme = 'auto' }, ref) => {
     const containerRef = useRef(null);
     const widgetIdRef = useRef(null);
-    const callbacks = useRef({ onToken, onError });
-    callbacks.current = { onToken, onError };
+    const callbacks = useRef({ onToken, onError, onInteractive });
+    callbacks.current = { onToken, onError, onInteractive };
 
     useImperativeHandle(ref, () => ({
         reset: () => {
@@ -67,6 +68,9 @@ const TurnstileWidget = forwardRef(({ onToken, onError, action = 'auth', theme =
                     callback: (token) => callbacks.current.onToken?.(token),
                     'expired-callback': () => callbacks.current.onToken?.(null),
                     'timeout-callback': () => callbacks.current.onToken?.(null),
+                    // Usually invisible; these fire when Cloudflare shows its box and wants a tick.
+                    'before-interactive-callback': () => callbacks.current.onInteractive?.(true),
+                    'after-interactive-callback': () => callbacks.current.onInteractive?.(false),
                     'error-callback': () => {
                         callbacks.current.onToken?.(null);
                         callbacks.current.onError?.('The bot check failed. Please refresh and try again.');

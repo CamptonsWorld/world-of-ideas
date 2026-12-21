@@ -4,6 +4,7 @@ import { useAppContext } from '../../context/AppContext';
 import { LEVELS, levelInfo, levelRank, usePlans } from '../../context/PlansContext';
 import { ui } from './ui';
 import SkillInput from '../SkillInput';
+import { askToJoin } from '../../auth/joinPrompt';
 
 export const summarizeCommitments = (rows) => {
     const counts = { watch: 0, support: 0, contribute: 0, crew: 0, steward: 0 };
@@ -82,7 +83,7 @@ const JoinButton = ({ spaceType = 'idea', spaceId, onChange, refreshKey = 0 }) =
                     type="button"
                     aria-haspopup="true"
                     aria-expanded={open}
-                    onClick={() => { if (!user) { setError('Log in to join.'); return; } setOpen((o) => !o); }}
+                    onClick={() => { if (!user) { askToJoin(spaceType === 'club' ? 'Join to be part of this club.' : 'Join to help build this idea.', spaceType === 'club' ? { club: spaceId } : { idea: spaceId }); return; } setOpen((o) => !o); }}
                     style={{ ...(current ? ui.btnGhost : ui.btnPrimary), padding: '0.5rem 1.1rem' }}
                 >
                     {current ? `\u2713 ${label}` : 'Join'} <span aria-hidden="true">{'\u25be'}</span>

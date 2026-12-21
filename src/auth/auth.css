@@ -89,7 +89,7 @@ body.dark-mode .woi-auth-provider.is-apple { background: #fff; color: #000; bord
 }
 .woi-auth-input::placeholder { color: var(--a-ink-2); opacity: 0.8; }
 .woi-auth-input:focus { outline: none; border-color: var(--a-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-brand) 18%, transparent); }
-.woi-auth-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.woi-auth-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 28px; }
 .woi-auth-link.is-quiet { color: var(--a-ink-2); font-weight: 500; font-size: 13px; }
 .woi-auth-field { display: flex; flex-direction: column; gap: 6px; }
 .woi-auth-field label { font-size: 13px; font-weight: 600; color: var(--a-ink); }
@@ -145,3 +145,12 @@ body.dark-mode .woi-auth-provider.is-apple { background: #fff; color: #000; bord
     font: 500 14px/1.4 var(--f-ui, system-ui, sans-serif); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 .woi-auth-notice button { border: 0; background: transparent; color: #fff; width: 32px; height: 32px; cursor: pointer; }
+
+/* "Join to ..." lines for visitors (src/auth/JoinLink.jsx). */
+.woi-join-link {
+    border: 0; background: none; padding: 0; margin: 0; cursor: pointer;
+    font: inherit; font-weight: 600; color: var(--brand, #c44a35);
+    text-decoration: underline; text-underline-offset: 2px; text-align: left;
+}
+.woi-join-link:hover { text-decoration-thickness: 2px; }
+.woi-join-link:focus-visible { outline: 2px solid var(--brand, #c44a35); outline-offset: 2px; border-radius: 4px; }

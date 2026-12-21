@@ -17,8 +17,10 @@ import '../redesign/club/team.css';
 import '../commons/commons.css';
 import './civic.css';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import { askToJoin } from '../auth/joinPrompt';
+import JoinLink from '../auth/JoinLink';
 
-const needLogin = () => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'login' }));
+const needLogin = () => askToJoin('Join to vote in polls. It’s free.');
 const PALETTE = ['#e11d48', '#2563eb', '#0f7f61', '#b45309', '#7e22ce', '#0e7490', '#c2410c', '#4d7c0f', '#be185d', '#475569'];
 const SCALE_COLORS = ['#b91c1c', '#f87171', '#94a3b8', '#60a5fa', '#1d4ed8'];
 const YES_NO_COLORS = ['#0f7f61', '#c44a35', '#94a3b8'];
@@ -245,7 +247,7 @@ export const PollCard = ({ poll, ctx, onChanged, highlight = false, onOpenBill }
                 </div>
             )}
             {open && !demo && user && res && !res.can_vote && res.why_not && <p className="ds-muted ds-small" style={{ marginBottom: 0 }}>{res.why_not}</p>}
-            {open && !user && !demo && <p className="ds-muted ds-small" style={{ marginBottom: 0 }}>Log in to vote. It&rsquo;s free.</p>}
+            {open && !user && !demo && <p className="ds-small" style={{ marginBottom: 0 }}><JoinLink reason="Join to vote in polls. It’s free.">Join to vote. It&rsquo;s free.</JoinLink></p>}
 
             {see && (
                 <div className="cv-world">

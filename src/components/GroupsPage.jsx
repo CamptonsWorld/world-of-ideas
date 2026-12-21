@@ -5,6 +5,7 @@ import ShareSheet from '../share/ShareSheet';
 import { THEMES } from '../data/categories';
 import ReportButton from '../moderation/ReportButton';
 import { HeldLabel } from '../safety/SafetyCenter';
+import { askToJoin } from '../auth/joinPrompt';
 
 const CLUB_QUICK_OPEN_KEY = 'woi_open_club_id';
 const DETAIL_TABS = [
@@ -224,7 +225,7 @@ const GroupsPage = ({ onBack, onCreated } = {}) => {
     }, [ideas, activeClub]);
 
     const handleJoin = async (clubId) => {
-        if (!user) return alert('Sign up or log in to join clubs.');
+        if (!user) return askToJoin('Join to be part of clubs. It’s free.');
         const result = await joinGroup(clubId, user.id);
         if (!result.success) return alert(result.reason || 'Could not join club');
         await loadClubs();
@@ -244,7 +245,7 @@ const GroupsPage = ({ onBack, onCreated } = {}) => {
     };
 
     const handleCreateClub = async () => {
-        if (!user) return alert('Sign up or log in to create clubs.');
+        if (!user) return askToJoin('Join to start a club. It’s free.');
         if (!newClubName.trim()) return alert('Club name is required.');
         const matchedInviteIds = Array.from(new Set((matchedInviteUsers || []).map((person) => person.id)));
         const result = await createGroup({

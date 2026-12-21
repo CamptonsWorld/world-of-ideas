@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
 import ReportButton from '../moderation/ReportButton';
 import TranslateButton from '../i18n/TranslateButton';
+import JoinLink from '../auth/JoinLink';
 
 const GuideDetails = ({ guide, onClose }) => {
     const { getGuideComments, addGuideComment, user, voteGuide } = useAppContext();
@@ -150,7 +151,7 @@ const GuideDetails = ({ guide, onClose }) => {
                             </form>
                         ) : (
                             <div style={{ padding: '1rem', background: 'var(--bg-surface)', borderRadius: '8px', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                                Please log in to join the discussion.
+                                <JoinLink>Join to join the discussion</JoinLink>
                             </div>
                         )}
                     </div>

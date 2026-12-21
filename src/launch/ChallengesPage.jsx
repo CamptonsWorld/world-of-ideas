@@ -9,6 +9,7 @@ import ShareSheet from '../share/ShareSheet';
 import { CHALLENGES, CHALLENGE_SAFETY, getChallenge } from '../data/challenges';
 import { OPEN_CHALLENGE_KEY, challengeOverview, joinChallenge, leaveChallenge, shownCounts, tickStep } from './api';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import { askToJoin } from '../auth/joinPrompt';
 
 const fmt = (n) => Number(n || 0).toLocaleString();
 const doneCount = (mine) => (mine?.done_steps || []).length;
@@ -60,7 +61,7 @@ function Detail({ c, o, onBack, onChanged }) {
         setBusy(true); setError('');
         try { await fn(); await onChanged(); } catch (e) { setError(e.message); } finally { setBusy(false); }
     };
-    const start = () => (user ? run(() => joinChallenge(c.slug)) : setError('Log in to start a challenge.'));
+    const start = () => (user ? run(() => joinChallenge(c.slug)) : askToJoin('Join to start this challenge.', { challenge: c.slug }));
 
     const shareData = { ...c, people: counts.example ? 0 : counts.people, finished: counts.example ? 0 : counts.finished };
 

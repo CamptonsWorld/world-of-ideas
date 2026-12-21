@@ -15,9 +15,10 @@ import '../redesign/club/team.css';
 import '../commons/commons.css';
 import './civic.css';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import { askToJoin } from '../auth/joinPrompt';
 
 const MAX = 280;
-const needLogin = () => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'login' }));
+const needLogin = () => askToJoin('Join to post and build on mini ideas.');
 
 const Compose = ({ user, onPosted, run, busy }) => {
     const [body, setBody] = useState('');
