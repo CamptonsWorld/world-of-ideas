@@ -36,45 +36,43 @@ Set either one to **staff** first: only moderators and admins get it, so you can
 
 ## Free tier limits
 
-* **Resend free plan: 100 emails a day, 3,000 a month**, and sign-in emails count too if Supabase
-  Auth sends through Resend. So the digest sends **at most 50 a day** and spreads the rest over the
-  next days (everyone still gets one a week until about 350 weekly readers). Change the cap:
-  `select set_notify_settings(p_digest_daily_cap => 80);` (as an admin). Resend Pro ($20/month,
-  50,000 emails) lifts it.
-* **Push alerts are free** (browser push services). Supabase free plan covers the function calls.
+* **Resend free plan: 100 emails a day (UTC), 3,000 a month**, and sign-in emails count too because
+  Supabase Auth sends through Resend. **Sign-in comes first:** the digest sends 5, reads how much of
+  today's allowance Resend says is used, and stops while 50 of the day and 1,000 of the month are
+  still free (`_shared/emailQuota.mjs`). It also never sends more than `digest_daily_cap` (50) a day.
+  People it has no room for get theirs on a later day; nobody loses their week.
+* Change the cap: `select set_notify_settings(p_digest_daily_cap => 80);` (as an admin). On a paid
+  Resend plan ($20/month, 50,000 emails) the daily check switches itself off and only the cap counts.
+* **Push alerts are free** (browser push services). They use Supabase function calls, nothing else.
 
 ## Turning it on
 
-### 1. Phone alerts
+The server makes its own secrets: the timers' secret (`notify_cron_secret`) when the migration runs,
+and the push key pair (`notify_vapid`) the first time the function needs it. Both stay in Supabase
+Vault. The only key to paste is Resend's.
 
-1. Make the keys once: `npm run push:keys`. It prints three lines.
-2. Supabase > Edge Functions > Secrets: add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
-   `VAPID_SUBJECT` (`mailto:` plus your email). The private key stays in Supabase only.
-3. Add `NOTIFY_CRON_SECRET` (any long random string) to the same secrets.
-4. Deploy: `supabase functions deploy notify --no-verify-jwt`
-   (no JWT check: mail apps and pg_cron call it without a session; the cron secret protects the jobs).
-5. Supabase > SQL editor, so pg_cron can call it:
+1. Run the migrations (the last one is `20270106400000_alerts_setup.sql`).
+2. Deploy the function: `supabase functions deploy notify --no-verify-jwt`. No JWT check: mail apps
+   and pg_cron call it without a session, and `notify_cron_ok()` checks the timers' secret.
+   In the dashboard instead: Edge Functions > Deploy a new function > Via Editor, add `index.ts` and
+   the three `_shared` files it imports, then turn **Verify JWT** off in its settings.
+3. Tell the timers where it is (this address differs per project):
    ```sql
    select vault.create_secret('https://ntugltfyugwnnelihsgo.supabase.co/functions/v1/notify', 'notify_url');
-   select vault.create_secret('<the same NOTIFY_CRON_SECRET>', 'notify_cron_secret');
    ```
-6. Founder home > Launch: `phone_app` to **staff**, open the site on your phone, Your space >
-   Alerts and email > Install, then turn alerts on. On iPhone, add it to the home screen from
+4. Weekly email only: Resend > API keys, make one with **Sending access**, and paste it in Supabase >
+   Edge Functions > Secrets as `RESEND_API_KEY`. The domain `worldofideas.earth` is already verified.
+5. Test: `select woi_notify_kick('digest_test');` emails this week's digest to admins, marked [Test],
+   whatever the switch says. For alerts, set `phone_app` to **staff**, open the site on your phone,
+   Your space > Alerts & email, and turn alerts on. On iPhone, add the site to the home screen from
    Safari's Share menu first (Apple only allows alerts from home-screen apps, iOS 16.4+).
+6. Founder home > Launch: turn `phone_app` and `email_digest` **on**.
 
-The browser fetches the public key from the function, so nothing is needed in Vercel. (Optional:
-set `VITE_VAPID_PUBLIC_KEY` in Vercel to skip that request.)
+The weekly email goes out at 8:00 AM Phoenix, to accounts at least 3 days old with something to
+report. Preview the design: `npm run digest:preview` writes `docs/notifications/digest-preview.html`.
+Change the sender with `select set_notify_settings(p_digest_from => 'World of Ideas <hello@worldofideas.earth>');`
 
-### 2. Weekly email
-
-1. Resend: verify the domain `worldofideas.earth` (Resend shows DNS records to add in Porkbun;
-   the sign-in email setup uses the same domain, so do it once).
-2. Supabase secrets: `RESEND_API_KEY`. Steps 3 to 5 above if not done yet.
-3. Sender address: `digest@worldofideas.earth` by default. Change it with
-   `select set_notify_settings(p_digest_from => 'World of Ideas <hello@worldofideas.earth>');`
-4. Founder home > Launch: `email_digest` to **staff**. The next 8:00 AM run sends staff their
-   digest (accounts at least 3 days old, with something to report). Preview the design any time:
-   `npm run digest:preview` writes `docs/notifications/digest-preview.html`.
+Never replace the push keys (`notify_vapid`): every device would have to turn alerts on again.
 
 ## Checking on it
 

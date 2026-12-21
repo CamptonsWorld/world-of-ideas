@@ -39,7 +39,7 @@ Most ideas die as posts. World of Ideas is built so the best ones become real: a
 Watch, Support, Contribute, Crew, Steward. The same ladder applies to ideas and clubs. Saving an idea, applying to a role and joining a club all show up here.
 
 ### Making an account
-Anyone can read without an account. Voting, commenting, following, taking a task or mission, joining a club or event and posting all need one. When a visitor taps one of those, the Join sheet opens and says why, and after signing up or logging in (Google, GitHub, Discord, or email and password) they land back on the same page with the same item open. Sign-up asks the age range first. Email sign-in links and "Forgot password?" appear once the site can send email to everyone (the `email_links` switch); until then, email sign-in uses a password. Members can set a new password any time in Your data > Sign-in details; changing the account email (confirmed from both inboxes) appears there with the same switch.
+Anyone can read without an account. Voting, commenting, following, taking a task or mission, joining a club or event and posting all need one. When a visitor taps one of those, the Join sheet opens and says why, and after signing up or logging in (Google, GitHub, Discord, an email link, or email and password) they land back on the same page with the same item open. Sign-up asks the age range first. "Forgot password?" on the Log in sheet emails a reset link. (Both email options sit behind the `email_links` switch.) Members can set a new password any time in Your data > Sign-in details; changing the account email (confirmed from both inboxes) appears there with the same switch.
 
 ### Needs you
 A feed tab of open tasks matched to a person's skills, town and follows. The best place to send someone who asks "how can I help?".
@@ -65,6 +65,9 @@ Groups around a topic or place. Every club has a page, members, ideas and leader
 
 ### People and messages
 Profiles with a unique @handle, skills, "open to" tags, connections and direct messages. Lookalike and impersonation handles are blocked; verified badges are granted by staff after proof.
+
+### Alerts and email
+Members choose what reaches them in Your space > Alerts & email. **Phone alerts** (off until a member turns them on for a device): replies, follows, clubs, missions and tasks, messages and safety notes, at most 8 an hour, with quiet hours. A message alert says who wrote, never what they wrote. On iPhone the site has to be added to the home screen first. **Weekly email:** on by default for adults, off for 13-17s, only in weeks with something to report, with a one-click "Stop these emails" link.
 
 ### Field Guide
 Official guides: team agreements, feedback and conflict, avoiding burnout, how decisions get made, contacting officials, rights at a protest, pledging help, coins and real money, what gets removed, reports and appeals, licenses, working with strangers. Point people here before giving advice from scratch.
