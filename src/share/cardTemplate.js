@@ -861,10 +861,10 @@ const fallbackCard = (host) => (usePalette(DEFAULT_ACCENT), frame(DEFAULT_ACCENT
     }, [
         brand(DEFAULT_ACCENT, host),
         el('div', { display: 'flex', flexDirection: 'column', gap: 20 }, [
-            textBlock('Submit your idea. Change the world.', titleStyle(80), 2),
-            textBlock('Post an idea, find people to build it with, and watch it spread.', { fontSize: 28, fontWeight: 500, color: MUTED }, 2),
+            textBlock('Fix something in your town. Find people to help.', titleStyle(72), 3),
+            textBlock('Join a cleanup, a club or a small job near you, or start one of your own.', { fontSize: 28, fontWeight: 500, color: MUTED }, 2),
         ]),
-        el('div', { display: 'flex' }, [cta('Share yours', DEFAULT_ACCENT)]),
+        el('div', { display: 'flex' }, [cta('Join in', DEFAULT_ACCENT)]),
     ]),
 ]));
 
@@ -903,8 +903,8 @@ export function buildCardTree({ kind, data, origin, colorway = DEFAULT_COLORWAY,
 export function buildShareMeta({ kind, data } = {}) {
     if (!data) {
         return {
-            title: `${SITE_NAME}: submit your idea, change the world`,
-            description: 'Post an idea, find people to build it with, and watch it spread.',
+            title: `${SITE_NAME}: fix something in your town`,
+            description: 'Join a cleanup, a club or a small job near you, or start one of your own.',
         };
     }
     if (kind === 'profile' && data.badge?.key) {

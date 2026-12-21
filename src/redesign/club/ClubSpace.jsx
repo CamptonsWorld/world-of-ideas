@@ -20,6 +20,7 @@ import RaidShieldPanel from '../../safety/RaidShieldPanel';
 import CalendarPage from '../../components/calendar/CalendarPage';
 import ImpactDashboard from '../../components/impact/ImpactDashboard';
 import { useFeatures } from '../../features';
+import { showAfterJoin } from '../../join/api';
 import './team.css';
 
 const TABS = [
@@ -148,6 +149,7 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
         if (status === 'member' && rules.length) await api.acceptRules(club.id).catch(() => {});
         setJoining(false);
         toast(status === 'requested' ? 'Request sent. A club lead will review it.' : `Welcome to ${club.name}!`);
+        if (status === 'member') showAfterJoin({ kind: 'club', id: club.id, title: club.name });
         await reload();
     };
     const leave = async () => {
@@ -164,6 +166,8 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
     let joinButton = null;
     if (!me) {
         if (pending) joinButton = <Button onClick={() => run(() => api.withdrawJoinRequest(club.id), 'Request withdrawn.').then(reload)}>Request sent · withdraw</Button>;
+        // Demo clubs are models to copy; ClubsScreen opens the form.
+        else if (club.is_seed) joinButton = <Button onClick={() => { try { localStorage.setItem('woi_open_club_create', '1'); } catch { /* private mode */ } onBack(); }}>Start one like this</Button>;
         else if (club.posting === 'closed') joinButton = <Chip>Not taking members</Chip>;
         else if (club.join_policy === 'invite') joinButton = <Chip>Invite only</Chip>;
         else joinButton = <Button kind="go" onClick={startJoin}>{club.join_policy === 'request' ? 'Ask to join' : 'Join club'}</Button>;

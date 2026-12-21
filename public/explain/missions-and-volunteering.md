@@ -1,13 +1,15 @@
 # Missions and volunteer days in 60 seconds
 
-**What it is.** A **mission** is one concrete thing to go and do: pick up litter on a beach, count bus stops without a bench, translate a guide. A **volunteer day** is an event people sign up for. Both open in later waves.
+**What it is.** A **mission** is one concrete thing to go and do: pick up litter on a beach, count bus stops without a bench, translate a guide. A **volunteer day** is an event people sign up for. 
 
 **Why it matters.** They turn "someone should" into "we did, here's the proof", and they show up on a globe so people can see good work happening near them.
 
 **Three steps to start**
-1. Open the map and find a mission or event near you (or online).
-2. Claim the mission or take a spot.
+1. On Home, say what you can help with, or open the map and find a mission or event near you (or online).
+2. Join it, pick a day, and bring one friend.
 3. Do it, send proof (or get checked in), and earn points when it's confirmed.
+
+**Some are examples.** A few missions and events show how it works. They come last and have no Join button; use **Run one like this** or **Host one like this** to start a real one.
 
 **Nobody gets forgotten.** If you take a mission, we remind you once before it ends. If you post one, we tell you when proof has waited 2 days, so people get credit fast. Everything you have on is under **Your to-dos** on your You page.
 
@@ -21,7 +23,6 @@
 
 **Finding the right work.** Search by words, sort by what's near you or what fits your skills, and press Alert me to get one note a day at most when new work matches.
 
-**Your Work Record.** When work is confirmed by both of you, it lands on your profile's Work Record. People say whether they'd work with you again and pick up to 3 strengths (on time, skilled, kind, clear, safe). There are no star ratings. You can download your record.
 **Your Work Record.** When work is confirmed by both of you, it lands on your profile's Work Record. People say whether they'd work with you again and pick up to 3 strengths (on time, skilled, kind, clear, safe). There are no star ratings. You can download your record. If you block someone, they can't vouch for you or review you, and you can't for them. Notes that may break the rules wait for a moderator before they show.
 
 **Stay safe**

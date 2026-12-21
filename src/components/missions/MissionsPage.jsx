@@ -133,6 +133,12 @@ export default function MissionsPage() {
         return () => window.removeEventListener('woi-open-mission', onOpen);
     }, []);
 
+    // Signing up from a mission finishes taking it (src/join/JoinFollowUp.jsx); show that here too.
+    useEffect(() => {
+        window.addEventListener('woi-joined', reload);
+        return () => window.removeEventListener('woi-joined', reload);
+    }, [reload]);
+
     useEffect(() => {
         let active = true;
         if (!focusId) { setFocused(null); return undefined; }
@@ -209,10 +215,10 @@ export default function MissionsPage() {
     const withDistance = useMemo(() => (missions || []).filter((m) => m.id !== focused?.id).map((m) => ({
         m, km: origin && !m.is_remote ? distanceKm(origin, m) : null,
     })), [missions, focused, origin]);
-    const shown = useMemo(() => (origin
-        ? [...withDistance].sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity))
-        : withDistance), [withDistance, origin]);
-    const nearbyCount = origin ? withDistance.filter((x) => x.km != null && x.km <= NEARBY_KM).length : 0;
+    // Real missions come before demo ones, so the first things in the list can be taken.
+    const shown = useMemo(() => [...withDistance].sort((a, b) => Number(!!a.m.is_seed) - Number(!!b.m.is_seed)
+        || (origin ? (a.km ?? Infinity) - (b.km ?? Infinity) : 0)), [withDistance, origin]);
+    const nearbyCount = origin ? withDistance.filter((x) => !x.m.is_seed && x.km != null && x.km <= NEARBY_KM).length : 0;
 
     const globeHint = draft
         ? null

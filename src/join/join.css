@@ -1,0 +1,69 @@
+/* "What can you help with?" (JoinFirst) and the "You're in" sheet (JoinFollowUp). */
+.jf { max-width: var(--page-max); margin: 0 auto; padding: var(--s6) 0 var(--s5); }
+.jf-title { margin: 0; font: 600 clamp(28px, 4.4vw, 42px)/1.12 var(--f-head); letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
+.jf-sub { margin: var(--s2) 0 0; font: 400 var(--t-lg)/1.5 var(--f-ui); color: var(--ink-2); }
+.jf-ask { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s3) var(--s5); margin: var(--s5) 0 var(--s4); }
+
+.jf-help { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.jf-help button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font: 600 var(--t-sm)/1 var(--f-ui); color: var(--ink); white-space: nowrap; }
+.jf-help button:hover { background: var(--bg-pill); }
+.jf-help button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.jf-help button:focus-visible, .jf-card h3 button:focus-visible, .jf-places button:focus-visible, .jf-locate:focus-visible { outline: 3px solid color-mix(in srgb, var(--info) 60%, transparent); outline-offset: 2px; }
+
+.jf-town { display: flex; align-items: center; gap: var(--s2); margin: 0; min-height: 40px; color: var(--ink-2); font: 500 var(--t-sm)/1.3 var(--f-ui); }
+form.jf-town { box-sizing: border-box; padding: 0 5px 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); }
+form.jf-town:focus-within { border-color: var(--info); }
+body[data-variant] .jf-town input { flex: 1; min-width: 0; width: 150px; border: 0; background: none; box-shadow: none; outline: none; padding: 0; font: 500 var(--t-md)/1 var(--f-ui); color: var(--ink); }
+.jf-locate { all: unset; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--ink-2); }
+.jf-locate:hover { background: var(--bg-pill); color: var(--ink); }
+.jf-places { display: grid; margin-top: var(--s2); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+.jf-places button { all: unset; cursor: pointer; padding: 10px var(--s3); font: 500 var(--t-sm)/1.3 var(--f-ui); color: var(--ink); }
+.jf-places button + button { border-top: 1px solid var(--line); }
+.jf-places button:hover { background: var(--bg-pill); }
+
+.jf-note { margin: 0 0 var(--s3); font: 500 var(--t-sm)/1.45 var(--f-ui); color: var(--ink-2); }
+.jf-note.is-error { color: var(--danger); }
+
+.jf-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+.jf-card { display: grid; grid-template: 'icon text' 1fr 'icon foot' auto / 44px minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s4); }
+.jf-card.is-loading { min-height: 168px; opacity: 0.6; }
+.jf-emoji { grid-area: icon; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); font-size: 22px; background: color-mix(in srgb, var(--hue, var(--brand)) 14%, var(--surface)); }
+.jf-card-text { grid-area: text; min-width: 0; }
+.jf-card h3 { margin: 0; }
+.jf-card h3 button { all: unset; cursor: pointer; }
+.jf-card h3 button:hover { text-decoration: underline; }
+.jf-facts { margin: 4px 0 0; font: 500 var(--t-xs)/1.45 var(--f-ui); color: var(--ink-3); }
+.jf-line { margin: var(--s2) 0 0; font: 400 var(--t-sm)/1.45 var(--f-ui); color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.jf-card-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.jf-card-foot .ds-btn { margin-inline-start: auto; }
+
+.jf-more { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2) var(--s5); margin: var(--s4) 0 0; }
+.jf-more .ds-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 0; }
+.jf-post { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2) var(--s3); margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--line); color: var(--ink-2); font: 500 var(--t-sm)/1.4 var(--f-ui); }
+
+/* You're in */
+.jf-after .ds-sheet-body { display: grid; gap: var(--s5); padding: var(--s4); align-content: start; }
+.jf-after-what { display: flex; align-items: flex-start; gap: var(--s2); margin: 0; font: 600 var(--t-md)/1.4 var(--f-ui); color: var(--ink); }
+.jf-after-what svg { flex: none; margin-top: 2px; color: var(--go); }
+.jf-after-part { display: grid; justify-items: start; gap: var(--s3); }
+.jf-after-part h3, .jf-after-part p { margin: 0; }
+.jf-message { box-sizing: border-box; width: 100%; padding: var(--s3); border-radius: var(--r-md); background: var(--bg-pill); font: 400 var(--t-sm)/1.5 var(--f-ui); color: var(--ink); overflow-wrap: anywhere; }
+.jf-after-row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.jf-after-row.is-foot { justify-content: space-between; border-top: 1px solid var(--line); padding-top: var(--s4); }
+.jf-after .jf-note { margin: 0; }
+
+.ds-more-short { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin: var(--s4) 0; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--bg-pill); }
+.ds-more-short p { margin: 0; flex: 1 1 200px; font: 500 var(--t-sm)/1.45 var(--f-ui); color: var(--ink); }
+
+@media (max-width: 900px) {
+    .jf-cards { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+    .jf-card.is-loading { min-height: 116px; }
+}
+@media (max-width: 760px) {
+    .jf { padding: var(--s5) 0 var(--s3); }
+    .jf-sub { font-size: var(--t-md); }
+    .jf-ask { flex-direction: column; align-items: stretch; margin: var(--s4) 0 var(--s3); }
+    .jf-help button { height: 44px; padding: 0 var(--s3); }
+    body[data-variant] .feed-toolbar-title.is-kept { display: block; }
+}
+body[data-variant] .ds-shell-main > .jf { animation: ds-rise var(--dur-3) var(--ease-out) backwards; }

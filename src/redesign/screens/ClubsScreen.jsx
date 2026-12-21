@@ -1,4 +1,5 @@
-// Clubs list: your clubs first, then discover. One clear action per card.
+// Clubs list: your clubs first, then real clubs to join, then demo clubs as
+// models to copy (nobody is in those, so they have no Join). One clear action per card.
 // Opening a club shows its team space; starting one shows the create form.
 // An open club is in the address bar (?club=<id>), so Back closes it.
 import React, { useEffect, useMemo, useState } from 'react';
@@ -6,11 +7,12 @@ import { Plus, Users } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import { inferClubCategories, cleanClubDescription, CLUB_CATEGORY_FILTERS, CLUB_CATEGORY_COLORS } from '../../components/GroupsPage';
 import { Page, PageHeader, Section, SearchField, Filters, Button, Chip, Empty, Avatar, Notice } from '../ui';
-import { openShell } from '../AppShell';
 import ClubSpace from '../club/ClubSpace';
 import CreateClub from '../club/CreateClub';
 import { CLUB_KINDS } from '../../team/teamApi';
 import { useFeatures } from '../../features';
+import { askToJoin } from '../../auth/joinPrompt';
+import { showAfterJoin } from '../../join/api';
 
 const TYPE_FILTERS = ['All types', ...Object.values(CLUB_KINDS).map((k) => k.label)];
 const kindOfLabel = (label) => Object.entries(CLUB_KINDS).find(([, k]) => k.label === label)?.[0];
@@ -24,7 +26,7 @@ const urlWithout = (params) => {
 const OPEN_KEY = 'woi_open_club_id';
 const CREATE_KEY = 'woi_open_club_create';
 
-const ClubCard = ({ club, members, joined, onOpen, onJoin, busy }) => {
+const ClubCard = ({ club, members, joined, onOpen, onJoin, onCopy, busy }) => {
     const color = club.color || CLUB_CATEGORY_COLORS[inferClubCategories(club)[0]] || '#d4553f';
     const cover = club.banner || club.banner_url;
     const cats = inferClubCategories(club).slice(0, 2);
@@ -47,6 +49,7 @@ const ClubCard = ({ club, members, joined, onOpen, onJoin, busy }) => {
                     <span className="ds-small" style={{ flex: 1 }}>{count} {count === 1 ? 'member' : 'members'}</span>
                     {joined
                         ? <Chip tone="go">Joined</Chip>
+                        : club.is_seed ? <Button size="sm" onClick={(e) => { e.stopPropagation(); onCopy(); }}>Start one like this</Button>
                         : club.posting === 'closed' ? null
                             : <Button kind="go" size="sm" disabled={busy} onClick={(e) => { e.stopPropagation(); onJoin(); }}>Join</Button>}
                 </div>
@@ -128,7 +131,8 @@ const ClubsScreen = () => {
     }, [clubs, q, cat, type]);
     const isMember = (c) => !!user && (c.members || []).includes(user.id);
     const mine = filtered.filter(isMember);
-    const others = filtered.filter((c) => !isMember(c));
+    const others = filtered.filter((c) => !isMember(c) && !c.is_seed);
+    const models = filtered.filter((c) => !isMember(c) && c.is_seed);
 
     const closeClub = () => {
         if (window.history.state?.woiClub) window.history.back();
@@ -148,23 +152,24 @@ const ClubsScreen = () => {
 
     const open = (club) => { setOpenId(String(club.id)); window.scrollTo(0, 0); };
     const create = () => {
-        if (!user) { openShell('signup'); return; }
+        if (!user) { askToJoin('Join to start a club. It’s free.', { page: 'groups' }); return; }
         setHosting(true);
     };
     const join = async (club) => {
-        if (!user) { openShell('signup'); return; }
+        if (!user) { askToJoin(`Join to be part of ${club.name}. It’s free.`, { club: club.id }); return; }
         setBusy(club.id);
         try {
             const res = await joinGroup(club.id, user.id);
             if (res && res.success === false) setNotice(res.reason || 'Could not join this club. Please try again.');
             else if (res?.requested) setNotice(res.reason);
+            else showAfterJoin({ kind: 'club', id: club.id, title: club.name });
             await load(true);
         } finally { setBusy(null); }
     };
     const card = (c) => (
         <ClubCard key={c.id} club={c} joined={isMember(c)} busy={busy === c.id}
             members={(c.members || []).map((id) => usersById.get(id)).filter(Boolean)}
-            onOpen={() => open(c)} onJoin={() => join(c)} />
+            onOpen={() => open(c)} onJoin={() => join(c)} onCopy={create} />
     );
 
     return (
@@ -191,6 +196,12 @@ const ClubsScreen = () => {
                     {others.length > 0 && (
                         <Section title={mine.length ? 'Discover' : null} style={mine.length ? undefined : { marginTop: 0 }}>
                             <div className="ds-grid" style={{ '--min': '260px' }}>{others.map(card)}</div>
+                        </Section>
+                    )}
+                    {models.length > 0 && (
+                        <Section title="Start one like these" style={mine.length || others.length ? undefined : { marginTop: 0 }}>
+                            <p className="ds-muted" style={{ margin: '0 0 var(--s4)' }}>Look around inside, then start your own with people you know.</p>
+                            <div className="ds-grid" style={{ '--min': '260px' }}>{models.map(card)}</div>
                         </Section>
                     )}
                 </>

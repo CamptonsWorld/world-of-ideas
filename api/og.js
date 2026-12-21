@@ -12,7 +12,7 @@ import { ideaCover } from '../src/data/ideaCovers.js';
 export const config = { runtime: 'nodejs' };
 
 // Bump ?v= when public/og-default.png changes, so X and others fetch it again.
-const HOME_CARD = '/og-default.png?v=2';
+const HOME_CARD = '/og-default.png?v=3';
 
 // woff, ttf or otf: anything else (an HTML login page, a 404 page) would crash the renderer.
 const isFontFile = (buf) => {

@@ -92,6 +92,8 @@ export default function VolunteerPage() {
 
     const shown = (events || []).filter((e) => (!kind || e.kind === kind) && e.id !== focused?.id);
 
+    const host = () => { setHosting(true); setNotice(''); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
     if (kitFor) {
         return (
             <div style={{ maxWidth: 900, margin: '0 auto', padding: '1rem' }}>
@@ -110,7 +112,7 @@ export default function VolunteerPage() {
                     </p>
                 </div>
                 {user && !hosting && (
-                    <button type="button" onClick={() => { setHosting(true); setNotice(''); }} style={ui.btnPrimary}>Host an event</button>
+                    <button type="button" onClick={host} style={ui.btnPrimary}>Host an event</button>
                 )}
             </header>
 
@@ -154,7 +156,7 @@ export default function VolunteerPage() {
                     <div style={{ display: 'grid', gap: '0.75rem' }}>
                         {focused && (
                             <EventCard key={`focus-${focused.id}`} event={focused} defaultOpen onChanged={reload}
-                                onPrint={(event, people) => setKitFor({ event, people })} />
+                                onPrint={(event, people) => setKitFor({ event, people })} onHost={host} />
                         )}
                         {events === null && <div style={{ ...ui.muted, textAlign: 'center', padding: '2rem' }}>Loading events…</div>}
                         {events && shown.length === 0 && !focused && (
@@ -171,7 +173,7 @@ export default function VolunteerPage() {
                         )}
                         {shown.map((ev) => (
                             <EventCard key={ev.id} event={ev} onChanged={reload}
-                                onPrint={(event, people) => setKitFor({ event, people })} />
+                                onPrint={(event, people) => setKitFor({ event, people })} onHost={host} />
                         ))}
                     </div>
                 </>

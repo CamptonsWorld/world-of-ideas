@@ -78,8 +78,10 @@ const FeedTabIcon = ({ type }) => {
     );
 };
 
-const Feed = () => {
+// `simple` is the newcomer Home: a few real ideas and nothing else, until they ask for all of them.
+const Feed = ({ simple = false }) => {
     const t = useT();
+    const [showAll, setShowAll] = useState(false);
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'needs', 'groups', or categoryID
     const swipeOn = useFeature('swipe_feed');
@@ -549,6 +551,22 @@ const Feed = () => {
                 </button>
             </div>
     );
+
+    if (simple && !showAll) {
+        const few = displayIdeas.filter((i) => i.is_seed === false).slice(0, 6);
+        if (few.length === 0) return null;
+        return (
+            <div className="feed-container">
+                <div className="feed-toolbar"><h2 className="feed-toolbar-title is-kept">{t('join.ideas')}</h2></div>
+                <div className="feed-main">
+                    <div className="feed-list">
+                        {few.map((idea, index) => <div key={idea.id}><IdeaCard idea={idea} rank={index + 1} onOpen={handleIdeaOpen} /></div>)}
+                    </div>
+                </div>
+                <div className="jf-more"><button type="button" className="ds-link" onClick={() => setShowAll(true)}>{t('join.allIdeas')}</button></div>
+            </div>
+        );
+    }
 
     return (
         <div className="feed-container">

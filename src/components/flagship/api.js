@@ -2,6 +2,7 @@
 // The words (kits, lessons, partners) live in src/data/flagshipMissions.js.
 import { supabase } from '../../supabaseClient';
 import { flagshipKind } from '../../data/flagshipMissions';
+import { noteJoined } from '../../join/joined';
 
 const unwrap = ({ data, error }) => {
     if (error) {
@@ -37,7 +38,11 @@ export const waysFor = (m) => WAYS_BY_KIND[flagshipKind(m)] || WAYS_BY_KIND.serv
 
 export const flagshipOverview = async (slug = null) => unwrap(await supabase.rpc('flagship_overview', { p_slug: slug })) || [];
 export const flagshipCrews = async (slug) => unwrap(await supabase.rpc('flagship_crews', { p_slug: slug, p_limit: 60 })) || [];
-export const joinFlagship = async (slug, way, city, state) => unwrap(await supabase.rpc('flagship_join', { p_slug: slug, p_way: way, p_city: city || null, p_state: state || null }));
+export const joinFlagship = async (slug, way, city, state) => {
+    const row = unwrap(await supabase.rpc('flagship_join', { p_slug: slug, p_way: way, p_city: city || null, p_state: state || null }));
+    noteJoined();
+    return row;
+};
 export const leaveFlagship = async (slug) => unwrap(await supabase.rpc('flagship_leave', { p_slug: slug }));
 export const logFlagship = async (slug, tally) => unwrap(await supabase.rpc('flagship_done', { p_slug: slug, p_tally: Number(tally) }));
 export const linkMissionToFlagship = async (missionId, slug) => unwrap(await supabase.rpc('link_mission_to_flagship', { p_mission_id: missionId, p_slug: slug }));

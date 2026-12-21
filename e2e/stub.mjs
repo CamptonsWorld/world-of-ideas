@@ -13,8 +13,21 @@ export const IDEA = {
     description: 'Neighbours fix lamps, bikes and clothes together once a month.',
     type: 'invention', category: 'community', tags: ['repair'], status: 'open',
     author_id: '22222222-2222-4222-8222-222222222222', author_name: 'Pat', author: 'Pat',
-    votes: 3, view_count: 0, created_at: new Date().toISOString(),
+    votes: 3, view_count: 0, created_at: new Date().toISOString(), is_seed: false,
 };
+
+// Open missions: four real ones and a demo one that must never be offered.
+const mission = (n, title, category, extra = {}) => ({
+    id: `d000000${n}-0000-4000-8000-000000000000`, title, category, description: `${title}. Take a photo when you are done.`, kind: 'volunteer', effort: 'hour', points: 10,
+    is_remote: true, status: 'open', slots: 50, taken: 0, done: 0, deadline: new Date(Date.now() + 30 * 864e5).toISOString(), creator_id: IDEA.author_id, creator_name: 'World of Ideas Team', is_seed: false, ...extra,
+});
+export const MISSIONS = [
+    mission(1, 'Clear the storm drain on your street', 'cleanup'), mission(2, 'Pack a warm kit', 'care'),
+    mission(3, 'Map the shade at five bus stops', 'research'), mission(4, 'Welcome three new members', 'outreach'),
+    mission(5, 'Demo beach cleanup', 'cleanup', { is_seed: true, is_remote: false, city: 'Galveston, TX', lat: 29.3, lng: -94.8 }),
+];
+// A member who signed up today, for opts.member.
+export const MEMBER = { id: '33333333-3333-4333-8333-333333333333', email: 'sam@example.test', username: 'Sam', handle: 'sam', display_name: 'Sam', role: 'member', created_at: '2027-01-02T00:00:00Z' };
 
 // The Agent side (src/agentside): what the database answers once
 // 20270106100000_agent_side.sql has run. One real idea with signals from the
@@ -41,12 +54,29 @@ export const AGENT_SIDE = {
 
 // opts.flags: switch states to change, e.g. { email_links: 'on' }.
 // opts.agentSide: false answers the Agent side's reads as a database that has not been upgraded yet.
+// opts.member: true starts signed in as MEMBER, who has not joined anything yet;
+// { ageBand: null } is a new account that still has to finish setting up.
+// opts.fullMenu: true starts with the full menu ("Show everything now").
 // opts.rpc: answers for database functions, e.g. { hours_card: (args) => ({ ok: true }) }.
 // Returns a list that collects OAuth sign-in starts (their redirect_to).
 export async function stubSite(page, opts = {}) {
     const flags = { ...Object.fromEntries(SWITCHES.map((k) => [k, 'on'])), email_links: 'off', ...(opts.flags || {}) };
     const oauth = [];
     page.on('pageerror', (e) => { (page.errors ||= []).push(e.message); });
+
+    if (opts.fullMenu) await page.addInitScript(() => localStorage.setItem('woi_full_menu', '1'));
+    let ageBand = opts.member ? (opts.member.ageBand === undefined ? '18+' : opts.member.ageBand) : null;
+    if (opts.member) {
+        await page.addInitScript(([m]) => {
+            const enc = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '');
+            const exp = Math.floor(Date.now() / 1000) + 36000;
+            const token = `${enc({ alg: 'HS256', typ: 'JWT' })}.${enc({ sub: m.id, exp, role: 'authenticated' })}.x`;
+            localStorage.setItem('sb-example-auth-token', JSON.stringify({
+                access_token: token, refresh_token: 'x', token_type: 'bearer', expires_in: 36000, expires_at: exp,
+                user: { id: m.id, email: m.email, aud: 'authenticated', role: 'authenticated', created_at: m.created_at, user_metadata: { username: m.username }, app_metadata: {} },
+            }));
+        }, [MEMBER]);
+    }
 
     await page.routeWebSocket(/supabase\.co\//, () => {}); // live updates: never connect
     await page.route((url) => !/^(localhost|127\.0\.0\.1)$/.test(url.hostname) && !url.hostname.endsWith('supabase.co'), (r) => r.abort());
@@ -59,7 +89,9 @@ export async function stubSite(page, opts = {}) {
             return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Provider sign-in page</p>' });
         }
         if (path.startsWith('/auth/v1/settings')) return json({ external: { email: true, google: true, github: true, discord: true } });
+        if (opts.member && path.startsWith('/auth/v1/user')) return json({ id: MEMBER.id, email: MEMBER.email, aud: 'authenticated', role: 'authenticated', created_at: MEMBER.created_at, user_metadata: {}, app_metadata: {} });
         if (path.startsWith('/auth/')) return json({ message: 'no session' }, 401);
+        if (opts.member && path.endsWith('/rest/v1/profiles')) return json(route.request().headers().accept?.includes('vnd.pgrst.object') ? MEMBER : [MEMBER]);
         if (path.endsWith('/rest/v1/feature_flags')) return json(Object.entries(flags).map(([key, state]) => ({ key, state })));
         if (path.endsWith('/rpc/fetch_ideas_feed')) return json([IDEA]);
         if (path.endsWith('/rest/v1/ideas')) {
@@ -68,10 +100,16 @@ export async function stubSite(page, opts = {}) {
             if (one) return json(IDEA);
             return json(!id || id.includes(IDEA.id) ? [IDEA] : []);
         }
+        if (path.endsWith('/rest/v1/profile_private')) return json(ageBand ? { age_band: ageBand } : null);
+        if (path.endsWith('/rpc/set_my_age_band')) { ageBand = '18+'; return json(ageBand); }
         if (path.includes('/rpc/')) {
             const fn = path.split('/').pop();
             const answer = opts.rpc?.[fn];
             if (answer) return json(answer(route.request().postDataJSON() || {}));
+            if (fn === 'list_missions') {
+                const { p_mission_id: id } = route.request().postDataJSON() || {};
+                return json(id ? MISSIONS.filter((m) => m.id === id) : MISSIONS);
+            }
             if (AGENT_SIDE[fn]) {
                 return opts.agentSide === false
                     ? json({ code: 'PGRST202', message: `Could not find the function public.${fn} in the schema cache` }, 404)

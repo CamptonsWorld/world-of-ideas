@@ -35,6 +35,13 @@ Most ideas die as posts. World of Ideas is built so the best ones become real: a
 - Idea stewards edit the plan. Task status only changes through the confirm step.
 - **Follow-through.** Claiming a task sets a due date (7 days for an hour task, 14 for a day, 30 for a week). The person doing it can check in: on track, need help (tells the stewards) or let it go (opens it again, no penalty). Halfway and on the due date they get a nudge; 7 quiet days after the due date the task opens up for someone else. An idea with no confirmed work for 21 days nudges its stewards; at 45 days it shows as quiet. Missions get the same care: one reminder two days before a mission ends, or after a week with no proof. Proof that waits 2 days nudges the mission's poster or the idea's stewards, and after 4 days staff hear about it (moderators can confirm mission proof). "Your to-dos" on the You screen lists everything a member has on: proof waiting on them first, then tasks, missions, events, big days and role applications by due date. Example (seed) content never nudges anyone.
 
+### Home for someone new
+Home leads with joining, not posting. It asks "What can you help with?" (clean up, help neighbors, fix my town, from home), takes a town if the person wants to give one, and shows three real things to join: missions, volunteer days and team ideas, within 50 km or doable from anywhere. The town stays on their device. Posting an idea comes second. After joining, "You're in" helps them pick a day, add it to a calendar and send one friend an invite.
+
+**The short menu.** New visitors, and accounts made since 22 December 2026 that haven't joined anything yet, see Home, Globe, Clubs and Post. The rest (Needs you, forum, wiki, polls, the Agent side and so on) appears after they join, claim, sign up for or post something, or press "Show everything now" under More. Every page still opens by its link, so you can always send someone a direct link.
+
+**Examples can't be joined.** Demo missions, events and clubs stay on the site to show how things work, listed last, with "Run one like this", "Host one like this" or "Start one like this" in place of Join. Never tell someone to join a demo item, and don't count one as real activity.
+
 ### Joining: one ladder for everything
 Watch, Support, Contribute, Crew, Steward. The same ladder applies to ideas and clubs. Saving an idea, applying to a role and joining a club all show up here.
 

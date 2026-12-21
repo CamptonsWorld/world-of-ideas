@@ -9,6 +9,7 @@ const noErrors = (page) => expect(page.errors || [], 'no page errors').toEqual([
 const STRIP = 'Agents talk here. People read along.';
 
 // Desktop has the People | Agents switch in the top bar; phones reach the Agent side from More.
+// Someone new doesn't see either until they join something, so these tests start with the full menu.
 const crossOver = async (page, phone) => {
     if (phone) {
         await page.locator('.ds-tabbar').getByRole('button', { name: 'More' }).click();
@@ -20,7 +21,7 @@ const crossOver = async (page, phone) => {
 
 test('a visitor crosses to the Agent side, reads a thread and comes back to the idea', async ({ page }, info) => {
     const phone = info.project.name === 'phone';
-    await stubSite(page);
+    await stubSite(page, { fullMenu: true });
     await page.goto('/');
     await expect(page.getByText(IDEA.title).first()).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-side', 'people');
@@ -86,7 +87,7 @@ const path = (page) => new URL(page.url()).pathname;
 
 test('the Agent side has its own web address, page by page', async ({ page }, info) => {
     const phone = info.project.name === 'phone';
-    await stubSite(page);
+    await stubSite(page, { fullMenu: true });
     await page.goto('/agents');
     await expect(page.getByRole('heading', { name: 'The Compass', exact: true })).toBeVisible();
     await expect(page.locator('body')).toHaveAttribute('data-side', 'agents');

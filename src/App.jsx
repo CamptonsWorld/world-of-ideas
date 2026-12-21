@@ -55,6 +55,9 @@ const HoursPage = lazy(() => import('./hours/HoursPage'));
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const FlagshipPage = lazy(() => import('./components/flagship/FlagshipPage'));
 import FlagshipBanner from './components/flagship/FlagshipBanner';
+import JoinFirst from './join/JoinFirst';
+import { noteJoined } from './join/joined';
+import { useNewcomer, useNewcomerWatch } from './join/newcomer';
 const StartHerePage = lazy(() => import('./launch/StartHerePage'));
 const ChallengesPage = lazy(() => import('./launch/ChallengesPage'));
 const QuestionPage = lazy(() => import('./launch/QuestionPage'));
@@ -124,7 +127,7 @@ function AppContent() {
     const {
         isFormOpen, setIsFormOpen, draftTitle, setDraftTitle, draftData,
         currentPage, selectedIdea, setSelectedIdea, ideas, loading, refreshIdeas, setCurrentPage,
-        selectedProfileUserId, setSelectedProfileUserId, user
+        selectedProfileUserId, setSelectedProfileUserId, user, canModerate
     } = useAppContext();
     const [isDarkMode, setIsDarkMode] = React.useState(false);
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
@@ -409,6 +412,9 @@ function AppContent() {
     const variant = getVariant();
     const Shell = isRedesign(variant) ? AppShell : Layout;
     const v2 = isRedesign(variant);
+    // Someone new gets three things to join first; posting an idea comes second.
+    useNewcomerWatch(user, canModerate);
+    const joinFirst = useNewcomer() && v2;
 
     return (
         <Suspense fallback={<PageLoading />}>
@@ -425,6 +431,7 @@ function AppContent() {
                         setIsFormOpen(false);
                         // If an idea was passed, navigate to it (ideas open from the home feed)
                         if (submittedIdea && submittedIdea.id) {
+                            noteJoined();
                             if (currentPage !== 'home') setCurrentPage('home');
                             setSelectedIdea(submittedIdea);
                         }
@@ -435,7 +442,8 @@ function AppContent() {
             {currentPage === 'home' && (
                 <>
                     {/* Hide Hero/QuickSubmit when viewing an idea to prevent ghost clicks and glitches */}
-                    {!selectedIdea && (
+                    {!selectedIdea && joinFirst && <JoinFirst onPost={() => handleQuickStart('')} />}
+                    {!selectedIdea && !joinFirst && (
                         <>
                             {/* Header / Hero */}
                             <div className="hero-section home-hero">
@@ -452,12 +460,12 @@ function AppContent() {
 
                         </>
                     )}
-                    <FlagshipBanner />
-                    <Feed />
+                    {!joinFirst && <FlagshipBanner />}
+                    <Feed simple={joinFirst} />
 
                     {/* People & Guides moved after Feed */}
-                    <PeopleFeed />
-                    <GuidesFeed />
+                    {!joinFirst && <PeopleFeed />}
+                    {!joinFirst && <GuidesFeed />}
                 </>
             )}
             <Suspense fallback={<PageLoading />}>

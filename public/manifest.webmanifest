@@ -2,7 +2,7 @@
   "id": "/",
   "name": "World of Ideas",
   "short_name": "World of Ideas",
-  "description": "Post an idea, find people to build it with, and watch it spread.",
+  "description": "Join a cleanup, a club or a small job near you, or start one of your own.",
   "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",

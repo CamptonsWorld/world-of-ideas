@@ -39,6 +39,7 @@ export default {
 
     // Top bar and shell
     'shell.create': 'Create',
+    'shell.post': 'Post',
     'shell.notifications': 'Notifications',
     'shell.notificationsUnread': 'Notifications, {count} unread',
     'shell.logIn': 'Log in',
@@ -85,7 +86,7 @@ export default {
 
     // Home
     'home.title': 'World of Ideas.',
-    'home.tagline': 'Submit your idea. Change the world.',
+    'home.tagline': 'Fix something in your town. Find people to help.',
     'home.prompt1': "What's your invention?",
     'home.prompt2': "What's your policy change?",
     'home.prompt3': 'Share an idea…',
@@ -96,6 +97,61 @@ export default {
     'feed.discover': 'Discover',
     'feed.needsYou': 'Needs you',
     'feed.clubs': 'Clubs',
+
+    // "What can you help with?" on Home, for people who are new
+    'join.title': 'What can you help with?',
+    'join.help.cleanup': 'Clean up',
+    'join.help.neighbors': 'Help neighbors',
+    'join.help.town': 'Fix my town',
+    'join.help.home': 'From home',
+    'join.town': 'Your town',
+    'join.find': 'Find',
+    'join.useLocation': 'Use my location',
+    'join.you': 'you',
+    'join.near': 'Near {place}',
+    'join.change': 'Change',
+    'join.noPlace': 'Couldn\'t find that place. Try a town or city name.',
+    'join.yours': 'In your own town',
+    'join.online': 'Online',
+    'join.idea': 'An idea looking for people',
+    'join.hour': 'About an hour',
+    'join.day': 'About a day',
+    'join.week': 'About a week',
+    'join.until': 'until {date}',
+    'join.first': 'Be the first',
+    'join.count': '{count} joined',
+    'join.join': 'Join',
+    'join.see': 'See it',
+    'join.others': 'Show three others',
+    'join.map': 'See everything on the Globe',
+    'join.few': 'Only {count} open for that right now, so here are others too.',
+    'join.none': 'Nothing open for that right now. Here are three others.',
+    'join.empty': 'Nothing is open right now. Look at the ideas below, or post your own.',
+    'join.failed': 'Couldn\'t load what\'s open. Try again in a minute.',
+    'join.reason': 'Join to take part. It\'s free, and you\'ll be signed up for this one.',
+    'join.ownIdea': 'Have an idea of your own?',
+    'join.ideas': 'Ideas looking for people',
+    'join.allIdeas': 'See all ideas',
+
+    // After joining: pick a day, bring one friend
+    'after.title': 'You\'re in',
+    'after.pickDay': 'Pick a day to do it',
+    'after.calendar': 'Add to my calendar',
+    'after.friend': 'Bring one friend',
+    'after.friendHint': 'It\'s easier to show up with someone. Send this to one person.',
+    'after.message': 'I\'m doing this: {title}. Want to do it with me?',
+    'after.messageClub': 'I just joined {title}. Want to join with me?',
+    'after.send': 'Send to a friend',
+    'after.text': 'Text message',
+    'after.copy': 'Copy the message',
+    'after.copied': 'Copied',
+    'after.open': 'See how to do it',
+    'after.done': 'Done',
+
+    // The short menu
+    'menu.short': 'The forum, polls, wiki and more open up once you join something.',
+    'menu.showAll': 'Show everything now',
+    'menu.opened': 'The rest of the site is open now too: the forum, polls, wiki and more are in the menu.',
 
     // Language and accessibility settings
     'settings.title': 'Language and accessibility',

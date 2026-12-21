@@ -17,6 +17,7 @@ import {
 } from './api';
 import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
 import { askToJoin } from '../../auth/joinPrompt';
+import { rememberWanted, showAfterJoin } from '../../join/api';
 
 const ShareSheet = lazy(() => import('../../share/ShareSheet'));
 
@@ -118,7 +119,8 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
     const adultsOnly = m.kind === 'paid' || !m.is_remote;
     const isPoster = !!user && user.id === m.creator_id;
     const manage = !!m.can_manage && !!user;
-    const canTake = !isPoster && m.status === 'open' && (!m.my_status || ['withdrawn', 'expired'].includes(m.my_status));
+    // Demo missions show what one looks like; there is nobody to do them with, so they are never offered.
+    const canTake = !m.is_seed && !isPoster && m.status === 'open' && (!m.my_status || ['withdrawn', 'expired'].includes(m.my_status));
     const chip = STATUS_CHIPS[m.status];
     const spotsLeft = Math.max(0, (m.slots || 0) - (m.taken || 0));
 
@@ -127,15 +129,20 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
         try { await fn(); if (msg) setNotice(msg); onChanged?.(); return true; } catch (e) { setError(e.message); return false; } finally { setBusy(false); }
     };
 
+    const pick = { kind: 'mission', id: m.id, title: m.title, place: m.place_name || m.city || '', ends: m.deadline ? new Date(m.deadline).getTime() : null, adultsOnly };
+    const claim = async () => {
+        if (await run(() => claimMission(m.id), 'You\u2019re on it. Send proof here when you\u2019re done.')) showAfterJoin(pick);
+    };
+
     const take = async () => {
         setError(''); setNotice('');
-        if (!user) { askToJoin('Join to take this mission. It’s free.', { mission: m.id }); return; }
+        if (!user) { rememberWanted(pick); askToJoin('Join to take this mission. It’s free.', { mission: m.id }); return; }
         if (adultsOnly && ageBand && ageBand !== '18+') {
             setError('In-person and paid missions are for adults (18+). Remote missions are open to you.');
             return;
         }
         if (adultsOnly && !ageBand) { setAskAge(true); setOpen(true); return; }
-        await run(() => claimMission(m.id), 'You\u2019re on it. Send proof here when you\u2019re done.');
+        await claim();
     };
 
     const confirmAndTake = async (e) => {
@@ -146,7 +153,7 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
             setAskAge(false);
             if (band !== '18+') { setError('Thanks. In-person and paid missions are for adults, but remote missions are open to you.'); return; }
         } catch (err) { setError(err.message); return; } finally { setBusy(false); }
-        await run(() => claimMission(m.id), 'You\u2019re on it. Send proof here when you\u2019re done.');
+        await claim();
     };
 
     const sendProof = async (e) => {
@@ -197,6 +204,9 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'flex-end', flexShrink: 0 }}>
                     {canTake && <button type="button" disabled={busy} onClick={take} style={ui.btnPrimary}>Take it</button>}
+                    {m.is_seed && onCopy && !isPoster && (
+                        <button type="button" onClick={() => (user ? onCopy(m) : askToJoin('Join to run one like this near you. It\u2019s free.'))} style={ui.btnGhost}>Run one like this</button>
+                    )}
                     {m.my_status === 'claimed' && (
                         <button type="button" disabled={busy} onClick={() => run(() => dropMission(m.id), 'Dropped. The spot is free for someone else.')} style={ui.btnGhost}>Drop</button>
                     )}
@@ -301,7 +311,7 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
                                         title="Share this mission" onClose={() => setSharing(false)} />
                                 </Suspense>
                             )}
-                            {user && onCopy && (
+                            {user && onCopy && !m.is_seed && (
                                 <button type="button" onClick={() => onCopy(m)} style={ui.btnGhost}>
                                     {manage ? '🔁 Post it again' : m.is_remote ? '➕ Post one like this' : '➕ Run this in your area'}
                                 </button>

@@ -1,9 +1,11 @@
 // App shell for the Studio layout.
 // Phones: slim top bar + five-tab bottom bar (Home, Clubs, Create, Inbox, You).
+// Someone new sees Home, Globe, Clubs and Post; the rest opens once they join
+// something (src/join/newcomer.js).
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid, ChevronDown, ArrowLeft, Globe2 } from 'lucide-react';
 import { stashDraft } from '../commons/drafts';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
@@ -19,7 +21,9 @@ import { useGlide, useWarmPages } from './motion';
 import './motion.css';
 import './polish.css';
 import { useFeatures } from '../features';
-import { MAIN_NAV, COMMONS_NAV, AGENT_NAV, AGENT_SIDE_PAGES, TONE_BY_PAGE, PAGE_FEATURE, PAGE_BY_ID, SIDE_GROUPS } from '../pages';
+import { MAIN_NAV, COMMONS_NAV, AGENT_NAV, AGENT_SIDE_PAGES, TONE_BY_PAGE, PAGE_FEATURE, PAGE_BY_ID, SIDE_GROUPS, NEWCOMER_NAV } from '../pages';
+import { useNewcomer } from '../join/newcomer';
+import JoinFollowUp from '../join/JoinFollowUp';
 import '../agentside/agentside.css';
 import { readAgentAddress, syncAgentAddress } from '../agentside/agentAddress';
 import SiteNotice from '../SiteNotice';
@@ -93,8 +97,9 @@ const AppShell = ({ variant, children }) => {
     const agentNav = AGENT_NAV.filter(({ id }) => isOn(PAGE_FEATURE[id]));
     // The desktop sidebar shows only these (when open); the rest are under More.
     const openNav = [...mainNav, ...commonsNav];
-    const sideNav = SIDE_CORE.map((id) => mainNav.find((p) => p.id === id)).filter(Boolean);
-    const sideGroups = SIDE_GROUPS.slice(1)
+    const newcomer = useNewcomer();
+    const sideNav = (newcomer ? NEWCOMER_NAV : SIDE_CORE).map((id) => mainNav.find((p) => p.id === id)).filter(Boolean);
+    const sideGroups = (newcomer ? [] : SIDE_GROUPS.slice(1))
         .map((g) => ({ ...g, pages: g.ids.map((id) => openNav.find((p) => p.id === id)).filter(Boolean) }))
         .filter((g) => g.pages.length > 0);
     // Which sidebar groups are folded, remembered on this device.
@@ -230,6 +235,7 @@ const AppShell = ({ variant, children }) => {
     // Visitors get the Join sheet with a reason, and come back here after.
     const needUser = (reason, fn) => () => { if (!user) { askToJoin(reason); return; } fn(); };
     const openCreate = needUser('Join to share your idea. It’s free.', () => setSheet('create'));
+    const createLabel = t(newcomer ? 'shell.post' : 'shell.create');
     const openInbox = needUser('Join to send and get messages.', () => { setSheet(null); setShowMessaging(true); });
     const newIdea = () => { setSheet(null); setDraftTitle(''); setIsFormOpen(true); };
     const studioSide = variant === 'studio';
@@ -239,13 +245,15 @@ const AppShell = ({ variant, children }) => {
     const inSide = sideGroups.some((g) => g.pages.some((p) => p.id === sidePage));
     // The Agent side lists its own places, so no extra "you are here" row there (an idea's agent thread has no row of its own).
     const inAgentSide = onAgentSide;
-    const sideHere = sidePage && sidePage !== 'home' && !SIDE_CORE.includes(sidePage) && !inSide && !inAgentSide && PAGE_BY_ID[sidePage]?.icon ? PAGE_BY_ID[sidePage] : null;
+    const sideHere = sidePage && sidePage !== 'home' && !sideNav.some((p) => p.id === sidePage) && !inSide && !inAgentSide && PAGE_BY_ID[sidePage]?.icon ? PAGE_BY_ID[sidePage] : null;
+    // Pages with their own tab on phones; on any other page, More is the lit tab.
+    const tabPages = newcomer ? NEWCOMER_NAV : ['home', swipeTab ? 'swipe' : 'groups'];
     const pickSide = (side) => nav(side === 'agents' ? agentNav[0].id : 'home');
 
     const right = user ? (
         <>
             {storeOpen && <button type="button" className="ds-coins ds-only-desktop" onClick={() => nav('store')} title={t('shell.coins')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
-            <button type="button" className="ds-create ds-only-desktop ds-no-studio-desktop" onClick={openCreate}><Plus size={16} aria-hidden="true" /> {t('shell.create')}</button>
+            <button type="button" className="ds-create ds-only-desktop ds-no-studio-desktop" onClick={openCreate}><Plus size={16} aria-hidden="true" /> {createLabel}</button>
             <button type="button" className="ds-iconbtn ds-only-desktop" onClick={openInbox} aria-label={t('nav.messages')}><MessageCircle size={20} aria-hidden="true" /></button>
             <button type="button" className="ds-iconbtn" onClick={() => setSheet('notifications')} aria-label={unread ? t('shell.notificationsUnread', { count: unread }) : t('shell.notifications')}>
                 <Bell size={20} aria-hidden="true" />{unread > 0 && <span className="ds-dot" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
@@ -266,7 +274,7 @@ const AppShell = ({ variant, children }) => {
             {studioSide && !idea && (
                 <aside className="ds-sidebar ds-studio-desktop" aria-label={t('nav.main')}>
                     <button type="button" className="ds-brand" onClick={() => nav('home')} aria-label={`World of Ideas, ${t('nav.home')}`}><img src={logo} alt="" />World of Ideas</button>
-                    <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} aria-hidden="true" /> {t('shell.create')}</button>
+                    <button type="button" className="ds-create ds-side-create" onClick={openCreate}><Plus size={16} aria-hidden="true" /> {createLabel}</button>
                     {/* On the Agent side the sidebar lists that side's places; the look stays the same. */}
                     {onAgentSide && (
                         <div className="ds-side-group" role="group" aria-labelledby="side-agent-side">
@@ -321,7 +329,7 @@ const AppShell = ({ variant, children }) => {
                         ))}
                         <button type="button" aria-haspopup="dialog" aria-expanded={sheet === 'more-side'} onClick={() => setSheet('more-side')}>{navLabel('more', 'More')}</button>
                     </nav>
-                    {sideOpen && <SideSwitch side={onAgentSide ? 'agents' : 'people'} onPick={pickSide} />}
+                    {sideOpen && (!newcomer || onAgentSide) && <SideSwitch side={onAgentSide ? 'agents' : 'people'} onPick={pickSide} />}
                     <SiteSearch />
                     {user && storeOpen && <button type="button" className="ds-coins ds-only-mobile" onClick={() => nav('store')}>🪙 {Number(user.coins ?? 0).toLocaleString()}</button>}
                     <button type="button" className="ds-iconbtn ds-lang-btn" onClick={() => setSheet('settings')}
@@ -347,12 +355,16 @@ const AppShell = ({ variant, children }) => {
                 <nav className={`ds-tabbar ds-only-mobile${hidden ? ' is-hidden' : ''}`} aria-label={t('nav.main')}>
                     <button type="button" className="ds-tab" data-tone="ideas" aria-current={page === 'home' ? 'page' : undefined} onClick={() => nav('home')}><span className="ds-tab-ico" aria-hidden="true"><Home size={22} /></span>{t('nav.home')}</button>
                     {/* With the swipe feed open, Swipe takes the second tab and Clubs moves into More (and the Clubs tab on Home). */}
-                    {swipeTab
+                    {newcomer
+                        ? <button type="button" className="ds-tab" data-tone="needs" aria-current={page === 'missions' ? 'page' : undefined} onClick={() => nav('missions')}><span className="ds-tab-ico" aria-hidden="true"><Globe2 size={22} /></span>{t('nav.missions')}</button>
+                        : swipeTab
                         ? <button type="button" className="ds-tab" data-tone="ideas" aria-current={page === 'swipe' ? 'page' : undefined} onClick={() => nav('swipe')}><span className="ds-tab-ico" aria-hidden="true"><GalleryVerticalEnd size={22} /></span>{navLabel('swipe', 'Swipe')}</button>
                         : <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico" aria-hidden="true"><Users size={22} /></span>{t('nav.groups')}</button>}
-                    <button type="button" className="ds-tab" onClick={openCreate} aria-label={t('shell.create')}><span className="ds-tab-create" aria-hidden="true"><Plus size={24} /></span></button>
-                    <button type="button" className="ds-tab" data-tone="inbox" onClick={openInbox}><span className="ds-tab-ico" aria-hidden="true"><MessageCircle size={22} /></span>{t('nav.inbox')}</button>
-                    <button type="button" className="ds-tab" data-tone={['home', 'groups', 'swipe'].includes(page) ? 'you' : tone} aria-current={!['home', 'swipe', ...(swipeTab ? [] : ['groups'])].includes(page) ? 'page' : undefined}
+                    <button type="button" className="ds-tab" onClick={openCreate} aria-label={createLabel}><span className="ds-tab-create" aria-hidden="true"><Plus size={24} /></span></button>
+                    {newcomer
+                        ? <button type="button" className="ds-tab" data-tone="clubs" aria-current={page === 'groups' ? 'page' : undefined} onClick={() => nav('groups')}><span className="ds-tab-ico" aria-hidden="true"><Users size={22} /></span>{t('nav.groups')}</button>
+                        : <button type="button" className="ds-tab" data-tone="inbox" onClick={openInbox}><span className="ds-tab-ico" aria-hidden="true"><MessageCircle size={22} /></span>{t('nav.inbox')}</button>}
+                    <button type="button" className="ds-tab" data-tone={tabPages.includes(page) ? 'you' : tone} aria-current={!tabPages.includes(page) ? 'page' : undefined}
                         aria-haspopup="dialog" aria-expanded={sheet === 'more'} onClick={() => setSheet('more')}>
                         <span className="ds-tab-ico" aria-hidden="true">{user ? <Avatar src={user.avatar} name={user.username} size={24} /> : <LayoutGrid size={22} />}</span>{navLabel('more', 'More')}
                     </button>
@@ -360,15 +372,17 @@ const AppShell = ({ variant, children }) => {
             )}
 
             {sheet === 'create' && (
-                <Sheet title={t('shell.create')} onClose={() => setSheet(null)}>
+                <Sheet title={createLabel} onClose={() => setSheet(null)}>
                     <Item lead={<Lead tone="ideas" icon={Lightbulb} solid />} title={t('create.idea')} meta={t('create.ideaMeta')} onClick={newIdea} />
-                    <Item lead={<Lead tone="guide" icon={BookMarked} solid />} title={t('create.guide')} meta={t('create.guideMeta')} onClick={() => nav('guides')} />
+                    {!newcomer && <Item lead={<Lead tone="guide" icon={BookMarked} solid />} title={t('create.guide')} meta={t('create.guideMeta')} onClick={() => nav('guides')} />}
                     <Item lead={<Lead tone="clubs" icon={Users} solid />} title={t('create.club')} meta={t('create.clubMeta')} onClick={() => { try { localStorage.setItem('woi_open_club_create', '1'); } catch { /* */ } nav('groups'); }} />
+                    {!newcomer && <>
                     <Item lead={<Lead tone="inbox" icon={MessageCircle} solid />} title={t('create.story')} meta={t('create.storyMeta')} onClick={openInbox} />
                     {isOn('idea_helpers') && <Item lead={<Lead tone="ai" icon={Sparkles} solid />} title="Develop an idea with a helper" meta="Blueprints, plans, research and drafts with AI" onClick={() => nav('ai-helpers')} />}
                     {isOn('forum') && <Item lead={<Lead tone="forum" icon={MessagesSquare} solid />} title="Start a forum thread" meta="Ask for help or start a conversation" onClick={() => { stashDraft({ target: 'forum', title: '', body: '' }); nav('forum'); }} />}
                     {isOn('wiki') && <Item lead={<Lead tone="wiki" icon={Library} solid />} title="Write a wiki page" meta="A blueprint, how-to or reference page" onClick={() => { stashDraft({ target: 'wiki', title: '', body: '' }); nav('wiki'); }} />}
                     {isOn('agents') && <Item lead={<Lead tone="agents" icon={Bot} solid />} title="Connect an AI agent" meta="It finds projects and drafts; you decide" onClick={() => nav('agents')} />}
+                    </>}
                 </Sheet>
             )}
 
@@ -399,7 +413,7 @@ const AppShell = ({ variant, children }) => {
             )}
 
             {(sheet === 'more' || sheet === 'more-side') && (
-                <MoreMenu mainNav={mainNav} commonsNav={commonsNav} agentNav={agentNav} side={sheet === 'more-side'}
+                <MoreMenu mainNav={mainNav} commonsNav={commonsNav} agentNav={agentNav} newcomer={newcomer} side={sheet === 'more-side'}
                     inTabBar={sheet === 'more-side' ? (studioSide && window.matchMedia?.('(min-width: 1024px)').matches ? SIDE_ALL : []) : (swipeTab ? ['swipe'] : ['groups'])} navLabel={navLabel}
                     nav={nav} onClose={() => setSheet(null)} openInbox={openInbox}
                     openSettings={() => setSheet('settings')} openNotify={() => setSheet('notify-settings')}
@@ -427,6 +441,7 @@ const AppShell = ({ variant, children }) => {
             {legal && <LegalModal type={legal} onClose={() => setLegal(null)} />}
             <CheckoutNotice />
             <Onboarding />
+            <JoinFollowUp />
             {showMessaging && (
                 <Suspense fallback={null}>
                     <MessagingModal onClose={() => { setShowMessaging(false); setMessagingUserId(null); }} initialUserId={messagingUserId} />

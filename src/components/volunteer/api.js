@@ -140,10 +140,16 @@ export const KIT_STEPS = [
     },
 ];
 
-export const listEvents = async ({ scope = 'upcoming', city = null, online = null, ideaId = null, groupId = null, limit = 50, eventId = null } = {}) =>
-    unwrap(await supabase.rpc('list_events', {
+export const listEvents = async ({ scope = 'upcoming', city = null, online = null, ideaId = null, groupId = null, limit = 50, eventId = null } = {}) => {
+    const rows = unwrap(await supabase.rpc('list_events', {
         p_scope: scope, p_city: city || null, p_online: online, p_idea_id: ideaId, p_group_id: groupId, p_limit: limit, p_event_id: eventId,
     })) || [];
+    if (!rows.length) return rows;
+    // list_events doesn't say which rows are demo; the table does. Real ones come first.
+    const { data } = await supabase.from('volunteer_events').select('id').eq('is_seed', true).in('id', rows.map((r) => r.id));
+    const demo = new Set((data || []).map((r) => r.id));
+    return rows.map((r) => ({ ...r, is_seed: demo.has(r.id) })).sort((a, b) => Number(a.is_seed) - Number(b.is_seed));
+};
 export const getEvent = async (eventId) => (await listEvents({ eventId, limit: 1 }))[0] || null;
 export const getEventPrivate = async (eventId) => {
     const rows = unwrap(await supabase.rpc('get_event_private', { p_event_id: eventId }));

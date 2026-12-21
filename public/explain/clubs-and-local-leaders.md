@@ -5,7 +5,7 @@
 **Why it matters.** Change happens where people live. A strong local group with a good leader turns ideas into done work every month.
 
 **Three steps to start**
-1. Find a club for your area or cause, or start one.
+1. Find a club for your area or cause, or start one. Clubs under **Start one like these** are examples: look inside, then start your own.
 2. Do one task with them so they know you.
 3. Help a newcomer do theirs. That's how leaders start.
 

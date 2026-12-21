@@ -13,6 +13,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { YOU_GROUPS, youTiles } from '../../pages';
 import { getMyTodos, todoWhen } from '../../followthrough/todos';
 import { openNotification } from '../../notify/notificationLink';
+import { useNewcomer } from '../../join/newcomer';
 
 // How each kind of to-do looks in "Your to-dos".
 const TODO_LOOK = {
@@ -41,6 +42,7 @@ export const IdeaRow = ({ idea, onOpen }) => (
 const YouScreen = () => {
     const { user, ideas, getUserActivity, getGroups, setCurrentPage, viewProfile, setShowMessaging, setIsFormOpen, setDraftTitle, canModerate, isAdmin, isDarkMode, toggleTheme, logout } = useAppContext();
     const { isOn } = useFeatures();
+    const newcomer = useNewcomer();
     const { t } = useI18n();
     const { getMyTasks } = usePlans();
     const openIdea = useOpenIdea();
@@ -182,7 +184,8 @@ const YouScreen = () => {
             </div>
 
             <Section title="Everything else" tone="you">
-                {YOU_GROUPS.map((g) => {
+                {/* The other rows open once they join something (src/join/newcomer.js). */}
+                {YOU_GROUPS.filter((g) => !newcomer || g.id === 'you').map((g) => {
                     // Pages come from src/pages.js; the You row adds your own things.
                     const tiles = youTiles(g.id, { isOn }).map((p) => (
                         <Tile key={p.id} tone={p.tone} icon={p.icon} label={t(`nav.${p.id}`, null, p.label)}

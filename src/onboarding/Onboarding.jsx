@@ -1,11 +1,13 @@
 // Shows the 60-second welcome to a signed-in member who hasn't finished or
 // skipped it yet. It waits until they are on Home with nothing else open, so a
-// share link they arrived on comes first. "Your interests" in Your space, the
+// share link they arrived on comes first. Someone new joins something first (the
+// Home page asks "What can you help with?"), so it waits for their next visit after that. "Your interests" in Your space, the
 // event "woi-open-welcome" and /?welcome=1 open it again later.
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { Notice } from '../redesign/ui';
 import { loadOnboarding } from './api';
+import { useNewcomer } from '../join/newcomer';
 
 const WelcomeFlow = lazy(() => import('./WelcomeFlow'));
 
@@ -39,7 +41,10 @@ export default function Onboarding() {
     }, []);
 
     // First time: wait for a calm moment on Home.
-    const calm = currentPage === 'home' && !selectedIdea && !selectedProfileUserId && !isFormOpen && !showMessaging;
+    const newcomer = useNewcomer();
+    const [newThisVisit, setNewThisVisit] = useState(newcomer);
+    useEffect(() => { if (newcomer && userId) setNewThisVisit(true); }, [newcomer, userId]);
+    const calm = !newThisVisit && currentPage === 'home' && !selectedIdea && !selectedProfileUserId && !isFormOpen && !showMessaging;
     useEffect(() => {
         if (!status || status.userId !== userId || status.finished || open || !calm) return undefined;
         const t = setTimeout(() => setOpen(true), 900);
