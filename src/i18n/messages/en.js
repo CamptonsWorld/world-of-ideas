@@ -133,6 +133,7 @@ export default {
     'join.ownIdea': 'Have an idea of your own?',
     'join.ideas': 'Ideas looking for people',
     'join.allIdeas': 'See all ideas',
+    'join.swipe': 'Swipe through ideas',
 
     // After joining: pick a day, bring one friend
     'after.title': 'You\'re in',

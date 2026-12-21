@@ -6,9 +6,11 @@ import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 import { markdownToPlain } from './editor/markdown';
 import { asButton } from '../a11y/asButton';
 
-const FeaturedIdea = ({ onOpen }) => {
+// `idea` features that one; without it, the most voted idea is featured.
+const FeaturedIdea = ({ onOpen, idea = null }) => {
     const { ideas, voteIdea, votedIdeaIds, downvotedIdeaIds, getFeaturedIdea, getUser } = useAppContext();
-    const [featured, setFeatured] = useState(null);
+    const [picked, setFeatured] = useState(null);
+    const featured = idea || picked;
     const isUpvoted = featured && votedIdeaIds ? votedIdeaIds.includes(featured.id) : false;
     const isDownvoted = featured && downvotedIdeaIds ? downvotedIdeaIds.includes(featured.id) : false;
 
@@ -29,7 +31,7 @@ const FeaturedIdea = ({ onOpen }) => {
     // Load real top idea on mount
     useEffect(() => {
         let active = true;
-        if (getFeaturedIdea) {
+        if (getFeaturedIdea && !idea) {
             getFeaturedIdea({ ttlMs: 60000 }).then(idea => {
                 if (active && idea) {
                     setFeatured(idea);
@@ -42,7 +44,7 @@ const FeaturedIdea = ({ onOpen }) => {
     }, []);
 
     useEffect(() => {
-        if (ideas.length > 0) {
+        if (ideas.length > 0 && !idea) {
             if (featured) {
                 // Try to keep the same idea updated if it exists in the feed
                 const updated = ideas.find(i => i.id === featured.id);
@@ -61,7 +63,7 @@ const FeaturedIdea = ({ onOpen }) => {
                 : ideas[0];
             setFeatured(selection);
         }
-    }, [ideas, featured]);
+    }, [ideas, featured, idea]);
 
     if (!featured) return null;
 

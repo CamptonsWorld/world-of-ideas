@@ -125,6 +125,7 @@ export default {
     'join.ownIdea': '你有自己的点子吗？',
     'join.ideas': '正在找人的点子',
     'join.allIdeas': '查看全部点子',
+    'join.swipe': '滑动浏览点子',
 
     // After joining: pick a day, bring one friend
     'after.title': '你已加入',

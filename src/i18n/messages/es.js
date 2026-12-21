@@ -125,6 +125,7 @@ export default {
     'join.ownIdea': '¿Tienes una idea propia?',
     'join.ideas': 'Ideas que buscan gente',
     'join.allIdeas': 'Ver todas las ideas',
+    'join.swipe': 'Desliza entre ideas',
 
     // After joining: pick a day, bring one friend
     'after.title': 'Ya participas',

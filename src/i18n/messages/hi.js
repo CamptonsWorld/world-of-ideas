@@ -125,6 +125,7 @@ export default {
     'join.ownIdea': 'क्या आपका अपना कोई विचार है?',
     'join.ideas': 'विचार जिन्हें लोगों की ज़रूरत है',
     'join.allIdeas': 'सभी विचार देखें',
+    'join.swipe': 'विचार स्वाइप करके देखें',
 
     // After joining: pick a day, bring one friend
     'after.title': 'आप जुड़ गए',

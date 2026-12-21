@@ -125,6 +125,7 @@ export default {
     'join.ownIdea': 'Punya ide sendiri?',
     'join.ideas': 'Ide yang mencari orang',
     'join.allIdeas': 'Lihat semua ide',
+    'join.swipe': 'Geser untuk melihat ide',
 
     // After joining: pick a day, bring one friend
     'after.title': 'Kamu sudah ikut',

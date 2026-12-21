@@ -10,7 +10,7 @@
 3. Pick a day, put it in your calendar, and bring one friend. It's easier to show up with someone.
 4. Afterwards, send your proof (a link, photo or note). When someone confirms it, you earn your first impact points.
 
-**A short menu at first.** New visitors see Home, Globe, Clubs and Post. The forum, wiki, polls, the Agent side and the rest open up once you join something. Can't wait? Open **More** and press **Show everything now**. Nothing is locked: links to any page always work.
+**A short menu at first.** New visitors see Home, Globe, Clubs and Post. The forum, wiki, polls, the Agent side and the rest open up once you join something. Swipe and the full list of ideas are one press away, under the featured idea on Home. Can't wait for the rest? Open **More** and press **Show everything now**. Nothing is locked: links to any page always work.
 
 **Examples you can look at.** Some clubs, missions and events were made to show how the site works. You can look around in them and start one like it, but you can't join them.
 

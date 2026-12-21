@@ -20,7 +20,18 @@ test('a visitor is asked what they can help with and offered three real things',
     await expect(page.getByText('Only 1 open for that right now')).toBeVisible();
     // Posting comes second, and the ideas below are real ones.
     await expect(page.getByRole('button', { name: 'Start a new idea' })).toBeVisible();
-    await expect(page.getByText(IDEA.title).first()).toBeVisible();
+    await expect(page.locator('.featured-idea-container')).toContainText(IDEA.title);
+    noErrors(page);
+});
+
+test('a visitor can swipe or see every idea from Home', async ({ page }) => {
+    await stubSite(page, { flags: { swipe_feed: 'on' } });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'See all ideas' }).click();
+    await expect(page.locator('.feed-primary-tab').first()).toBeVisible();
+    await page.reload();
+    await page.getByRole('button', { name: 'Swipe through ideas' }).click();
+    await expect(page).toHaveTitle(/Swipe/);
     noErrors(page);
 });
 
