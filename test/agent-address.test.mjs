@@ -97,3 +97,7 @@ test('the preview picture is there, 1200 by 630', () => {
   const png = fs.readFileSync(path.join(ROOT, 'public/og-agents.png'));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
+
+test('a slash at the end of any address goes to the page, not to "not found"', () => {
+  assert.equal(JSON.parse(read('vercel.json')).trailingSlash, false, 'Vercel sends /agents/ to /agents');
+});
