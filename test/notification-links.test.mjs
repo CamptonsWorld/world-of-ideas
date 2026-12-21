@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { notificationTarget, STAFF_TOOL_BY_TYPE } from '../src/notify/notificationLink.js';
+import { PAGES as PAGE_LIST } from '../src/pages.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -22,7 +23,9 @@ const STAFF_TOOLS = new Set([
 
 const app = read('src/App.jsx');
 const listIn = (name) => [...app.match(new RegExp(`const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-const PAGES = new Set([...listIn('LINKABLE_PAGES'), ...listIn('COMMONS_PAGES')]);
+// App.jsx opens ?page= for every page in src/pages.js except NOT_LINKABLE, plus the Commons pages.
+const NOT_LINKABLE = listIn('NOT_LINKABLE');
+const PAGES = new Set([...PAGE_LIST.map((p) => p.id).filter((id) => !NOT_LINKABLE.includes(id)), ...listIn('COMMONS_PAGES')]);
 const ITEM_PARAMS = new Set([...app.match(/const ITEM_LINKS = \{([\s\S]*?)\n\};/)[1].matchAll(/^\s+(\w+): \{/gm)].map((m) => m[1]));
 const OTHER_PARAMS = new Set(['idea', 'profile', 'club', 'messages', 'settings', 'create', 'unsubscribe', 'tab', 'thread', 'wiki', 'policy', 'mini', 'poll', 'bill', 'campaign']);
 const PATHS = new Set(['/', '/rules', '/safety', '/helpers', '/apply']);
