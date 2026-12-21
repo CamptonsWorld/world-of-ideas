@@ -33,6 +33,7 @@
     "seed:starter": "node supabase/seeds/starter_content.mjs",
     "seed:comments": "node supabase/seeds/demo_comments.mjs",
     "cards:preview": "node scripts/render-share-cards.mjs",
+    "cards:home": "node scripts/render-home-card.mjs",
     "build:protected-names": "node scripts/build-protected-names.mjs",
     "build:standalone": "vite build --mode standalone",
     "test:rise": "node supabase/tests/rise.test.mjs",
@@ -97,6 +98,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "@fontsource/lexend": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",

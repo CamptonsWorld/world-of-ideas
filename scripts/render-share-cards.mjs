@@ -1,6 +1,6 @@
 // Renders sample share cards to share-card-previews/*.png so the design can be
-// checked without deploying, and refreshes public/og-default.png. Uses the same
-// template the server uses.
+// checked without deploying. Uses the same template the server uses. The home
+// page's preview (public/og-default.png) is drawn by `npm run cards:home`.
 //   npm run cards:preview
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -94,12 +94,3 @@ for (const colorway of CARD_COLORWAYS) {
     }
 }
 console.log('share-card-previews/looks/');
-
-// The site-wide card used by index.html when a link is not an idea, profile or
-// club. Committed to public/, so re-run this after changing the design.
-{
-    const svg = await satori(buildCardTree({ kind: 'site' }), { width: CARD_WIDTH, height: CARD_HEIGHT, fonts });
-    const png = new Resvg(svg, { fitTo: { mode: 'width', value: CARD_WIDTH } }).render().asPng();
-    writeFileSync(new URL('../public/og-default.png', import.meta.url), png);
-    console.log('public/og-default.png');
-}

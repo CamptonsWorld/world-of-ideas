@@ -11,6 +11,9 @@ import { ideaCover } from '../src/data/ideaCovers.js';
 // about 1.3 MB, over the 1 MB edge-function limit on Vercel's Hobby plan.
 export const config = { runtime: 'nodejs' };
 
+// Bump ?v= when public/og-default.png changes, so X and others fetch it again.
+const HOME_CARD = '/og-default.png?v=2';
+
 // woff, ttf or otf: anything else (an HTML login page, a 404 page) would crash the renderer.
 const isFontFile = (buf) => {
   const sig = Buffer.from(buf).subarray(0, 4).toString('latin1');
@@ -65,8 +68,11 @@ export async function GET(req) {
     const cover = ideaCover(row.id);
     if (cover) row.title_image = new URL(cover.src, origin).href;
   }
+  // No item (or /og/site.png): send the home page's preview picture, which is
+  // drawn from scripts/home-card/ to look like the site (npm run cards:home).
+  if (!row) return Response.redirect(`${origin}${HOME_CARD}`, 302);
   const fonts = await loadFonts(origin);
-  const template = row ? KINDS[kind].template : 'site';
+  const template = KINDS[kind].template;
   const render = async (data) => {
     const image = new ImageResponse(buildCardTree({ kind: template, data, origin, colorway, type }), {
       width: CARD_WIDTH,
@@ -88,7 +94,7 @@ export async function GET(req) {
       png = await render(noImages);
     } catch (err2) {
       console.error('og render failed again, sending the site card:', err2?.message);
-      return Response.redirect(`${origin}/og-default.png`, 302);
+      return Response.redirect(`${origin}${HOME_CARD}`, 302);
     }
   }
   return new Response(png, {
