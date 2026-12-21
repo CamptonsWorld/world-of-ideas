@@ -4643,11 +4643,12 @@ export const AppProvider = ({ children }) => {
         const rows = await fetchRows('notifications', { user_id: user.id }, { order: { column: 'created_at', ascending: false } });
         return rows.map((row) => ({ ...row, is_read: row.read ?? false }));
     };
+    // Every notification carries a link so tapping it opens the right page.
     const addNotification = async (data) => insertRow('notifications', {
-        user_id: data.user_id || user?.id,
+        user_id: data.user_id || data.userId || user?.id,
         type: data.type || 'info',
         message: data.message || '',
-        link: data.link || null,
+        link: data.link || (data.ideaId || data.idea_id ? buildIdeaLink(data.ideaId || data.idea_id) : null),
         read: data.read ?? false,
     });
     const markNotificationRead = async (notifId) => updateRow('notifications', notifId, { read: true });

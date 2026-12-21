@@ -10,6 +10,7 @@ import AuthModal from '../components/AuthModal';
 import { LegalModal } from '../components/LegalModal';
 import CheckoutNotice from '../payments/CheckoutNotice';
 import ProfileScreen from './screens/ProfileScreen';
+import { openNotification } from '../notify/notificationLink';
 import { Avatar, Sheet, Item, Empty, Lead, timeAgo, go } from './ui';
 import { VARIANTS, setVariant, variantChosen } from './variant';
 import PageBoundary from './PageBoundary';
@@ -334,12 +335,9 @@ const AppShell = ({ variant, children }) => {
                                 onClick={() => {
                                     markNotificationRead?.(n.id);
                                     setNotifications((p) => p.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
-                                    // Same as the live header: links like "/?idea=..." open their item.
-                                    if (typeof n.link === 'string' && n.link.startsWith('/?')) {
-                                        setSheet(null);
-                                        window.history.pushState({}, '', n.link);
-                                        window.dispatchEvent(new PopStateEvent('popstate'));
-                                    }
+                                    // Ideas, pages and staff alerts ("/admin" too) open where they belong.
+                                    setSheet(null);
+                                    openNotification(n);
                                 }} />
                         ))}
                 </Sheet>

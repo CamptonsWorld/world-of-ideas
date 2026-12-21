@@ -77,6 +77,7 @@ const AgentsScreen = lazy(() => import('./agents/AgentsScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 const SwipeScreen = lazy(() => import('./swipe/SwipeScreen'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
+import { notificationTarget } from './notify/notificationLink';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, extractMissionIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
@@ -209,6 +210,15 @@ function AppContent() {
                 // GroupsPage opens this club once its list has loaded.
                 try { localStorage.setItem('woi_open_club_id', String(deepLinkedClubId)); } catch { /* private mode */ }
                 setCurrentPage('groups');
+            }
+            // Staff alerts in emails and phone alerts link to /admin (or /?page=admin):
+            // turn those into /?founder=<tool> so the staff console opens on the right tool.
+            {
+                const adminPath = window.location.pathname.replace(/\/+$/, '');
+                if (adminPath === '/admin' || new URLSearchParams(window.location.search).get('page') === 'admin') {
+                    const target = notificationTarget({ link: `${adminPath || '/'}${window.location.search}` });
+                    if (target?.inApp) window.history.replaceState({}, '', `${target.href}${window.location.hash}`);
+                }
             }
             // Links from notifications: /?event=<id> opens the Volunteer page and
             // /?role=<id> the Opportunities page, /?mission=<id> the Missions page and /?pledge=<id> or
