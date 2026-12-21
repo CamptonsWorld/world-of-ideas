@@ -3,7 +3,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Hammer, Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Compass, BookOpen, Trophy, Shield, Sparkles, HeartHandshake, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, Briefcase, Globe2, MessagesSquare, Library, Vote, Landmark, UsersRound, Languages, CalendarDays, BarChart3, Bot, Flag, ClipboardList, Zap, PieChart, Scale, GalleryVerticalEnd, LayoutGrid, Rocket, ListChecks, MessageCircleQuestion } from 'lucide-react';
+import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid } from 'lucide-react';
 import { stashDraft } from '../commons/drafts';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
@@ -17,7 +17,8 @@ import AccountMenu from './AccountMenu';
 import { useGlide, useWarmPages } from './motion';
 import './motion.css';
 import './polish.css';
-import { useFeatures, PAGE_FEATURE } from '../features';
+import { useFeatures } from '../features';
+import { MAIN_NAV, COMMONS_NAV, TONE_BY_PAGE, PAGE_FEATURE, PAGE_BY_ID } from '../pages';
 import SiteNotice from '../SiteNotice';
 import { useI18n } from '../i18n/index.jsx';
 import SettingsSheet from '../a11y/SettingsSheet';
@@ -30,58 +31,12 @@ const NotifySettings = lazy(() => import('../notify/NotifySettings'));
 const AccountSheet = lazy(() => import('../account/AccountSheet'));
 import PushSync from '../notify/PushSync';
 import logo from '../assets/logo.png';
-import { PROGRAM_NAME } from '../program/name';
 
-const MAIN_NAV = [
-    { id: 'home', label: 'Home', icon: Home, tone: 'ideas' },
-    { id: 'swipe', label: 'Swipe', icon: GalleryVerticalEnd, tone: 'ideas' },
-    { id: 'start', label: 'Start here', icon: Rocket, tone: 'needs' },
-    { id: 'library', label: 'Library', icon: Library, tone: 'library' },
-    { id: 'needs', label: 'Needs you', icon: HeartHandshake, tone: 'needs' },
-    { id: 'flagship', label: 'Flagship missions', icon: Flag, tone: 'volunteer' },
-    { id: 'challenges', label: 'Challenges', icon: ListChecks, tone: 'volunteer' },
-    { id: 'question', label: 'Daily question', icon: MessageCircleQuestion, tone: 'votes' },
-    { id: 'missions', label: 'Missions map', icon: Globe2, tone: 'volunteer' },
-    { id: 'work', label: 'Open Work', icon: Hammer, tone: 'volunteer' },
-    { id: 'program', label: PROGRAM_NAME, icon: Sprout, tone: 'volunteer' },
-    { id: 'calendar', label: 'Calendar', icon: CalendarDays, tone: 'clubs' },
-    { id: 'opportunities', label: 'Opportunities', icon: Briefcase, tone: 'people' },
-    { id: 'groups', label: 'Clubs', icon: Users, tone: 'clubs' },
-    { id: 'people', label: 'People', icon: Compass, tone: 'people' },
-    { id: 'fieldguide', label: 'Field Guide', icon: BookOpen, tone: 'guide' },
-    { id: 'leaderboard', label: 'Leaderboard', icon: Trophy, tone: 'ranks' },
-    { id: 'impact', label: 'Impact', icon: BarChart3, tone: 'ranks' },
-    { id: 'causes', label: 'Causes', icon: Flag, tone: 'volunteer' },
-];
-
-// The Commons: places the whole community builds together (src/commons).
-const COMMONS_NAV = [
-    { id: 'forum', label: 'Forum', icon: MessagesSquare, tone: 'forum' },
-    { id: 'wiki', label: 'Wiki and docs', icon: Library, tone: 'wiki' },
-    { id: 'ai-helpers', label: 'Idea helpers', icon: Sparkles, tone: 'ai' },
-    { id: 'top', label: 'Top ideas and Agenda', icon: Landmark, tone: 'civic' },
-    { id: 'votes', label: 'Vote board', icon: Vote, tone: 'votes' },
-    { id: 'agents', label: 'Agents', icon: Bot, tone: 'agents' },
-    { id: 'mini', label: 'Mini ideas', icon: Zap, tone: 'mini' },
-    { id: 'polls', label: 'Polls', icon: PieChart, tone: 'polls' },
-    { id: 'bills', label: 'Laws and bills', icon: Scale, tone: 'civic' },
-];
-
-// Which colour each page wears. Anything not listed is an idea page.
-export const TONE_BY_PAGE = {
-    home: 'ideas', swipe: 'ideas', needs: 'needs', groups: 'clubs', people: 'people', fieldguide: 'guide', guides: 'guide',
-    leaderboard: 'ranks', you: 'you', dashboard: 'you', store: 'coins', admin: 'staff',
-    quests: 'volunteer', volunteer: 'volunteer', opportunities: 'people', fund: 'fund', legal: 'guide', library: 'library', missions: 'volunteer', map: 'volunteer', flagship: 'volunteer', sponsors: 'coins', helpers: 'people', apply: 'people',
-    'ai-helpers': 'ai', forum: 'forum', wiki: 'wiki', votes: 'votes', top: 'civic', agents: 'agents',
-    calendar: 'clubs', impact: 'ranks', money: 'fund', work: 'volunteer', 'listing-review': 'volunteer', program: 'volunteer', 'hours-check': 'volunteer',
-    mini: 'mini', polls: 'polls', bills: 'civic',
-    start: 'needs', challenges: 'volunteer', question: 'votes',
-    causes: 'volunteer',
-};
+// The menus and page colours come from the one page list (src/pages.js).
+export { TONE_BY_PAGE };
 
 // Names for the browser tab title and the screen reader announcement when the page changes.
 const PAGE_NAME_KEY = { dashboard: 'nav.yourSpace', you: 'nav.yourSpace', store: 'nav.coins', fund: 'nav.fund', admin: 'nav.founderHome', map: 'nav.missions' };
-const PAGE_NAME_FALLBACK = { program: PROGRAM_NAME, 'hours-check': 'Check service hours' };
 const SITE_TITLE = 'World of Ideas';
 
 const SideItem = ({ icon: Icon, label, tone, current, onClick, count }) => (
@@ -205,7 +160,7 @@ const AppShell = ({ variant, children }) => {
     // Each page gets its own tab title, and moving to another page is announced
     // to screen readers with focus placed at the start of the new page, the way
     // a full page load would. An open idea's title goes in the tab.
-    const pageName = page === 'home' ? '' : navLabel(PAGE_NAME_KEY[page]?.slice(4) || page, PAGE_NAME_FALLBACK[page] || page.charAt(0).toUpperCase() + page.slice(1));
+    const pageName = page === 'home' ? '' : navLabel(PAGE_NAME_KEY[page]?.slice(4) || page, PAGE_BY_ID[page]?.label || page.charAt(0).toUpperCase() + page.slice(1));
     const ideaTitle = selectedIdea?.title;
     useEffect(() => {
         if (ideaTitle) document.title = `${ideaTitle} · ${SITE_TITLE}`;

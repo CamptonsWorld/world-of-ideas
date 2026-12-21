@@ -43,6 +43,13 @@ export default {
     'shell.coins': 'Koin dan paket',
     'shell.pageOpened': 'Halaman {page}',
 
+    // You screen rows
+    'you.group.do': 'Berbuat baik',
+    'you.group.build': 'Membangun bersama',
+    'you.group.say': 'Bersuara',
+    'you.group.money': 'Uang',
+    'you.group.you': 'Kamu',
+
     'create.idea': 'Kirim ide',
     'create.ideaMeta': 'Sebuah masalah dan cara kamu menyelesaikannya',
     'create.guide': 'Tulis panduan',

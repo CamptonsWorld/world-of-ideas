@@ -54,7 +54,9 @@ ok('Open Work switch starts off', (await one(`select state from feature_flags wh
 ok('m1 shows it to staff, m2 to everyone', (await one(`select string_agg(milestone_key || ':' || state, ',' order by milestone_key) s
   from feature_unlocks where feature_key = 'open_work'`)).s === 'm1:staff,m2:on');
 const appFeatures = fs.readFileSync(path.resolve(dir, '../src/features.jsx'), 'utf8');
-ok('the app knows the switch', /open_work:/.test(appFeatures) && /work: 'open_work'/.test(appFeatures));
+// Which switch hides which page lives in the one page list (src/pages.js).
+const appPages = fs.readFileSync(path.resolve(dir, '../src/pages.js'), 'utf8');
+ok('the app knows the switch', /open_work:/.test(appFeatures) && /id: 'work',[^\n]*feature: 'open_work'/.test(appPages));
 
 // --- demo work ------------------------------------------------------------------------------
 ok('demo work is on the Work Record', (await one(`select count(*)::int n from work_completions where is_seed and status = 'confirmed'`)).n >= 3);

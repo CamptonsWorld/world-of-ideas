@@ -43,6 +43,13 @@ export default {
     'shell.coins': 'Münzen und Pläne',
     'shell.pageOpened': 'Seite {page}',
 
+    // You screen rows
+    'you.group.do': 'Gutes tun',
+    'you.group.build': 'Gemeinsam bauen',
+    'you.group.say': 'Mitreden',
+    'you.group.money': 'Geld',
+    'you.group.you': 'Du',
+
     'create.idea': 'Idee posten',
     'create.ideaMeta': 'Ein Problem und wie du es lösen würdest',
     'create.guide': 'Anleitung schreiben',

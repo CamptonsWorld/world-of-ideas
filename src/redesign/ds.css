@@ -295,6 +295,8 @@ body[data-variant='studio'] .ds-grid { gap: var(--s3); }
 .ds-empty-title { font: 600 var(--t-md)/1.3 var(--f-ui); color: var(--ink); margin: 0 0 var(--s1); }
 .ds-empty p { margin: 0 0 var(--s4); font-size: var(--t-sm); }
 
+.ds-tiles-group + .ds-tiles-group { margin-top: var(--s5); }
+.ds-tiles-head { font: 600 var(--t-sm)/1.2 var(--f-ui); color: var(--ink-2); margin: 0 0 var(--s2); }
 .ds-tiles { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 @media (max-width: 760px) { .ds-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); } }
 .ds-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); min-width: 0; }

@@ -43,6 +43,13 @@ export default {
     'shell.coins': '金币和方案',
     'shell.pageOpened': '{page}页面',
 
+    // You screen rows
+    'you.group.do': '行善',
+    'you.group.build': '共同建设',
+    'you.group.say': '发表意见',
+    'you.group.money': '资金',
+    'you.group.you': '我',
+
     'create.idea': '发布创意',
     'create.ideaMeta': '一个问题，以及你的解决办法',
     'create.guide': '写一篇指南',
