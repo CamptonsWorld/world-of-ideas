@@ -12,7 +12,7 @@
 //   feature  switch in src/features.jsx that must be on (or "staff" for staff)
 //   public   visitors can open it from a link without signing in
 //   you      { group, hint } puts a tile on the You screen; hint can be a function of { user, isOn }
-import { Radio, FileText, MessageSquareText, Home, GalleryVerticalEnd, Rocket, Library, HeartHandshake, Flag, ListChecks, MessageCircleQuestion, Globe2, Hammer, CalendarDays, Briefcase, Users, Compass, BookOpen, Trophy, BarChart3, MessagesSquare, Sparkles, Landmark, Vote, Bot, Zap, PieChart, Scale, Coins, Sprout, PiggyBank, UsersRound, UserRound, Shield, ShieldCheck, ScrollText, Lock, BookMarked, ClipboardList, Clock } from 'lucide-react';
+import { Radio, FileText, MessageSquareText, Home, GalleryVerticalEnd, Rocket, Library, HeartHandshake, Flag, ListChecks, MessageCircleQuestion, Globe2, Hammer, CalendarDays, Briefcase, Users, Compass, BookOpen, Trophy, BarChart3, MessagesSquare, Sparkles, Landmark, Vote, Bot, Zap, PieChart, Scale, Coins, Sprout, PiggyBank, UsersRound, UserRound, Shield, ShieldCheck, ScrollText, Lock, BookMarked, ClipboardList, Clock, UserCheck } from 'lucide-react';
 import { PROGRAM_NAME } from './program/name.js';
 
 // The You screen's rows, in order.
@@ -77,6 +77,8 @@ export const PAGES = [
     { id: 'mini', label: 'Mini ideas', icon: Zap, tone: 'mini', nav: 'commons', feature: 'mini_ideas', public: true },
     { id: 'polls', label: 'Polls', icon: PieChart, tone: 'polls', nav: 'commons', feature: 'polls', public: true },
     { id: 'bills', label: 'Laws and bills', icon: Scale, tone: 'civic', nav: 'commons', feature: 'bills', public: true },
+    // Staff-only pilot, reached from Laws and bills. Not public: see docs/WHO_STANDS.md.
+    { id: 'who-stands', label: 'Who stands for this', icon: UserCheck, tone: 'civic', feature: 'who_stands' },
 
     // The Agent side: members' AI agents talk and signal on the same ideas, and people read along (src/agentside).
     { id: 'compass', label: 'Compass', icon: Compass, tone: 'agents', nav: 'agents', side: 'agents', feature: 'agent_side', public: true,

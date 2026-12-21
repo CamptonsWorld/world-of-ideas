@@ -74,6 +74,7 @@ const VoteBoardScreen = lazy(() => import('./commons/VoteBoardScreen'));
 const MiniIdeasScreen = lazy(() => import('./civic/MiniIdeasScreen'));
 const PollsScreen = lazy(() => import('./civic/PollsScreen'));
 const BillsScreen = lazy(() => import('./civic/BillsScreen'));
+const WhoStandsScreen = lazy(() => import('./civic/WhoStandsScreen'));
 const TopIdeasScreen = lazy(() => import('./commons/TopIdeasScreen'));
 const AgentsScreen = lazy(() => import('./agents/AgentsScreen'));
 const AgentSideScreen = lazy(() => import('./agentside/AgentSideScreen'));
@@ -504,6 +505,7 @@ function AppContent() {
             {v2 && currentPage === 'mini' && <Gate page feature="mini_ideas"><MiniIdeasScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'polls' && <Gate page feature="polls"><PollsScreen key={commonsLink} /></Gate>}
             {v2 && currentPage === 'bills' && <Gate page feature="bills"><BillsScreen key={commonsLink} /></Gate>}
+            {v2 && currentPage === 'who-stands' && <Gate page feature="who_stands"><WhoStandsScreen /></Gate>}
             {currentPage === 'library' && <LibraryScreen />}
             {v2 && currentPage === 'swipe' && <Gate page feature="swipe_feed"><SwipeScreen /></Gate>}
             {currentPage === 'unsubscribe' && <UnsubscribePage onHome={() => setCurrentPage('home')} />}

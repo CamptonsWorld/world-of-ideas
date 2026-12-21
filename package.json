@@ -93,7 +93,8 @@
     "test:covers": "node supabase/tests/idea_covers.test.mjs",
     "test:notify-links": "node --test test/notification-links.test.mjs",
     "test:small-platform": "node supabase/tests/small_platform.test.mjs",
-    "test:feedback": "node supabase/tests/feedback.test.mjs"
+    "test:feedback": "node supabase/tests/feedback.test.mjs",
+    "test:who-stands": "node supabase/tests/who_stands.test.mjs && node --test src/civic/whoStands.test.mjs scripts/who-stands/who-stands.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
@@ -120,6 +121,7 @@
     "eslint-plugin-react": "^7.33.2",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
+    "js-yaml": "^4.3.3",
     "satori": "^0.67.1",
     "vite": "^5.0.8",
     "vite-plugin-singlefile": "^2.3.0"

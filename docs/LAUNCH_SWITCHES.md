@@ -23,6 +23,7 @@ the same day; docs/AGENT_SIDE.md).
 | roles_paid, sponsors_grants, coin_store, money_page, idea_fund | Money and legal work is paused until its own wave | Campton's money wave + legal review |
 | volunteer_program (Earth Corps) | Name clashes with the EarthCorps nonprofit; the trademark check is legal work. Also brings 13+ members to hosted days | Name check, or a different public name in src/program/name.js |
 | hours_that_count | New (2026-12-21). Waits for a first partner group and a look at which proof of volunteer hours Arizona accepts (docs/HOURS_THAT_COUNT.md) | Campton turns it on; staff only is a good first step |
+| who_stands | New (2026-12-21), starts at staff only. Officials' votes next to a person's own picks, Arizona pilot (docs/WHO_STANDS.md) | A lawyer looks at the comparing step first, then Campton decides |
 | idea_helpers, idea_summaries | Need ANTHROPIC_API_KEY in Supabase secrets and AI turned on (ai_settings.enabled is false); idea-helpers function not deployed | Add the key, deploy, turn AI on |
 | email_digest, phone_app | `notify` Edge Function not deployed; needs RESEND_API_KEY, VAPID keys, NOTIFY_CRON_SECRET (docs/NOTIFICATIONS.md) | Those secrets + deploy |
 | email_links | Email sign-in links and "Forgot password?" need Supabase to send email to anyone (custom SMTP through Resend, docs/SIGN_IN.md) | Resend domain verified, SMTP saved, a test email arrives |
