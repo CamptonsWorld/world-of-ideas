@@ -1,4 +1,4 @@
-// The first visit: "What can you help with?", three real things to join, a
+// The first visit: the globe of missions and ideas, three real things to join, a
 // short menu that opens up after joining, and "bring one friend".
 import { test, expect } from '@playwright/test';
 import { stubSite, IDEA, MISSIONS, MEMBER } from './stub.mjs';
@@ -8,19 +8,40 @@ const cards = (page) => page.locator('.jf-card');
 const noErrors = (page) => expect(page.errors || [], 'no page errors').toEqual([]);
 const joinButton = (page, title) => page.getByRole('button', { name: `Join: ${title}` });
 
-test('a visitor is asked what they can help with and offered three real things', async ({ page }) => {
+test('a visitor sees the globe and three real things to join', async ({ page }) => {
     await stubSite(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'What can you help with?' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Globe of missions and ideas' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pick one and join' })).toBeVisible();
     await expect(cards(page)).toHaveCount(3);
     await expect(page.getByText('Demo beach cleanup')).toHaveCount(0);
-    await page.getByRole('button', { name: 'From home' }).click();
-    await expect(cards(page).first()).toContainText('Welcome three new members');
-    await expect(page.getByText('Only 1 open for that right now')).toBeVisible();
     // Posting comes second, and the ideas below are real ones.
     await expect(page.getByRole('button', { name: 'Start a new idea' })).toBeVisible();
     await expect(page.locator('.featured-idea-container')).toContainText(IDEA.title);
+    noErrors(page);
+});
+
+test('pins on the Home globe open what they stand for, and the wheel still scrolls the page', async ({ page, isMobile }) => {
+    const pin = { pin_type: 'idea', id: IDEA.id, title: IDEA.title, category: 'urban', kind: null, lat: 52, lng: 5, city: 'Utrecht', is_seed: false };
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // a globe that holds still
+    await page.addInitScript(() => localStorage.setItem('woi_my_town', JSON.stringify({ lat: 33.45, lng: -112.07, city: 'Phoenix' })));
+    await stubSite(page, { rpc: { globe_pins: () => [pin] } });
+    await page.goto('/');
+    const globe = page.getByRole('region', { name: 'Globe of missions and ideas' });
+    await expect(globe.locator('canvas')).toBeVisible();
+    // Flown to Phoenix: the cards people can do in their own town are pinned there.
+    const here = globe.getByRole('button', { name: '3 pins here. Zoom in' });
+    await expect(here).toBeVisible();
+    if (!isMobile) {
+        await globe.locator('canvas').hover({ position: { x: 60, y: 60 } });
+        await page.mouse.wheel(0, 200);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
+        await page.evaluate(() => window.scrollTo(0, 0));
+    }
+    await here.click();
+    await globe.getByRole('dialog', { name: 'Pins here' }).getByRole('button', { name: MISSIONS[0].title }).click();
+    await expect(page).toHaveTitle(/Globe/);
     noErrors(page);
 });
 

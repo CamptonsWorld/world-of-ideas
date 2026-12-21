@@ -1,4 +1,4 @@
-// "What can you help with?": which three things a newcomer is offered, who gets
+// The top of Home: which three things a newcomer is offered, who gets
 // the short menu, and the calendar file after they join.
 // Run: npm run test:join-first
 import { test } from 'node:test';
@@ -45,16 +45,9 @@ test('near beats online once we know the town, and far away is left out', () => 
   const event = { id: 'wash', title: 'Wash cleanup', kind: 'cleanup', is_seed: false, status: 'scheduled', starts_at: day(4), ends_at: day(4.1), is_online: false, lat: 33.44, lng: -112.05, spots: 20 };
   const r = pickThree({ missions: [...STARTERS, near, far], events: [event], origin: PHX, now });
   assert.equal(r.picks[0].id, 'wash');
-  assert.ok(ids(r).includes('mesa') || pickThree({ missions: [...STARTERS, near, far], events: [event], origin: PHX, help: 'cleanup', now }).picks.some((p) => p.id === 'mesa'));
-  for (let turn = 0; turn < 6; turn += 1) assert.ok(!ids(pickThree({ missions: [...STARTERS, near, far], events: [event], origin: PHX, turn, now })).includes('boston'));
-});
-
-test('picking a kind of help shows it first and says honestly when there are too few', () => {
-  const r = pickThree({ missions: STARTERS, help: 'cleanup', now });
-  assert.equal(r.matched, 2);
-  assert.deepEqual(r.picks.slice(0, 2).map((p) => p.group), ['cleanup', 'cleanup']);
-  assert.equal(r.picks.length, 3);
-  assert.equal(pickThree({ missions: [mission('a', 'translate')], help: 'cleanup', now }).matched, 0);
+  const all = Array.from({ length: 6 }, (_, turn) => ids(pickThree({ missions: [...STARTERS, near, far], events: [event], origin: PHX, turn, now }))).flat();
+  assert.ok(all.includes('mesa'));
+  assert.ok(!all.includes('boston'));
 });
 
 test('"Show three others" walks through everything and comes back round', () => {
@@ -72,7 +65,7 @@ test('with too few missions, real ideas fill the row; demo ideas never do', () =
   assert.deepEqual(pickThree({ now }).picks, []);
 });
 
-test('every kind of help has a home, and meeting in person is never "From home"', () => {
+test('every kind of help has a home, and meeting in person is never "home"', () => {
   assert.equal(HELP_WITH.length, 4);
   assert.equal(helpGroupOf('outreach'), 'home');
   assert.equal(helpGroupOf('outreach', true), 'neighbors');

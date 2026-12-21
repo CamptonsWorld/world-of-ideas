@@ -1,7 +1,13 @@
-/* The top of Home: the town box in the welcome, "What can you help with?" (JoinFirst), and the "You're in" sheet (JoinFollowUp). */
+/* The top of Home: the town box in the welcome, the globe and three things to join (JoinFirst), and the "You're in" sheet (JoinFollowUp). */
 .jf { max-width: var(--page-max); margin: 0 auto; padding: var(--s3) 0 var(--s5); }
 .jf-title { margin: 0; font: 600 var(--t-xl)/1.2 var(--f-head); letter-spacing: -0.01em; color: var(--ink); text-align: center; text-wrap: balance; }
-.jf > .jf-help { justify-content: center; margin: var(--s4) 0; }
+.jf > .jf-title { margin-bottom: var(--s4); }
+
+.jf-globe { margin-bottom: var(--s5); }
+.jf-globe-box { border-radius: 20px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #0b1a33, #020409 70%); }
+.jf-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s4); margin: var(--s2) 0 0; font: 500 var(--t-xs)/1.45 var(--f-ui); color: var(--ink-2); }
+.jf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.jf-legend i { width: 9px; height: 9px; border-radius: 50%; }
 
 .jf-help { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .jf-help button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font: 600 var(--t-sm)/1 var(--f-ui); color: var(--ink); white-space: nowrap; }
@@ -72,7 +78,8 @@ body[data-variant] .jf-town input { flex: 1; min-width: 0; border: 0; background
 }
 @media (max-width: 760px) {
     .jf { padding: var(--s2) 0 var(--s3); }
-    .jf > .jf-help { margin: var(--s3) 0; }
+    .jf > .jf-title { margin-bottom: var(--s3); }
+    .jf-globe { margin-bottom: var(--s4); }
     .jf-town { min-height: 50px; font-size: var(--t-sm); }
     form.jf-town { padding-inline-start: var(--s4); }
     .jf-help button { height: 44px; padding: 0 var(--s3); }

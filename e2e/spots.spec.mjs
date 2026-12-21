@@ -105,6 +105,6 @@ test('a shared link opens that spot, and joining goes to its mission', async ({ 
 test('with the switch off there is no trace of it', async ({ page }) => {
     await stubSite(page, { flags: { spots: 'off' } });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'What can you help with?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pick one and join' })).toBeVisible();
     await expect(page.getByText('Spot something')).toHaveCount(0);
 });

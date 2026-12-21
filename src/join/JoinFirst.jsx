@@ -1,5 +1,5 @@
-// The top of Home, the same for everyone: the welcome, "What can you help with?"
-// with three real things to join near them or online, then the idea box.
+// The top of Home, the same for everyone: the welcome, the globe of missions and
+// ideas, three real things to join near them or online, then the idea box.
 // Which three is decided in picks.js.
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapPin, RefreshCw } from 'lucide-react';
@@ -13,7 +13,8 @@ import { kindInfo } from '../components/volunteer/api';
 import { Button, go } from '../redesign/ui';
 import HomeBrand from '../components/HomeBrand';
 import QuickSubmit from '../components/QuickSubmit';
-import { HELP_WITH, pickThree } from './picks';
+import { pickThree } from './picks';
+import HomeGlobe from './HomeGlobe';
 import TownRow from './TownRow';
 import { getMyTown, isOneTap, joinPick, loadJoinables, openPick, rememberWanted, setMyTown, showAfterJoin } from './api';
 import './join.css';
@@ -53,7 +54,6 @@ export default function JoinFirst({ onPost }) {
     const { t } = useI18n();
     const canSpot = useFeature('spots');
     const [rows, setRows] = useState(null); // { missions, events, failed }
-    const [help, setHelp] = useState(null);
     const [turn, setTurn] = useState(0);
     const [town, setTown] = useState(getMyTown);
     const [busy, setBusy] = useState(null);
@@ -65,8 +65,7 @@ export default function JoinFirst({ onPost }) {
         return () => { live = false; };
     }, [user?.id]);
 
-    const shown = useMemo(() => pickThree({ ...(rows || {}), ideas: ideas || [], origin: town, help, turn, userId: user?.id }), [rows, ideas, town, help, turn, user?.id]);
-    const choose = (id) => { setHelp((h) => (h === id ? null : id)); setTurn(0); setError(''); };
+    const shown = useMemo(() => pickThree({ ...(rows || {}), ideas: ideas || [], origin: town, turn, userId: user?.id }), [rows, ideas, town, turn, user?.id]);
     const pickTown = (next) => { setMyTown(next); setTown(next); setTurn(0); };
     const open = (pick) => { if (pick.kind === 'idea') setSelectedIdea((ideas || []).find((i) => i.id === pick.id)); else openPick(pick, setCurrentPage); };
 
@@ -82,8 +81,6 @@ export default function JoinFirst({ onPost }) {
     };
 
     const loading = rows === null;
-    const note = help && shown.matched < 3 && shown.picks.length > shown.matched && turn === 0
-        ? (shown.matched ? t('join.few', { count: shown.matched }) : t('join.none')) : null;
 
     return (
         <>
@@ -92,14 +89,8 @@ export default function JoinFirst({ onPost }) {
             <TownRow town={town} onTown={pickTown} />
         </div>
         <div className="jf" role="region" aria-labelledby="jf-title">
-            <h2 id="jf-title" className="jf-title">{t('join.title')}</h2>
-            <div className="jf-help" role="group" aria-labelledby="jf-title">
-                {HELP_WITH.map((h) => (
-                    <button key={h.id} type="button" aria-pressed={help === h.id} onClick={() => choose(h.id)}><span aria-hidden="true">{h.emoji}</span> {t(`join.help.${h.id}`)}</button>
-                ))}
-            </div>
-
-            {note && !loading && <p className="jf-note" role="status">{note}</p>}
+            <HomeGlobe town={town} picks={shown.picks} />
+            <h2 id="jf-title" className="jf-title">{t('join.pick')}</h2>
             {error && <p className="jf-note is-error" role="alert">{error}</p>}
             {loading ? (
                 <div className="jf-cards" aria-busy="true">{[1, 2, 3].map((i) => <div key={i} className="ds-card jf-card is-loading" />)}</div>
