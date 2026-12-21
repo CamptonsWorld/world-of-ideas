@@ -4,8 +4,9 @@
 // they have, follow a bill to hear when it moves, and get a nudge to tell their
 // representative. Nonpartisan by design: staff explain, members decide.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Scale, ArrowLeft, Bell, BellOff, ExternalLink, Share2, Flag, Users, Globe2, MapPin, Copy, MessagesSquare, Lightbulb } from 'lucide-react';
+import { Scale, ArrowLeft, Bell, BellOff, ExternalLink, Share2, Flag, Users, Globe2, MapPin, Copy, MessagesSquare, Lightbulb, UserCheck } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { useFeatures } from '../features';
 import { Page, PageHeader, Card, Button, Chip, Empty, Tabs, timeAgo, compact } from '../redesign/ui';
 import { useToast, useAction } from '../redesign/club/shared';
 import ShareSheet from '../share/ShareSheet';
@@ -353,6 +354,7 @@ const BillView = ({ id, ctx, onBack }) => {
 
 const BillsScreen = () => {
     const { user, canModerate, setCurrentPage } = useAppContext();
+    const { isOn } = useFeatures();
     const openIdea = useOpenIdea();
     const [toast, toastNode] = useToast();
     const [run, busy] = useAction(toast);
@@ -382,7 +384,8 @@ const BillsScreen = () => {
     return (
         <Page>
             <PageHeader icon={Scale} eyebrow="Commons" title="Laws and bills"
-                subtitle="Real bills in plain words, with both sides. Say where you stand, see where others do, and follow each one to the end." />
+                subtitle="Real bills in plain words, with both sides. Say where you stand, see where others do, and follow each one to the end."
+                actions={isOn('who_stands') ? <Button onClick={() => setCurrentPage('who-stands')}><UserCheck size={15} aria-hidden="true" /> Who stands for this</Button> : null} />
             {openId ? (
                 <BillView id={openId} ctx={ctx} onBack={() => { setOpenId(null); void load(); }} />
             ) : (
