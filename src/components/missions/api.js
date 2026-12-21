@@ -126,4 +126,5 @@ export const distanceKm = (a, b) => {
 };
 export const formatKm = (km) => (km == null ? '' : km < 1 ? 'under 1 km away' : `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString()} km away`);
 
-export const missionLink = (id) => `${window.location.origin}/?mission=${id}`;
+// /mi/<id> unfurls as a share card on X, iMessage, WhatsApp and so on (api/share.js).
+export const missionLink = (id) => `${window.location.origin}/mi/${id}`;

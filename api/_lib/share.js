@@ -21,6 +21,9 @@ export const KINDS = {
   b: { rpc: 'get_bill_card', arg: 'p_bill', template: 'bill', app: (id) => `/?page=bills&bill=${id}` },
   // The daily question (daily_question_card: the question, never the results).
   q: { template: 'question', app: (id) => `/?question=${id}` },
+  // Missions (one real thing to go and do). Only listed ones get a card.
+  mi: { table: 'missions', template: 'mission', app: (id) => `/?mission=${id}`,
+        cols: 'id,title,description,kind,category,effort,is_remote,city,place_name,deadline,status,is_seed' },
   // Challenges are words in src/data/challenges.js plus live totals.
   ch: { template: 'challenge', app: (id) => `/?challenge=${id}` },
 };
@@ -105,6 +108,7 @@ export async function fetchRow(kind, id, { badge = null } = {}) {
     const row = Array.isArray(rows) ? rows[0] : null;
     if (!row) return null;
     if (kind === 'c' && row.is_public === false) return null;
+    if (kind === 'mi' && !['open', 'full', 'done'].includes(row.status)) return null;
     if (kind === 'i') row.votes = ideaVotes(row);  // demo ideas keep a starting count in base_votes
     if (kind === 'c') row.member_count = await countRows(base, key, `group_members?group_id=eq.${id}`);
     return row;

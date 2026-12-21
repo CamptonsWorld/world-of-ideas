@@ -77,7 +77,7 @@ const AgentsScreen = lazy(() => import('./agents/AgentsScreen'));
 const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 const SwipeScreen = lazy(() => import('./swipe/SwipeScreen'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
-import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, isSharePath } from './utils/deepLinks';
+import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, extractMissionIdFromLocation, isSharePath } from './utils/deepLinks';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
 // id is left for it, and the window event that tells an already-open page.
@@ -187,6 +187,14 @@ function AppContent() {
                 if (questionId) {
                     try { localStorage.setItem(ITEM_LINKS.question.key, questionId); } catch { /* private mode */ }
                     setPendingItemOpen('question');
+                }
+            }
+            // /mi/<id>: a mission's share link opens it on the Missions page.
+            if (/^\/mi\//i.test(window.location.pathname)) {
+                const missionId = extractMissionIdFromLocation();
+                if (missionId) {
+                    try { localStorage.setItem(ITEM_LINKS.mission.key, missionId); } catch { /* private mode */ }
+                    setPendingItemOpen('mission');
                 }
             }
             if (/^\/ch\//i.test(window.location.pathname)) {

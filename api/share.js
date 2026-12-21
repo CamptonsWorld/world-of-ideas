@@ -1,4 +1,4 @@
-// Serves /i/<id>, /u/<id>, /c/<id>, /m/<slug>, /p/<id>, /b/<id>, /q/<id> and /ch/<slug> (see vercel.json rewrites).
+// Serves /i/<id>, /u/<id>, /c/<id>, /m/<slug>, /mi/<id>, /p/<id>, /b/<id>, /q/<id> and /ch/<slug> (see vercel.json rewrites).
 // Social sites (X, Facebook, LinkedIn, iMessage, Discord...) do not run
 // JavaScript, so a single-page app shows them a blank preview. This returns
 // the normal app page with that item's title, description and image already in
