@@ -1,7 +1,7 @@
 // Shows the 60-second welcome to a signed-in member who hasn't finished or
 // skipped it yet. It waits until they are on Home with nothing else open, so a
 // share link they arrived on comes first. Someone new joins something first (the
-// Home page asks "What can you help with?"), so it waits for their next visit after that. "Your interests" in Your space, the
+// Home page leads with the globe and three things to join), so it waits for their next visit after that. "Your interests" in Your space, the
 // event "woi-open-welcome" and /?welcome=1 open it again later.
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';

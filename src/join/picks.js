@@ -1,15 +1,15 @@
-// "What can you help with?": picks the three things to join at the top of Home.
+// Picks the three things to join at the top of Home.
 // Only real, open things count: missions, volunteer days and ideas that people
 // posted. Demo rows (is_seed) are never offered. Pure functions, no React, so
 // `npm run test:join-first` runs the same code.
 import { distanceKm } from '../utils/geo.js';
 
-/** What people can say they'd help with, and the mission types each one covers. */
+/** Four kinds of help and the mission types each one covers. The three cards take turns between them. */
 export const HELP_WITH = [
-    { id: 'cleanup', emoji: '🧹', cats: ['cleanup', 'planting', 'water', 'wildlife'] },
-    { id: 'neighbors', emoji: '🤝', cats: ['food', 'care', 'health', 'animals', 'teach'] },
-    { id: 'town', emoji: '🔧', cats: ['repair', 'build', 'energy', 'civic', 'research'] },
-    { id: 'home', emoji: '💻', cats: ['outreach', 'translate', 'design', 'other'] },
+    { id: 'cleanup', cats: ['cleanup', 'planting', 'water', 'wildlife'] },
+    { id: 'neighbors', cats: ['food', 'care', 'health', 'animals', 'teach'] },
+    { id: 'town', cats: ['repair', 'build', 'energy', 'civic', 'research'] },
+    { id: 'home', cats: ['outreach', 'translate', 'design', 'other'] },
 ];
 const GROUP_OF = Object.fromEntries(HELP_WITH.flatMap((h) => h.cats.map((c) => [c, h.id])));
 export const helpGroupOf = (category, inPerson = false) => {
@@ -99,29 +99,21 @@ export function orderPicks(picks, now = Date.now()) {
     return out;
 }
 
-/**
- * The three to show. `help` narrows to one kind; when that kind has fewer than
- * three, others fill the row and `matched` says how many really fit, so the page
- * can say so. `turn` walks through the rest ("Show three others").
- */
-export function pickThree({ missions = [], events = [], ideas = [], origin = null, help = null, turn = 0, userId = null, now = Date.now() } = {}) {
+/** The three to show. `turn` walks through the rest ("Show three others"). */
+export function pickThree({ missions = [], events = [], ideas = [], origin = null, turn = 0, userId = null, now = Date.now() } = {}) {
     const opts = { origin, userId, now };
     let doable = [...missions.map((m) => missionPick(m, opts)), ...events.map((e) => eventPick(e, opts))].filter(Boolean);
     // "Near them or online": far-away in-person things only fill a gap once we know the town.
     const close = doable.filter((p) => p.where !== 'away');
     if (origin && close.length >= 3) doable = close;
-    const spare = ideas.map((i) => ideaPick(i, opts)).filter(Boolean);
-    const all = orderPicks(doable, now);
-    const fit = help ? all.filter((p) => p.group === help) : all;
-    const rest = help ? all.filter((p) => p.group !== help) : [];
-    const list = [...fit, ...rest];
-    if (list.length < 3) list.push(...orderPicks(spare, now).slice(0, 12));
-    if (list.length <= 3) return { picks: list, matched: Math.min(fit.length, 3), total: list.length, more: false };
+    const list = orderPicks(doable, now);
+    if (list.length < 3) list.push(...orderPicks(ideas.map((i) => ideaPick(i, opts)).filter(Boolean), now).slice(0, 12));
+    if (list.length <= 3) return { picks: list, more: false };
     const pages = Math.ceil(list.length / 3);
     const page = ((turn % pages) + pages) % pages;
     const picks = list.slice(page * 3, page * 3 + 3);
     for (let i = 0; picks.length < 3; i += 1) picks.push(list[i]);
-    return { picks, matched: page === 0 ? Math.min(fit.length, 3) : picks.filter((p) => !help || p.group === help).length, total: list.length, more: true };
+    return { picks, more: true };
 }
 
 /** Members who signed up before this keep the full menu they already know. */

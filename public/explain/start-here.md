@@ -5,8 +5,8 @@
 **Why it matters.** Most good ideas die as posts. Here, what counts is work that actually happened, so the ideas being built rise to the top and the people doing the work earn trust.
 
 **Your first visit**
-1. Type your town at the top of Home, if you like. Then answer **What can you help with?**: clean up, help neighbors, fix my town, or something you can do from home.
-2. You see three real things to join. Tap **Join** on one. None of them fit? Press **Show three others**.
+1. Home opens with a globe of missions, volunteer days and ideas. Tap a pin to see what it is. Type your town, if you like, and the globe flies there.
+2. Under it are three real things to join. Tap **Join** on one. None of them fit? Press **Show three others**.
 3. Pick a day, put it in your calendar, and bring one friend. It's easier to show up with someone.
 4. Afterwards, send your proof (a link, photo or note). When someone confirms it, you earn your first impact points.
 
