@@ -1660,6 +1660,7 @@ input:checked+.slider .moon {
 }
 
 .idea-meta {
+  white-space: nowrap;
   font-size: 0.75rem;
   letter-spacing: 0.04em;
   opacity: 0.65;
@@ -2058,8 +2059,7 @@ input:checked+.slider .moon {
 
   /* Author avatars cluster - limit overflow */
   .idea-card-header>div:first-child {
-    max-width: 70%;
-    overflow: hidden;
+    min-width: 0;
   }
 
   /* View mode toggle buttons */
