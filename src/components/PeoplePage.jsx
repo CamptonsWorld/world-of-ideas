@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import ProfileView from './ProfileView';
 import PeopleCard from './PeopleCard';
+import { askToJoin } from '../auth/joinPrompt';
 
 const PeoplePage = () => {
     const { allUsers, user, followUser, openMessenger, viewProfile, refreshUsers } = useAppContext();
@@ -47,7 +48,7 @@ const PeoplePage = () => {
     };
 
     const handleFollow = (id) => {
-        if (!user) return alert("Please login to follow creators.");
+        if (!user) return askToJoin('Join to follow creators.');
         followUser(id);
     };
 

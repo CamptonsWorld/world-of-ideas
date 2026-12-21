@@ -6,6 +6,7 @@
 // a provider on or off in the dashboard is all it takes: no redeploy.
 // VITE_AUTH_PROVIDERS (comma list, e.g. "google,github") overrides that.
 import { supabase } from '../supabaseClient';
+import { returnUrl } from './joinPrompt';
 
 export const PROVIDERS = [
     { id: 'google', label: 'Google' },
@@ -46,9 +47,10 @@ export function loadAuthOptions() {
     return settingsPromise;
 }
 
-// Where a provider or an email link sends people back to. Must be in the
+// Where a provider or an email link sends people back to: the page they were
+// on, with the same item open (src/auth/joinPrompt.js). Must be in the
 // Supabase redirect allow-list (worldofideas.earth/**, localhost:5173/**).
-export const authRedirectUrl = () => `${window.location.origin}/`;
+export const authRedirectUrl = () => returnUrl();
 
 // Age band chosen on the sign-up sheet, kept across the trip to the provider
 // so "Finish setting up" can fill it in. Expires after an hour.
@@ -67,22 +69,22 @@ export function clearPendingSignup() {
     try { localStorage.removeItem(PENDING_KEY); } catch { /* private mode */ }
 }
 
-export async function startProviderSignIn(provider) {
+export async function startProviderSignIn(provider, { returnTo } = {}) {
     const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: authRedirectUrl() },
+        options: { redirectTo: returnTo || authRedirectUrl() },
     });
     return error ? { success: false, reason: error.message } : { success: true };
 }
 
 // Magic link. For sign-up, the name and age band travel in the user metadata
 // so the database sets them exactly like the password form does.
-export async function sendEmailLink({ email, createUser, displayName, ageBand, captchaToken }) {
+export async function sendEmailLink({ email, createUser, displayName, ageBand, captchaToken, returnTo }) {
     const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
             shouldCreateUser: !!createUser,
-            emailRedirectTo: authRedirectUrl(),
+            emailRedirectTo: returnTo || authRedirectUrl(),
             ...(captchaToken ? { captchaToken } : {}),
             ...(createUser ? {
                 data: {
@@ -98,6 +100,21 @@ export async function sendEmailLink({ email, createUser, displayName, ageBand, c
         return { success: false, reason: 'We couldn\'t find an account with that email. Try signing up instead.' };
     }
     return { success: false, reason: msg || 'Could not send the link.' };
+}
+
+// "Forgot password?": emails a link that signs the person in and opens the
+// "Set a new password" sheet (src/auth/PasswordRecovery.jsx). Needs real email
+// sending (custom SMTP in Supabase), so the sign-in sheet only offers it while
+// the email_links switch is on.
+export async function sendPasswordReset({ email, captchaToken }) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/`,
+        ...(captchaToken ? { captchaToken } : {}),
+    });
+    if (!error) return { success: true };
+    const msg = String(error.message || '');
+    if (/rate limit|too many|seconds/i.test(msg)) return { success: false, reason: 'Too many reset emails just now. Please wait a minute and try again.' };
+    return { success: false, reason: msg || 'Could not send the reset email.' };
 }
 
 // Errors a provider sends back in the address bar (?error=...&error_description=...).

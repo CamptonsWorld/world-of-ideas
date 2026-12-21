@@ -7,6 +7,7 @@ import { ui } from '../components/plan/ui';
 import DailyQuestionCard, { ResultBars } from './DailyQuestionCard';
 import { OPEN_QUESTION_KEY, QUESTION_THEMES, getQuestionArchive, suggestQuestion } from './api';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import { askToJoin } from '../auth/joinPrompt';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fmtDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -32,7 +33,7 @@ function SuggestForm() {
     const setChoice = (i, v) => setChoices((cs) => cs.map((c, j) => (j === i ? v : c)));
     const submit = async (e) => {
         e.preventDefault();
-        if (!user) { setError('Log in to suggest a question.'); return; }
+        if (!user) { askToJoin('Join to suggest a question.'); return; }
         setBusy(true); setError('');
         try {
             await suggestQuestion(question.trim(), choices.map((c) => c.trim()).filter(Boolean), theme);

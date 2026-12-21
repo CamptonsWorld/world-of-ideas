@@ -13,6 +13,7 @@ import {
     kindInfo, formatWhen, whereLabel, eventHours,
     getEventPrivate, getRoster, signUp, cancelSignup, checkIn, markNoShow, completeEvent, cancelEvent,
 } from './api';
+import { askToJoin } from '../../auth/joinPrompt';
 
 const STATUS_LABELS = {
     going: 'Going', waitlist: 'On the waitlist', attended: 'Checked in', no_show: 'Didn\u2019t come', cancelled: 'Cancelled',
@@ -135,7 +136,7 @@ export default function EventCard({ event, onChanged, onPrint, defaultOpen = fal
 
     const startSignUp = () => {
         setError(''); setNotice('');
-        if (!user) { setError('Log in to sign up.'); return; }
+        if (!user) { askToJoin('Join to sign up for this event.', { event: event.id }); return; }
         if (event.is_online) { void doSignUp(); return; }
         if (!ageBand) { setGate('age'); return; }
         if (ageBand !== '18+') { setError('In-person events are for adults (18+). Online events are open to you.'); return; }

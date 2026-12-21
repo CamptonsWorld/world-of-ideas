@@ -18,8 +18,10 @@ import '../redesign/club/team.css';
 import '../commons/commons.css';
 import './civic.css';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import { askToJoin } from '../auth/joinPrompt';
+import JoinLink from '../auth/JoinLink';
 
-const needLogin = () => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'login' }));
+const needLogin = () => askToJoin('Join to weigh in on bills.');
 const STANCE_COLORS = { support: '#0f7f61', oppose: '#c44a35', unsure: '#94a3b8' };
 const STANCE_EMOJI = { support: '\u{1F44D}', oppose: '\u{1F44E}', unsure: '\u{1F914}' };
 const STEPS = [['introduced', 'Introduced'], ['committee', 'Committee'], ['floor', 'Vote'], ['passed', 'Passed'], ['law', 'Law']];
@@ -246,7 +248,7 @@ const BillView = ({ id, ctx, onBack }) => {
                     </div>
                 )}
                 {!canVote && !demo && user && res?.why_not && <p className="ds-muted ds-small" style={{ marginBottom: 0 }}>{res.why_not}</p>}
-                {!user && !demo && <p className="ds-muted ds-small" style={{ marginBottom: 0 }}>Log in to weigh in. Answers are private: people see totals, never who said what.</p>}
+                {!user && !demo && <p className="ds-muted ds-small" style={{ marginBottom: 0 }}><JoinLink reason="Join to weigh in on bills.">Join to weigh in.</JoinLink> Answers are private: people see totals, never who said what.</p>}
 
                 {see ? (
                     <div className="cv-world">

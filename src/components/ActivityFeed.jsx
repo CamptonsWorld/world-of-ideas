@@ -65,7 +65,8 @@ const ActivityFeed = () => {
                 .map(d => ({
                     id: `discuss-${d.id}`,
                     type: 'discussion',
-                    user: d.author_name,
+                    // Discussions arrive normalized with the name in `author`.
+                    user: d.author_name || d.author,
                     userId: d.author_id,
                     avatar: d.author_avatar,
                     action: 'asked',

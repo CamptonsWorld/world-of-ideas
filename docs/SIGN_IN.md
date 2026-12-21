@@ -43,3 +43,27 @@ Every provider uses the same callback:
 
 Database: `supabase/migrations/20261229000000_social_sign_in.sql`, tests:
 `npm run test:social`.
+
+## Email links, password resets and the trip back
+
+Email links and "Forgot password?" need Supabase Auth to send email to anyone.
+The built-in sender only reaches the project's own team (two emails an hour),
+so the project sends through Resend: Authentication > Emails > SMTP Settings,
+host `smtp.resend.com`, port 465, user `resend`, password = a Resend API key
+with sending access, sender `no-reply@worldofideas.earth`. The domain's DKIM,
+SPF (`send`, `rsend`) and DMARC records are at Porkbun.
+
+The `email_links` switch (migration `20270105600000_email_links_switch.sql`)
+decides what the sign-in sheet offers. Off: email sign-in is email + password
+only, no "Forgot password?". On: "Email me a link" is the default and
+"Forgot password?" sends a reset link that opens "Set a new password"
+(`src/auth/PasswordRecovery.jsx`). Turn it on with
+`select set_feature('email_links', 'on');` once a test email arrives.
+
+Visitors who tap something that needs an account get the Join sheet with a
+reason (`askToJoin()` in `src/auth/joinPrompt.js`, or `<JoinLink>` for a line
+of text). Every way in, including Google and email links, comes back to the
+page they were on with the same idea, profile, thread or mission open
+(`returnUrl()`, inside the `worldofideas.earth/**` redirect allow-list).
+Tests: `npm run test:join`.
+

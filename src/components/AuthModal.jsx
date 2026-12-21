@@ -4,8 +4,10 @@ import TurnstileWidget, { isCaptchaEnabled } from './TurnstileWidget';
 import { signupsPaused } from '../SiteNotice';
 import ProviderIcon from '../auth/ProviderIcon';
 import {
-    PROVIDERS, loadAuthOptions, rememberPendingSignup, sendEmailLink, startProviderSignIn,
+    PROVIDERS, loadAuthOptions, rememberPendingSignup, sendEmailLink, sendPasswordReset, startProviderSignIn,
 } from '../auth/providers';
+import { clearJoinPrompt, peekJoinPrompt, returnUrl } from '../auth/joinPrompt';
+import { useFeature } from '../features';
 import '../auth/auth.css';
 
 const REMEMBER_ME_KEY = 'woi_remember_me';
@@ -38,10 +40,22 @@ const UNDER_13 = 'World of Ideas is for people 13 and older. Thanks for your int
 // Every way in goes through the same checks: the bot check (Turnstile), the
 // age question on sign-up, and the paused-sign-ups switch. Social sign-ups
 // finish with the "Finish setting up" step (src/auth/FinishSignup.jsx).
+//
+// Email links and "Forgot password?" need Supabase to send email to anyone,
+// which takes custom SMTP (Resend). Until the email_links switch is on, the
+// sheet uses a password and hides both.
+//
+// When a visitor tapped something that needs an account, askToJoin() in
+// src/auth/joinPrompt.js says why, and every way in brings them back to the
+// same page and item.
 const AuthModal = ({ onClose, initialMode = 'login' }) => {
     const { login, register, user } = useAppContext();
-    const [mode, setMode] = useState(initialMode === 'signup' ? 'signup' : 'login');
-    const [method, setMethod] = useState('link'); // 'link' | 'password'
+    const emailLinks = useFeature('email_links');
+    const [why] = useState(peekJoinPrompt); // { reason, extra } or null
+    const [mode, setMode] = useState(initialMode === 'signup' ? 'signup' : 'login'); // 'signup' | 'login' | 'reset'
+    const [methodChoice, setMethodChoice] = useState(null); // 'link' | 'password', null = the default
+    const method = emailLinks ? (methodChoice || 'link') : 'password';
+    const [needsTick, setNeedsTick] = useState(false);
     const [form, setForm] = useState({ displayName: '', email: '', password: '', ageBand: '', rememberMe: true });
     const [error, setError] = useState('');
     const [sentTo, setSentTo] = useState('');
@@ -51,6 +65,11 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
     const captchaRef = useRef(null);
     const captchaRequired = isCaptchaEnabled();
     const signup = mode === 'signup';
+    const reset = mode === 'reset';
+    const backTo = () => returnUrl((why && why.extra) || {});
+
+    // The reason belongs to this sheet only.
+    useEffect(() => () => clearJoinPrompt(), []);
     const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
     useEffect(() => {
@@ -76,7 +95,9 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
     // Google/GitHub/Discord sign-in is not captcha-checked by Supabase, so only
     // the email form waits for the bot check.
     const preflight = async ({ needsCaptcha = false } = {}) => {
-        if (needsCaptcha && captchaRequired && !captchaToken) return 'Checking you’re human… give it a second, then try again.';
+        if (needsCaptcha && captchaRequired && !captchaToken) {
+            return needsTick ? 'Tick the box above to show you’re human, then try again.' : 'Checking you’re human… give it a second, then try again.';
+        }
         if (!signup) return null;
         if (form.ageBand === 'under13') return UNDER_13;
         if (!form.ageBand) return 'First, tell us your age range.';
@@ -102,7 +123,7 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         setBusy(provider);
         rememberChoice(signup ? true : form.rememberMe);
         if (signup) rememberPendingSignup(form.ageBand);
-        const result = await startProviderSignIn(provider);
+        const result = await startProviderSignIn(provider, { returnTo: backTo() });
         // On success the browser is already on its way to the provider.
         if (!result.success) {
             setBusy(null);
@@ -115,6 +136,7 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         if (busy) return;
         setError('');
         if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) { setError('Enter a valid email address.'); return; }
+        if (reset) { await submitReset(); return; }
         if (method === 'password' && form.password.length < 6) { setError('Passwords need at least 6 characters.'); return; }
         const problem = await preflight({ needsCaptcha: true });
         if (problem) { setError(problem); return; }
@@ -133,6 +155,7 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                     displayName: form.displayName.trim(),
                     ageBand: form.ageBand,
                     captchaToken,
+                    returnTo: backTo(),
                 }));
                 if (result.success) setSentTo(form.email.trim());
                 else setError(friendly(result.reason));
@@ -167,28 +190,47 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
         }
     };
 
+    // "Forgot password?" emails a link that opens "Set a new password".
+    const submitReset = async () => {
+        const problem = await preflight({ needsCaptcha: true });
+        if (problem) { setError(problem); return; }
+        setBusy('email');
+        try {
+            const result = await withTimeout(sendPasswordReset({ email: form.email.trim(), captchaToken }));
+            if (result.success) setSentTo(form.email.trim());
+            else setError(friendly(result.reason));
+        } catch (err) {
+            setError(friendly(err.message) || 'Something went wrong. Please try again.');
+        } finally {
+            resetCaptcha();
+            setBusy(null);
+        }
+    };
+
     const providers = options.providers === null ? null : PROVIDERS.filter((p) => options.providers.includes(p.id));
     const showEmail = options.email !== false;
     const waitingForCheck = captchaRequired && !captchaToken;
     const submitLabel = busy === 'email' ? 'Please wait…'
-        : waitingForCheck ? 'Checking you’re human…'
-            : method === 'link' ? (signup ? 'Email me a sign-up link' : 'Email me a login link')
-                : (signup ? 'Create account' : 'Log in');
+        : waitingForCheck ? (needsTick ? 'Tick the box above to continue' : 'Checking you’re human…')
+            : reset ? 'Email me a reset link'
+                : method === 'link' ? (signup ? 'Email me a sign-up link' : 'Email me a login link')
+                    : (signup ? 'Create account' : 'Log in');
+    const title = reset ? 'Reset your password' : signup ? 'Join World of Ideas' : 'Welcome back';
+    const sub = reset ? 'We’ll email you a link to set a new one.'
+        : (why && why.reason) || (signup ? 'Share ideas and find people to build them with.' : 'Log in to vote, comment and build with others.');
 
     return (
         <div className="woi-auth-scrim" onClick={onClose}>
             <div className="woi-auth" role="dialog" aria-modal="true" aria-labelledby="woi-auth-title" onClick={(e) => e.stopPropagation()}>
                 <button type="button" className="woi-auth-close" onClick={onClose} aria-label="Close">✕</button>
-                <h2 id="woi-auth-title" className="woi-auth-title">{signup ? 'Join World of Ideas' : 'Welcome back'}</h2>
-                <p className="woi-auth-sub">
-                    {signup ? 'Share ideas and find people to build them with.' : 'Log in to vote, comment and build with others.'}
-                </p>
+                <h2 id="woi-auth-title" className="woi-auth-title">{title}</h2>
+                <p className="woi-auth-sub">{sub}</p>
 
                 {sentTo ? (
                     <div className="woi-auth-sent" role="status">
                         <div className="woi-auth-sent-icon" aria-hidden="true">✉️</div>
                         <h3>Check your email</h3>
-                        <p>We sent a link to <strong>{sentTo}</strong>. Open it on this device to {signup ? 'finish signing up' : 'log in'}.</p>
+                        <p>We sent a link to <strong>{sentTo}</strong>. Open it on this device to {reset ? 'set a new password' : signup ? 'finish signing up' : 'log in'}.</p>
                         <p className="woi-auth-hint">No email after a minute? Check spam, or try again.</p>
                         <button type="button" className="woi-auth-link" onClick={() => setSentTo('')}>Use a different email</button>
                     </div>
@@ -209,8 +251,8 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                             </fieldset>
                         )}
 
-                        {providers === null && <div className="woi-auth-providers is-loading" aria-hidden="true"><span /><span /><span /></div>}
-                        {providers && providers.length > 0 && (
+                        {!reset && providers === null && <div className="woi-auth-providers is-loading" aria-hidden="true"><span /><span /><span /></div>}
+                        {!reset && providers && providers.length > 0 && (
                             <div className={`woi-auth-providers${providers.length > 1 && providers.length <= 3 ? ' is-row' : ''}`}>
                                 {providers.map((p) => (
                                     <button
@@ -230,7 +272,7 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
 
                         {showEmail && (
                             <>
-                                {providers && providers.length > 0 && <div className="woi-auth-or"><span>or with email</span></div>}
+                                {!reset && providers && providers.length > 0 && <div className="woi-auth-or"><span>or with email</span></div>}
                                 <form onSubmit={submitEmail} className="woi-auth-form" noValidate>
                                     {signup && (
                                         <input aria-label="Display name" className="woi-auth-input" type="text" autoComplete="nickname" value={form.displayName}
@@ -238,29 +280,41 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                                     )}
                                     <input aria-label="Email" className="woi-auth-input" type="email" required autoComplete="email" value={form.email}
                                         onChange={(e) => set({ email: e.target.value })} placeholder="Email address" />
-                                    {method === 'password' && (
+                                    {!reset && method === 'password' && (
                                         <input aria-label="Password" className="woi-auth-input" type="password" required minLength={6}
                                             autoComplete={signup ? 'new-password' : 'current-password'} value={form.password}
                                             onChange={(e) => set({ password: e.target.value })} placeholder={signup ? 'Password (6+ characters)' : 'Password'} />
                                     )}
 
-                                    <TurnstileWidget key={mode} ref={captchaRef} action={mode} onToken={setCaptchaToken} onError={setError} />
+                                    <TurnstileWidget key={mode} ref={captchaRef} action={mode} onToken={setCaptchaToken} onError={setError} onInteractive={setNeedsTick} />
 
                                     {error && <div className="woi-auth-error" role="alert">{error}</div>}
 
                                     <button type="submit" className="woi-auth-submit" disabled={!!busy || waitingForCheck}>{submitLabel}</button>
 
-                                    <div className="woi-auth-row">
-                                        {!signup ? (
-                                            <label className="woi-auth-check">
-                                                <input type="checkbox" checked={!!form.rememberMe} onChange={(e) => set({ rememberMe: e.target.checked })} />
-                                                Stay logged in
-                                            </label>
-                                        ) : <span />}
-                                        <button type="button" className="woi-auth-link is-quiet" onClick={() => { setMethod(method === 'link' ? 'password' : 'link'); setError(''); }}>
-                                            {method === 'link' ? 'Use a password' : 'Email me a link'}
-                                        </button>
-                                    </div>
+                                    {reset ? (
+                                        <div className="woi-auth-row">
+                                            <span />
+                                            <button type="button" className="woi-auth-link is-quiet" onClick={() => switchMode('login')}>Back to log in</button>
+                                        </div>
+                                    ) : (
+                                        <div className="woi-auth-row">
+                                            {!signup ? (
+                                                <label className="woi-auth-check">
+                                                    <input type="checkbox" checked={!!form.rememberMe} onChange={(e) => set({ rememberMe: e.target.checked })} />
+                                                    Stay logged in
+                                                </label>
+                                            ) : <span />}
+                                            {emailLinks && !signup && method === 'password' && (
+                                                <button type="button" className="woi-auth-link is-quiet" onClick={() => switchMode('reset')}>Forgot password?</button>
+                                            )}
+                                            {emailLinks && (
+                                                <button type="button" className="woi-auth-link is-quiet" onClick={() => { setMethodChoice(method === 'link' ? 'password' : 'link'); setError(''); }}>
+                                                    {method === 'link' ? 'Use a password' : 'Email me a link'}
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
                                 </form>
                             </>
                         )}
@@ -269,9 +323,9 @@ const AuthModal = ({ onClose, initialMode = 'login' }) => {
                 )}
 
                 <p className="woi-auth-foot">
-                    {signup ? 'Already have an account? ' : 'New here? '}
-                    <button type="button" className="woi-auth-link" onClick={() => switchMode(signup ? 'login' : 'signup')}>
-                        {signup ? 'Log in' : 'Create an account'}
+                    {signup || reset ? 'Already have an account? ' : 'New here? '}
+                    <button type="button" className="woi-auth-link" onClick={() => switchMode(signup || reset ? 'login' : 'signup')}>
+                        {signup || reset ? 'Log in' : 'Create an account'}
                     </button>
                 </p>
             </div>

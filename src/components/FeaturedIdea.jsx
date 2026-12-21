@@ -3,6 +3,7 @@ import { ideaCoverSrc } from '../data/ideaCovers';
 import { useAppContext } from '../context/AppContext';
 import { getCategory } from '../data/categories';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import { markdownToPlain } from './editor/markdown';
 
 const FeaturedIdea = ({ onOpen }) => {
     const { ideas, voteIdea, votedIdeaIds, downvotedIdeaIds, getFeaturedIdea, getUser } = useAppContext();
@@ -253,7 +254,7 @@ const FeaturedIdea = ({ onOpen }) => {
                             WebkitBoxOrient: 'vertical',
                             overflow: 'hidden'
                         }}>
-                            {featured.solution || featured.utility || featured.body || featured.problem}
+                            {markdownToPlain(featured.solution || featured.utility || featured.body || featured.problem)}
                         </p>
                     </div>
                 </div>

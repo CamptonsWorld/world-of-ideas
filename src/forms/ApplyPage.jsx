@@ -8,6 +8,7 @@ import { fetchOpenTeams } from '../team/helpersApi';
 import { FORM_GROUPS, MY_STATUS, checkAnswers, fetchMyAnswers, fetchOpenForms, sendForm, takeBackAnswer } from './formsApi';
 import '../team/helpers.css';
 import './forms.css';
+import JoinLink from '../auth/JoinLink';
 
 export const OPEN_FORM_KEY = 'woi_open_form';
 const peekOpen = () => { try { return localStorage.getItem(OPEN_FORM_KEY) || null; } catch { return null; } };
@@ -148,7 +149,7 @@ const FormFiller = ({ f, user, onCancel, onSent }) => {
     const [error, setError] = useState('');
     const first = useRef(null);
     useEffect(() => { first.current?.focus(); }, []);
-    if (!user) return <p className="tm-small tm-muted">Sign in to send this form.</p>;
+    if (!user) return <p className="tm-small"><JoinLink>Join to send this form</JoinLink></p>;
     const set = (k, v) => setAnswers((a) => ({ ...a, [k]: v }));
     const submit = async (e) => {
         e.preventDefault();

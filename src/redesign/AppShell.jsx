@@ -32,6 +32,7 @@ const NotifySettings = lazy(() => import('../notify/NotifySettings'));
 const AccountSheet = lazy(() => import('../account/AccountSheet'));
 import PushSync from '../notify/PushSync';
 import logo from '../assets/logo.png';
+import { askToJoin, noteJoinPage } from '../auth/joinPrompt';
 
 // The menus and page colours come from the one page list (src/pages.js).
 export { TONE_BY_PAGE };
@@ -176,6 +177,8 @@ const AppShell = ({ variant, children }) => {
     const page = currentPage === 'dashboard' ? 'you' : currentPage;
     const tone = selectedProfileUserId ? 'you' : (TONE_BY_PAGE[page] || 'ideas');
     useEffect(() => { document.body.dataset.tone = tone; }, [tone]);
+    // Remember the page so signing in from it comes back to it (src/auth/joinPrompt.js).
+    useEffect(() => { noteJoinPage(page); }, [page]);
     // Lets a page restyle the shell around it (the swipe feed goes dark and full screen on phones).
     useEffect(() => { document.body.dataset.page = page; return () => { delete document.body.dataset.page; }; }, [page]);
 
@@ -196,9 +199,10 @@ const AppShell = ({ variant, children }) => {
         document.getElementById('main-content')?.focus({ preventScroll: true });
     }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
     const nav = (id) => { setSheet(null); setSelectedProfileUserId(null); go(setCurrentPage, id); };
-    const needUser = (fn) => () => { if (!user) { setAuthModal('login'); return; } fn(); };
-    const openCreate = needUser(() => setSheet('create'));
-    const openInbox = needUser(() => { setSheet(null); setShowMessaging(true); });
+    // Visitors get the Join sheet with a reason, and come back here after.
+    const needUser = (reason, fn) => () => { if (!user) { askToJoin(reason); return; } fn(); };
+    const openCreate = needUser('Join to share your idea. It’s free.', () => setSheet('create'));
+    const openInbox = needUser('Join to send and get messages.', () => { setSheet(null); setShowMessaging(true); });
     const newIdea = () => { setSheet(null); setDraftTitle(''); setIsFormOpen(true); };
     const studioSide = variant === 'studio';
     // While a profile is open, the sidebar marks Your space for your own profile and nothing for someone else's.

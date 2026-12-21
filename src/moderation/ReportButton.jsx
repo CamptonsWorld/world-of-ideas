@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppContext } from '../context/AppContext';
 import { REASON_NOTES, REPORT_REASONS, REPORT_DETAILS_MAX, isReportableId, submitContentReport } from './moderationApi';
+import { askToJoin } from '../auth/joinPrompt';
 
 const NOUNS = {
     idea: 'idea',
@@ -122,8 +123,8 @@ const ReportDialog = ({ targetType, targetId, noun, signedIn, onClose }) => {
 
                 {!signedIn ? (
                     <div style={{ padding: '1.4rem' }}>
-                        <p style={{ marginTop: 0 }}>Log in to report this {noun}. Reports are private: the author never sees who sent them.</p>
-                        <button ref={firstRef} type="button" onClick={onClose} style={buttonStyle(true)}>OK</button>
+                        <p style={{ marginTop: 0 }}>Join or log in to report this {noun}. Reports are private: the author never sees who sent them.</p>
+                        <button ref={firstRef} type="button" onClick={() => { onClose(); askToJoin(`Join to report this ${noun}. Reports are private.`); }} style={buttonStyle(true)}>Join or log in</button>
                     </div>
                 ) : done ? (
                     <div style={{ padding: '1.4rem' }}>

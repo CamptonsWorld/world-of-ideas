@@ -17,8 +17,9 @@ import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import { askToJoin } from '../auth/joinPrompt';
 
-const login = () => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'login' }));
+const login = () => askToJoin('Join to back ideas and help set the People’s Agenda.');
 const PIPE = api.AGENDA_STAGES.filter((s) => s.id !== 'closed');
 const NONPARTISAN = 'Nonpartisan: argue for policies, never for or against candidates or parties.';
 

@@ -17,6 +17,7 @@ import {
     distanceKm,
 } from './api';
 import { CATEGORIES as SITE_CATEGORIES } from '../../data/categories';
+import JoinLink from '../../auth/JoinLink';
 
 const MissionGlobe = lazy(() => import('./MissionGlobe'));
 
@@ -288,7 +289,7 @@ export default function MissionsPage() {
                         <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>📍 Pin dropped here.</span>
                         {user
                             ? <button type="button" onClick={() => startPosting({ lat: draft.lat, lng: draft.lng })} style={{ ...ui.btnPrimary, padding: '0.3rem 0.8rem' }}>Post a mission here</button>
-                            : <span style={ui.muted}>Log in to post a mission here.</span>}
+                            : <JoinLink reason="Join to post a mission here.">Join to post a mission here</JoinLink>}
                         <button type="button" onClick={() => setDraft(null)} style={ui.btnLink}>Clear</button>
                     </div>
                 )}

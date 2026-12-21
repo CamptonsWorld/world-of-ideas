@@ -22,6 +22,7 @@ import AppShell, { VariantSwitch } from './redesign/AppShell';
 import { PageLoading } from './redesign/PageBoundary';
 import { Gate } from './features';
 import FinishSignup from './auth/FinishSignup';
+import PasswordRecovery from './auth/PasswordRecovery';
 // Staff screens load through StaffGate, which only fetches them for staff.
 const StaffGate = lazy(() => import('./StaffGate'));
 
@@ -79,6 +80,7 @@ const SwipeScreen = lazy(() => import('./swipe/SwipeScreen'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { notificationTarget } from './notify/notificationLink';
 import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, extractMissionIdFromLocation, isSharePath } from './utils/deepLinks';
+import { PAGES } from './pages';
 
 // Item links (/?event=<id>, /?role=<id>, /?mission=<id>, /?pledge=<id>, /?sponsor_ask=<id>): the page that shows the item, where the
 // id is left for it, and the window event that tells an already-open page.
@@ -103,10 +105,12 @@ const ITEM_LINKS = {
 // ?mini=, ?poll=, ?bill=, ?campaign=). Share links /p/<poll> and /b/<bill> land here too.
 const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 'mini', 'polls', 'bills', 'causes'];
 
-// Links from emails, alerts and the installed app's shortcuts:
-// /?unsubscribe=<token>, /?settings=notifications, /?messages=<id or 1>,
-// /?create=idea and /?page=<one of these pages>.
-const LINKABLE_PAGES = ['needs', 'groups', 'library', 'people', 'leaderboard', 'fieldguide', 'you', 'work', 'listing-review', 'flagship', 'program', 'hours-check', 'swipe', 'start', 'challenges', 'question'];
+// Links from emails, alerts, the installed app's shortcuts and the trip back
+// from signing in (src/auth/joinPrompt.js): /?unsubscribe=<token>,
+// /?settings=notifications, /?messages=<id or 1>, /?create=idea and
+// /?page=<any page in src/pages.js but these>. Commons pages are handled above.
+const NOT_LINKABLE = ['home', 'admin', 'unsubscribe', 'dashboard', 'rules', 'safety', 'legal'];
+const LINKABLE_PAGES = PAGES.map((p) => p.id).filter((id) => !NOT_LINKABLE.includes(id) && !COMMONS_PAGES.includes(id));
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 
@@ -485,6 +489,7 @@ function AppContent() {
             </Suspense>
             {!v2 && variantChosen() && <VariantSwitch variant={variant} />}
             <FinishSignup />
+            <PasswordRecovery />
         </Shell>
         </Suspense>
     );
@@ -511,14 +516,33 @@ class ErrorBoundary extends React.Component {
 
     render() {
         if (this.state.hasError) {
+            // A calm page instead of a red error dump. The details stay one tap
+            // away for whoever is helping, and Sentry already has them.
             return (
-                <div style={{ padding: '2rem', color: 'red', background: '#ffe6e6' }}>
-                    <h1>Something went wrong.</h1>
-                    <details style={{ whiteSpace: 'pre-wrap' }}>
-                        {this.state.error && this.state.error.toString()}
-                        <br />
-                        {this.state.errorInfo && this.state.errorInfo.componentStack}
-                    </details>
+                <div role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: '#f7f5f0', color: '#1d1b16', fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif' }}>
+                    <div style={{ maxWidth: 440, textAlign: 'center' }}>
+                        <img src={logo} alt="" width="56" height="56" style={{ borderRadius: 14 }} />
+                        <h1 style={{ fontSize: 24, margin: '16px 0 8px' }}>Something went wrong on this page</h1>
+                        <p style={{ margin: '0 0 20px', lineHeight: 1.5, color: '#4a463d' }}>
+                            Sorry about that. We've been told about it. Reloading usually fixes it.
+                        </p>
+                        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                            <button type="button" onClick={() => window.location.reload()}
+                                style={{ padding: '10px 18px', borderRadius: 999, border: 0, background: '#1d1b16', color: '#fff', fontWeight: 600, cursor: 'pointer' }}>
+                                Reload
+                            </button>
+                            <button type="button" onClick={() => { window.location.href = '/'; }}
+                                style={{ padding: '10px 18px', borderRadius: 999, border: '1px solid #c9c3b5', background: 'transparent', color: '#1d1b16', fontWeight: 600, cursor: 'pointer' }}>
+                                Go to the home page
+                            </button>
+                        </div>
+                        {this.state.error && (
+                            <details style={{ marginTop: 24, textAlign: 'left', fontSize: 12, color: '#6b665a' }}>
+                                <summary style={{ cursor: 'pointer' }}>Details for the team</summary>
+                                <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{String(this.state.error)}</pre>
+                            </details>
+                        )}
+                    </div>
                 </div>
             );
         }

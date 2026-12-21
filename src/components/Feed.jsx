@@ -14,6 +14,7 @@ import { rankIdeas } from '../utils/feedRanking';
 import { useFeature } from '../features';
 
 import { debugInfo } from '../debug/runtimeDebug';
+import { askToJoin } from '../auth/joinPrompt';
 // Stories moved to messaging only
 
 
@@ -636,7 +637,7 @@ const Feed = () => {
                                 <h3 style={{ margin: 0 }}>{activeTab === 'hot' ? 'Trending' : activeTab} Threads</h3>
                                 <button
                                     onClick={async () => {
-                                        if (!user) return alert('Please log in to start a thread.');
+                                        if (!user) return askToJoin('Join to start a thread.');
                                         const title = prompt('Thread title:');
                                         if (!title || !title.trim()) return;
                                         const body = prompt('Thread details:') || '';

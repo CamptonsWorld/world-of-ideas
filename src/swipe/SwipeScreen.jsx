@@ -24,6 +24,7 @@ import { loadBlocked } from './sources/blocks';
 import { loadTaste, saveTaste, loadSeen, saveSeen, loadPrefs, savePrefs, resetLearning, hintDone, markHintDone } from './storage';
 import { CARD_BY_KIND } from './cards';
 import './swipe.css';
+import { askToJoin } from '../auth/joinPrompt';
 
 const IdeaDetails = lazy(() => import('../components/IdeaDetails'));
 const ShareSheet = lazy(() => import('../share/ShareSheet'));
@@ -230,7 +231,7 @@ export default function SwipeScreen() {
         return () => window.removeEventListener('keydown', onKey);
     }, [goTo, items.length, sheet, selectedIdea]);
 
-    const needUser = (fn) => (...args) => { if (!user) { openShell('login'); return undefined; } return fn(...args); };
+    const needUser = (fn) => (...args) => { if (!user) { askToJoin('Join to vote, save and follow. It’s free.'); return undefined; } return fn(...args); };
     const say = (text) => setNotice(text);
     const clearNotice = useCallback(() => setNotice(''), []);
 

@@ -7,6 +7,7 @@ import { setMonitoringUser } from '../monitoring/sentry';
 import { postingBlockedMessage } from '../safety/safetyApi';
 import { noteSignIn } from '../safety/deviceMark';
 import { PUBLIC_PAGES } from '../pages';
+import { askToJoin } from '../auth/joinPrompt';
 
 const AppContext = createContext();
 // Pages that stay open when signed out (links in emails and notifications land there)
@@ -1461,7 +1462,7 @@ export const AppProvider = ({ children }) => {
     };
 
     const voteGuide = async (guideId, direction = 'up') => {
-        if (!user) return alert('Must be logged in');
+        if (!user) return askToJoin('Join to vote on guides.');
         const directionValue = toVoteDirectionValue(direction);
 
         await upsertRow('guide_votes', {
@@ -2023,7 +2024,7 @@ export const AppProvider = ({ children }) => {
 
         const finalUser = { ...profile, following };
         setUser(finalUser);
-        setCurrentPage('home');
+        // Stay on the page they signed in from (src/auth/joinPrompt.js).
 
         return { success: true, user: finalUser };
     };
@@ -2125,7 +2126,7 @@ export const AppProvider = ({ children }) => {
                 return next;
             });
 
-            setCurrentPage('home');
+            // Stay on the page they signed in from (src/auth/joinPrompt.js).
             pushAuthDiagnostic('register', 'ok', 'Registration complete', { userId: finalUser.id });
             return { success: true, user: finalUser };
 
@@ -2478,7 +2479,7 @@ export const AppProvider = ({ children }) => {
 
     // ─── Social Graph ───────────────────────────────────────────
     const followUser = async (targetId) => {
-        if (!user) return alert('Must be logged in');
+        if (!user) return askToJoin('Join to follow people and see what they build.', { profile: targetId });
         if (!targetId || targetId === user.id) return { success: false, reason: 'Invalid follow target' };
         const existing = await fetchRows('follows', { follower_id: user.id, following_id: targetId });
         const isUnfollow = existing.length > 0;
@@ -3205,7 +3206,7 @@ export const AppProvider = ({ children }) => {
     };
 
     const voteIdea = async (ideaId, direction = 'up') => {
-        if (!user) return alert('Must be logged in to vote');
+        if (!user) return askToJoin('Join to vote for the ideas you want to see happen.', { idea: ideaId });
         const directionValue = toVoteDirectionValue(direction);
         const nextSeq = (ideaVoteSeqRef.current.get(ideaId) || 0) + 1;
         ideaVoteSeqRef.current.set(ideaId, nextSeq);
@@ -3546,7 +3547,7 @@ export const AppProvider = ({ children }) => {
     };
 
     const voteDiscussion = async (discussionId, direction) => {
-        if (!user) return alert('Must be logged in');
+        if (!user) return askToJoin('Join to vote in discussions.');
         const directionValue = toVoteDirectionValue(direction);
         const nextSeq = (discussionVoteSeqRef.current.get(discussionId) || 0) + 1;
         discussionVoteSeqRef.current.set(discussionId, nextSeq);
@@ -5017,7 +5018,7 @@ export const AppProvider = ({ children }) => {
     };
 
     const addIdeaComment = async (ideaId, text, parentId = null) => {
-        if (!user) { alert('Login required'); return null; }
+        if (!user) { askToJoin('Join to comment and help shape this idea.', { idea: ideaId }); return null; }
         const cleanText = String(text || '').trim();
         if (!cleanText) return null;
         try {
@@ -5311,7 +5312,7 @@ export const AppProvider = ({ children }) => {
     };
 
     const voteIdeaComment = async (commentId, direction = 'up') => {
-        if (!user) return alert('Must be logged in');
+        if (!user) return askToJoin('Join to vote on comments.');
         const directionValue = toVoteDirectionValue(direction);
         try {
             const { data, error } = await supabase.rpc('set_idea_comment_vote', {

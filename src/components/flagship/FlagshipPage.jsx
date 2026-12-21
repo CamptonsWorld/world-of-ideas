@@ -26,6 +26,7 @@ import {
 } from '../../data/flagshipMissions';
 import { OPEN_FLAGSHIP_KEY, flagshipOverview, flagshipCrews, joinFlagship, leaveFlagship, logFlagship, shownTotals, waysFor } from './api';
 import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
+import { askToJoin } from '../../auth/joinPrompt';
 
 const DAY_MS = 864e5;
 const MAX_MISSION_DAYS = 180;
@@ -180,7 +181,7 @@ function JoinPanel({ m, o, myState, onStateChange, onChanged, onHost, onFindCrew
         try { await fn(); setNotice(msg); onChanged?.(); } catch (e) { setError(e.message); } finally { setBusy(false); }
     };
     const join = (way) => {
-        if (!user) { setError('Log in to say you\u2019re in.'); return; }
+        if (!user) { askToJoin('Join to say you\u2019re in.', { flagship: m.slug }); return; }
         rememberMyState(myState);
         const msg = way === 'own' ? 'You\u2019re in. Invite your people, and log what you did on the day.'
             : way === 'online' ? 'You\u2019re in. The link to the online room shows here on the day.'
@@ -213,7 +214,7 @@ function JoinPanel({ m, o, myState, onStateChange, onChanged, onHost, onFindCrew
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                         {(FLAGSHIP_WAYS[kind] || FLAGSHIP_WAYS.service).map((way) => (
                             <button key={way} type="button" disabled={busy}
-                                onClick={() => (way === 'host' ? (user ? onHost() : setError('Log in to host.')) : join(way))}
+                                onClick={() => (way === 'host' ? (user ? onHost() : askToJoin('Join to host a crew for this day.', { flagship: m.slug })) : join(way))}
                                 style={mine?.way === way ? ui.btnPrimary : ui.btnGhost}>
                                 {ways[way]?.label || way}
                             </button>

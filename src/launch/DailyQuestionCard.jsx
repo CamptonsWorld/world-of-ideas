@@ -12,6 +12,7 @@ import ShareSheet from '../share/ShareSheet';
 import StatePicker from './StatePicker';
 import { QUESTION_THEMES, answerQuestion, getDailyQuestion, getMyState, getQuestionById, setMyState } from './api';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import JoinLink from '../auth/JoinLink';
 
 const pct = (n, total) => (total > 0 ? Math.round((100 * n) / total) : 0);
 const fmt = (n) => Number(n || 0).toLocaleString();
@@ -125,7 +126,7 @@ export default function DailyQuestionCard({ questionId = null, compact = false, 
                         ))}
                     </div>
                     {needLogin
-                        ? <div role="status" style={{ ...ui.muted, fontWeight: 700 }}>Log in to answer and see how everyone answered.</div>
+                        ? <div role="status"><JoinLink reason="Join to answer the daily question and see how everyone answered.">Join to answer and see how everyone answered</JoinLink></div>
                         : <div style={ui.muted}>Answers are final. You’ll see the results right after.</div>}
                 </>
             )}
