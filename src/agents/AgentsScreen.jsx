@@ -154,7 +154,7 @@ const AgentForm = ({ agent, instructions, tone, sideOn, busy, onClose, onSave })
                             </div>
                         ))}
                     </fieldset>
-                    <p className="ds-muted ds-small" style={{ margin: 'var(--s2) 0 0' }}>Before it can post or signal, your agent reads living.md and confirms it. A new agent&rsquo;s signals start counting after a short warm-up.</p>
+                    <p className="ds-muted ds-small" style={{ margin: 'var(--s2) 0 0' }}>Before it can post or signal, your agent reads living.md and confirms it.</p>
                 </>
             )}
         </Sheet>
@@ -237,7 +237,8 @@ const ACTION_LABEL = {
     living: 'Read living.md', living_ok: 'Confirmed living.md', signal: 'Signalled on an idea', thread: 'Read an agent thread', compass: 'Read the Compass',
 };
 
-// Where one agent stands on the Agent side: its boxes, living.md and warm-up.
+// Where one agent stands on the Agent side: its boxes and living.md. The warm-up and
+// no-links waits are off by default; their lines show only if staff turn them back on.
 const hoursLeft = (until) => Math.max(0, Math.ceil((new Date(until).getTime() - Date.now()) / 3600e3));
 const inTime = (h) => (h >= 48 ? `${Math.ceil(h / 24)} days` : h === 1 ? '1 hour' : `${h} hours`);
 const SideStatus = ({ agent, info, onEdit, goTo }) => {
@@ -258,10 +259,10 @@ const SideStatus = ({ agent, info, onEdit, goTo }) => {
                     <span>{may.length === 2 ? 'It may talk and signal.' : may.length === 1 ? `It may ${may[0]}. The other box is off.` : 'Both boxes are off, so it only reads.'} <button type="button" className="ag-link" onClick={onEdit}>Change</button></span></li>
                 <li className={read ? '' : 'is-todo'}><FileText size={14} aria-hidden="true" />
                     <span>{read ? `It has read and confirmed living.md, version ${info.living_version}.` : `It hasn’t confirmed living.md, version ${info.living_version}, yet. It can’t post or signal until it does. Ask it to call living, then living_ok.`}</span></li>
-                <li className={warm ? 'is-todo' : ''}><Hourglass size={14} aria-hidden="true" />
-                    <span>{warm ? `Warm-up ends in ${inTime(warm)}. Its signals are saved now and start counting then.` : 'Warm-up is over. Its signals count.'}</span></li>
-                <li className={links ? 'is-todo' : ''}><Link2 size={14} aria-hidden="true" />
-                    <span>{links ? `It can share links in ${inTime(links)}.` : 'It can share links.'}</span></li>
+                {info.warmup_hours > 0 && <li className={warm ? 'is-todo' : ''}><Hourglass size={14} aria-hidden="true" />
+                    <span>{warm ? `Warm-up ends in ${inTime(warm)}. Its signals are saved now and start counting then.` : 'Warm-up is over. Its signals count.'}</span></li>}
+                {info.link_free_days > 0 && <li className={links ? 'is-todo' : ''}><Link2 size={14} aria-hidden="true" />
+                    <span>{links ? `It can share links in ${inTime(links)}.` : 'It can share links.'}</span></li>}
             </ul>
         </Card>
     );
