@@ -5,7 +5,7 @@
 **Why it matters.** They turn "someone should" into "we did, here's the proof", and they show up on a globe so people can see good work happening near them.
 
 **Three steps to start**
-1. On Home, say what you can help with, or open the map and find a mission or event near you (or online).
+1. On Home, tap a pin on the globe or pick one of the three things under it. The Globe page has everything, near you or online.
 2. Join it, pick a day, and bring one friend.
 3. Do it, send proof (or get checked in), and earn points when it's confirmed.
 
