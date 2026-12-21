@@ -33,6 +33,13 @@ test('four rows of ideas come before Swipe and More ideas', async ({ page, isMob
     const list = page.locator('.feed-list .idea-card');
     const first = isMobile ? 4 : 12;
     await expect(list).toHaveCount(first);
+    // Four full rows, also on a wide screen: three across, lined up with the cards on top.
+    if (!isMobile) {
+        await page.setViewportSize({ width: 1920, height: 1000 });
+        const lefts = await list.evaluateAll((all) => all.map((c) => Math.round(c.getBoundingClientRect().left)));
+        expect(new Set(lefts).size).toBe(3);
+        expect(lefts[0]).toBe(Math.round((await page.locator('.jf-card').first().boundingBox()).x));
+    }
     // The featured idea is not repeated under itself, and demo ideas wait.
     const top = await page.locator('.featured-idea-title').textContent();
     await expect(list.filter({ has: page.getByText(top, { exact: true }) })).toHaveCount(0);

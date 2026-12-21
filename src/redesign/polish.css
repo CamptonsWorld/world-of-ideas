@@ -54,8 +54,13 @@ body.dark-mode[data-variant] .home-hero .hero-input-trigger { background: var(--
     body[data-variant] .home-hero .hero-input-trigger { min-height: 50px; font-size: var(--t-sm); padding: 0 var(--s4); }
 }
 
+/* ---------- Home: the ideas keep the same width as everything around them, three across on any computer ---------- */
+body[data-variant] .ds-shell-main > .feed-container { max-width: var(--page-max); margin-inline: auto; }
+body[data-variant] .ds-shell-main > .woi-flagship-banner { max-width: var(--page-max); margin-inline: auto !important; }
+
 /* ---------- Home: the featured idea as a card, not a glowing billboard ---------- */
 body[data-variant] .feed-container > .featured-idea-container {
+    max-width: none !important;
     animation: none !important;
     border-radius: 20px !important;
     border-left: 1px solid var(--line) !important;
