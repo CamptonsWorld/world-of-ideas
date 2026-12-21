@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { ideaCoverSrc } from '../data/ideaCovers';
 import { useAppContext } from '../context/AppContext';
 import { buildIdeaLink } from '../utils/deepLinks';
 import ForkIcon from './icons/ForkIcon';
@@ -62,10 +63,12 @@ const ShareCard = ({ idea, onClose, onShare }) => {
     const getPreviewImage = () => {
         if (idea.titleImage) return idea.titleImage;
         if (idea.thumbnail) return idea.thumbnail;
+        const cover = ideaCoverSrc(idea);
+        if (cover) return cover;
         const fallbackByType = {
             invention: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80',
             education: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80',
-            ecology: 'https://images.unsplash.com/photo-1542601906990-b4d3fb7d5b43?auto=format&fit=crop&w=800&q=80',
+            ecology: '/covers/category-ecology.jpg',
             health: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=800&q=80',
             policy: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=800&q=80',
             default: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=800&q=80'

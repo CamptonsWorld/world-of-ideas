@@ -1,3 +1,4 @@
+import { ideaCoverSrc } from '../data/ideaCovers.js';
 // Site search: the parts with no React, so the same code runs in the app and in
 // `npm run test:search`.
 //
@@ -89,7 +90,7 @@ export function localRows({ ideas = [], people = [], clubs = [], library = [], f
         rows.push({
             kind: 'idea', id: String(i.id), title: i.title || 'Untitled idea',
             subtitle: clip(plain(i.description || i.body || i.markdown_body)),
-            image: i.thumbnail_url || i.title_image || i.image || null,
+            image: i.thumbnail_url || i.title_image || i.image || ideaCoverSrc(i) || null,
             meta: { category: i.category || i.type, stage: i.stage, votes, city: i.city },
             score: titleScore(i.title, phrase, words) + pop(votes, 3, 20),
         });

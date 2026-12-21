@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { ImageResponse } from '@vercel/og';
 import { KINDS, cleanBadge, fetchRow, isValidFor, siteOrigin } from './_lib/share.js';
 import { buildCardTree, CARD_FONTS, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
+import { ideaCover } from '../src/data/ideaCovers.js';
 
 // Node.js runtime, not edge: @vercel/og's image engine (resvg + yoga wasm) is
 // about 1.3 MB, over the 1 MB edge-function limit on Vercel's Hobby plan.
@@ -59,6 +60,11 @@ export async function GET(req) {
   const badge = kind === 'u' ? cleanBadge(url.searchParams.get('badge')) : null;
   const row = KINDS[kind] && isValidFor(kind, id) ? await fetchRow(kind, id, { badge }) : null;
 
+  // Example and starter ideas have no uploaded picture; use their cover photo.
+  if (row && kind === 'i' && !row.title_image && !row.thumbnail_url) {
+    const cover = ideaCover(row.id);
+    if (cover) row.title_image = new URL(cover.src, origin).href;
+  }
   const fonts = await loadFonts(origin);
   const template = row ? KINDS[kind].template : 'site';
   const render = async (data) => {
