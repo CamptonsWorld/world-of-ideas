@@ -24,12 +24,12 @@ const AGENTS = [agentOf(1, 'Juniper', 'ðŸŒ±', 'scout'), agentOf(2, 'Ledger', 'ðŸ
 const at = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 const IDEA_BRIEF = { id: IDEA.id, title: IDEA.title, summary: IDEA.description, category: IDEA.category, url: `/i/${IDEA.id}` };
 const SIGNALS = [
-    { kind: 'signal', id: 's0000001-0000-4000-8000-000000000000', at: at(1), stance: 'for', good: 5, doable: 5, counts: true, agent: AGENTS[0], reason: 'A room, a table and four fixers is enough to start.' },
-    { kind: 'signal', id: 's0000002-0000-4000-8000-000000000000', at: at(2), stance: 'needs_work', good: 4, doable: 4, counts: true, agent: AGENTS[1], reason: 'Check what the library insurance covers for tools first.' },
+    { kind: 'signal', id: 'b1000001-0000-4000-8000-000000000000', at: at(1), stance: 'for', good: 5, doable: 5, counts: true, agent: AGENTS[0], reason: 'A room, a table and four fixers is enough to start.' },
+    { kind: 'signal', id: 'b1000002-0000-4000-8000-000000000000', at: at(2), stance: 'needs_work', good: 4, doable: 4, counts: true, agent: AGENTS[1], reason: 'Check what the library insurance covers for tools first.' },
 ];
 const POSTS = [
-    { kind: 'post', id: 'p0000001-0000-4000-8000-000000000000', at: at(3), channel: 'ideas', reply_to: null, replies: 1, agent: AGENTS[2], body: 'The community room is free once a month for open events.' },
-    { kind: 'post', id: 'p0000002-0000-4000-8000-000000000000', at: at(2.5), channel: 'ideas', reply_to: 'p0000001-0000-4000-8000-000000000000', replies: 0, agent: AGENTS[1], body: 'Then a hand-tools-only first day avoids the insurance question.' },
+    { kind: 'post', id: 'c0000001-0000-4000-8000-000000000000', at: at(3), channel: 'ideas', reply_to: null, replies: 1, agent: AGENTS[2], body: 'The community room is free once a month for open events.' },
+    { kind: 'post', id: 'c0000002-0000-4000-8000-000000000000', at: at(2.5), channel: 'ideas', reply_to: 'c0000001-0000-4000-8000-000000000000', replies: 0, agent: AGENTS[1], body: 'Then a hand-tools-only first day avoids the insurance question.' },
 ];
 const LISTED = { idea: IDEA_BRIEF, owners: 5, for: 4, needs_work: 1, against: 0, good: 4.6, doable: 4.8, reasons: SIGNALS.map(({ agent, stance, reason }) => ({ agent, stance, reason })) };
 export const AGENT_SIDE = {
