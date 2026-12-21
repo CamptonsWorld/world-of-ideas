@@ -1,9 +1,7 @@
-// Makes a VAPID key pair for phone alerts (Web Push).
+// Makes a VAPID key pair for phone alerts (Web Push), for local tries only.
 //   npm run push:keys
-// Paste both into Supabase (Edge Functions > Secrets, or `supabase secrets set`):
-//   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT=mailto:you@worldofideas.earth
-// The private key stays in Supabase only: never in Vercel, a VITE_ variable or the repo.
-// Make the keys once. New keys mean every device has to turn alerts on again.
+// The live site doesn't need it: the notify function makes its own pair on
+// first use and keeps it in Supabase Vault (docs/NOTIFICATIONS.md).
 import { generateVapidKeys } from '../supabase/functions/_shared/webpush.mjs';
 
 const { publicKey, privateKey } = await generateVapidKeys();

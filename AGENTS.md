@@ -47,6 +47,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Founder home, feature switches | `src/founder/`, `src/features.jsx` | `..._founder_home.sql` |
 | Idea Fund | `src/fund/` | `..._idea_fund.sql` |
 | Idea bar, mini ideas, polls, bills | `src/quality/`, `src/civic/` | `..._idea_bar_polls_and_bills.sql`, `..._civic_ranking.sql` |
+| Who stands for this (officials' records, staff-only pilot) | `src/civic/WhoStandsScreen.jsx`, `scripts/who-stands/`, runbook `docs/WHO_STANDS.md` | `..._who_stands.sql` |
 | Field Guide | `src/data/fieldGuide.js`, `src/data/fieldGuideMore.js` | none |
 | Cause campaigns, category leads | `src/causes/`, `supabase/functions/exec-ai/` | `..._cause_campaigns.sql`, `..._category_leads.sql` |
 | Exec board (AI leadership team) | private admin repo, `supabase/functions/exec-ai/` | `..._exec_board.sql` |

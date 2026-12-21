@@ -57,6 +57,9 @@ export const FEATURES = {
     mini_ideas: { label: 'Mini ideas', wave: 'Founding builders' },
     polls: { label: 'Polls', wave: 'Founding members' },
     bills: { label: 'Laws and bills', wave: 'Founding members' },
+    // Staff-only pilot; needs a lawyer's review before members see it
+    // (supabase/migrations/20270106700000_who_stands.sql, docs/WHO_STANDS.md).
+    who_stands: { label: 'Who stands for this', wave: 'Launch ready' },
     email_digest: { label: 'Weekly email digest', wave: 'Founding members' },
     phone_app: { label: 'Phone app and alerts', wave: 'Founding members' },
     // Sign up and apply (supabase/migrations/20270103300000_signups_and_scale.sql)
