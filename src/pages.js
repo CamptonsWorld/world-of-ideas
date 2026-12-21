@@ -12,7 +12,7 @@
 //   feature  switch in src/features.jsx that must be on (or "staff" for staff)
 //   public   visitors can open it from a link without signing in
 //   you      { group, hint } puts a tile on the You screen; hint can be a function of { user, isOn }
-import { Radio, FileText, MessageSquareText, Home, GalleryVerticalEnd, Rocket, Library, HeartHandshake, Flag, ListChecks, MessageCircleQuestion, Globe2, Hammer, CalendarDays, Briefcase, Users, Compass, BookOpen, Trophy, BarChart3, MessagesSquare, Sparkles, Landmark, Vote, Bot, Zap, PieChart, Scale, Coins, Sprout, PiggyBank, UsersRound, UserRound, Shield, ShieldCheck, ScrollText, Lock, BookMarked, ClipboardList } from 'lucide-react';
+import { Radio, FileText, MessageSquareText, Home, GalleryVerticalEnd, Rocket, Library, HeartHandshake, Flag, ListChecks, MessageCircleQuestion, Globe2, Hammer, CalendarDays, Briefcase, Users, Compass, BookOpen, Trophy, BarChart3, MessagesSquare, Sparkles, Landmark, Vote, Bot, Zap, PieChart, Scale, Coins, Sprout, PiggyBank, UsersRound, UserRound, Shield, ShieldCheck, ScrollText, Lock, BookMarked, ClipboardList, Clock } from 'lucide-react';
 import { PROGRAM_NAME } from './program/name.js';
 
 // The You screen's rows, in order.
@@ -92,6 +92,9 @@ export const PAGES = [
     { id: 'map', label: 'Globe', icon: Globe2, tone: 'volunteer', feature: 'missions_globe' },
     { id: 'listing-review', label: 'Listing review', icon: ShieldCheck, tone: 'volunteer', feature: 'open_work',
       you: { group: 'say', hint: 'Help keep listings good and safe' } },
+    // Its door, card and check links work with the switch off (src/hours/HoursPage.jsx).
+    { id: 'hours', label: 'Hours That Count', icon: Clock, tone: 'volunteer', feature: 'hours_that_count', public: true,
+      you: { group: 'do', hint: 'Volunteer sign-in and monthly records' } },
     { id: 'hours-check', label: 'Check service hours', icon: ClipboardList, tone: 'volunteer' },
     { id: 'helpers', label: 'Help run it', icon: UsersRound, tone: 'people',
       you: { group: 'say', hint: 'Join a team or committee' } },

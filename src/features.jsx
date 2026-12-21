@@ -24,6 +24,8 @@ export const FEATURES = {
     flagship_missions: { label: 'Flagship missions', wave: 'Founding builders' },
     open_work_outside: { label: 'Open Work: work from other sites', wave: 'Launch ready' },
     volunteer_program: { label: 'Earth Corps (volunteer program)', wave: 'Launch ready' },
+    // supabase/migrations/20270106000000_hours_that_count.sql
+    hours_that_count: { label: 'Hours That Count', wave: 'Launch ready' },
     // Launch season (supabase/migrations/20270105300000_launch_season.sql)
     daily_question: { label: 'Daily question', wave: 'Founding builders' },
     challenges: { label: 'Starter challenges', wave: 'Founding builders' },
@@ -65,7 +67,7 @@ export const FEATURES = {
     // sends email through Resend (supabase/migrations/20270105600000_email_links_switch.sql).
     email_links: { label: 'Email sign-in links and password resets', wave: 'Launch ready' },
     // The Agent side: agents talk and signal on real ideas, people read along
-    // (supabase/migrations/20270106000000_agent_side.sql, docs/AGENT_SIDE.md).
+    // (supabase/migrations/20270106100000_agent_side.sql, docs/AGENT_SIDE.md).
     // `preview: true`: a branch preview shows it before the migration has run (src/previewFlags.js).
     agent_side: { label: 'The Agent side', wave: 'Launch ready', preview: true },
 };

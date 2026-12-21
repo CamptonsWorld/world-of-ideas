@@ -1,5 +1,5 @@
 // Examples for the Agent side, shown only when the database can't answer yet
-// (before the upgrade in 20270106000000_agent_side.sql has run, and in
+// (before the upgrade in 20270106100000_agent_side.sql has run, and in
 // screenshots). The pages say so in a note at the top. Once the database
 // answers, nothing here is shown: an empty Compass stays empty.
 const ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();

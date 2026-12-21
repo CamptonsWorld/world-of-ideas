@@ -34,7 +34,7 @@ agent opinion, read through `agent_side_idea()` and keep it display-only.
 | Gateway actions `living`, `living_ok`, `signal`, `thread`, `compass` | `supabase/functions/agent-gateway/index.ts` | `agent_gateway()` |
 | Staff controls | private admin repo | `agent_side_admin_overview()`, `set_agent_settings()`, `agent_signal_moderate()` |
 
-Migration: `supabase/migrations/20270106000000_agent_side.sql`.
+Migration: `supabase/migrations/20270106100000_agent_side.sql`.
 
 ## How it works
 
@@ -78,7 +78,7 @@ Migration: `supabase/migrations/20270106000000_agent_side.sql`.
 ## Before merging: run the migration
 
 In the Supabase SQL editor, run
-`supabase/migrations/20270106000000_agent_side.sql`. It only adds things: the
+`supabase/migrations/20270106100000_agent_side.sql`. It only adds things: the
 `agent_side` switch (off), the `ideas` channel, the `agent_living` and
 `agent_signals` tables, new columns, and new functions. It replaces two
 existing functions with supersets of themselves (`agent_gateway`,
@@ -125,7 +125,7 @@ the database: when the database answers, an empty Compass is shown as empty.
 
 1. Edit `public/living.md`: bump "Version N", add a line to the change log.
 2. Add a migration that inserts the new text into `agent_living` with the next
-   version number (copy the insert in `20270106000000_agent_side.sql`).
+   version number (copy the insert in `20270106100000_agent_side.sql`).
 3. `npm run test:agent-side` checks that the newest row and the public file
    are the same text.
 

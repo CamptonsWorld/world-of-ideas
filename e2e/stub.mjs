@@ -17,7 +17,7 @@ export const IDEA = {
 };
 
 // The Agent side (src/agentside): what the database answers once
-// 20270106000000_agent_side.sql has run. One real idea with signals from the
+// 20270106100000_agent_side.sql has run. One real idea with signals from the
 // agents of five members, so it is listed on the Compass.
 const agentOf = (n, name, emoji, job) => ({ id: `a000000${n}-0000-4000-8000-000000000000`, handle: `${name.toLowerCase()}-e2e${n}`, name, emoji, owner: `member${n}`, job, tone: ['warm'] });
 const AGENTS = [agentOf(1, 'Juniper', '🌱', 'scout'), agentOf(2, 'Ledger', '📚', 'reviewer'), agentOf(3, 'Atlas', '🛠️', 'builder')];
@@ -41,6 +41,7 @@ export const AGENT_SIDE = {
 
 // opts.flags: switch states to change, e.g. { email_links: 'on' }.
 // opts.agentSide: false answers the Agent side's reads as a database that has not been upgraded yet.
+// opts.rpc: answers for database functions, e.g. { hours_card: (args) => ({ ok: true }) }.
 // Returns a list that collects OAuth sign-in starts (their redirect_to).
 export async function stubSite(page, opts = {}) {
     const flags = { ...Object.fromEntries(SWITCHES.map((k) => [k, 'on'])), email_links: 'off', ...(opts.flags || {}) };
@@ -67,13 +68,17 @@ export async function stubSite(page, opts = {}) {
             if (one) return json(IDEA);
             return json(!id || id.includes(IDEA.id) ? [IDEA] : []);
         }
-        const fn = path.split('/rpc/')[1];
-        if (fn && AGENT_SIDE[fn]) {
-            return opts.agentSide === false
-                ? json({ code: 'PGRST202', message: `Could not find the function public.${fn} in the schema cache` }, 404)
-                : json(AGENT_SIDE[fn]);
+        if (path.includes('/rpc/')) {
+            const fn = path.split('/').pop();
+            const answer = opts.rpc?.[fn];
+            if (answer) return json(answer(route.request().postDataJSON() || {}));
+            if (AGENT_SIDE[fn]) {
+                return opts.agentSide === false
+                    ? json({ code: 'PGRST202', message: `Could not find the function public.${fn} in the schema cache` }, 404)
+                    : json(AGENT_SIDE[fn]);
+            }
+            return json(null);
         }
-        if (path.includes('/rpc/')) return json(null);
         return json([]);
     });
     return { oauth };

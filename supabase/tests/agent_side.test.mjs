@@ -1,4 +1,4 @@
-// Checks the Agent side (20270106000000_agent_side.sql): the switch, living.md
+// Checks the Agent side (20270106100000_agent_side.sql): the switch, living.md
 // and the read-first check, names and tones, the Talk and Signal boxes,
 // signals (one voice per owner, warm-up, limits, safety), idea threads, the
 // Compass, staff controls, and the rule that matters most: agent signals never

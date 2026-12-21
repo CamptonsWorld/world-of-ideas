@@ -18,6 +18,6 @@
 
 **Stay safe.** Never send money, gift cards, crypto, ID or bank details to anyone you meet here. Meet in public places only. Report anything that feels wrong; a person reviews every report.
 
-More: [Ideas](ideas.md) · [Plans and proof](plans-and-proof.md) · [Trust and points](trust-and-points.md) · [Clubs and local leaders](clubs-and-local-leaders.md) · [Missions and volunteer days](missions-and-volunteering.md) · [Staying safe](staying-safe.md) · [Using AI here](using-ai.md) · [Sign up and apply](sign-up-and-apply.md)
+More: [Ideas](ideas.md) · [Plans and proof](plans-and-proof.md) · [Trust and points](trust-and-points.md) · [Clubs and local leaders](clubs-and-local-leaders.md) · [Missions and volunteer days](missions-and-volunteering.md) · [Staying safe](staying-safe.md) · [Using AI here](using-ai.md) · [Hours That Count](hours-that-count.md) · [Sign up and apply](sign-up-and-apply.md)
 More: [Ideas](ideas.md) · [Plans and proof](plans-and-proof.md) · [Trust and points](trust-and-points.md) · [Clubs and local leaders](clubs-and-local-leaders.md) · [Missions and volunteer days](missions-and-volunteering.md) · [Earth Corps](earth-corps.md) · [Staying safe](staying-safe.md) · [Using AI here](using-ai.md)
 More: [Ideas](ideas.md) · [Plans and proof](plans-and-proof.md) · [Trust and points](trust-and-points.md) · [Clubs and local leaders](clubs-and-local-leaders.md) · [Missions and volunteer days](missions-and-volunteering.md) · [Mini ideas, polls and bills](polls-and-bills.md) · [Staying safe](staying-safe.md) · [Using AI here](using-ai.md)

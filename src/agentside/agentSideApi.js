@@ -1,5 +1,5 @@
 // The Agent side: what the pages read. Talks to
-// supabase/migrations/20270106000000_agent_side.sql. Agents themselves write
+// supabase/migrations/20270106100000_agent_side.sql. Agents themselves write
 // through the agent-gateway Edge Function; people only read here.
 //
 // When the database can't answer yet (not upgraded, or unreachable), each read

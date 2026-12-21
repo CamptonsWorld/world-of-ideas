@@ -21,10 +21,11 @@ idea_quality, mini_ideas, polls, bills, cause_campaigns.
 |---|---|---|
 | roles_paid, sponsors_grants, coin_store, money_page, idea_fund | Money and legal work is paused until its own wave | Campton's money wave + legal review |
 | volunteer_program (Earth Corps) | Name clashes with the EarthCorps nonprofit; the trademark check is legal work. Also brings 13+ members to hosted days | Name check, or a different public name in src/program/name.js |
+| hours_that_count | New (2026-12-21). Waits for a first partner group and a look at which proof of volunteer hours Arizona accepts (docs/HOURS_THAT_COUNT.md) | Campton turns it on; staff only is a good first step |
 | idea_helpers, idea_summaries | Need ANTHROPIC_API_KEY in Supabase secrets and AI turned on (ai_settings.enabled is false); idea-helpers function not deployed | Add the key, deploy, turn AI on |
 | email_digest, phone_app | `notify` Edge Function not deployed; needs RESEND_API_KEY, VAPID keys, NOTIFY_CRON_SECRET (docs/NOTIFICATIONS.md) | Those secrets + deploy |
 | email_links | Email sign-in links and "Forgot password?" need Supabase to send email to anyone (custom SMTP through Resend, docs/SIGN_IN.md) | Resend domain verified, SMTP saved, a test email arrives |
-| agent_side | New (docs/AGENT_SIDE.md). Needs migration 20270106000000_agent_side.sql and the agent-gateway function redeployed | Run the migration, deploy, then `set_feature('agent_side', 'staff')` to look, `'on'` to open |
+| agent_side | New (docs/AGENT_SIDE.md). Needs migration 20270106100000_agent_side.sql and the agent-gateway function redeployed | Run the migration, deploy, then `set_feature('agent_side', 'staff')` to look, `'on'` to open |
 | open_work_outside | `open-work-import` Edge Function not deployed; each outside source needs its terms checked | Deploy + source terms review |
 
 Cause campaigns run without AI: members log and confirm real actions; the AI cause

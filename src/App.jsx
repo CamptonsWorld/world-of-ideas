@@ -51,6 +51,7 @@ const OpenWorkPage = lazy(() => import('./openwork/OpenWorkPage'));
 const ListingReviewPage = lazy(() => import('./openwork/ListingReviewPage'));
 const ProgramPage = lazy(() => import('./program/ProgramPage'));
 const HourCheckPage = lazy(() => import('./program/HourCheckPage'));
+const HoursPage = lazy(() => import('./hours/HoursPage'));
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const FlagshipPage = lazy(() => import('./components/flagship/FlagshipPage'));
 import FlagshipBanner from './components/flagship/FlagshipBanner';
@@ -467,6 +468,7 @@ function AppContent() {
             {currentPage === 'listing-review' && <Gate page feature="open_work"><ListingReviewPage /></Gate>}
             {currentPage === 'program' && <Gate page feature="volunteer_program"><ProgramPage /></Gate>}
             {currentPage === 'hours-check' && <HourCheckPage />}
+            {currentPage === 'hours' && <HoursPage />}
             {currentPage === 'calendar' && <Gate page feature="events_calendar"><CalendarPage /></Gate>}
             {currentPage === 'flagship' && <Gate page feature="flagship_missions"><FlagshipPage /></Gate>}
             {currentPage === 'start' && <Gate page feature="get_going"><StartHerePage /></Gate>}
