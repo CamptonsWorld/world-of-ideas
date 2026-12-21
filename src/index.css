@@ -1825,6 +1825,32 @@ input:checked+.slider .moon {
   transform: translateY(-1px);
 }
 
+/* Narrow feed cards (three columns on wide screens): tighten the footer so
+   votes, views, comments, forks and shares all fit without clipping. */
+.idea-card {
+  container-type: inline-size;
+}
+
+@container (max-width: 400px) {
+  .idea-card .action-bar {
+    padding: 0.4rem 0.6rem !important;
+    gap: 0.25rem !important;
+  }
+  .idea-card .action-bar-votes {
+    padding: 0.15rem 0.4rem !important;
+  }
+  .idea-card .action-bar-votes .action-count {
+    font-size: 1.05rem !important;
+  }
+  .idea-card .action-items-group {
+    gap: 0 !important;
+  }
+  .idea-card .action-items-group .action-item {
+    padding: 4px 3px !important;
+    gap: 3px !important;
+  }
+}
+
 .action-icon {
   font-size: 1.1rem;
   display: flex;
