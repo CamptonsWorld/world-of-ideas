@@ -125,6 +125,7 @@ export default {
     'join.ownIdea': 'Tem uma ideia sua?',
     'join.ideas': 'Ideias à procura de pessoas',
     'join.allIdeas': 'Ver todas as ideias',
+    'join.swipe': 'Deslizar pelas ideias',
 
     // Spot something
     'nav.spots': 'Aponte algo',

@@ -12,6 +12,7 @@ import '../styles/categories.css';
 import CategoryRequest from './CategoryRequest';
 import { rankIdeas } from '../utils/feedRanking';
 import { useFeature } from '../features';
+import { Button } from '../redesign/ui';
 
 import { debugInfo } from '../debug/runtimeDebug';
 import { askToJoin } from '../auth/joinPrompt';
@@ -78,10 +79,11 @@ const FeedTabIcon = ({ type }) => {
     );
 };
 
-// `simple` is the newcomer Home: a few real ideas and nothing else, until they ask for all of them.
+// `simple` is the newcomer Home: a featured idea and a few more, all real, with a way to swipe or see the rest.
 const Feed = ({ simple = false }) => {
     const t = useT();
     const [showAll, setShowAll] = useState(false);
+    const topIdRef = useRef(null); // the newcomer Home keeps one featured idea while they read and vote
     const { user, ideas, allUsers, loading, dataLoading, refreshIdeas, refreshCoreData, getDiscussions, addDiscussion, requestCategory, newlyCreatedIdeaId, clearNewIdeaId, selectedIdea, setSelectedIdea, savedIdeaIds, voteDiscussion, votedDiscussionIds, downvotedDiscussionIds, incrementIdeaViews, setCurrentPage, fetchFeedRank } = useAppContext();
     const [activeTab, setActiveTab] = useState('hot'); // 'hot', 'following', 'discover', 'needs', 'groups', or categoryID
     const swipeOn = useFeature('swipe_feed');
@@ -553,17 +555,26 @@ const Feed = ({ simple = false }) => {
     );
 
     if (simple && !showAll) {
-        const few = displayIdeas.filter((i) => i.is_seed === false).slice(0, 6);
-        if (few.length === 0) return null;
+        const real = displayIdeas.filter((i) => i.is_seed === false);
+        if (real.length === 0) return null;
+        const top = real.find((i) => i.id === topIdRef.current) || real[0];
+        topIdRef.current = top.id;
+        const few = real.filter((i) => i.id !== top.id).slice(0, 5);
         return (
             <div className="feed-container">
-                <div className="feed-toolbar"><h2 className="feed-toolbar-title is-kept">{t('join.ideas')}</h2></div>
-                <div className="feed-main">
-                    <div className="feed-list">
-                        {few.map((idea, index) => <div key={idea.id}><IdeaCard idea={idea} rank={index + 1} onOpen={handleIdeaOpen} /></div>)}
+                <FeaturedIdea idea={top} onOpen={handleIdeaOpen} />
+                {few.length > 0 && <>
+                    <div className="feed-toolbar"><h2 className="feed-toolbar-title is-kept">{t('join.ideas')}</h2></div>
+                    <div className="feed-main">
+                        <div className="feed-list">
+                            {few.map((idea, index) => <div key={idea.id}><IdeaCard idea={idea} rank={index + 2} onOpen={handleIdeaOpen} /></div>)}
+                        </div>
                     </div>
+                </>}
+                <div className="jf-more">
+                    {swipeOn && <Button onClick={() => { setCurrentPage('swipe'); window.scrollTo(0, 0); }}>{t('join.swipe')}</Button>}
+                    <Button onClick={() => setShowAll(true)}>{t('join.allIdeas')}</Button>
                 </div>
-                <div className="jf-more"><button type="button" className="ds-link" onClick={() => setShowAll(true)}>{t('join.allIdeas')}</button></div>
             </div>
         );
     }

@@ -125,6 +125,7 @@ export default {
     'join.ownIdea': 'Una wazo lako mwenyewe?',
     'join.ideas': 'Mawazo yanayotafuta watu',
     'join.allIdeas': 'Ona mawazo yote',
+    'join.swipe': 'Telezesha kuona mawazo',
 
     // Spot something
     'nav.spots': 'Onyesha kitu',

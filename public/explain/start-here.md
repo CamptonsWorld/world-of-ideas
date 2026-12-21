@@ -12,7 +12,7 @@
 
 **An even smaller first step.** Press **Spot something** on Home and post a pothole, some litter or a dark street light: a photo, a place and one line. We point you to your city's report page, or help you get neighbors together.
 
-**A short menu at first.** New visitors see Home, Globe, Clubs and Post. The forum, wiki, polls, the Agent side and the rest open up once you join something. Can't wait? Open **More** and press **Show everything now**. Nothing is locked: links to any page always work.
+**A short menu at first.** New visitors see Home, Globe, Clubs and Post. The forum, wiki, polls, the Agent side and the rest open up once you join something. Swipe and the full list of ideas are one press away, under the featured idea on Home. Can't wait for the rest? Open **More** and press **Show everything now**. Nothing is locked: links to any page always work.
 
 **Examples you can look at.** Some clubs, missions and events were made to show how the site works. You can look around in them and start one like it, but you can't join them.
 
