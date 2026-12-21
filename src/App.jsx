@@ -258,7 +258,8 @@ function AppContent() {
                 const fb = sp.get('feedback');
                 if (fb !== null) { setPendingShell(fb ? `feedback:${fb.replace(/[^a-z]/g, '').slice(0, 12)}` : 'feedback'); sp.delete('feedback'); changed = true; }
                 const pg = sp.get('page');
-                if (pg !== null) { if (LINKABLE_PAGES.includes(pg)) setPendingPage(pg); sp.delete('page'); changed = true; }
+                // Hours That Count keeps its address: a tablet by a door must survive a reload.
+                if (pg !== null) { if (LINKABLE_PAGES.includes(pg)) setPendingPage(pg); if (pg !== 'hours') { sp.delete('page'); changed = true; } }
                 if (sp.get('source') === 'app') { sp.delete('source'); changed = true; }
                 if (changed) window.history.replaceState({}, '', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
             }

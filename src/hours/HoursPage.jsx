@@ -140,6 +140,13 @@ export default function HoursPage() {
         window.addEventListener('hashchange', back);
         return () => { window.removeEventListener('popstate', back); window.removeEventListener('hashchange', back); };
     }, []);
+    // Leaving for another page tidies the address, so a later reload doesn't come back here.
+    useEffect(() => () => {
+        const u = new URL(window.location.href);
+        if (u.searchParams.get('page') !== 'hours') return;
+        ['page', 'door', 'check', 'mine'].forEach((k) => u.searchParams.delete(k));
+        window.history.replaceState(window.history.state, '', u);
+    }, []);
     const open = (query, next) => { window.history.pushState(window.history.state, '', link(query)); setView(next); window.scrollTo(0, 0); };
     const shared = { t, lang, setLang };
     if (view.name === 'door') return <Door code={view.code} {...shared} />;
