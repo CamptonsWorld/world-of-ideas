@@ -36,7 +36,7 @@ export default function TownRow({ town, onTown, named = false }) {
     };
     if (town) {
         return (
-            <p className="jf-town is-set"><MapPin size={16} aria-hidden="true" /> {t('join.near', { place: town.city })}
+            <p className="jf-town is-set"><MapPin size={16} aria-hidden="true" /> {named ? town.city : t('join.near', { place: town.city })}
                 <button type="button" className="ds-link" onClick={() => onTown(null)}>{t('join.change')}</button></p>
         );
     }

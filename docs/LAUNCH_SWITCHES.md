@@ -20,6 +20,9 @@ Later the same day: email_links (sign-in links and password resets, sent through
 Resend), phone_app (alerts) and email_digest (weekly email). The last two need the
 `notify` function and one Resend key: docs/NOTIFICATIONS.md.
 
+spots ("Spot something", src/spots): `20270107000000_spots.sql` turns it on when it
+runs, so nothing shows until then.
+
 ## Still off, and why
 
 | Switch | Why it stays off | What opens it |

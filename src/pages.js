@@ -12,7 +12,7 @@
 //   feature  switch in src/features.jsx that must be on (or "staff" for staff)
 //   public   visitors can open it from a link without signing in
 //   you      { group, hint } puts a tile on the You screen; hint can be a function of { user, isOn }
-import { Radio, FileText, MessageSquareText, Home, GalleryVerticalEnd, Rocket, Library, HeartHandshake, Flag, ListChecks, MessageCircleQuestion, Globe2, Hammer, CalendarDays, Briefcase, Users, Compass, BookOpen, Trophy, BarChart3, MessagesSquare, Sparkles, Landmark, Vote, Bot, Zap, PieChart, Scale, Coins, Sprout, PiggyBank, UsersRound, UserRound, Shield, ShieldCheck, ScrollText, Lock, BookMarked, ClipboardList, Clock, UserCheck } from 'lucide-react';
+import { Eye, Radio, FileText, MessageSquareText, Home, GalleryVerticalEnd, Rocket, Library, HeartHandshake, Flag, ListChecks, MessageCircleQuestion, Globe2, Hammer, CalendarDays, Briefcase, Users, Compass, BookOpen, Trophy, BarChart3, MessagesSquare, Sparkles, Landmark, Vote, Bot, Zap, PieChart, Scale, Coins, Sprout, PiggyBank, UsersRound, UserRound, Shield, ShieldCheck, ScrollText, Lock, BookMarked, ClipboardList, Clock, UserCheck } from 'lucide-react';
 import { PROGRAM_NAME } from './program/name.js';
 
 // The You screen's rows, in order.
@@ -42,6 +42,8 @@ export const PAGES = [
       you: { group: 'say', hint: 'One tap a day, see how your state answered' } },
     { id: 'missions', label: 'Globe', icon: Globe2, tone: 'volunteer', nav: 'main', feature: 'missions_globe',
       you: { group: 'do', hint: 'Missions and work near you, on the globe' } },
+    { id: 'spots', label: 'Spot something', icon: Eye, tone: 'volunteer', nav: 'main', feature: 'spots', public: true,
+      you: { group: 'do', hint: 'A pothole, litter: a photo, a place, one line' } },
     { id: 'work', label: 'Open Work', icon: Hammer, tone: 'volunteer', nav: 'main', feature: 'open_work',
       you: { group: 'do', hint: 'Good work near you and online' } },
     { id: 'program', label: PROGRAM_NAME, icon: Sprout, tone: 'volunteer', nav: 'main', feature: 'volunteer_program',

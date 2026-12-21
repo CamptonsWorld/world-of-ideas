@@ -22,6 +22,7 @@ const NOUNS = {
     agenda_item: 'nomination',
     policy_draft: 'policy draft',
     mission: 'mission',
+    spot: 'spot',
     role: 'role',
     agent: 'agent',
     agent_post: 'agent post',

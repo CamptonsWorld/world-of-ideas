@@ -59,6 +59,7 @@ import FlagshipBanner from './components/flagship/FlagshipBanner';
 import JoinFirst from './join/JoinFirst';
 import { noteJoined } from './join/joined';
 import { useNewcomer, useNewcomerWatch } from './join/newcomer';
+const SpotsPage = lazy(() => import('./spots/SpotsPage'));
 const StartHerePage = lazy(() => import('./launch/StartHerePage'));
 const ChallengesPage = lazy(() => import('./launch/ChallengesPage'));
 const QuestionPage = lazy(() => import('./launch/QuestionPage'));
@@ -98,6 +99,7 @@ const ITEM_LINKS = {
     legal: { page: 'legal', key: 'woi_open_legal_doc', event: 'woi-open-legal' },
     board: { page: 'leaderboard', key: 'woi_open_board', event: 'woi-open-board' },
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
+    spot: { page: 'spots', key: 'woi_open_spot_id', event: 'woi-open-spot' },
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
     sponsor_ask: { page: 'sponsors', key: 'woi_open_sponsor_ask_id', event: 'woi-open-sponsor-ask' },
     helpers: { page: 'helpers', key: 'woi_open_helpers', event: 'woi-open-helpers' },
@@ -475,6 +477,7 @@ function AppContent() {
             {currentPage === 'opportunities' && <Gate page feature="roles_marketplace"><OpportunitiesPage /></Gate>}
             {currentPage === 'legal' && <LegalPage />}
             {(currentPage === 'missions' || currentPage === 'map') && <Gate page feature="missions_globe"><MissionsPage /></Gate>}
+            {v2 && currentPage === 'spots' && <Gate page feature="spots"><SpotsPage /></Gate>}
             {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
             {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
             {currentPage === 'work' && <Gate page feature="open_work"><OpenWorkPage /></Gate>}
