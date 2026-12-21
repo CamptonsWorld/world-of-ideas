@@ -8,6 +8,7 @@ import { supabase } from '../../supabaseClient';
 import { categoryLabel } from '../../data/categories';
 import { Page, PageHeader, Section, Stat, Card, List, Item, Lead, Empty, Chip, compact, timeAgo } from '../../redesign/ui';
 import './impact-dashboard.css';
+import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
 
 export const loadImpact = async (groupId = null, examples = false) => {
     const { data, error } = await supabase.rpc('impact_dashboard', { p_group_id: groupId, p_examples: examples });
@@ -102,7 +103,7 @@ export default function ImpactDashboard({ groupId = null, embedded = false }) {
 
     const body = (
         <div data-tone="ranks" className="imp">
-            {examples && (
+            {SHOW_EXAMPLE_LABELS && examples && (
                 <div className="imp-example" role="note">
                     <Info size={16} aria-hidden="true" />
                     <span><b>Example numbers.</b> Nothing real has been counted here yet, so this shows the demo community. It switches to real totals on its own once members finish tasks, missions and volunteer days.</span>
@@ -184,7 +185,7 @@ export default function ImpactDashboard({ groupId = null, embedded = false }) {
         <Page>
             <PageHeader icon={BarChart3} eyebrow="Impact" title="What we've done together"
                 subtitle="Public totals from every idea, club and mission on World of Ideas."
-                actions={examples ? <Chip tone="gold">Example numbers</Chip> : null} />
+                actions={SHOW_EXAMPLE_LABELS && examples ? <Chip tone="gold">Example numbers</Chip> : null} />
             {body}
         </Page>
     );

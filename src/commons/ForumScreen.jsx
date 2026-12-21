@@ -12,6 +12,7 @@ import * as api from './commonsApi';
 import '../redesign/club/team.css';
 import './commons.css';
 import SummaryCard from '../summaries/SummaryCard';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 // Photos go to our own storage (the same uploader as idea and club posts), so
 // they show inline; signed-out visitors get no photo button.
@@ -97,7 +98,7 @@ const ThreadView = ({ id, boards, onBack, ctx, initialReply }) => {
                             {t.locked && <Chip><Lock size={12} /> Locked</Chip>}
                             {t.answered_comment_id && <Chip tone="go"><CheckCircle2 size={12} /> Answered</Chip>}
                             {t.ai_assisted && <Chip hue="ai"><Sparkles size={12} /> Drafted with AI</Chip>}
-                            {demo && <span className="cm-example">Example</span>}
+                            {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
                         </div>
                         <h1 className="ds-h2" style={{ margin: '10px 0 6px', fontSize: 'var(--t-xl)' }}>{t.title}</h1>
                         <div className="cm-meta" style={{ marginBottom: 'var(--s3)' }}>
@@ -244,7 +245,7 @@ const ForumScreen = () => {
                                                             {board === 'all' && b && <Chip hue="forum">{b.emoji} {b.name}</Chip>}
                                                             {t.answered_comment_id && <Chip tone="go">Answered</Chip>}
                                                             {t.locked && <Chip><Lock size={12} /></Chip>}
-                                                            {api.isDemo(t) && <span className="cm-example">Example</span>}
+                                                            {SHOW_EXAMPLE_LABELS && api.isDemo(t) && <span className="cm-example">Example</span>}
                                                         </div>
                                                         <h3 className="cm-title">{t.title}</h3>
                                                         <div className="cm-meta">{nameOf(t.author_profile)} · {t.comments} {t.comments === 1 ? 'reply' : 'replies'} · active {timeAgo(t.last_activity_at)}</div>

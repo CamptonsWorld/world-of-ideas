@@ -16,6 +16,7 @@ import * as api from './commonsApi';
 import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const login = () => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'login' }));
 const PIPE = api.AGENDA_STAGES.filter((s) => s.id !== 'closed');
@@ -60,7 +61,7 @@ const TopList = ({ ctx, onNominate }) => {
                                         <div className="cm-meta">
                                             <Chip>{r.category}</Chip>
                                             {r.agenda_stage && <Chip hue="civic"><Flag size={12} /> Agenda: {api.stageOf(r.agenda_stage).label}</Chip>}
-                                            {demo && <span className="cm-example">Example</span>}
+                                            {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
                                         </div>
                                         <button type="button" className="cm-title" style={{ background: 'none', border: 0, padding: 0, cursor: demo ? 'default' : 'pointer', textAlign: 'left' }}
                                             onClick={() => !demo && openIdea(r.idea_id)}>{r.title}</button>
@@ -200,7 +201,7 @@ const AgendaList = ({ ctx, onDraft, onNominate, reload }) => {
                             <Card key={it.id}>
                                 <div className="cm-meta" style={{ justifyContent: 'space-between' }}>
                                     <span className="ds-row" style={{ '--gap': '6px' }}><Chip hue="civic">{st.label}</Chip><StageSteps stage={it.stage} /></span>
-                                    {demo && <span className="cm-example">Example</span>}
+                                    {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
                                 </div>
                                 <button type="button" className="cm-title" style={{ background: 'none', border: 0, padding: 0, cursor: demo ? 'default' : 'pointer', textAlign: 'left' }}
                                     onClick={() => !demo && openIdea(it.idea_id)}>{it.idea?.title || 'An idea'}</button>
@@ -332,7 +333,7 @@ const PolicyView = ({ id, ctx, onBack, onEdit }) => {
                         <span>{api.SCOPES[d.scope]}{d.place ? ` · ${d.place}` : ''}</span>
                         <span>· version {d.version}</span>
                         {d.ai_assisted && <Chip hue="ai"><Sparkles size={12} /> Drafted with a helper</Chip>}
-                        {demo && <span className="cm-example">Example</span>}
+                        {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
                     </div>
                     <div className="cm-doc-paper">
                         <h1 className="ds-h1" style={{ marginTop: 0 }}>{d.title}</h1>
@@ -445,7 +446,7 @@ const PolicyList = ({ ctx, onOpen, onNew, reload }) => {
                             <div className="cm-meta">
                                 <Chip hue="civic">{api.POLICY_KINDS[d.kind]}</Chip>
                                 <Chip tone={d.status === 'sent' ? 'go' : d.status === 'ready' ? 'brand' : d.status === 'archived' ? undefined : 'gold'}>{api.POLICY_STATUS[d.status]?.label}</Chip>
-                                {api.isDemo(d) && <span className="cm-example">Example</span>}
+                                {SHOW_EXAMPLE_LABELS && api.isDemo(d) && <span className="cm-example">Example</span>}
                             </div>
                             <h3 className="cm-title">{d.title}</h3>
                             <p className="cm-clamp ds-small" style={{ margin: '0 0 8px', color: 'var(--ink-2)' }}>{d.summary}</p>

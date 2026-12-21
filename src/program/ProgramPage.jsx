@@ -17,6 +17,7 @@ import {
     makeLetter, myLetters, prettyCode, letterLink,
 } from './api';
 import './program.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const TEMPLATE_KEY = 'woi_post_mission_template';
 
@@ -90,7 +91,7 @@ function CrewCard({ crew, progress, reload }) {
         <Card>
             <div className="ds-row ds-wrap" style={{ justifyContent: 'space-between', '--gap': '8px' }}>
                 <h3 className="ds-h3" style={{ margin: 0 }}><Users size={18} aria-hidden="true" /> {trackInfo(crew.track).label} crew, {crew.place}</h3>
-                {crew.is_seed && <Chip>Example</Chip>}
+                {SHOW_EXAMPLE_LABELS && crew.is_seed && <Chip>Example</Chip>}
             </div>
             <p className="ds-muted pg-small">{crew.members.length} of 8 people{crew.captain_id ? '' : ' · needs a captain'}</p>
             <List>

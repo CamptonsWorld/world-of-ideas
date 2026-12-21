@@ -14,6 +14,7 @@ import { flagshipsInOrder, flagshipPhase, daysUntil } from '../../data/flagshipM
 import { stateName } from '../../data/usStates';
 import { flagshipStates, getMyState } from '../../launch/api';
 import { OPEN_FLAGSHIP_KEY } from './api';
+import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
 
 const REFRESH_MS = 60 * 1000;
 
@@ -94,7 +95,7 @@ export default function FlagshipBanner() {
         setCurrentPage('flagship');
         setTimeout(() => window.dispatchEvent(new Event('woi-open-flagship')), 0);
     };
-    const label = [`${next.name}: ${next.dateLabel}.`, states && `${states.example ? 'Example: ' : ''}${countText}.`, states && `${mine}.`, 'See the plan']
+    const label = [`${next.name}: ${next.dateLabel}.`, states && `${SHOW_EXAMPLE_LABELS && states.example ? 'Example: ' : ''}${countText}.`, states && `${mine}.`, 'See the plan']
         .filter(Boolean).join(' ');
     return (
         <button type="button" onClick={open} aria-label={label} className="woi-flagship-banner"
@@ -116,7 +117,7 @@ export default function FlagshipBanner() {
                         </span>
                         <span><strong style={{ fontVariantNumeric: 'tabular-nums' }}>{lit}</strong> of {states.total} states lit</span>
                         <span style={{ fontWeight: 700 }}>{mine}</span>
-                        {states.example && <span style={{ fontSize: '0.7rem', fontWeight: 800, padding: '1px 7px', borderRadius: 99, background: 'var(--bg-pill, rgba(127,127,127,0.18))' }}>Example</span>}
+                        {SHOW_EXAMPLE_LABELS && states.example && <span style={{ fontSize: '0.7rem', fontWeight: 800, padding: '1px 7px', borderRadius: 99, background: 'var(--bg-pill, rgba(127,127,127,0.18))' }}>Example</span>}
                     </span>
                 )}
             </span>

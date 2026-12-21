@@ -6,6 +6,7 @@ import { useAppContext } from '../context/AppContext';
 import { ui } from '../components/plan/ui';
 import DailyQuestionCard, { ResultBars } from './DailyQuestionCard';
 import { OPEN_QUESTION_KEY, QUESTION_THEMES, getQuestionArchive, suggestQuestion } from './api';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fmtDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -90,7 +91,7 @@ function Archive() {
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
                         <span style={ui.muted}>{fmtDay(q.ask_on)}</span>
                         <span style={ui.chip}>{QUESTION_THEMES[q.theme] || 'Just for fun'}</span>
-                        {q.results?.example && <span style={ui.chip}>Example</span>}
+                        {SHOW_EXAMPLE_LABELS && q.results?.example && <span style={ui.chip}>Example</span>}
                     </div>
                     <strong dir="auto">{q.question}</strong>
                     {q.results && <ResultBars choices={q.choices} counts={q.results.counts} total={q.results.total} mine={q.mine} />}

@@ -33,29 +33,29 @@ const poll = (id, q, kind, scope, topic, voters, options, extra = {}) => ({
 });
 
 export const DEMO_POLLS = [
-    poll('demo-p1', 'Climate change is the most important problem my country faces.', 'scale', 'world', 'ecology', 5120,
-        [['Strongly disagree', 461], ['Disagree', 563], ['Not sure', 614], ['Agree', 1587], ['Strongly agree', 1895]],
+    poll('demo-p1', 'Climate change is the most important problem my country faces.', 'scale', 'world', 'ecology', 380,
+        [['Strongly disagree', 34], ['Disagree', 42], ['Not sure', 45], ['Agree', 118], ['Strongly agree', 141]],
         { is_featured: true, details: 'Agree or disagree, from where you live.', author_name: 'World of Ideas', curated: true,
           demo_countries: [
-              { country: 'US', voters: 1630, split: [0.13, 0.15, 0.12, 0.28, 0.32] }, { country: 'IN', voters: 702, split: [0.05, 0.08, 0.12, 0.33, 0.42] },
-              { country: 'GB', voters: 488, split: [0.07, 0.1, 0.13, 0.33, 0.37] }, { country: 'BR', voters: 371, split: [0.06, 0.09, 0.15, 0.31, 0.39] },
-              { country: 'NG', voters: 254, split: [0.08, 0.1, 0.17, 0.32, 0.33] }, { country: 'DE', voters: 241, split: [0.08, 0.12, 0.1, 0.34, 0.36] },
-              { country: 'PH', voters: 166, split: [0.04, 0.06, 0.1, 0.3, 0.5] }, { country: 'CA', voters: 151, split: [0.09, 0.12, 0.12, 0.31, 0.36] },
+              { country: 'US', voters: 121, split: [0.13, 0.15, 0.12, 0.28, 0.32] }, { country: 'IN', voters: 52, split: [0.05, 0.08, 0.12, 0.33, 0.42] },
+              { country: 'GB', voters: 36, split: [0.07, 0.1, 0.13, 0.33, 0.37] }, { country: 'BR', voters: 28, split: [0.06, 0.09, 0.15, 0.31, 0.39] },
+              { country: 'NG', voters: 19, split: [0.08, 0.1, 0.17, 0.32, 0.33] }, { country: 'DE', voters: 18, split: [0.08, 0.12, 0.1, 0.34, 0.36] },
+              { country: 'PH', voters: 12, split: [0.04, 0.06, 0.1, 0.3, 0.5] }, { country: 'CA', voters: 11, split: [0.09, 0.12, 0.12, 0.31, 0.36] },
           ] }),
-    poll('demo-p2', 'Should every city publish its budget as a simple, searchable website?', 'yes_no', 'world', 'policy', 3410,
-        [['Yes', 2802], ['No', 301], ['Not sure', 307]], { is_featured: true, author_name: 'Sam Okafor',
-          demo_countries: [{ country: 'US', voters: 1210, split: [0.81, 0.1, 0.09] }, { country: 'MX', voters: 340, split: [0.86, 0.06, 0.08] }, { country: 'KE', voters: 212, split: [0.88, 0.05, 0.07] }] }),
-    poll('demo-p3', 'What would most improve your neighborhood this year?', 'multi', 'community', 'infrastructure', 1260,
-        [['Safer streets for walking and biking', 611], ['More trees and shade', 498], ['A community garden or fridge', 352], ['Better bus service', 540], ['A place for teens to hang out', 287]],
+    poll('demo-p2', 'Should every city publish its budget as a simple, searchable website?', 'yes_no', 'world', 'policy', 269,
+        [['Yes', 221], ['No', 24], ['Not sure', 24]], { is_featured: true, author_name: 'Sam Okafor',
+          demo_countries: [{ country: 'US', voters: 95, split: [0.81, 0.1, 0.09] }, { country: 'MX', voters: 27, split: [0.86, 0.06, 0.08] }, { country: 'KE', voters: 17, split: [0.88, 0.05, 0.07] }] }),
+    poll('demo-p3', 'What would most improve your neighborhood this year?', 'multi', 'community', 'infrastructure', 115,
+        [['Safer streets for walking and biking', 56], ['More trees and shade', 46], ['A community garden or fridge', 32], ['Better bus service', 49], ['A place for teens to hang out', 26]],
         { details: 'Pick up to two.' }),
-    poll('demo-p4', 'Which skill do you wish your school had taught you?', 'choice', 'community', 'education', 842,
-        [['Personal money and taxes', 352], ['Cooking', 121], ['Fixing things', 166], ['Speaking up at a public meeting', 203]],
+    poll('demo-p4', 'Which skill do you wish your school had taught you?', 'choice', 'community', 'education', 82,
+        [['Personal money and taxes', 34], ['Cooking', 12], ['Fixing things', 16], ['Speaking up at a public meeting', 20]],
         { results_mode: 'live', author_name: 'Jordan Rivers' }),
-    poll('demo-p5', 'Which part of the right to repair bill matters most to you?', 'choice', 'community', 'business', 318,
-        [['Fair prices for parts', 101], ['Repair manuals', 79], ['Software tools to diagnose problems', 138]],
+    poll('demo-p5', 'Which part of the right to repair bill matters most to you?', 'choice', 'community', 'business', 36,
+        [['Fair prices for parts', 11], ['Repair manuals', 9], ['Software tools to diagnose problems', 16]],
         { curated: true, bill_id: 'demo-b1', author_name: 'World of Ideas', details: 'A curated poll on the example bill EX-101.' }),
-    poll('demo-p6', 'Would you use a shared tool library if one opened near you?', 'yes_no', 'community', 'philanthropy', 955,
-        [['Yes', 701], ['No', 98], ['Not sure', 156]], { status: 'closed', closes_at: ago(48), author_name: 'Alex Kim' }),
+    poll('demo-p6', 'Would you use a shared tool library if one opened near you?', 'yes_no', 'community', 'philanthropy', 91,
+        [['Yes', 67], ['No', 9], ['Not sure', 15]], { status: 'closed', closes_at: ago(48), author_name: 'Alex Kim' }),
 ];
 
 const bill = (id, extra) => ({
@@ -72,7 +72,7 @@ export const DEMO_BILLS = [
         key_points: ['Breakfast and lunch for all public school students', 'No forms or income checks', 'State pays the cost difference'],
         case_for: [{ text: 'Removes the stigma of free-lunch lines.', source: 'https://example.org/evidence/meal-stigma' }, { text: 'Hungry students learn less.' }],
         case_against: [{ text: 'Costs the state budget money each year.', source: 'https://example.org/evidence/meal-costs' }, { text: 'Some families could already pay.' }],
-        supports: 388, opposes: 142, unsures: 51, voters: 581, voters_local: 194, followers: 287,
+        supports: 254, opposes: 93, unsures: 33, voters: 380, voters_local: 127, followers: 188,
         updates: [{ stage: 'introduced', note: 'Filed with sponsors from both parties.', created_at: ago(720) }, { stage: 'committee', note: 'Passed the Education Committee.', created_at: ago(336) }, { stage: 'floor', note: 'Scheduled for a full vote.', created_at: ago(72) }],
     }),
     bill('demo-b1', {
@@ -82,7 +82,7 @@ export const DEMO_BILLS = [
         key_points: ['Parts, tools and manuals at fair prices', 'Applies to new machines sold after next July', 'Does not require sharing trade secrets'],
         case_for: [{ text: 'Farmers lose days waiting for a dealer during harvest.', source: 'https://example.org/evidence/repair-delays' }, { text: 'Independent shops keep money in rural towns.' }],
         case_against: [{ text: 'Makers say unofficial repairs can break safety and emissions systems.', source: 'https://example.org/evidence/safety-concerns' }, { text: 'Could raise prices for new machines.' }],
-        supports: 214, opposes: 61, unsures: 37, voters: 312, voters_local: 104, followers: 512,
+        supports: 154, opposes: 44, unsures: 26, voters: 224, voters_local: 75, followers: 368,
         updates: [{ stage: 'introduced', note: 'Filed by a group of members from rural districts.', created_at: ago(480) }, { stage: 'committee', note: 'Sent to the Agriculture Committee.', created_at: ago(216) }],
     }),
     bill('demo-b3', {
@@ -92,7 +92,7 @@ export const DEMO_BILLS = [
         key_points: ['Applies to residential streets only', 'Cities choose; nothing changes unless they act', 'Signs required at entry points'],
         case_for: [{ text: 'Pedestrians are far more likely to survive a crash at 20 mph than at 30 mph.', source: 'https://example.org/evidence/speed-survival' }],
         case_against: [{ text: 'Drivers may ignore limits without enforcement.', source: 'https://example.org/evidence/enforcement' }, { text: 'Patchwork limits could confuse visitors.' }],
-        supports: 96, opposes: 74, unsures: 29, voters: 199, voters_local: 66, followers: 133,
+        supports: 74, opposes: 57, unsures: 22, voters: 153, voters_local: 51, followers: 102,
         updates: [{ stage: 'introduced', note: 'Filed after a petition from several towns.', created_at: ago(144) }],
     }),
 ];

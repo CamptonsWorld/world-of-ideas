@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { supabase } from '../supabaseClient';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const ACTIVITY_CACHE_KEY = 'woi_cached_activity_feed_v2';
 const ACTIVITY_CACHE_META_KEY = 'woi_cached_activity_feed_meta_v2';
@@ -263,7 +264,7 @@ const ActivityItem = ({ activity, onClick }) => {
             </div>
             <div style={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                 <span style={{ fontWeight: 'bold' }}>{displayUser}</span>
-                {activity.example && <ExampleChip />}
+                {SHOW_EXAMPLE_LABELS && activity.example && <ExampleChip />}
                 <span className="text-dim" style={{ fontSize: '0.8rem' }}>{activity.action}</span>
                 <span style={{ fontWeight: 'bold', color: 'var(--color-primary)' }}>{activity.target}</span>
                 {/* Re-calculate time or pass it in. If formatted time is passed in activity.time (which is an object), we need to format it. 

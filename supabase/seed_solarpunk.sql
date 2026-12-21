@@ -43,7 +43,7 @@ City food-waste diversion budgets, grocery tax deductions for donations, and co-
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 1284, null, null, null,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 380, null, null, null,
    $woi${"categories":["food"],"problem":"The world grows enough calories for everyone, yet roughly 700 million people still go hungry, and about a third of all food is lost or wasted. Hunger is a logistics and income problem far more than a farming problem.","isLocal":false,"starterSet":"solarpunk","flagship":"zero-hunger-grid"}$woi$::jsonb, $woi$[{"title":"Logistics lead","desc":"Design the same-day pickup and delivery network."},{"title":"Urban farmer","desc":"Plan and tend the first food forests."},{"title":"App developer","desc":"Build the surplus matching app."},{"title":"Community organizer","desc":"Sign up donors, pantries and drivers."}]$woi$::jsonb, $woi$["vehicles","land","software","funding"]$woi$::jsonb,
    now() - interval '5 hours'),
   (md5('woi-solarpunk-2')::uuid, $woi$House Everyone: Housing First at City Scale$woi$, $woi$urban$woi$, array[$woi$urban$woi$, $woi$solarpunk$woi$, $woi$housing$woi$, $woi$homelessness$woi$, $woi$modular$woi$, $woi$housing first$woi$],
@@ -71,7 +71,7 @@ People housed, share still housed after 12 months (the goal is above 85%), and e
 
 HOW IT'S FUNDED
 Federal housing vouchers, Medicaid for services, and the shelter, ER and jail money the city saves.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 1197, $woi$Houston, TX$woi$, 29.7604, -95.3698,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 358, $woi$Houston, TX$woi$, 29.7604, -95.3698,
    $woi${"categories":["urban"],"problem":"On one night in January 2024 the US counted about 770,000 people without a home, the highest ever recorded. Shelters and sweeps cost cities a fortune and rarely end anyone's homelessness.","isLocal":true,"starterSet":"solarpunk","location":{"city":"Houston, TX","lat":29.7604,"lng":-95.3698}}$woi$::jsonb, $woi$[{"title":"Housing policy lead","desc":"Bring city agencies onto one plan."},{"title":"Modular architect","desc":"Design units that ship and stack quickly."},{"title":"Caseworker","desc":"Support tenants after move-in."},{"title":"Data engineer","desc":"Build the shared by-name list."}]$woi$::jsonb, $woi$["land","factory","permits","funding"]$woi$::jsonb,
    now() - interval '10 hours'),
   (md5('woi-solarpunk-3')::uuid, $woi$Clean Water Commons$woi$, $woi$sustainability$woi$, array[$woi$sustainability$woi$, $woi$solarpunk$woi$, $woi$water$woi$, $woi$solar$woi$, $woi$sensors$woi$, $woi$global health$woi$],
@@ -102,7 +102,7 @@ Water sales cover operations; donors and climate funds cover the first installat
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 1043, null, null, null,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 318, null, null, null,
    $woi${"categories":["sustainability"],"problem":"About 2 billion people still lack safely managed drinking water. A large share of rural water pumps in sub-Saharan Africa are broken at any time, because nobody knows they failed and there is no money to fix them.","isLocal":false,"starterSet":"solarpunk","flagship":"clean-water-commons"}$woi$::jsonb, $woi$[{"title":"Water engineer","desc":"Size pumps and filters for each site."},{"title":"Hardware hacker","desc":"Build low-cost sensor kits."},{"title":"Translator","desc":"Make guides work in local languages."},{"title":"Field coordinator","desc":"Work with village committees."}]$woi$::jsonb, $woi$["solar","sensors","tools","funding"]$woi$::jsonb,
    now() - interval '15 hours'),
   (md5('woi-solarpunk-4')::uuid, $woi$Solar Commons: Neighborhood-Owned Microgrids$woi$, $woi$energy$woi$, array[$woi$energy$woi$, $woi$solarpunk$woi$, $woi$solar$woi$, $woi$microgrid$woi$, $woi$energy democracy$woi$, $woi$resilience$woi$],
@@ -133,7 +133,7 @@ Co-op member shares, federal clean energy tax credits, and green bank loans repa
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 986, $woi$San Juan, PR$woi$, 18.4655, -66.1057,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 304, $woi$San Juan, PR$woi$, 18.4655, -66.1057,
    $woi${"categories":["energy"],"problem":"Power outages are getting longer as storms and heat waves get worse, and households pay utility bills that send money out of the neighborhood. Around 685 million people worldwide still have no electricity at all.","isLocal":true,"starterSet":"solarpunk","flagship":"solar-commons","location":{"city":"San Juan, PR","lat":18.4655,"lng":-66.1057}}$woi$::jsonb, $woi$[{"title":"Electrical engineer","desc":"Design the microgrid and battery hub."},{"title":"Co-op organizer","desc":"Set up member ownership and governance."},{"title":"Finance lead","desc":"Structure the loans and tax credits."},{"title":"Developer","desc":"Build the energy-sharing dashboard."}]$woi$::jsonb, $woi$["solar","electronics","permits","funding"]$woi$::jsonb,
    now() - interval '20 hours'),
   (md5('woi-solarpunk-5')::uuid, $woi$Public AI: An Open Utility for Every Community$woi$, $woi$ai$woi$, array[$woi$ai$woi$, $woi$solarpunk$woi$, $woi$ai$woi$, $woi$public goods$woi$, $woi$open source$woi$, $woi$governance$woi$],
@@ -161,7 +161,7 @@ Public services using it, hours of staff time saved, applications completed, and
 
 HOW IT'S FUNDED
 Public research budgets, philanthropy, and the license fees cities already pay for closed tools.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 954, null, null, null,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 295, null, null, null,
    $woi${"categories":["ai"],"problem":"The most powerful AI is controlled by a handful of companies. Schools, clinics, small towns and nonprofits pay retail prices for tools built for someone else's goals, and their data trains models they never share in.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"AI specialist","desc":"Fine-tune and evaluate the open models."},{"title":"Policy maker","desc":"Write the governance and data trust rules."},{"title":"Infrastructure engineer","desc":"Run the shared computing pool."},{"title":"Ethicist","desc":"Run bias and safety audits."}]$woi$::jsonb, $woi$["cloud","server","software","funding"]$woi$::jsonb,
    now() - interval '25 hours'),
   (md5('woi-solarpunk-6')::uuid, $woi$The Free Learning Commons$woi$, $woi$education$woi$, array[$woi$education$woi$, $woi$solarpunk$woi$, $woi$education$woi$, $woi$ai tutor$woi$, $woi$mentorship$woi$, $woi$open curriculum$woi$],
@@ -189,7 +189,7 @@ Reading and math gains per term, attendance, and mentor retention.
 
 HOW IT'S FUNDED
 Education ministries, development banks and a sponsor-a-learner program.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 912, null, null, null,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 284, null, null, null,
    $woi${"categories":["education"],"problem":"About 250 million children are out of school, and many more are in school without learning to read well. Good tutoring works better than almost anything else in education, but it has always been a luxury.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Educator","desc":"Adapt the curriculum and train mentors."},{"title":"AI specialist","desc":"Shrink the tutor to run on low-cost devices."},{"title":"Translator","desc":"Localize lessons."},{"title":"Hardware engineer","desc":"Pick rugged solar tablets."}]$woi$::jsonb, $woi$["electronics","solar","software","funding"]$woi$::jsonb,
    now() - interval '30 hours'),
   (md5('woi-solarpunk-7')::uuid, $woi$Health in Every Village$woi$, $woi$health$woi$, array[$woi$health$woi$, $woi$solarpunk$woi$, $woi$healthcare$woi$, $woi$community health workers$woi$, $woi$ai triage$woi$],
@@ -220,7 +220,7 @@ Health ministries, global health funds, and insurance schemes that pay per visit
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 879, null, null, null,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 275, null, null, null,
    $woi${"categories":["health"],"problem":"Half the world still lacks full coverage of essential health services. Most deaths from treatable illness happen far from a doctor, in places where a trained neighbor could have caught the problem early.","isLocal":false,"starterSet":"solarpunk","flagship":"health-every-village"}$woi$::jsonb, $woi$[{"title":"Nurse trainer","desc":"Train and supervise health workers."},{"title":"Mobile developer","desc":"Build the offline triage app."},{"title":"Epidemiologist","desc":"Design outbreak detection."},{"title":"Program manager","desc":"Run payroll and supply chains."}]$woi$::jsonb, $woi$["electronics","lab","vehicles","funding"]$woi$::jsonb,
    now() - interval '35 hours'),
   (md5('woi-solarpunk-8')::uuid, $woi$Trillion Trees, Counted Honestly$woi$, $woi$ecology$woi$, array[$woi$ecology$woi$, $woi$solarpunk$woi$, $woi$reforestation$woi$, $woi$satellites$woi$, $woi$carbon$woi$, $woi$biodiversity$woi$],
@@ -248,7 +248,7 @@ Hectares restored, survival rate after 3 years, species diversity and income pai
 
 HOW IT'S FUNDED
 Verified carbon and biodiversity credits, corporate climate budgets, and public land restoration funds.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 845, null, null, null,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 266, null, null, null,
    $woi${"categories":["ecology"],"problem":"Many tree-planting pledges plant fast and walk away, and a large share of saplings die. Carbon credits for trees that no longer exist have damaged trust in climate finance.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Ecologist","desc":"Choose species and restoration methods."},{"title":"Remote sensing analyst","desc":"Build the satellite counting model."},{"title":"Community liaison","desc":"Work with landholders."},{"title":"Drone pilot","desc":"Fly ground-truth surveys."}]$woi$::jsonb, $woi$["drones","land","cloud","funding"]$woi$::jsonb,
    now() - interval '40 hours'),
   (md5('woi-solarpunk-9')::uuid, $woi$Regenerative Farm Transition Fund$woi$, $woi$food$woi$, array[$woi$food$woi$, $woi$solarpunk$woi$, $woi$regenerative agriculture$woi$, $woi$soil$woi$, $woi$farmers$woi$, $woi$carbon$woi$],
@@ -276,7 +276,7 @@ Soil organic matter, water infiltration, yields, farm income and fertilizer use.
 
 HOW IT'S FUNDED
 Conservation programs, food companies' supply-chain climate goals, and revolving loans.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 812, null, null, null,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 257, null, null, null,
    $woi${"categories":["food"],"problem":"Healthy soil stores carbon, holds water and grows nutritious food, but farmers who switch from conventional methods often lose money for the first few years. Most cannot take that risk alone.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Agronomist","desc":"Advise farms on the transition."},{"title":"Data scientist","desc":"Build soil carbon estimates."},{"title":"Finance lead","desc":"Design the income guarantee."},{"title":"Buyer liaison","desc":"Sign institutional buyers."}]$woi$::jsonb, $woi$["land","tools","sensors","funding"]$woi$::jsonb,
    now() - interval '45 hours'),
   (md5('woi-solarpunk-10')::uuid, $woi$Library of Things and Repair Cafés on Every Block$woi$, $woi$community$woi$, array[$woi$community$woi$, $woi$solarpunk$woi$, $woi$repair$woi$, $woi$sharing economy$woi$, $woi$circular economy$woi$, $woi$right to repair$woi$],
@@ -304,7 +304,7 @@ Items borrowed, kilograms of waste avoided, repairs completed and money saved by
 
 HOW IT'S FUNDED
 Library budgets, small memberships, and municipal waste reduction grants.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 788, $woi$Portland, OR$woi$, 45.5152, -122.6784,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 251, $woi$Portland, OR$woi$, 45.5152, -122.6784,
    $woi${"categories":["community"],"problem":"The average household drill is used for minutes in its lifetime. Broken electronics go straight to landfill because repair is hard to find, and the world throws away tens of millions of tonnes of e-waste every year.","isLocal":true,"starterSet":"solarpunk","location":{"city":"Portland, OR","lat":45.5152,"lng":-122.6784}}$woi$::jsonb, $woi$[{"title":"Repair expert","desc":"Lead repair cafés and teach."},{"title":"Librarian","desc":"Run lending and inventory."},{"title":"Developer","desc":"Build the borrowing app."},{"title":"Community manager","desc":"Recruit volunteers."}]$woi$::jsonb, $woi$["tools","office","software","3dprint"]$woi$::jsonb,
    now() - interval '50 hours'),
   (md5('woi-solarpunk-11')::uuid, $woi$People's Budget: Participatory Budgeting Everywhere$woi$, $woi$policy$woi$, array[$woi$policy$woi$, $woi$solarpunk$woi$, $woi$participatory budgeting$woi$, $woi$democracy$woi$, $woi$civic tech$woi$],
@@ -332,7 +332,7 @@ Number of participants (especially young and low-income residents), projects bui
 
 HOW IT'S FUNDED
 Funded from the existing budget; the platform itself is open source.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 764, null, null, null,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 244, null, null, null,
    $woi${"categories":["policy"],"problem":"Most people feel they have no say in how public money is spent. Turnout in local elections is often low, and budget documents are hundreds of pages nobody reads.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Civic organizer","desc":"Run assemblies and outreach."},{"title":"Developer","desc":"Build the voting platform."},{"title":"Policy maker","desc":"Write the rules with the council."},{"title":"Translator","desc":"Reach every language group."}]$woi$::jsonb, $woi$["software","office","wifi"]$woi$::jsonb,
    now() - interval '55 hours'),
   (md5('woi-solarpunk-12')::uuid, $woi$Citizens' Assemblies for the Big Decisions$woi$, $woi$civil_rights$woi$, array[$woi$civil_rights$woi$, $woi$solarpunk$woi$, $woi$deliberative democracy$woi$, $woi$citizens assembly$woi$, $woi$climate policy$woi$],
@@ -360,7 +360,7 @@ Recommendations adopted, member diversity, and public awareness and trust in the
 
 HOW IT'S FUNDED
 Government civic budgets and democracy foundations.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 741, null, null, null,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 238, null, null, null,
    $woi${"categories":["civil_rights"],"problem":"Polarization makes it hard for elected officials to act on long-term issues like climate. Assemblies in Ireland and France showed ordinary people can reach thoughtful agreement when they have time, information and fair process.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Facilitator","desc":"Guide small-group deliberation."},{"title":"Researcher","desc":"Prepare balanced evidence."},{"title":"Policy maker","desc":"Secure the government commitment."},{"title":"Videographer","desc":"Tell the story to the public."}]$woi$::jsonb, $woi$["office","software","funding"]$woi$::jsonb,
    now() - interval '60 hours'),
   (md5('woi-solarpunk-13')::uuid, $woi$FairTrace: See Who Made Everything You Buy$woi$, $woi$business$woi$, array[$woi$business$woi$, $woi$solarpunk$woi$, $woi$supply chain$woi$, $woi$fair trade$woi$, $woi$transparency$woi$, $woi$labor rights$woi$],
@@ -388,7 +388,7 @@ Brands participating, workers reached, issues fixed, and wage gains.
 
 HOW IT'S FUNDED
 Brand membership fees and ethical investors.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 718, null, null, null,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 232, null, null, null,
    $woi${"categories":["business"],"problem":"Supply chains hide forced labor, poverty wages and deforestation. Labels are easy to fake and audits are announced in advance.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Supply chain analyst","desc":"Map suppliers."},{"title":"Labor rights advocate","desc":"Design safe worker reporting."},{"title":"Data scientist","desc":"Link the records."},{"title":"Designer","desc":"Make the scan experience simple."}]$woi$::jsonb, $woi$["software","cloud","funding"]$woi$::jsonb,
    now() - interval '65 hours'),
   (md5('woi-solarpunk-14')::uuid, $woi$Silver Tsunami Co-op Conversions$woi$, $woi$economics$woi$, array[$woi$economics$woi$, $woi$solarpunk$woi$, $woi$worker cooperatives$woi$, $woi$employee ownership$woi$, $woi$wealth building$woi$],
@@ -416,7 +416,7 @@ Businesses converted, jobs kept, worker-owner wealth gained, and 5-year survival
 
 HOW IT'S FUNDED
 Community development finance, impact investors, and state employee ownership programs.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 695, null, null, null,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 226, null, null, null,
    $woi${"categories":["economics"],"problem":"Baby boomers own millions of small businesses, and many have no one to sell to. Those businesses are often closed or bought by private equity, and the jobs and wealth leave town.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Business advisor","desc":"Guide owners and workers."},{"title":"Lawyer","desc":"Handle conversion legal work."},{"title":"Finance lead","desc":"Run the conversion fund."},{"title":"Trainer","desc":"Teach co-op governance."}]$woi$::jsonb, $woi$["funding","software","office"]$woi$::jsonb,
    now() - interval '70 hours'),
   (md5('woi-solarpunk-15')::uuid, $woi$Community Land Trusts at Scale$woi$, $woi$economics$woi$, array[$woi$economics$woi$, $woi$solarpunk$woi$, $woi$land trust$woi$, $woi$affordable housing$woi$, $woi$anti-displacement$woi$],
@@ -447,7 +447,7 @@ City affordable housing funds, land donations and philanthropic capital.
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 672, null, null, null,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 219, null, null, null,
    $woi${"categories":["economics"],"problem":"Rising land prices push long-time residents and small businesses out of the neighborhoods they built. Affordable housing built with subsidies often converts to market rate after 15 to 30 years.","isLocal":false,"starterSet":"solarpunk","flagship":"community-land-trust"}$woi$::jsonb, $woi$[{"title":"Real estate lawyer","desc":"Write ground leases."},{"title":"Community organizer","desc":"Build the resident board."},{"title":"Finance lead","desc":"Structure purchases."},{"title":"Urban planner","desc":"Pick target neighborhoods."}]$woi$::jsonb, $woi$["land","funding","permits"]$woi$::jsonb,
    now() - interval '75 hours'),
   (md5('woi-solarpunk-16')::uuid, $woi$The 15-Minute Neighborhood Kit$woi$, $woi$urban$woi$, array[$woi$urban$woi$, $woi$solarpunk$woi$, $woi$15-minute city$woi$, $woi$walkability$woi$, $woi$car-free streets$woi$, $woi$urban design$woi$],
@@ -475,7 +475,7 @@ Share of residents with daily needs in 15 minutes, car trips, injuries, and loca
 
 HOW IT'S FUNDED
 Transportation safety budgets and health grants.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 649, $woi$Paris, France$woi$, 48.8566, 2.3522,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 213, $woi$Paris, France$woi$, 48.8566, 2.3522,
    $woi${"categories":["urban"],"problem":"Car-dependent design makes people spend hours in traffic, breathe dirty air and pay heavily for transport. Children and elderly people lose independence when nothing is in walking distance.","isLocal":true,"starterSet":"solarpunk","location":{"city":"Paris, France","lat":48.8566,"lng":2.3522}}$woi$::jsonb, $woi$[{"title":"Urban planner","desc":"Design the pilots."},{"title":"Data scientist","desc":"Build the access map."},{"title":"Community organizer","desc":"Co-design with residents."},{"title":"Designer","desc":"Make pilots beautiful."}]$woi$::jsonb, $woi$["permits","materials","sensors"]$woi$::jsonb,
    now() - interval '80 hours'),
   (md5('woi-solarpunk-17')::uuid, $woi$E-Cargo Bike Commons$woi$, $woi$infrastructure$woi$, array[$woi$infrastructure$woi$, $woi$solarpunk$woi$, $woi$e-bikes$woi$, $woi$cargo bikes$woi$, $woi$last mile$woi$, $woi$clean transport$woi$],
@@ -503,7 +503,7 @@ Trips taken, car and van miles replaced, emissions avoided and rider safety.
 
 HOW IT'S FUNDED
 Memberships, business subscriptions and city clean air funds.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 626, $woi$Amsterdam, Netherlands$woi$, 52.3676, 4.9041,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 206, $woi$Amsterdam, Netherlands$woi$, 52.3676, 4.9041,
    $woi${"categories":["infrastructure"],"problem":"Around half of car trips in many cities are under 5 miles, and delivery vans clog streets. Cargo bikes can carry kids and shopping, but they are expensive to buy.","isLocal":true,"starterSet":"solarpunk","location":{"city":"Amsterdam, Netherlands","lat":52.3676,"lng":4.9041}}$woi$::jsonb, $woi$[{"title":"Operations lead","desc":"Run the fleet."},{"title":"Bike mechanic","desc":"Keep bikes rolling."},{"title":"Developer","desc":"Build the booking app."},{"title":"Partnerships lead","desc":"Sign businesses."}]$woi$::jsonb, $woi$["vehicles","electronics","land","software"]$woi$::jsonb,
    now() - interval '85 hours'),
   (md5('woi-solarpunk-18')::uuid, $woi$Open Insulin and Open Medicine$woi$, $woi$biotech$woi$, array[$woi$biotech$woi$, $woi$solarpunk$woi$, $woi$open source$woi$, $woi$insulin$woi$, $woi$medicine access$woi$, $woi$biotech$woi$],
@@ -531,7 +531,7 @@ Cost per vial, people supplied, and regulatory approvals achieved.
 
 HOW IT'S FUNDED
 Philanthropy, public health budgets and sales at cost.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 604, null, null, null,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 200, null, null, null,
    $woi${"categories":["biotech"],"problem":"Insulin costs a few dollars to make, yet many people with diabetes ration it because of price. Essential generic medicines are still out of reach in much of the world.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Bioprocess engineer","desc":"Scale production."},{"title":"Regulatory expert","desc":"Navigate approvals."},{"title":"Researcher","desc":"Improve protocols."},{"title":"Lawyer","desc":"Handle licensing and patents."}]$woi$::jsonb, $woi$["lab","bio","factory","funding"]$woi$::jsonb,
    now() - interval '90 hours'),
   (md5('woi-solarpunk-19')::uuid, $woi$Mental Health Peer Circles$woi$, $woi$wellness$woi$, array[$woi$wellness$woi$, $woi$solarpunk$woi$, $woi$mental health$woi$, $woi$peer support$woi$, $woi$loneliness$woi$],
@@ -559,7 +559,7 @@ People reached, standard depression and anxiety scores over time, and referrals 
 
 HOW IT'S FUNDED
 Public health grants, employers and insurers.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 583, null, null, null,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 194, null, null, null,
    $woi${"categories":["wellness"],"problem":"Most people with depression or anxiety never get treatment, and there are far too few therapists. Loneliness harms health on the scale of smoking.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Psychologist","desc":"Supervise and train facilitators."},{"title":"Community organizer","desc":"Find host spaces."},{"title":"Developer","desc":"Build the circle finder."},{"title":"Peer facilitator","desc":"Lead circles."}]$woi$::jsonb, $woi$["office","software","funding"]$woi$::jsonb,
    now() - interval '95 hours'),
   (md5('woi-solarpunk-20')::uuid, $woi$The AI Dividend$woi$, $woi$economics$woi$, array[$woi$economics$woi$, $woi$solarpunk$woi$, $woi$basic income$woi$, $woi$ai$woi$, $woi$automation$woi$, $woi$economic justice$woi$],
@@ -587,7 +587,7 @@ Household stability, employment, health and education outcomes in pilots.
 
 HOW IT'S FUNDED
 Philanthropy for pilots; the levy for the permanent fund.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 561, null, null, null,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 188, null, null, null,
    $woi${"categories":["economics"],"problem":"AI may raise productivity sharply while displacing many jobs. If the gains go only to owners of the technology, inequality will grow and public support for AI will collapse.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Economist","desc":"Build the model."},{"title":"Policy maker","desc":"Draft legislation."},{"title":"Researcher","desc":"Evaluate pilots."},{"title":"Writer","desc":"Explain it to the public."}]$woi$::jsonb, $woi$["funding","software","cloud"]$woi$::jsonb,
    now() - interval '100 hours'),
   (md5('woi-solarpunk-21')::uuid, $woi$Early Warnings for All$woi$, $woi$global$woi$, array[$woi$global$woi$, $woi$solarpunk$woi$, $woi$disaster$woi$, $woi$early warning$woi$, $woi$climate adaptation$woi$, $woi$ai forecasting$woi$],
@@ -615,7 +615,7 @@ People covered, minutes from forecast to warning, and lives and assets protected
 
 HOW IT'S FUNDED
 Climate adaptation funds and development banks.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 540, null, null, null,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 182, null, null, null,
    $woi${"categories":["global"],"problem":"Countries with good early warning systems lose far fewer people to disasters, yet about half of countries still lack full coverage. A warning that arrives late, or in the wrong language, saves no one.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Meteorologist","desc":"Validate forecasts."},{"title":"Telecom engineer","desc":"Build alert channels."},{"title":"Community trainer","desc":"Run drills."},{"title":"Translator","desc":"Localize warnings."}]$woi$::jsonb, $woi$["cloud","sensors","wifi","funding"]$woi$::jsonb,
    now() - interval '105 hours'),
   (md5('woi-solarpunk-22')::uuid, $woi$Seed Libraries for a Changing Climate$woi$, $woi$food$woi$, array[$woi$food$woi$, $woi$solarpunk$woi$, $woi$seeds$woi$, $woi$biodiversity$woi$, $woi$climate resilience$woi$, $woi$gardening$woi$],
@@ -643,7 +643,7 @@ Varieties kept alive, seeds shared, and yields under stress.
 
 HOW IT'S FUNDED
 Library budgets, agricultural extension and conservation grants.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 519, null, null, null,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 176, null, null, null,
    $woi${"categories":["food"],"problem":"Most of the crop diversity farmers once grew has been lost, and a few corporations control most commercial seed. Climate change needs crops adapted to local conditions, fast.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Plant breeder","desc":"Lead trials."},{"title":"Librarian","desc":"Run the seed catalog."},{"title":"Gardener","desc":"Grow and return seed."},{"title":"Data scientist","desc":"Analyze performance."}]$woi$::jsonb, $woi$["land","lab","software"]$woi$::jsonb,
    now() - interval '110 hours'),
   (md5('woi-solarpunk-23')::uuid, $woi$Solarpunk Schools$woi$, $woi$education$woi$, array[$woi$education$woi$, $woi$solarpunk$woi$, $woi$schools$woi$, $woi$green buildings$woi$, $woi$project-based learning$woi$, $woi$solarpunk$woi$],
@@ -671,7 +671,7 @@ Energy saved, student engagement and attendance, and community use of the hub.
 
 HOW IT'S FUNDED
 School infrastructure funds, clean energy credits and energy bill savings.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 498, null, null, null,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 170, null, null, null,
    $woi${"categories":["education"],"problem":"Many schools are old, hot and energy-hungry, and students rarely see how their learning connects to the real problems around them.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Teacher","desc":"Design projects."},{"title":"Energy engineer","desc":"Plan retrofits."},{"title":"Gardener","desc":"Start school gardens."},{"title":"Developer","desc":"Build dashboards."}]$woi$::jsonb, $woi$["solar","sensors","land","funding"]$woi$::jsonb,
    now() - interval '115 hours'),
   (md5('woi-solarpunk-24')::uuid, $woi$Cool Cities: Shade, Green Roofs and Cool Streets$woi$, $woi$urban$woi$, array[$woi$urban$woi$, $woi$solarpunk$woi$, $woi$urban heat$woi$, $woi$trees$woi$, $woi$green roofs$woi$, $woi$climate adaptation$woi$],
@@ -702,7 +702,7 @@ Urban forestry grants, health budgets and stormwater funds.
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 476, $woi$Phoenix, AZ$woi$, 33.4484, -112.074,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 163, $woi$Phoenix, AZ$woi$, 33.4484, -112.074,
    $woi${"categories":["urban"],"problem":"Heat kills more people than any other weather disaster in many countries. Low-income neighborhoods are often much hotter than leafy wealthy ones because they have fewer trees.","isLocal":true,"starterSet":"solarpunk","flagship":"cool-cities","location":{"city":"Phoenix, AZ","lat":33.4484,"lng":-112.074}}$woi$::jsonb, $woi$[{"title":"Arborist","desc":"Choose and plant trees."},{"title":"Data scientist","desc":"Build heat maps."},{"title":"Community organizer","desc":"Hire stewards."},{"title":"Urban planner","desc":"Plan shade structures."}]$woi$::jsonb, $woi$["land","sensors","materials","funding"]$woi$::jsonb,
    now() - interval '120 hours'),
   (md5('woi-solarpunk-25')::uuid, $woi$Good Fire: Indigenous-Led Wildfire Prevention$woi$, $woi$ecology$woi$, array[$woi$ecology$woi$, $woi$solarpunk$woi$, $woi$wildfire$woi$, $woi$indigenous knowledge$woi$, $woi$prescribed burns$woi$, $woi$forests$woi$],
@@ -730,7 +730,7 @@ Acres treated, wildfire severity in treated areas, jobs created and cultural pra
 
 HOW IT'S FUNDED
 Wildfire prevention budgets, utilities and insurers.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 455, $woi$Sacramento, CA$woi$, 38.5816, -121.4944,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 157, $woi$Sacramento, CA$woi$, 38.5816, -121.4944,
    $woi${"categories":["ecology"],"problem":"A century of putting out every fire has left forests overgrown and ready to explode. Indigenous peoples managed these lands with careful, low-intensity fire for thousands of years.","isLocal":true,"starterSet":"solarpunk","location":{"city":"Sacramento, CA","lat":38.5816,"lng":-121.4944}}$woi$::jsonb, $woi$[{"title":"Fire practitioner","desc":"Lead burns."},{"title":"Ecologist","desc":"Monitor recovery."},{"title":"Data scientist","desc":"Build burn window forecasts."},{"title":"Policy maker","desc":"Fix permitting rules."}]$woi$::jsonb, $woi$["land","tools","permits","drones"]$woi$::jsonb,
    now() - interval '125 hours'),
   (md5('woi-solarpunk-26')::uuid, $woi$Tenant Shield: Free Legal Help Before Eviction$woi$, $woi$civil_rights$woi$, array[$woi$civil_rights$woi$, $woi$solarpunk$woi$, $woi$eviction$woi$, $woi$legal aid$woi$, $woi$tenants rights$woi$, $woi$ai$woi$],
@@ -758,7 +758,7 @@ Tenants helped, evictions avoided, and time saved per case for lawyers.
 
 HOW IT'S FUNDED
 Legal aid grants, bar foundations and city anti-displacement funds.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 434, null, null, null,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 151, null, null, null,
    $woi${"categories":["civil_rights"],"problem":"Most tenants in eviction court have no lawyer, while most landlords do. Many evictions happen over small debts or mistakes that a lawyer could fix in an hour.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Tenant lawyer","desc":"Review cases."},{"title":"AI specialist","desc":"Build the assistant safely."},{"title":"Translator","desc":"Reach every language group."},{"title":"Community organizer","desc":"Reach tenants early."}]$woi$::jsonb, $woi$["software","cloud","funding"]$woi$::jsonb,
    now() - interval '130 hours'),
   (md5('woi-solarpunk-27')::uuid, $woi$Welcome Cities for Climate Migrants$woi$, $woi$global$woi$, array[$woi$global$woi$, $woi$solarpunk$woi$, $woi$climate migration$woi$, $woi$refugees$woi$, $woi$welcoming cities$woi$],
@@ -786,7 +786,7 @@ Families matched, employment after 12 months, and community attitudes.
 
 HOW IT'S FUNDED
 National integration budgets, philanthropy and employers.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 413, null, null, null,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 145, null, null, null,
    $woi${"categories":["global"],"problem":"Tens of millions of people are already displaced by disasters each year, and climate change will move many more. Unprepared cities respond with crisis and conflict instead of planning.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Caseworker","desc":"Support families."},{"title":"Translator","desc":"Bridge languages."},{"title":"Policy maker","desc":"Fix credential rules."},{"title":"Developer","desc":"Build the matching app."}]$woi$::jsonb, $woi$["software","office","funding"]$woi$::jsonb,
    now() - interval '135 hours'),
   (md5('woi-solarpunk-28')::uuid, $woi$Plastic to Bricks$woi$, $woi$sustainability$woi$, array[$woi$sustainability$woi$, $woi$solarpunk$woi$, $woi$plastic$woi$, $woi$recycling$woi$, $woi$circular economy$woi$, $woi$informal workers$woi$],
@@ -817,7 +817,7 @@ Brick sales, extended producer responsibility fees and plastic credits.
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 392, null, null, null,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 139, null, null, null,
    $woi${"categories":["sustainability"],"problem":"Only a small share of plastic is ever recycled, and millions of tonnes reach rivers and oceans every year. Informal waste pickers do most of the world's recycling for very low pay.","isLocal":false,"starterSet":"solarpunk","flagship":"plastic-to-bricks"}$woi$::jsonb, $woi$[{"title":"Materials engineer","desc":"Perfect the brick mix."},{"title":"Co-op organizer","desc":"Work with collectors."},{"title":"Machine builder","desc":"Build the press."},{"title":"Sales lead","desc":"Sell to builders."}]$woi$::jsonb, $woi$["factory","materials","tools","funding"]$woi$::jsonb,
    now() - interval '140 hours'),
   (md5('woi-solarpunk-29')::uuid, $woi$Solarpunk Story Commons$woi$, $woi$arts$woi$, array[$woi$arts$woi$, $woi$solarpunk$woi$, $woi$solarpunk$woi$, $woi$storytelling$woi$, $woi$art$woi$, $woi$hope$woi$],
@@ -845,7 +845,7 @@ Contributors, works published, readers, and ideas sparked.
 
 HOW IT'S FUNDED
 Arts grants, patron memberships and anthology sales.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 371, null, null, null,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 132, null, null, null,
    $woi${"categories":["arts"],"problem":"Almost every popular story about the future is a dystopia. People cannot fight for a future they cannot imagine.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Writer","desc":"Build the world."},{"title":"Illustrator","desc":"Show the future."},{"title":"Game designer","desc":"Make it playable."},{"title":"Editor","desc":"Curate anthologies."}]$woi$::jsonb, $woi$["software","funding","vr"]$woi$::jsonb,
    now() - interval '145 hours'),
   (md5('woi-solarpunk-30')::uuid, $woi$Planet Sim: Run the World for a Day$woi$, $woi$gaming$woi$, array[$woi$gaming$woi$, $woi$solarpunk$woi$, $woi$games$woi$, $woi$civic tech$woi$, $woi$simulation$woi$, $woi$policy$woi$],
@@ -873,7 +873,7 @@ Players, proposals exported, and learning gains measured in classrooms.
 
 HOW IT'S FUNDED
 Education grants, game sales and civic foundations.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 352, null, null, null,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 126, null, null, null,
    $woi${"categories":["gaming"],"problem":"Most people never get to see how policy trade-offs actually work. Games teach systems thinking better than lectures.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Game designer","desc":"Design the core loop."},{"title":"Developer","desc":"Build the simulation."},{"title":"Educator","desc":"Make it classroom-ready."},{"title":"Artist","desc":"Bring the town to life."}]$woi$::jsonb, $woi$["software","cloud","vr"]$woi$::jsonb,
    now() - interval '150 hours'),
   (md5('woi-solarpunk-31')::uuid, $woi$The Four-Day Week$woi$, $woi$work$woi$, array[$woi$work$woi$, $woi$solarpunk$woi$, $woi$four day week$woi$, $woi$work culture$woi$, $woi$wellbeing$woi$, $woi$productivity$woi$],
@@ -901,7 +901,7 @@ Productivity, revenue, sick days, staff turnover and wellbeing.
 
 HOW IT'S FUNDED
 Participating companies and research grants.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 333, null, null, null,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 121, null, null, null,
    $woi${"categories":["work"],"problem":"Burnout is widespread, and many workers spend hours each week in unproductive meetings. Large trials in the UK and elsewhere found most companies kept the four-day week after trying it.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Researcher","desc":"Run the trial."},{"title":"HR advisor","desc":"Coach companies."},{"title":"Data analyst","desc":"Measure outcomes."},{"title":"Writer","desc":"Share results."}]$woi$::jsonb, $woi$["software","funding"]$woi$::jsonb,
    now() - interval '155 hours'),
   (md5('woi-solarpunk-32')::uuid, $woi$Open-Source Farm Robots$woi$, $woi$robotics$woi$, array[$woi$robotics$woi$, $woi$solarpunk$woi$, $woi$robotics$woi$, $woi$agriculture$woi$, $woi$open hardware$woi$, $woi$pesticide-free$woi$],
@@ -932,7 +932,7 @@ Agricultural innovation grants and kit sales.
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000002'::uuid, 314, null, null, null,
+   '5eed0000-0000-4000-8000-000000000002'::uuid, 115, null, null, null,
    $woi${"categories":["robotics"],"problem":"Farm automation is built for giant monoculture farms. Small and organic farms struggle with the cost of labor for weeding, which is one of the hardest jobs on a farm.","isLocal":false,"starterSet":"solarpunk","flagship":"open-farm-robots"}$woi$::jsonb, $woi$[{"title":"Robotics engineer","desc":"Design the robot."},{"title":"AI specialist","desc":"Train the weed model."},{"title":"Farmer","desc":"Test in the field."},{"title":"Hardware hacker","desc":"Build the prototypes."}]$woi$::jsonb, $woi$["electronics","3dprint","tools","land"]$woi$::jsonb,
    now() - interval '160 hours'),
   (md5('woi-solarpunk-33')::uuid, $woi$Regenerative Village Blueprint$woi$, $woi$offgrid$woi$, array[$woi$offgrid$woi$, $woi$solarpunk$woi$, $woi$ecovillage$woi$, $woi$off-grid$woi$, $woi$permaculture$woi$, $woi$open source$woi$],
@@ -960,7 +960,7 @@ Villages started, self-sufficiency in food, water and energy, and cost per home.
 
 HOW IT'S FUNDED
 Founding members, ethical lenders and land trusts.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 296, null, null, null,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 109, null, null, null,
    $woi${"categories":["offgrid"],"problem":"Communities that want to live sustainably start from scratch each time, repeating mistakes on water, waste, governance and finance.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Permaculture designer","desc":"Design food systems."},{"title":"Architect","desc":"Design homes."},{"title":"Water engineer","desc":"Design water systems."},{"title":"Governance advisor","desc":"Set up decision making."}]$woi$::jsonb, $woi$["land","solar","materials","permits"]$woi$::jsonb,
    now() - interval '165 hours'),
   (md5('woi-solarpunk-34')::uuid, $woi$Heat Pumps for Every Home$woi$, $woi$energy$woi$, array[$woi$energy$woi$, $woi$solarpunk$woi$, $woi$heat pumps$woi$, $woi$electrification$woi$, $woi$green jobs$woi$],
@@ -991,7 +991,7 @@ Rebates, tax credits and on-bill financing.
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000001'::uuid, 278, null, null, null,
+   '5eed0000-0000-4000-8000-000000000001'::uuid, 104, null, null, null,
    $woi${"categories":["energy"],"problem":"Heating buildings with gas and oil is a major source of emissions. Heat pumps are three to four times more efficient, but upfront costs and a shortage of installers slow adoption.","isLocal":false,"starterSet":"solarpunk","flagship":"heat-pumps-every-home"}$woi$::jsonb, $woi$[{"title":"HVAC trainer","desc":"Run apprenticeships."},{"title":"Energy analyst","desc":"Size systems."},{"title":"Organizer","desc":"Run group buys."},{"title":"Finance lead","desc":"Set up on-bill financing."}]$woi$::jsonb, $woi$["tools","funding","vehicles"]$woi$::jsonb,
    now() - interval '170 hours'),
   (md5('woi-solarpunk-35')::uuid, $woi$Universal Basic Connectivity$woi$, $woi$social_impact$woi$, array[$woi$social_impact$woi$, $woi$solarpunk$woi$, $woi$internet access$woi$, $woi$digital divide$woi$, $woi$community networks$woi$],
@@ -1022,7 +1022,7 @@ Broadband programs, municipal bonds and universal service funds.
 
 FULL PLAN
 This is a flagship plan. Open the Blueprint tab for the parts list, start-up budget, five years of running costs and income, timeline, risks and sources, with sheets you can download.$woi$,
-   '5eed0000-0000-4000-8000-000000000003'::uuid, 262, null, null, null,
+   '5eed0000-0000-4000-8000-000000000003'::uuid, 98, null, null, null,
    $woi${"categories":["social_impact"],"problem":"About a third of humanity is still offline, and many more have slow or unaffordable connections. Without internet access, people are locked out of school, work, health care and government.","isLocal":false,"starterSet":"solarpunk","flagship":"community-mesh"}$woi$::jsonb, $woi$[{"title":"Network engineer","desc":"Design the mesh."},{"title":"Installer","desc":"Mount equipment."},{"title":"Digital trainer","desc":"Teach skills."},{"title":"Policy maker","desc":"Secure public funding."}]$woi$::jsonb, $woi$["wifi","electronics","server","funding"]$woi$::jsonb,
    now() - interval '175 hours'),
   (md5('woi-solarpunk-36')::uuid, $woi$The Solarpunk 2050 Roadmap$woi$, $woi$futurism$woi$, array[$woi$futurism$woi$, $woi$solarpunk$woi$, $woi$solarpunk$woi$, $woi$roadmap$woi$, $woi$systems change$woi$, $woi$2050$woi$],
@@ -1050,7 +1050,7 @@ Projects linked, gaps filled, and progress on each goal.
 
 HOW IT'S FUNDED
 Foundations and World of Ideas community funding.$woi$,
-   '5eed0000-0000-4000-8000-000000000004'::uuid, 248, null, null, null,
+   '5eed0000-0000-4000-8000-000000000004'::uuid, 94, null, null, null,
    $woi${"categories":["futurism"],"problem":"Thousands of good projects work alone and compete for the same attention and money. Nobody shows how they add up, or which gaps nobody is working on.","isLocal":false,"starterSet":"solarpunk"}$woi$::jsonb, $woi$[{"title":"Systems thinker","desc":"Design the framework."},{"title":"Data scientist","desc":"Link ideas."},{"title":"Designer","desc":"Visualize the roadmap."},{"title":"Writer","desc":"Tell the story."}]$woi$::jsonb, $woi$["software","cloud"]$woi$::jsonb,
    now() - interval '180 hours')
 ) as v(id, title, category, tags, description, markdown_body, author_id,

@@ -7,6 +7,7 @@ import { SCAN_FLAGS } from '../roles/api';
 import { PLEDGE_KINDS, money, closeAsk, moderateSponsorship } from './api';
 import { PledgeForm } from './SponsorForms';
 import { openMission } from './PledgeRow';
+import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
 
 const ASK_STATUS = {
     review: { label: 'Waiting for a moderator', color: '#e17055' },
@@ -37,7 +38,7 @@ export default function AskCard({ ask: a, onChanged, onPledged, showTarget = tru
             <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
                 <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>{a.title}</h3>
                 {chip && <span style={{ ...ui.chip, color: chip.color, fontWeight: 800 }}>{chip.label}</span>}
-                {a.is_seed && <span style={ui.chip} title="An example from the World of Ideas team">Example</span>}
+                {SHOW_EXAMPLE_LABELS && a.is_seed && <span style={ui.chip} title="An example from the World of Ideas team">Example</span>}
             </div>
             {showTarget && (
                 <div style={{ ...ui.muted, display: 'flex', gap: '0.3rem', flexWrap: 'wrap', alignItems: 'center' }}>

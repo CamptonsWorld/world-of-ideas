@@ -12,6 +12,7 @@ import * as api from './commonsApi';
 import { DEMO_HELPER_CHAT } from './demoData';
 import '../redesign/club/team.css';
 import './commons.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const HelperCard = ({ h, on, onPick }) => (
     <button type="button" className="cm-helper" data-tone={h.tone} aria-pressed={on} onClick={() => onPick(h.id)}>
@@ -38,7 +39,7 @@ const AiReply = ({ text, sources, helper, streaming, onSend, demo }) => {
             <span className="cm-ai-face" aria-hidden="true">{h.emoji}</span>
             <Card>
                 <div className="cm-meta" style={{ marginBottom: 8 }}>
-                    <b style={{ color: 'var(--ink)' }}>{h.name} helper</b>{demo && <span className="cm-example">Example</span>}
+                    <b style={{ color: 'var(--ink)' }}>{h.name} helper</b>{SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
                 </div>
                 {text ? <Markdown text={text} /> : <span className="cm-typing" aria-label="Writing"><i /><i /><i /></span>}
                 {streaming && text && <span className="cm-typing" aria-hidden="true"><i /><i /><i /></span>}

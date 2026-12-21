@@ -11,6 +11,7 @@ import * as api from './commonsApi';
 import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const timeLeft = (ts) => {
     const ms = new Date(ts || 0).getTime() - Date.now();
@@ -137,7 +138,7 @@ const PollCard = ({ poll, ctx, onChanged }) => {
                 {poll.status === 'proposed' && <Chip tone="gold">Waiting for a moderator</Chip>}
                 {poll.status === 'declined' && <Chip tone="stop">Not opened</Chip>}
                 {(open || poll.status === 'closed') && <span><Users size={12} style={{ verticalAlign: -2 }} /> {compact(voters)} {voters === 1 ? 'voter' : 'voters'}</span>}
-                {demo && <span className="cm-example">Example</span>}
+                {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
             </div>
             <h3 className="cm-title" style={{ fontSize: 'var(--t-lg)' }}>{poll.title}</h3>
             {poll.body && <Markdown text={poll.body} />}
