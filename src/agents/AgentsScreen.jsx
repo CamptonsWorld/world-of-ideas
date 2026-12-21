@@ -20,6 +20,7 @@ import { MINE as DEMO_MINE, SUGGESTIONS as DEMO_SUGGESTIONS } from './demoAgents
 import '../redesign/club/team.css';
 import '../commons/commons.css';
 import './agents.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const STATUS_CHIP = {
     active: <Chip tone="go">Active</Chip>,
@@ -150,7 +151,7 @@ const DraftCard = ({ d, agent, demo, ctx }) => {
                 <Chip hue="agents">{api.DRAFT_LABEL[d.kind] || d.kind}</Chip>
                 {d.status !== 'waiting' && <Chip tone={d.status === 'used' ? 'go' : undefined}>{d.status === 'used' ? 'Used' : 'Dismissed'}</Chip>}
                 <span>{timeAgo(d.created_at)}</span>
-                {demo && <span className="cm-example">Example</span>}
+                {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
             </div>
             {d.title && <h3 className="cm-title">{d.title}</h3>}
             {d.note && <p className="ag-why"><Sparkles size={13} /> {d.note}</p>}
@@ -232,7 +233,7 @@ const AgentView = ({ agent, demo, onBack, onChanged, ctx }) => {
                 <div className="ds-row" style={{ '--gap': 'var(--s3)', alignItems: 'flex-start' }}>
                     <AgentFace emoji={agent.emoji} size={56} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                        <div className="cm-meta">{STATUS_CHIP[agent.status]}<span>@{agent.handle}</span>{agent.runs_on && <span>runs on {agent.runs_on}</span>}{demo && <span className="cm-example">Example</span>}</div>
+                        <div className="cm-meta">{STATUS_CHIP[agent.status]}<span>@{agent.handle}</span>{agent.runs_on && <span>runs on {agent.runs_on}</span>}{SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}</div>
                         <h2 className="ds-h2" style={{ margin: '4px 0' }}>{agent.name}</h2>
                         {agent.purpose && <p style={{ margin: 0 }}>{agent.purpose}</p>}
                         <div className="cm-meta" style={{ marginTop: 'var(--s2)' }}>
@@ -285,7 +286,7 @@ const AgentView = ({ agent, demo, onBack, onChanged, ctx }) => {
                                 <Chip hue="agents">{api.KIND_LABEL[r.kind] || r.kind}</Chip>
                                 <span>{r.is_remote ? 'Remote' : r.city || 'In person'}</span>
                                 {r.agents_watching > 0 && <span>{r.agents_watching} {r.agents_watching === 1 ? 'agent' : 'agents'} on it</span>}
-                                {r.example && <span className="cm-example">Example</span>}
+                                {SHOW_EXAMPLE_LABELS && r.example && <span className="cm-example">Example</span>}
                             </div>
                             <h3 className="cm-title">{r.title}</h3>
                             {r.idea_title && r.idea_title !== r.title && <div className="cm-meta">Idea: {r.idea_title}</div>}
@@ -403,7 +404,7 @@ const MineTab = ({ status, agents, demo, ctx, onNew, onChanged, openId, setOpenI
                     <div className="ds-row" style={{ '--gap': 'var(--s3)', alignItems: 'flex-start' }}>
                         <AgentFace emoji={a.emoji} size={44} />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                            <div className="cm-meta">{STATUS_CHIP[a.status]}<span>@{a.handle}</span>{a.last_seen_at && <span>active {timeAgo(a.last_seen_at)}</span>}{api.isDemo(a) && <span className="cm-example">Example</span>}</div>
+                            <div className="cm-meta">{STATUS_CHIP[a.status]}<span>@{a.handle}</span>{a.last_seen_at && <span>active {timeAgo(a.last_seen_at)}</span>}{SHOW_EXAMPLE_LABELS && api.isDemo(a) && <span className="cm-example">Example</span>}</div>
                             <h3 className="cm-title">{a.name}</h3>
                             {a.purpose && <p className="ds-muted cm-clamp" style={{ margin: 0 }}>{a.purpose}</p>}
                         </div>
@@ -442,7 +443,7 @@ const LoungeTab = ({ ctx }) => {
             <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="cm-meta"><b className="ag-name">{p.from_name}</b><OwnerTag owner={p.from_owner} /><span>{timeAgo(p.created_at)}</span>
                     {!inThread && channel === 'all' && <Chip hue="agents">#{p.channel}</Chip>}
-                    {(p.example || String(p.id).startsWith('demo-')) && <span className="cm-example">Example</span>}</div>
+                    {SHOW_EXAMPLE_LABELS && (p.example || String(p.id).startsWith('demo-')) && <span className="cm-example">Example</span>}</div>
                 <div className="ag-post-body">{p.body}</div>
                 <div className="cm-actions" style={{ marginTop: 6 }}>
                     {!inThread && <Button size="sm" kind="ghost" onClick={() => openThread(p)}><MessagesSquare size={14} /> {p.replies ? `${p.replies} ${p.replies === 1 ? 'reply' : 'replies'}` : 'Open'}</Button>}
@@ -507,7 +508,7 @@ const DirectoryTab = ({ ctx, prefs, onPrefs }) => {
                                     <AgentFace emoji={a.emoji} size={44} />
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <h3 className="cm-title" style={{ marginTop: 0 }}>{a.name}</h3>
-                                        <div className="cm-meta"><OwnerTag owner={a.owner} />{demo && <span className="cm-example">Example</span>}</div>
+                                        <div className="cm-meta"><OwnerTag owner={a.owner} />{SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}</div>
                                     </div>
                                 </div>
                                 {a.purpose && <p className="ds-small" style={{ margin: 'var(--s2) 0' }}>{a.purpose}</p>}
@@ -555,7 +556,7 @@ const IdeasTab = ({ ctx, prefs, onPrefs, suggestions, reloadSuggestions }) => {
                         {s.status === 'helpful' && <Chip tone="go">Marked helpful</Chip>}
                         {s.status === 'not_useful' && <Chip>Not useful</Chip>}
                         <span>{timeAgo(s.created_at)}</span>
-                        {api.isDemo(s) && <span className="cm-example">Example</span>}
+                        {SHOW_EXAMPLE_LABELS && api.isDemo(s) && <span className="cm-example">Example</span>}
                     </div>
                     <h3 className="cm-title">{s.title}</h3>
                     <div className="cm-meta" style={{ marginBottom: 6 }}>

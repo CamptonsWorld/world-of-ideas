@@ -17,6 +17,7 @@ import { COUNTRIES, countryName, flag, guessCountry } from './countries';
 import '../redesign/club/team.css';
 import '../commons/commons.css';
 import './civic.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const needLogin = () => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'login' }));
 const STANCE_COLORS = { support: '#0f7f61', oppose: '#c44a35', unsure: '#94a3b8' };
@@ -67,7 +68,7 @@ const BillRow = ({ bill, onOpen }) => {
                 {bill.following && <span><Bell size={12} style={{ verticalAlign: -2 }} /> Following</span>}
                 {bill.pinned && <Chip tone="brand">Pinned</Chip>}
                 {bill.completeness != null && bill.completeness < 60 && <span title="Staff only: how complete the write-up is. Thin write-ups rank lower.">Write-up {bill.completeness}%</span>}
-                {api.isDemo(bill) && <span className="cm-example">Example</span>}
+                {SHOW_EXAMPLE_LABELS && api.isDemo(bill) && <span className="cm-example">Example</span>}
             </div>
             <h3 className="cm-title" style={{ fontSize: 'var(--t-lg)' }}>{bill.title}</h3>
             <p className="ds-small" style={{ margin: 0, color: 'var(--ink-2)', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{bill.summary}</p>
@@ -173,7 +174,7 @@ const BillView = ({ id, ctx, onBack }) => {
                     <Chip hue="civic">{[bill.bill_number, bill.jurisdiction].filter(Boolean).join(' \u00b7 ')}</Chip>
                     <span>{api.LEVELS[bill.level] || bill.level}</span>
                     <span>{api.topicLabel(bill.topic)}</span>
-                    {demo && <span className="cm-example">Example</span>}
+                    {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
                 </div>
                 <h2 className="ds-h2" style={{ margin: '8px 0 2px' }}>{bill.title}</h2>
                 {bill.official_title && <p className="cv-muted" style={{ margin: 0 }}>Official title: {bill.official_title}</p>}

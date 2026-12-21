@@ -8,6 +8,7 @@ import ShareSheet from '../share/ShareSheet';
 import ForkIcon from './icons/ForkIcon';
 import StageBadge from './plan/StageBadge';
 import { licenseInfo } from './legal/api';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 // The verified "World of Ideas Team" account (supabase/seed_starter.sql).
 const TEAM_ACCOUNT_ID = '0a7e0000-0000-4000-8000-00000000c0de';
@@ -175,7 +176,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         </span>
 
                         {/* Demo ideas are labeled; the team account's posts say who posted them. */}
-                        {(idea.is_seed || idea.isSeed) && (
+                        {SHOW_EXAMPLE_LABELS && (idea.is_seed || idea.isSeed) && (
                             <span
                                 title="Demo content that shows how the site works. Its numbers are examples, not real activity."
                                 style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', whiteSpace: 'nowrap', padding: '2px 7px', borderRadius: '6px', color: '#92400e', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.35)' }}

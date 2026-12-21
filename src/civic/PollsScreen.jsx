@@ -16,6 +16,7 @@ import { COUNTRIES, countryName, flag, guessCountry } from './countries';
 import '../redesign/club/team.css';
 import '../commons/commons.css';
 import './civic.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const needLogin = () => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'login' }));
 const PALETTE = ['#e11d48', '#2563eb', '#0f7f61', '#b45309', '#7e22ce', '#0e7490', '#c2410c', '#4d7c0f', '#be185d', '#475569'];
@@ -189,7 +190,7 @@ export const PollCard = ({ poll, ctx, onChanged, highlight = false, onOpenBill }
                     : poll.status === 'removed' ? <Chip tone="stop">Taken down</Chip> : <span>Closed {timeAgo(poll.closes_at)}</span>}
                 <span><Users size={12} style={{ verticalAlign: -2 }} /> {compact(res?.voters ?? poll.voters ?? 0)} {(res?.voters ?? poll.voters) === 1 ? 'voter' : 'voters'}</span>
                 {poll.held_at && <Chip tone="gold">Waiting for a quick check</Chip>}
-                {demo && <span className="cm-example">Example</span>}
+                {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
             </div>
             <h3 className="cm-title" style={{ fontSize: 'var(--t-lg)' }}>{poll.question}</h3>
             {poll.details && <p className="ds-small" style={{ margin: '0 0 4px', color: 'var(--ink-2)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{poll.details}</p>}

@@ -17,6 +17,7 @@ import {
 import MyWork from './MyWork';
 import { Msg, KindChip, ThemeChip } from './parts';
 import './openwork.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const MissionGlobe = lazy(() => import('../components/missions/MissionGlobe'));
 
@@ -67,7 +68,7 @@ function WorkSheet({ item, onClose, onRaise, signedIn }) {
             <div className="ds-row ds-wrap" style={{ '--gap': '6px', marginBottom: 'var(--s3)' }}>
                 <KindChip kind={item.kind} />
                 <ThemeChip theme={item.theme} />
-                {item.is_seed && <Chip>Example</Chip>}
+                {SHOW_EXAMPLE_LABELS && item.is_seed && <Chip>Example</Chip>}
                 {outside && <Chip>From {item.credit}</Chip>}
             </div>
             {outside ? (

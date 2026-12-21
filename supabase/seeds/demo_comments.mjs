@@ -94,15 +94,15 @@ const IDEAS = SOLAR.map((s, i) => ({
 }));
 // supabase/seed.sql: [n, author, category, votes, comments it already has]
 const OLD = [
-  [1, 'nova', 'invention', 42, 2], [2, 'luna', 'policy', 89, 0], [3, 'atlas', 'infrastructure', 120, 0],
-  [4, 'atlas', 'entertainment', 65, 0], [5, 'luna', 'philosophy', 33, 0], [6, 'luna', 'policy', 210, 1],
-  [7, 'atlas', 'business', 78, 0], [8, 'nova', 'business', 156, 0], [9, 'atlas', 'apps', 94, 0],
-  [10, 'atlas', 'apps', 187, 0], [11, 'nova', 'philanthropy', 134, 0], [12, 'luna', 'philanthropy', 221, 0],
-  [13, 'sol', 'education', 167, 0], [14, 'atlas', 'education', 89, 0], [15, 'nova', 'ecology', 145, 1],
-  [16, 'nova', 'ecology', 198, 0], [17, 'luna', 'health', 176, 0], [18, 'sol', 'health', 234, 0],
-  [19, 'sol', 'offgrid', 312, 2], [20, 'sol', 'offgrid', 187, 0], [21, 'atlas', 'gaming', 267, 1],
-  [22, 'atlas', 'gaming', 189, 0], [23, 'nova', 'arts', 156, 0], [24, 'nova', 'arts', 134, 0],
-  [25, 'luna', 'spiritual', 98, 0], [26, 'luna', 'spiritual', 178, 0],
+  [1, 'nova', 'invention', 21, 2], [2, 'luna', 'policy', 39, 0], [3, 'atlas', 'infrastructure', 51, 0],
+  [4, 'atlas', 'entertainment', 30, 0], [5, 'luna', 'philosophy', 17, 0], [6, 'luna', 'policy', 82, 1],
+  [7, 'atlas', 'business', 35, 0], [8, 'nova', 'business', 63, 0], [9, 'atlas', 'apps', 41, 0],
+  [10, 'atlas', 'apps', 74, 0], [11, 'nova', 'philanthropy', 56, 0], [12, 'luna', 'philanthropy', 85, 0],
+  [13, 'sol', 'education', 67, 0], [14, 'atlas', 'education', 39, 0], [15, 'nova', 'ecology', 60, 1],
+  [16, 'nova', 'ecology', 78, 0], [17, 'luna', 'health', 70, 0], [18, 'sol', 'health', 89, 0],
+  [19, 'sol', 'offgrid', 114, 2], [20, 'sol', 'offgrid', 74, 0], [21, 'atlas', 'gaming', 100, 1],
+  [22, 'atlas', 'gaming', 75, 0], [23, 'nova', 'arts', 63, 0], [24, 'nova', 'arts', 56, 0],
+  [25, 'luna', 'spiritual', 43, 0], [26, 'luna', 'spiritual', 71, 0],
 ];
 for (const [n, author, category, votes, existing] of OLD) {
   IDEAS.push({

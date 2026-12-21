@@ -13,6 +13,7 @@ import { useFeature } from '../features';
 import { timeAgo } from '../redesign/ui';
 import * as api from './summaryApi';
 import './summaries.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const MOOD_TEXT = api.MOODS;
 const pct = (n, total) => (total > 0 ? Math.round((100 * n) / total) : 0);
@@ -164,7 +165,7 @@ const SummaryCard = ({ type = 'idea', id, title, compact = false, example = fals
             <div className="sm-head">
                 <Sparkles size={16} aria-hidden="true" /> <b>What people are saying</b>
                 <span className="sm-chip">AI summary</span>
-                {(s.example || example) && <span className="sm-chip is-example">Example</span>}
+                {SHOW_EXAMPLE_LABELS && (s.example || example) && <span className="sm-chip is-example">Example</span>}
                 {hidden && <span className="sm-chip is-stop">Hidden by a moderator</span>}
                 <span className="sm-muted sm-when">From {s.source_count} {label} · {timeAgo(s.generated_at)}</span>
             </div>

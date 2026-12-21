@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ideaCoverSrc } from '../data/ideaCovers';
 import { useAppContext } from '../context/AppContext';
 import { getCategory } from '../data/categories';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const FeaturedIdea = ({ onOpen }) => {
     const { ideas, voteIdea, votedIdeaIds, downvotedIdeaIds, getFeaturedIdea, getUser } = useAppContext();
@@ -213,7 +214,7 @@ const FeaturedIdea = ({ onOpen }) => {
                                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                                     <div style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>
                                         {displayAuthor}
-                                        {(featured.is_seed || featured.isSeed) && (
+                                        {SHOW_EXAMPLE_LABELS && (featured.is_seed || featured.isSeed) && (
                                             <span
                                                 title="Demo content that shows how the site works. Its numbers are examples, not real activity."
                                                 style={{ marginLeft: '0.4rem', fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', padding: '1px 6px', borderRadius: '6px', color: '#92400e', background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.35)' }}

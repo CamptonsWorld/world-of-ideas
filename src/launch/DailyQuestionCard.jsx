@@ -11,6 +11,7 @@ import { ui } from '../components/plan/ui';
 import ShareSheet from '../share/ShareSheet';
 import StatePicker from './StatePicker';
 import { QUESTION_THEMES, answerQuestion, getDailyQuestion, getMyState, getQuestionById, setMyState } from './api';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const pct = (n, total) => (total > 0 ? Math.round((100 * n) / total) : 0);
 const fmt = (n) => Number(n || 0).toLocaleString();
@@ -46,7 +47,7 @@ function Results({ q }) {
             <ResultBars choices={q.choices} counts={r.counts} total={r.total} mine={q.mine} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
                 <span style={ui.muted}>{fmt(r.total)} {r.total === 1 ? 'answer' : 'answers'}{q.closed ? ', final' : ' so far'}</span>
-                {r.example && <span style={ui.chip}>Example answers from demo accounts, until real people answer</span>}
+                {SHOW_EXAMPLE_LABELS && r.example && <span style={ui.chip}>Example answers from demo accounts, until real people answer</span>}
             </div>
             {st && (
                 st.counts ? (

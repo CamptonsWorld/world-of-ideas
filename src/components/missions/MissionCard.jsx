@@ -15,6 +15,7 @@ import {
     MISSION_KINDS, MISSION_CATEGORIES, EFFORTS, CLAIM_LABELS, REPORT_REASONS, formatReward, daysLeft, formatKm, missionLink,
     listClaims, claimMission, dropMission, submitProof, reviewClaim, cancelMission, reviewMission, reportMission,
 } from './api';
+import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
 
 const ShareSheet = lazy(() => import('../../share/ShareSheet'));
 
@@ -190,7 +191,7 @@ export default function MissionCard({ mission: m, onChanged, defaultOpen = false
                         )}
                         {m.group_name && <span style={ui.chip}>🔮 {m.group_name}</span>}
                         {m.event_title && <span style={ui.chip}>📅 Part of {m.event_title}</span>}
-                        {m.is_seed && <span style={ui.chip} title="An example mission from the World of Ideas team">Example</span>}
+                        {SHOW_EXAMPLE_LABELS && m.is_seed && <span style={ui.chip} title="An example mission from the World of Ideas team">Example</span>}
                     </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'flex-end', flexShrink: 0 }}>

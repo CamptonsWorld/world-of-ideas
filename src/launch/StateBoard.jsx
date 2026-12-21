@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ui } from '../components/plan/ui';
 import { US_STATES, stateName } from '../data/usStates';
 import { flagshipStates } from './api';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const COLS = 12;
 const ROWS = 8;
@@ -52,7 +53,7 @@ export default function StateBoard({ slug, color = '#2e7d32', refreshKey = 0, my
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.4rem 1.2rem' }}>
                 <div><strong style={{ fontSize: '1.6rem' }}>{data.lit}</strong> <span style={ui.muted}>of {data.total} states lit</span></div>
                 <div><strong style={{ fontSize: '1.2rem' }}>{data.hosted}</strong> <span style={ui.muted}>with a host</span></div>
-                {data.example && <span style={ui.chip}>Example shading from demo crews, until real people join</span>}
+                {SHOW_EXAMPLE_LABELS && data.example && <span style={ui.chip}>Example shading from demo crews, until real people join</span>}
             </div>
             <div role="group" aria-label="States on the board" style={{ display: 'grid', gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, auto)`, gap: 4, maxWidth: 620 }}>
                 {US_STATES.map((st) => {

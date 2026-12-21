@@ -15,6 +15,7 @@ import useOpenIdea from '../redesign/useOpenIdea';
 import * as api from './causesApi';
 import '../redesign/club/team.css';
 import './causes.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const needLogin = (user) => {
     if (user) return false;
@@ -153,7 +154,7 @@ const CampaignView = ({ id, rules, onClose, onOpen, ctx }) => {
                     <Stat label="People" value={api.fmt(c.totals?.people)} />
                     <Stat label="Places" value={api.fmt(c.totals?.places)} />
                 </div>
-                {c.show_examples && Number(c.totals?.example) > 0 && (
+                {SHOW_EXAMPLE_LABELS && c.show_examples && Number(c.totals?.example) > 0 && (
                     <p className="cz-example-note"><ExampleChip /> {api.fmt(c.totals.example)} {c.unit} are Example numbers from the launch rehearsal. They don&rsquo;t count and will be cleared.</p>
                 )}
                 {live && (
@@ -182,7 +183,7 @@ const CampaignView = ({ id, rules, onClose, onOpen, ctx }) => {
                             <div className="ds-row ds-wrap" style={{ '--gap': '6px' }}>
                                 <b>{u.emoji ? `${u.emoji} ` : ''}{u.by || 'Someone'}</b>
                                 {u.is_ai && <AiChip />}
-                                {u.is_example && <ExampleChip />}
+                                {SHOW_EXAMPLE_LABELS && u.is_example && <ExampleChip />}
                                 {u.status === 'proposed' && <Chip tone="gold">Waiting for review</Chip>}
                                 <span className="ds-muted">{api.UPDATE_KINDS[u.kind] || 'Update'} · {timeAgo(u.at)}</span>
                             </div>

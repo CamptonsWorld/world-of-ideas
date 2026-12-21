@@ -14,6 +14,7 @@ import { scoreMini, MINI_FLOOR, MINI_CHECK_INFO, tipsFor } from '../quality/civi
 import '../redesign/club/team.css';
 import '../commons/commons.css';
 import './civic.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const MAX = 280;
 const needLogin = () => window.dispatchEvent(new CustomEvent('woi-shell-open', { detail: 'login' }));
@@ -86,7 +87,7 @@ const MiniCard = ({ mini, ctx, onOpen }) => {
                         <Chip tone="gold">Only in New</Chip>
                     </span>
                 )}
-                {demo && <span className="cm-example">Example</span>}
+                {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
             </div>
             <p className="cv-mini-body" role="button" tabIndex={0} onClick={() => onOpen(mini)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(mini); }}>{mini.body}</p>
             <span className="cv-muted">{mini.author_name || 'Member'} · {timeAgo(mini.created_at)}</span>
@@ -149,7 +150,7 @@ const MiniSheet = ({ mini, ctx, onClose, onChanged, onGrow }) => {
                 <div className="cm-meta">
                     <Chip hue="mini">{api.topicLabel(mini.topic)}</Chip>
                     <span>{mini.author_name || 'Member'} · {timeAgo(mini.created_at)}</span>
-                    {demo && <span className="cm-example">Example</span>}
+                    {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
                 </div>
                 <p className="cv-mini-body" style={{ cursor: 'default', fontSize: 'var(--t-xl)' }}>{mini.body}</p>
                 {!mini.promoted_idea_id && <GrowBar grows={mini.grows} goal={mini.grow_goal || 5} />}

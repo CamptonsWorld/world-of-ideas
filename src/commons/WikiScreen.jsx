@@ -12,6 +12,7 @@ import * as api from './commonsApi';
 import ReportButton from '../moderation/ReportButton';
 import '../redesign/club/team.css';
 import './commons.css';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const setUrlPage = (slug) => {
     try {
@@ -137,7 +138,7 @@ const PageView = ({ slug, onBack, onEdit, ctx }) => {
                         {page.status === 'archived' && <Chip tone="stop">Archived</Chip>}
                         {page.status === 'pending' && <Chip tone="gold">Waiting for review</Chip>}
                         {page.ai_assisted && <Chip hue="ai"><Sparkles size={12} /> Drafted with a helper</Chip>}
-                        {demo && <span className="cm-example">Example</span>}
+                        {SHOW_EXAMPLE_LABELS && demo && <span className="cm-example">Example</span>}
                     </div>
                     <h1 className="ds-h1" style={{ margin: '10px 0 6px' }}>{page.title}</h1>
                     {page.summary && <p className="ds-sub" style={{ marginTop: 0 }}>{page.summary}</p>}
@@ -305,7 +306,7 @@ const WikiScreen = () => {
                                 <div className="cm-meta">
                                     <KindChip kind={p.kind} />
                                     {p.ai_assisted && <Chip hue="ai"><Sparkles size={12} /></Chip>}
-                                    {api.isDemo(p) && <span className="cm-example">Example</span>}
+                                    {SHOW_EXAMPLE_LABELS && api.isDemo(p) && <span className="cm-example">Example</span>}
                                 </div>
                                 <h3 className="cm-title">{p.title}</h3>
                                 <p className="cm-clamp ds-small" style={{ margin: '0 0 8px', color: 'var(--ink-2)' }}>{p.summary}</p>

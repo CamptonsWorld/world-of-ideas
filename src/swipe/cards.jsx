@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { getCategory, getTheme } from '../data/categories';
 import { Avatar, compact, timeAgo } from '../redesign/ui';
+import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 
 const SIZE_WORDS = { hour: 'About an hour', day: 'About a day', week: 'About a week', month: 'A month or more' };
 const themeColor = (theme) => getTheme(theme)?.color || null;
@@ -24,7 +25,7 @@ const RailButton = ({ icon: Icon, label, count, pressed, onClick, tone }) => (
 const Reason = ({ item }) => (
     <div className="sw-chips">
         {item.reason && <span className="sw-chip is-reason"><Sparkles size={12} aria-hidden="true" /> {item.reason}</span>}
-        {item.data?.is_seed && <span className="sw-chip" title="Demo content that shows how the site works">Example</span>}
+        {SHOW_EXAMPLE_LABELS && item.data?.is_seed && <span className="sw-chip" title="Demo content that shows how the site works">Example</span>}
     </div>
 );
 

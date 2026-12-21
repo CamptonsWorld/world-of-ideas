@@ -8,6 +8,7 @@ import { openIdeaById } from '../impact/api';
 import { SCAN_FLAGS } from '../roles/api';
 import { OPEN_MISSION_KEY } from '../missions/api';
 import { PLEDGE_KINDS, PLEDGE_STATUS, describePledge, decidePledge, updateMyPledge, moderateSponsorship } from './api';
+import { SHOW_EXAMPLE_LABELS } from '../../data/exampleLabels.js';
 
 export const openMission = (id, setCurrentPage) => {
     try { localStorage.setItem(OPEN_MISSION_KEY, id); } catch { /* private mode */ }
@@ -71,7 +72,7 @@ export default function PledgeRow({ pledge: p, onChanged, compact = false, showT
                     <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
                         {name}
                         <span style={{ ...ui.chip, color: status.color, fontWeight: 800 }}>{status.label}</span>
-                        {p.is_seed && <span style={ui.chip} title="An example from the World of Ideas team">Example</span>}
+                        {SHOW_EXAMPLE_LABELS && p.is_seed && <span style={ui.chip} title="An example from the World of Ideas team">Example</span>}
                         {p.fund_entry_id && <span style={{ ...ui.chip, color: '#27ae60' }} title="Recorded on the public Idea Fund ledger">In the Idea Fund ledger</span>}
                     </div>
                     <div style={{ fontWeight: 700 }}>
