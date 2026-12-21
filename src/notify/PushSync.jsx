@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useFeature } from '../features';
 import { registerServiceWorker, syncPushSubscription } from './push';
+import { openNotification } from './notificationLink';
 
 const PushSync = () => {
     const { user } = useAppContext();
@@ -28,8 +29,7 @@ const PushSync = () => {
             let url;
             try { url = new URL(e.data.link, window.location.origin); } catch { return; }
             if (url.origin !== window.location.origin) return;
-            window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
-            window.dispatchEvent(new PopStateEvent('popstate'));
+            openNotification({ link: `${url.pathname}${url.search}${url.hash}` });
         };
         navigator.serviceWorker.addEventListener('message', onMessage);
         return () => navigator.serviceWorker.removeEventListener('message', onMessage);

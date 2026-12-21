@@ -79,7 +79,8 @@
     "test:starter": "node supabase/tests/starter_content.test.mjs",
     "test:feed-scan": "node supabase/tests/feed_ai_scan.test.mjs",
     "test:pages": "node --test test/pages.test.mjs",
-    "test:covers": "node supabase/tests/idea_covers.test.mjs"
+    "test:covers": "node supabase/tests/idea_covers.test.mjs",
+    "test:notify-links": "node --test test/notification-links.test.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",

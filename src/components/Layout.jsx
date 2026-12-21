@@ -17,6 +17,7 @@ import logo from '../assets/logo.png';
 import { debugInfo } from '../debug/runtimeDebug';
 import { useFeatures } from '../features';
 import SiteNotice from '../SiteNotice';
+import { openNotification } from '../notify/notificationLink';
 
 const Layout = ({ children }) => {
     const {
@@ -137,26 +138,9 @@ const Layout = ({ children }) => {
 
     const unreadCount = (Array.isArray(notifications) ? notifications : []).filter(n => !n.read).length;
     const safeNotifications = Array.isArray(notifications) ? notifications : [];
-    // In-app pages open in place; outside links (help lines) open in a new tab.
-    const IN_APP_PAGES = { '/safety': 'safety', '/rules': 'rules', '/admin': 'admin', '/helpers': 'helpers' };
-    const openNotificationLink = (link) => {
-        if (!link) return;
-        if (IN_APP_PAGES[link]) {
-            setShowNotifications(false);
-            setCurrentPage(IN_APP_PAGES[link]);
-            window.scrollTo(0, 0);
-            return;
-        }
-        let url;
-        try { url = new URL(link, window.location.origin); } catch { return; }
-        if (url.origin === window.location.origin) {
-            // Idea, profile and club links: let App.jsx open them without a reload.
-            setShowNotifications(false);
-            window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
-            window.dispatchEvent(new PopStateEvent('popstate'));
-        } else if (url.protocol === 'https:') {
-            window.open(url.href, '_blank', 'noopener,noreferrer');
-        }
+    // Every link (ideas, pages, staff alerts) opens in place; outside links in a new tab.
+    const openNotificationLink = (n) => {
+        if (openNotification(n)) setShowNotifications(false);
     };
 
     const loadQuickClubs = async () => {
@@ -524,7 +508,7 @@ const Layout = ({ children }) => {
                                                 <div key={n.id} onClick={() => {
                                                     markNotificationRead(n.id);
                                                     setNotifications(prev => prev.map(item => item.id === n.id ? { ...item, read: true } : item));
-                                                    openNotificationLink(n.link);
+                                                    openNotificationLink(n);
                                                 }} style={{
                                                     padding: '0.8rem 1rem',
                                                     borderBottom: '1px solid #f8f9fa',

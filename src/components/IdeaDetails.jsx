@@ -1421,7 +1421,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                 <button
                                                     onClick={() => {
                                                         addNotification({
-                                                            userId: authorUser ? authorUser.id : 'unknown',
+                                                            user_id: authorUser?.id || idea.author_id,
                                                             type: 'suggestion',
                                                             message: `${user.username} suggested: "${modalData.title}" - ${modalData.reason}`,
                                                             ideaId: idea.id,
@@ -1956,7 +1956,7 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                                                             if (window.confirm(`Accept ${app.applicant_name} for the role of ${app.role}?`)) {
                                                                 await updateApplicationStatus(idea.id, app.id, 'accepted');
                                                                 // Notify user
-                                                                await addNotification(app.applicant_id, 'application_accepted', `You've been accepted as ${app.role} for ${idea.title}!`, idea.id);
+                                                                await addNotification({ user_id: app.applicant_id, type: 'application_accepted', message: `You've been accepted as ${app.role} for ${idea.title}!`, ideaId: idea.id });
                                                                 // Refresh list
                                                                 getApplications(idea.id).then(setApplications);
                                                             }
