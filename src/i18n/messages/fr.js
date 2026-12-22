@@ -248,7 +248,6 @@ export default {
     'globe.ideaAbout': 'Des projets qui cherchent du monde',
     'globe.here': 'À cet endroit',
     'globe.copy': 'Organiser la même chose',
-    'globe.more': "D'autres choses à faire",
 
     // The Commons on Home
     'commons.talk': 'Discuter',

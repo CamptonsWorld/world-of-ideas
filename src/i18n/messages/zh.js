@@ -248,7 +248,6 @@ export default {
     'globe.ideaAbout': '正在找人的计划',
     'globe.here': '在这个地点',
     'globe.copy': '办一个类似的',
-    'globe.more': '还可以做这些',
 
     // The Commons on Home
     'commons.talk': '聊一聊',

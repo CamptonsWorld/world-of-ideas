@@ -1,7 +1,7 @@
 // "Spot something": a photo, a place and one line. The city's page for city
 // repairs, a small mission for what neighbors can fix.
 import { test, expect } from '@playwright/test';
-import { stubSite, SPOTS } from './stub.mjs';
+import { stubSite, scrollTo, SPOTS } from './stub.mjs';
 
 const sheet = (page) => page.getByRole('dialog');
 const noErrors = (page) => expect(page.errors || [], 'no page errors').toEqual([]);
@@ -106,6 +106,7 @@ test('a shared link opens that spot, and joining goes to its mission', async ({ 
 test('with the switch off there is no trace of it', async ({ page }) => {
     await stubSite(page, { flags: { spots: 'off' } });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Pick one and join' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
+    await scrollTo(page, page.getByRole('button', { name: 'Start a new idea' }));
     await expect(page.getByText('Spot something')).toHaveCount(0);
 });

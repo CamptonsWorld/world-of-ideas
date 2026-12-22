@@ -1,4 +1,4 @@
-// Home for a first visit: three real things to join, the ideas, the globe, a short
+// Home for a first visit: the ideas, the globe, three real things to join, a short
 // menu that opens up after joining, and "bring one friend". The welcome itself is
 // in welcome.spec.mjs.
 import { test, expect } from '@playwright/test';
@@ -8,21 +8,44 @@ const sheet = (page) => page.getByRole('dialog');
 const cards = (page) => page.locator('.jf-card');
 const noErrors = (page) => expect(page.errors || [], 'no page errors').toEqual([]);
 const joinButton = (page, title) => page.getByRole('button', { name: `Join: ${title}` });
+const showCards = (page) => scrollTo(page, page.getByRole('heading', { name: 'Pick one and join' })); // drawn as they get near
+const showGlobe = async (page, globe) => {
+    await expect(page.locator('.featured-idea-container')).toBeVisible(); // the ideas above it have their real height
+    await scrollTo(page, globe.locator('canvas'));
+};
 
-test('a visitor sees three real things to join, then ideas, then the globe', async ({ page }) => {
+test('a visitor sees the ideas, then the globe, then three real things to join', async ({ page }) => {
     await stubSite(page, { ideas: [IDEA, { ...IDEA, id: MISSIONS[0].id, title: 'Shade for the bus stop' }] });
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
+    await expect(page.locator('.featured-idea-container')).toContainText(IDEA.title);
+    await showCards(page);
     await expect(page.getByRole('heading', { name: 'Pick one and join' })).toBeVisible();
     await expect(cards(page)).toHaveCount(3);
     await expect(page.getByText('Demo beach cleanup')).toHaveCount(0);
-    // Posting comes second, and the ideas below are real ones.
     await expect(page.getByRole('button', { name: 'Start a new idea' })).toBeVisible();
-    await expect(page.locator('.featured-idea-container')).toContainText(IDEA.title);
     // The page in order, top to bottom.
     await scrollTo(page, page.getByRole('heading', { name: 'The Commons' }));
     const order = await page.getByRole('main').getByRole('heading', { level: 2 }).allTextContents();
-    expect(order.filter((h) => h !== IDEA.title)).toEqual(['Pick one and join', 'Ideas looking for people', 'Globe of missions and ideas', 'Have an idea of your own?', 'Find your people', 'The Commons']);
+    expect(order.filter((h) => h !== IDEA.title)).toEqual(['Ideas looking for people', 'Globe of missions and ideas', 'Pick one and join', 'Have an idea of your own?', 'Find your people', 'The Commons']);
+    noErrors(page);
+});
+
+test('a town typed at the top takes them to the globe and what they can join there', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await stubSite(page);
+    await page.route(/geocoding-api/, (route) => route.fulfill({ json: { results: [{ name: 'Phoenix', admin1: 'Arizona', country: 'United States', latitude: 33.45, longitude: -112.07 }] } }));
+    await page.goto('/');
+    const hero = page.locator('.home-hero').first();
+    await hero.getByRole('textbox', { name: 'Your town' }).fill('Phoenix');
+    await hero.getByRole('button', { name: 'Find' }).click();
+    await expect(page.getByRole('heading', { name: 'Globe of missions and ideas' })).toBeInViewport();
+    await expect(cards(page)).toHaveCount(3);
+    await expect(hero).toContainText('Near Phoenix');
+    // Changing it at the top only opens the box again.
+    await scrollTo(page, hero.getByRole('button', { name: 'Change' }));
+    await hero.getByRole('button', { name: 'Change' }).click();
+    await expect(hero.getByRole('textbox', { name: 'Your town' })).toBeInViewport();
     noErrors(page);
 });
 
@@ -33,12 +56,11 @@ test('four rows of ideas come before Swipe and More ideas', async ({ page, isMob
     const list = page.locator('.feed-list .idea-card');
     const first = isMobile ? 4 : 12;
     await expect(list).toHaveCount(first);
-    // Four full rows, also on a wide screen: three across, lined up with the cards on top.
+    // Four full rows, also on a wide screen: three across.
     if (!isMobile) {
         await page.setViewportSize({ width: 1920, height: 1000 });
         const lefts = await list.evaluateAll((all) => all.map((c) => Math.round(c.getBoundingClientRect().left)));
         expect(new Set(lefts).size).toBe(3);
-        expect(lefts[0]).toBe(Math.round((await page.locator('.jf-card').first().boundingBox()).x));
     }
     // Example ideas with their numbers and real ones take turns; a real one says "New" until someone votes.
     await expect(page.locator('.featured-idea-container .action-count').first()).toHaveText('New');
@@ -64,7 +86,7 @@ test('the Home globe says what a pin is beside it, and the wheel still scrolls t
     await page.goto('/');
     // three.js waits until they are near it.
     const globe = page.getByRole('region', { name: 'Globe of missions and ideas' });
-    await scrollTo(page, globe.locator('canvas'));
+    await showGlobe(page, globe);
     // Flown to Phoenix: the cards people can do in their own town are pinned there.
     const here = globe.getByRole('button', { name: '3 pins here. Zoom in' });
     await expect(here).toBeVisible();
@@ -95,7 +117,7 @@ test('a demo pin on the Home globe is not counted, and offers a copy', async ({ 
     await stubSite(page, { rpc: { globe_pins: () => [pin, { ...pin, pin_type: 'idea', id: IDEA.id, title: IDEA.title, subtitle: 'One line about it.', lat: 5, lng: 0, is_seed: false }] } });
     await page.goto('/');
     const globe = page.getByRole('region', { name: 'Globe of missions and ideas' });
-    await scrollTo(page, globe.locator('canvas'));
+    await showGlobe(page, globe);
     await expect(globe.getByRole('button', { name: /^Missions Small/ })).toBeVisible();
     await expect(globe.getByRole('button', { name: /^Ideas · 1/ })).toBeVisible();
     await globe.getByRole('button', { name: /mission: Demo beach cleanup/ }).dispatchEvent('click');
@@ -132,6 +154,7 @@ test('a link to a page outside the short menu still opens it', async ({ page }) 
 test('Join asks a visitor to sign up and remembers what they picked', async ({ page }) => {
     const { oauth } = await stubSite(page);
     await page.goto('/');
+    await showCards(page);
     await joinButton(page, MISSIONS[1].title).click();
     await expect(sheet(page)).toContainText("you'll be signed up for this one");
     await sheet(page).getByText('18 or older').click();
@@ -148,6 +171,7 @@ test('a new member joins in one tap, picks a day, brings a friend, and the menu 
     const late = new Promise((done) => { answer = done; });
     await page.route(/rest\/v1\/commitments/, async (route) => { await late; await route.fallback(); });
     await page.goto('/');
+    await showCards(page);
     await joinButton(page, MISSIONS[0].title).click();
     await expect(sheet(page)).toContainText("You're in");
     expect(claims).toEqual([MISSIONS[0].id]);
@@ -192,7 +216,7 @@ test('someone who joined before the change gets the same top of Home, with the f
         await page.goto('/');
         await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
         await expect(page.getByText('Fix something in your town. Find people to help.').first()).toBeVisible();
-        await expect(cards(page)).toHaveCount(3);
+        await expect(page.locator('.featured-idea-container')).toBeVisible();
         const menu = page.getByRole(isMobile ? 'navigation' : 'complementary', { name: 'Main' }).filter({ visible: true });
         await expect(menu.getByRole('button', { name: isMobile ? 'Inbox' : 'Library', exact: true })).toBeVisible();
     } finally { MEMBER.created_at = created; }

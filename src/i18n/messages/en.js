@@ -256,7 +256,6 @@ export default {
     'globe.ideaAbout': 'Plans looking for people',
     'globe.here': 'In this spot',
     'globe.copy': 'Run one like this',
-    'globe.more': 'More you could do',
 
     // The Commons on Home
     'commons.talk': 'Talk',

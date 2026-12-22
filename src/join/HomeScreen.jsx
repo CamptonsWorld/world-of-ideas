@@ -1,17 +1,18 @@
 // Home, the same page for everyone, in this order:
 //   1. The welcome: tagline, your town, "Show me around" until they have been
-//   2. Three real things to join (JoinFirst)
-//   3. Ideas: one featured, four rows, then Swipe and More ideas (Feed)
-//   4. The globe of missions and ideas (HomeGlobe)
+//   2. Ideas: one featured, four rows, then Swipe and More ideas (Feed)
+//   3. The globe of missions and ideas (HomeGlobe)
+//   4. Three real things to join (JoinFirst)
 //   5. Your turn: post an idea, or spot something
 //   6. Groups to join and people to follow, the same rows as in the welcome
 //   7. The Commons: what people are talking about, voting on and writing down
-// Parts 4 to 7 load as the reader gets near them. An open idea replaces the page.
-import React, { useEffect, useMemo, useState } from 'react';
+// Parts 3 to 7 load as the reader gets near them. An open idea replaces the page.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, MapPin, Sparkles } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useI18n } from '../i18n/index.jsx';
 import { useFeature } from '../features';
+import { useLessMotion } from '../a11y/settings';
 import { go } from '../redesign/ui';
 import HomeBrand from '../components/HomeBrand';
 import QuickSubmit from '../components/QuickSubmit';
@@ -24,7 +25,7 @@ import { useWelcome } from '../onboarding/welcomeState';
 import { pickThree } from './picks';
 import { getMyTown, loadJoinables, setMyTown } from './api';
 import HomeGlobe, { GLOBE_SPACE } from './HomeGlobe';
-import JoinFirst from './JoinFirst';
+import JoinFirst, { PICKS_SPACE } from './JoinFirst';
 import TownRow from './TownRow';
 import WhenNear from './WhenNear';
 import './join.css';
@@ -55,27 +56,42 @@ function GroupsAndPeople() {
     );
 }
 
-export default function HomeScreen({ onPost, newHere }) {
-    const { user, selectedIdea, setCurrentPage, ideas } = useAppContext();
-    const { t } = useI18n();
-    const canSpot = useFeature('spots');
-    const { finished } = useWelcome();
+/** The globe, and under it three real things to join. Both follow the town. */
+function GlobeAndPicks({ town, onTown }) {
+    const { user, ideas } = useAppContext();
     const [rows, setRows] = useState(null); // { missions, events, failed }
     const [turn, setTurn] = useState(0);
-    const [town, setTown] = useState(getMyTown);
-
     useEffect(() => {
         let live = true;
         loadJoinables().then((r) => { if (live) setRows(r); });
         return () => { live = false; };
     }, [user?.id]);
-    // Three on the cards at the top, and the three after them beside the globe.
-    const { picks, more, next } = useMemo(() => {
-        const at = (n) => pickThree({ ...(rows || {}), ideas: ideas || [], origin: town, turn: n, userId: user?.id });
-        const now = at(turn);
-        return { ...now, next: now.more ? at(turn + 1).picks.filter((p) => !now.picks.some((x) => x.id === p.id)) : [] };
-    }, [rows, ideas, town, turn, user?.id]);
-    const pickTown = (next) => { setMyTown(next); setTown(next); setTurn(0); };
+    useEffect(() => setTurn(0), [town]);
+    const { picks, more } = useMemo(() => pickThree({ ...(rows || {}), ideas: ideas || [], origin: town, turn, userId: user?.id }), [rows, ideas, town, turn, user?.id]);
+    return (
+        <>
+            <HomeGlobe town={town} onTown={onTown} picks={picks} />
+            <JoinFirst rows={rows} picks={picks} onOthers={more ? () => setTurn((n) => n + 1) : null} />
+        </>
+    );
+}
+
+export default function HomeScreen({ onPost, newHere }) {
+    const { selectedIdea, setCurrentPage } = useAppContext();
+    const { t } = useI18n();
+    const canSpot = useFeature('spots');
+    const { finished } = useWelcome();
+    const still = useLessMotion();
+    const nearTown = useRef(null);
+    const [town, setTown] = useState(getMyTown);
+    const pickTown = (next) => { setMyTown(next); setTown(next); };
+    // What's near a town is further down the page, so a town typed at the top takes them there.
+    const goToTown = (next) => {
+        pickTown(next);
+        if (!next) return;
+        nearTown.current?.focus({ preventScroll: true });
+        nearTown.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    };
 
     const home = !selectedIdea;
     return (
@@ -83,7 +99,7 @@ export default function HomeScreen({ onPost, newHere }) {
             {home && (
                 <div className="hero-section home-hero">
                     <HomeBrand />
-                    <TownRow town={town} onTown={pickTown} />
+                    <TownRow town={town} onTown={goToTown} />
                     {!finished && (
                         <button type="button" className="hm-around" onClick={openWelcome}>
                             <Sparkles size={16} aria-hidden="true" /> <span><strong>{t('home.new')}</strong> {t('home.around')}</span>
@@ -92,11 +108,10 @@ export default function HomeScreen({ onPost, newHere }) {
                     )}
                 </div>
             )}
-            {home && <JoinFirst rows={rows} picks={picks} onOthers={more ? () => setTurn((n) => n + 1) : null} />}
             {home && !newHere && <FlagshipBanner />}
             {/* Always in the same place: Feed also draws the open idea. */}
             <Feed simple={newHere} />
-            {home && <WhenNear height={GLOBE_SPACE}><HomeGlobe town={town} onTown={pickTown} picks={picks} next={next} /></WhenNear>}
+            {home && <div ref={nearTown} className="hm-near" tabIndex={-1}><WhenNear height={GLOBE_SPACE + PICKS_SPACE}><GlobeAndPicks town={town} onTown={pickTown} /></WhenNear></div>}
             {home && (onPost || canSpot) && (
                 <section className="hm-part home-hero" aria-labelledby="hm-turn">
                     <h2 id="hm-turn" className="jf-title">{t('join.ownIdea')}</h2>

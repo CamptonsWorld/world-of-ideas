@@ -248,7 +248,6 @@ export default {
     'globe.ideaAbout': 'योजनाएँ जिन्हें लोगों की ज़रूरत है',
     'globe.here': 'इस जगह पर',
     'globe.copy': 'ऐसा ही एक शुरू करें',
-    'globe.more': 'आप और क्या कर सकते हैं',
 
     // The Commons on Home
     'commons.talk': 'बातचीत',
