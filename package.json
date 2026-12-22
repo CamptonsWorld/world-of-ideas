@@ -97,6 +97,7 @@
     "test:notify-links": "node --test test/notification-links.test.mjs",
     "test:small-platform": "node supabase/tests/small_platform.test.mjs",
     "test:feedback": "node supabase/tests/feedback.test.mjs",
+    "test:campaigns": "node supabase/tests/campaign_builder.test.mjs",
     "test:who-stands": "node supabase/tests/who_stands.test.mjs && node --test src/civic/whoStands.test.mjs scripts/who-stands/who-stands.test.mjs"
   },
   "dependencies": {

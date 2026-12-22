@@ -238,8 +238,8 @@ const C = async (title) => one(`select * from cause_campaigns where title = $1`,
 {
   ok('cause campaigns start switched off', (await one(`select state from feature_flags where key = 'cause_campaigns'`)).state === 'off');
   ok('while off, the page says so', (await as(MEMBER, () => one(`select causes_overview() o`))).o.open === false);
-  ok('nine cause agents, all labeled AI in the overview', Number((await one(`select count(*) n from cause_agents where kind <> 'lead'`)).n) === 9);
-  const seeds = await q(`select status, agent_key, is_seed from cause_campaigns`);
+  ok('eleven cause agents (two run the core campaigns), all labeled AI in the overview', Number((await one(`select count(*) n from cause_agents where kind <> 'lead'`)).n) === 11);
+  const seeds = await q(`select status, agent_key, is_seed from cause_campaigns where core_slug is null`);
   ok('seeded campaigns start as drafts run by agents', seeds.length >= 9 && seeds.every((c) => c.status === 'draft' && c.agent_key && c.is_seed));
   await as(ADMIN, () => q(`select set_feature('cause_campaigns', 'on')`));
   const hunger = await one(`select id from cause_campaigns where agent_key = 'hunger'`);
@@ -335,7 +335,7 @@ const C = async (title) => one(`select * from cause_campaigns where title = $1`,
   const cleared = (await as(ADMIN, () => one(`select clear_cause_sim() c`))).c;
   ok('clearing the simulation removes every Example row', cleared.actions >= 1 && Number((await one(`select count(*) n from cause_actions where is_simulated`)).n) === 0);
   const staff = (await as(MOD, () => one(`select cause_staff_overview() s`))).s;
-  ok('staff overview has agents, campaigns, queues and totals', staff.agents.length === 9 && staff.campaigns.length >= 9 && staff.totals.real === 665 && Array.isArray(staff.updates_waiting));
+  ok('staff overview has agents, campaigns, queues and totals', staff.agents.length === 11 && staff.campaigns.length >= 9 && staff.totals.real === 665 && Array.isArray(staff.updates_waiting));
   ok('members cannot open the staff overview', !!(await as(MEMBER, () => fails(() => q(`select cause_staff_overview()`)))));
   const feed = (await as(ADMIN, () => one(`select exec_feed(200) f`))).f;
   ok('cause events join the exec feed', feed.some((x) => x.kind === 'cause'));

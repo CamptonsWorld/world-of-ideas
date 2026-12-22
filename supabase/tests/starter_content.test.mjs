@@ -23,7 +23,7 @@ console.log('  lowest idea bar score:', minScore.s);
 const pins = await one(`select count(*)::int n, count(distinct agent_key)::int leads from public.lead_core_ideas where idea_id in (select id from public.ideas where author_id = $1)`, [T]);
 ok('every idea pinned to a lead, all 9 leads covered', pins.n === 28 && pins.leads === 9, JSON.stringify(pins));
 
-const camps = await q(`select agent_key, status, idea_id is not null linked, is_seed from public.cause_campaigns where agent_key is not null order by agent_key`);
+const camps = await q(`select agent_key, status, idea_id is not null linked, is_seed from public.cause_campaigns where agent_key is not null and core_slug is null order by agent_key`);
 ok('9 cause campaigns live, linked, not demo', camps.length === 9 && camps.every((c) => c.status === 'live' && c.linked && !c.is_seed), JSON.stringify(camps));
 const kick = await one(`select count(*)::int n, count(*) filter (where status = 'published' and source = 'ai' and not is_simulation and agent_key is not null)::int good from public.cause_updates where id::text like '%'`);
 ok('9 published kickoff posts from labeled agents', kick.good === 9, JSON.stringify(kick));

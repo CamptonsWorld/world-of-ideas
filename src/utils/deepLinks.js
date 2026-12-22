@@ -1,11 +1,11 @@
 // Share links use short paths: /i/<idea>, /u/<profile>, /c/<club>, /m/<flagship mission>,
-// /p/<poll>, /b/<bill>, /q/<daily question> and /ch/<challenge>.
+// /p/<poll>, /b/<bill>, /q/<daily question>, /ch/<challenge> and /go/<core campaign>.
 // The server answers those paths with index.html plus the og:/twitter: tags
 // for that item, so the link unfurls as a rich card on X, LinkedIn, iMessage,
 // Discord and so on. The app then opens the item itself (see App.jsx).
 // Older links (/?idea=, /idea/<id>, #idea=) keep working.
 
-export const SHARE_PATHS = { idea: 'i', profile: 'u', club: 'c', flagship: 'm', mission: 'mi', poll: 'p', bill: 'b', question: 'q', challenge: 'ch' };
+export const SHARE_PATHS = { idea: 'i', profile: 'u', club: 'c', flagship: 'm', mission: 'mi', poll: 'p', bill: 'b', question: 'q', challenge: 'ch', core: 'go' };
 
 const getOrigin = () => (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
     ? window.location.origin
@@ -111,6 +111,9 @@ export const extractChallengeSlugFromLocation = (href = null) => {
         return null;
     }
 };
+
+// /go/<slug> (a core campaign's share link).
+export const extractCoreSlug = (path = window.location.pathname) => (path.match(/^\/go\/([a-z0-9-]{3,40})\/?$/i) || [])[1]?.toLowerCase() || null;
 
 // /mi/<id> (a mission's share link).
 export const extractMissionIdFromLocation = (href = null) => {

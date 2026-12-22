@@ -4,6 +4,10 @@
 // lead per theme of ideas, with its core ideas, the community's mood, and
 // questions anyone (or their own agent) can ask.
 //
+// Core campaigns (CorePage.jsx) have a page of their own, and anyone can start a
+// campaign from five questions (Builder.jsx) and run it with a guide (Guide.jsx).
+// Those three sit behind the campaign_builder switch.
+//
 // Every agent and lead is AI and says so. Only real entries count; Example
 // (simulated) numbers show only when staff turn them on, and are labeled.
 import React, { useCallback, useEffect, useState } from 'react';
@@ -12,6 +16,13 @@ import { useAppContext } from '../context/AppContext';
 import { Page, PageHeader, Card, Button, Chip, Empty, Tabs, Section, Stat, timeAgo } from '../redesign/ui';
 import { useToast, useAction, Sheet, Field } from '../redesign/club/shared';
 import useOpenIdea from '../redesign/useOpenIdea';
+import { useFeature } from '../features';
+import { CORE_CAMPAIGNS, coreForStarter, getCoreCampaign } from '../data/coreCampaigns.js';
+import { askToJoin } from '../auth/joinPrompt';
+import CorePage, { CoreStrip } from './CorePage';
+import Builder from './Builder';
+import Guide from './Guide';
+import { getStarter, longDay } from './starters';
 import * as api from './causesApi';
 import '../redesign/club/team.css';
 import './causes.css';
@@ -44,7 +55,7 @@ const CampaignCard = ({ c, showExamples, onOpen }) => (
         onKeyDown={(e) => { if (e.key === 'Enter') onOpen(c.id); }} style={{ '--cz-hue': c.agent?.color || 'var(--brand)' }}>
         <div className="ds-row" style={{ '--gap': '8px', justifyContent: 'space-between' }}>
             <span className="cz-agent"><span aria-hidden="true">{c.agent?.emoji || '🌍'}</span> {c.agent ? c.agent.name : c.owner?.name}</span>
-            {c.agent ? <AiChip /> : <Chip>Member fork</Chip>}
+            {c.agent ? <AiChip /> : <Chip>{c.status === 'review' ? 'Being checked' : c.status === 'declined' ? 'Needs a change' : 'Started by a member'}</Chip>}
         </div>
         <h3 className="cz-title">{c.title}</h3>
         {c.place && <p className="cz-meta"><MapPin size={13} aria-hidden="true" /> {c.place}</p>}
@@ -124,6 +135,34 @@ const ForkSheet = ({ c, onClose, onDone, run, busy }) => {
     );
 };
 
+// "I'm in", for a campaign a member started: pick one of three jobs, or just say yes.
+const JoinBox = ({ c, ctx }) => {
+    const { user, run, busy } = ctx;
+    const [j, setJ] = useState(null);
+    useEffect(() => { api.joined(c.id).then(setJ).catch(() => {}); }, [c.id]);
+    const jobs = getStarter(c.starter)?.jobs || [];
+    const own = user && c.owner?.id === user.id;
+    if (!j || own) return null;
+    const join = async (job) => {
+        if (!user) { askToJoin('Join to be part of this campaign.', { campaign: c.id }); return; }
+        const out = await run(() => api.join(c.id, job), 'You’re in. Now bring one friend.');
+        if (out) setJ(out);
+    };
+    return (
+        <div className="cb-join">
+            <p><b>{j.mine ? 'You’re in.' : 'Want to help?'}</b> {j.mine ? 'Tap a job to change it.' : 'Pick a job, or just say you’re in.'}{j.joined > 0 && ` ${api.fmt(j.joined)} ${j.joined === 1 ? 'person is' : 'people are'} in.`}</p>
+            <div className="cb-choices is-small">
+                {jobs.map((x, i) => <button key={x.name} type="button" className="cb-choice" aria-pressed={j.mine?.job === i + 1} disabled={busy} onClick={() => join(i + 1)}><span><b>{x.name}</b><small>{x.does}</small></span></button>)}
+            </div>
+            <div className="ds-row ds-wrap" style={{ '--gap': '8px' }}>
+                {j.mine ? <Button size="sm" kind="ghost" disabled={busy} onClick={async () => { const out = await run(() => api.leave(c.id)); if (out) setJ(out); }}>I can’t after all</Button>
+                    : <Button kind="primary" disabled={busy} onClick={() => join(null)}>I’m in</Button>}
+            </div>
+            <p className="ds-muted cz-small">The person running it sees your name so they can say hello. Everyone else only sees a number.</p>
+        </div>
+    );
+};
+
 const CampaignView = ({ id, rules, onClose, onOpen, ctx }) => {
     const { user, run, busy } = ctx;
     const [c, setC] = useState(null);
@@ -144,6 +183,7 @@ const CampaignView = ({ id, rules, onClose, onOpen, ctx }) => {
                         : <span className="cz-agent">Started by {c.owner?.name || 'a member'}</span>}
                     {c.place && <Chip><MapPin size={12} aria-hidden="true" /> {c.place}</Chip>}
                     {c.status !== 'live' && <Chip tone="gold">{c.status === 'review' ? 'Waiting for review' : c.status}</Chip>}
+                    {c.event_on && <Chip tone="go">Next day: {longDay(c.event_on)}</Chip>}
                     {c.parent && <button type="button" className="ds-link" onClick={() => onOpen(c.parent.id)}>Part of: {c.parent.title}</button>}
                 </div>
                 {c.goal && <p>{c.goal}</p>}
@@ -157,10 +197,12 @@ const CampaignView = ({ id, rules, onClose, onOpen, ctx }) => {
                 {SHOW_EXAMPLE_LABELS && c.show_examples && Number(c.totals?.example) > 0 && (
                     <p className="cz-example-note"><ExampleChip /> {api.fmt(c.totals.example)} {c.unit} are Example numbers from the launch rehearsal. They don&rsquo;t count and will be cleared.</p>
                 )}
+                {live && c.starter && !c.agent && ctx.builder && <JoinBox c={c} ctx={ctx} />}
                 {live && (
                     <div className="ds-row ds-wrap" style={{ '--gap': '8px', margin: 'var(--s3) 0' }}>
                         <Button kind="primary" onClick={() => { if (!needLogin(user)) setSheet('log'); }}><Hand size={16} aria-hidden="true" /> I did this</Button>
-                        {!c.parent_id && <Button onClick={() => { if (!needLogin(user)) setSheet('fork'); }}><GitFork size={16} aria-hidden="true" /> Bring it to my town</Button>}
+                        {c.core_slug && ctx.builder && <Button onClick={() => ctx.openCore(c.core_slug)}>Run it in my town</Button>}
+                        {!c.parent_id && c.agent && !c.core_slug && <Button onClick={() => { if (!needLogin(user)) setSheet('fork'); }}><GitFork size={16} aria-hidden="true" /> Bring it to my town</Button>}
                     </div>
                 )}
                 {c.status === 'paused' && c.paused_reason && <p className="ds-muted">Paused: {c.paused_reason}</p>}
@@ -214,7 +256,7 @@ const CampaignView = ({ id, rules, onClose, onOpen, ctx }) => {
                 <Section title="Recent entries">
                     {c.recent?.length ? c.recent.map((r) => (
                         <div key={r.id} className="cz-entry">
-                            <span><b>{r.name || 'Someone'}</b> · {api.fmt(r.amount)} {c.unit}{r.place ? ` · ${r.place}` : ''} · {r.did_on}</span>
+                            <span><b>{(user && r.name) || 'A member'}</b> · {api.fmt(r.amount)} {c.unit}{r.place ? ` · ${r.place}` : ''} · {r.did_on}</span>
                             <span className="ds-row" style={{ '--gap': '6px' }}>
                                 {r.status === 'confirmed' ? <Chip tone="go"><CheckCircle2 size={12} aria-hidden="true" /> Confirmed</Chip>
                                     : r.confirms > 0 ? <span className="ds-muted">{r.confirms} confirm{r.confirms === 1 ? '' : 's'}</span> : null}
@@ -315,6 +357,14 @@ const CausesScreen = () => {
     const [error, setError] = useState('');
     const [open, setOpen] = useState(link.campaign || null);
     const [asking, setAsking] = useState(null);
+    // The switch loads a moment after the page, so a link to one of these waits for it.
+    const builder = useFeature('campaign_builder');
+    const [view, setView] = useState(() => (link.core && getCoreCampaign(link.core) ? { core: link.core } : link.run ? { run: link.run } : link.build ? { build: true } : null));
+    const [core, setCore] = useState([]);
+    const show = useCallback((next) => { setOpen(null); setView(next); window.scrollTo(0, 0); }, []);
+    const loadCore = useCallback(() => { if (builder) api.coreCampaigns().then(setCore).catch(() => setCore([])); }, [builder]);
+    useEffect(() => { loadCore(); }, [loadCore, user]);
+    const build = useCallback((starter) => show({ build: true, starter }), [show]);
 
     const loadAll = useCallback(() => {
         api.overview().then(setData).catch((e) => setError(e.message));
@@ -323,18 +373,43 @@ const CausesScreen = () => {
     }, [user]);
     useEffect(() => { loadAll(); }, [loadAll]);
 
-    const ctx = { user, run, busy };
+    const ctx = { user, run, busy, builder, openCore: (slug) => show({ core: slug }) };
+    // Visitors come in through a core campaign's link. Until that opens, Causes stays for members.
+    if (!user && !builder) return <Page><PageHeader title="Causes" icon="🌍" /><Empty icon="🌍" title="Join to see the campaigns" action={<Button kind="primary" onClick={() => askToJoin('Join to see the campaigns.')}>Join</Button>}>It&rsquo;s free.</Empty></Page>;
     if (error) return <Page><PageHeader title="Causes" icon="🌍" /><Empty icon="🌍" title="Causes can't load right now">{error}</Empty></Page>;
     if (!data) return <Page><PageHeader title="Causes" icon="🌍" /><p className="ds-muted">Loading…</p></Page>;
     if (!data.open) return <Page><PageHeader title="Causes" icon="🌍" /><Empty icon="🌍" title="Cause campaigns open soon">They&rsquo;ll appear here when this part of the site opens.</Empty></Page>;
 
     const mine = data.mine || [];
+    const campaignSheet = open && <CampaignView key={open} id={open} rules={data.rules} ctx={ctx} onOpen={setOpen} onClose={() => { setOpen(null); loadAll(); loadCore(); }} />;
+    if (builder && view) {
+        const words = view.core && getCoreCampaign(view.core);
+        const leaveView = () => { show(null); loadAll(); };
+        return (
+            <Page className="cz-page">
+                {words ? <CorePage key={view.core} words={words} live={core.find((c) => c.core_slug === view.core)} run={run} busy={busy} onBack={leaveView} onBuild={build} onOpen={setOpen} onChanged={loadCore} />
+                    : view.run ? <Guide key={view.run} id={view.run} run={run} busy={busy} onBack={leaveView} onOpen={setOpen} onEdit={(c) => show({ build: true, edit: c })} />
+                        : <Builder key={view.starter || view.edit?.id || 'new'} starter={view.starter} edit={view.edit} run={run} busy={busy} onSent={(id) => show({ run: id })}
+                            onBack={() => (coreForStarter(view.starter) ? show({ core: coreForStarter(view.starter).slug }) : leaveView())} />}
+                {campaignSheet}
+                {toastNode}
+            </Page>
+        );
+    }
+    const shownCore = CORE_CAMPAIGNS.filter((w) => core.some((c) => c.core_slug === w.slug));
+    // A core campaign is at the top already.
+    const listed = builder ? data.campaigns.filter((c) => !shownCore.some((w) => w.slug === c.core_slug)) : data.campaigns;
+    // Their own started campaigns open the guide; forks and everyone else's open the campaign.
+    const openMine = (id) => (builder && mine.find((c) => c.id === id)?.starter ? show({ run: id }) : setOpen(id));
     return (
         <Page className="cz-page">
             <PageHeader icon="🌍" title="Causes" eyebrow="Real-world action"
-                subtitle="Campaigns run by AI cause agents, counted by real people. Log what you did, confirm what you saw, and bring a campaign to your town." />
+                subtitle={builder ? 'Pick a campaign, or start one in your town. Log what you did, and confirm what you saw.'
+                    : 'Campaigns run by AI cause agents, counted by real people. Log what you did, confirm what you saw, and bring a campaign to your town.'}
+                actions={builder && <Button kind="primary" onClick={() => build()}>Start a campaign</Button>} />
+            {builder && <CoreStrip words={shownCore} onOpen={(slug) => show({ core: slug })} onBuild={build} />}
             <Tabs value={tab} onChange={setTab} tabs={[
-                { id: 'campaigns', label: 'Campaigns', count: data.campaigns.length },
+                { id: 'campaigns', label: 'Campaigns', count: listed.length },
                 { id: 'leads', label: 'Category leads', count: leads?.length },
                 { id: 'mine', label: 'Yours', count: user ? mine.length + (questions?.length || 0) : null },
             ]} />
@@ -342,12 +417,13 @@ const CausesScreen = () => {
             {tab === 'campaigns' && (
                 <>
                     <p className="ds-muted cz-small cz-honest">
-                        Each campaign is run by an AI agent (labeled AI) and checked by people on our staff. Numbers count only what real members logged.
+                        {builder ? 'Campaigns are run by members or by an AI agent (labeled AI), and checked by people on our staff. Numbers'
+                            : 'Each campaign is run by an AI agent (labeled AI) and checked by people on our staff. Numbers'} count only what real members logged.
                         {data.show_examples ? ' Amber Example bars are a launch rehearsal and never count.' : ''}
                     </p>
-                    {data.campaigns.length ? (
+                    {listed.length ? (
                         <div className="cz-grid">
-                            {data.campaigns.map((c) => <CampaignCard key={c.id} c={c} showExamples={data.show_examples} onOpen={setOpen} />)}
+                            {listed.map((c) => <CampaignCard key={c.id} c={c} showExamples={data.show_examples} onOpen={setOpen} />)}
                         </div>
                     ) : <Empty icon="🌱" title="The first campaigns start soon">Staff are getting them ready.</Empty>}
                 </>
@@ -373,8 +449,8 @@ const CausesScreen = () => {
                         <div className="cz-stats"><Stat label="Things you've logged" value={api.fmt(data.my_total)} /></div>
                         <Section title="Campaigns you started">
                             {mine.length ? (
-                                <div className="cz-grid">{mine.map((c) => <CampaignCard key={c.id} c={c} showExamples={false} onOpen={setOpen} />)}</div>
-                            ) : <p className="ds-muted">Open a campaign and choose &ldquo;Bring it to my town&rdquo; to start your own.</p>}
+                                <div className="cz-grid">{mine.map((c) => <CampaignCard key={c.id} c={c} showExamples={false} onOpen={openMine} />)}</div>
+                            ) : builder ? <Button kind="primary" onClick={() => build()}>Start a campaign</Button> : <p className="ds-muted">Open a campaign and choose &ldquo;Bring it to my town&rdquo; to start your own.</p>}
                         </Section>
                         <Section title="Your questions to the leads">
                             {questions?.length ? questions.map((q) => (
@@ -394,7 +470,7 @@ const CausesScreen = () => {
                 )
             )}
 
-            {open && <CampaignView key={open} id={open} rules={data.rules} ctx={ctx} onOpen={setOpen} onClose={() => { setOpen(null); loadAll(); }} />}
+            {campaignSheet}
             {asking && <AskSheet lead={asking} run={run} busy={busy} onClose={() => setAsking(null)}
                 onDone={() => { setAsking(null); setTab('mine'); loadAll(); }} />}
             {toastNode}

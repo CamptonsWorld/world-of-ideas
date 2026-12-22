@@ -36,6 +36,8 @@ export const FEATURES = {
     get_going: { label: 'Start here page', wave: 'Founding builders' },
     impact_dashboard: { label: 'Impact dashboard', wave: 'Founding members' },
     cause_campaigns: { label: 'Cause campaigns and category leads', wave: 'Launch ready' },
+    // Core campaign pages, five-question builder, 14-day guide (supabase/migrations/20270107200000_campaign_builder.sql, src/causes)
+    campaign_builder: { label: 'Core campaigns and campaign builder', wave: 'Launch ready', preview: true },
     events_calendar: { label: 'Events calendar', wave: 'Founding members' },
     club_spaces: { label: 'Club chat, forum, files and votes', wave: 'Launch ready' },
     roles_marketplace: { label: 'Opportunities', wave: 'Launch ready' },

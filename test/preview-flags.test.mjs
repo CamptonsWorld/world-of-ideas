@@ -30,6 +30,6 @@ test('a preview shows only features marked for it, and only while they have no r
 test('only features whose database step may still be waiting are marked for previews, and the build flag comes from Vercel alone', () => {
   const features = fs.readFileSync(path.join(ROOT, 'src/features.jsx'), 'utf8');
   const marked = [...features.matchAll(/^ {4}(\w+): \{[^}]*preview: true/gm)].map((m) => m[1]);
-  assert.deepEqual(marked, ['spots', 'ready_made_clubs', 'agent_side']);
+  assert.deepEqual(marked, ['spots', 'ready_made_clubs', 'campaign_builder', 'agent_side']);
   assert.match(fs.readFileSync(path.join(ROOT, 'vite.config.js'), 'utf8'), /__WOI_PREVIEW__: JSON\.stringify\(process\.env\.VERCEL_ENV === 'preview'\)/);
 });

@@ -22,6 +22,8 @@ export const FEATURE_PAGES = [
   { feature: 'wiki', path: '/?page=wiki', changefreq: 'weekly', priority: '0.6' },
   { feature: 'top_ideas', path: '/?page=top', changefreq: 'daily', priority: '0.6' },
   { feature: 'missions_globe', path: '/?page=missions', changefreq: 'daily', priority: '0.6' },
+  { feature: 'campaign_builder', path: '/go/bring-it-back', changefreq: 'daily', priority: '0.7' },
+  { feature: 'campaign_builder', path: '/go/save-a-child', changefreq: 'daily', priority: '0.7' },
   { feature: 'agent_side', path: '/agents', changefreq: 'daily', priority: '0.6' },
   { feature: 'impact_dashboard', path: '/?page=impact', changefreq: 'weekly', priority: '0.5' },
 ];

@@ -81,6 +81,9 @@ export function composePost({ kind, data = {}, isOwner = false }) {
         const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : ' #DailyQuestion';
         return `${short(data.share?.line || `${data.question || 'Today\u2019s question'} Tap your answer:`, 220)} \u{1F447}${tags}`;
     }
+    if (kind === 'core') {
+        return `${short(data.share?.line || data.hook, 200)} \u{1F447}${Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : ''}`;
+    }
     if (kind === 'challenge') {
         const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : '';
         return `${short(data.share?.line || `I\u2019m doing ${data.title || 'a challenge'}. Do it with me:`, 200)} \u{1F447}${tags}`;

@@ -674,6 +674,36 @@ const challengeCard = (c, host) => {
     ]);
 };
 
+// A core campaign (/go/<slug>): the name, one line, and the picture people remember:
+// the same place before and after, or the sign a town could put up. Both are made up and say "Concept".
+const coreCard = (c, host, origin) => {
+    const accent = accentFor(c.color);
+    usePalette(accent);
+    const towns = Number(c.towns) || 0;
+    const words = el('div', { position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', ...PADDED, width: 750 - PAD_X * 2, flexShrink: 0 }, [
+        brand(accent, host),
+        el('div', { display: 'flex', flexDirection: 'column', gap: 18 }, [
+            textBlock(c.title, titleStyle(68), 3),
+            textBlock(clip(c.hook || '', 100), { fontSize: 30, fontWeight: 700, lineHeight: 1.3, color: INK }, 3),
+        ]),
+        el('div', { display: 'flex', alignItems: 'center', gap: 24 }, [
+            cta('Run it in your town', accent),
+            ...(towns ? [stats([[towns, towns === 1 ? 'town' : 'towns']])] : []),
+        ]),
+    ]);
+    const concept = el('div', { position: 'absolute', right: 20, bottom: 18, display: 'flex', fontSize: 18, fontWeight: 500, color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.55)', padding: '4px 12px', borderRadius: 99 }, 'Concept');
+    const sign = el('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, width: 380, height: 270, borderRadius: 24, border: '6px solid #FFFFFF', backgroundColor: '#1F6B45', color: '#FFFFFF', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }, [
+        el('div', { display: 'flex', fontSize: 24, fontWeight: 500 }, 'Welcome to'),
+        el('div', { display: 'flex', fontSize: 50, fontWeight: 800 }, 'Your Town'),
+        el('div', { display: 'flex', fontSize: 27, fontWeight: 800, color: '#FFD98A' }, 'We saved a child\u2019s life'),
+    ]);
+    const side = c.slug === 'save-a-child'
+        ? el('div', { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 450, flexShrink: 0, height: CARD_HEIGHT, backgroundImage: 'linear-gradient(180deg, #8ED1EA 0%, #FCE9C4 70%, #B9CF85 70%)' }, [sign, concept])
+        : el('div', { position: 'relative', display: 'flex', width: 450, flexShrink: 0, height: CARD_HEIGHT }, [
+            el('img', { width: 450, height: CARD_HEIGHT, objectFit: 'cover' }, undefined, { src: c.picture || `${origin || ''}/campaigns/bring-it-back-card.jpg`, width: 450, height: CARD_HEIGHT }), concept]);
+    return frame(accent, [el('div', { position: 'relative', display: 'flex', width: CARD_WIDTH, height: CARD_HEIGHT }, [words, side])]);
+};
+
 // A mission (/mi/<id>): one real thing anyone can go and do. Counts are never
 // shown here, only what to do, where and by when.
 const MISSION_COLORS = {
@@ -870,7 +900,7 @@ const fallbackCard = (host) => (usePalette(DEFAULT_ACCENT), frame(DEFAULT_ACCENT
 
 /**
  * Build the satori element tree for a share card.
- * @param {{ kind: 'idea'|'profile'|'club'|'flagship'|'question'|'challenge'|'mission'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
+ * @param {{ kind: 'idea'|'profile'|'club'|'flagship'|'question'|'challenge'|'core'|'mission'|'site', data?: object, origin?: string, colorway?: string, type?: string }} input
  *   data is the raw Supabase row (ideas, profiles or groups); the app's
  *   camelCase objects work too. origin is the site URL.
  *   colorway: 'deep' (default, a dark shade of the category color),
@@ -893,6 +923,7 @@ export function buildCardTree({ kind, data, origin, colorway = DEFAULT_COLORWAY,
     if (kind === 'bill') return billCard(data, host);
     if (kind === 'question') return questionCard(data, host);
     if (kind === 'challenge') return challengeCard(data, host);
+    if (kind === 'core') return coreCard(data, host, origin);
     if (kind === 'mission') return missionCard(data, host);
     return fallbackCard(host);
 }
@@ -950,6 +981,13 @@ export function buildShareMeta({ kind, data } = {}) {
             title: clip(`${q} | Daily question on ${SITE_NAME}`, 110),
             imageAlt: clip(`Daily question: ${q} Answers: ${choices}`, 200),
             description: clip(`${choices ? `${choices}? ` : ''}Tap your answer, then see how everyone and your state answered.`, 200),
+        };
+    }
+    if (kind === 'core') {
+        return {
+            title: `${plain(data.title)} | ${SITE_NAME}`,
+            imageAlt: clip(`${plain(data.title)}. ${plain(data.hook)}`, 200),
+            description: clip(`${data.hook} ${data.why}`, 200),
         };
     }
     if (kind === 'challenge') {

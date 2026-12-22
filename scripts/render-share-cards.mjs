@@ -9,6 +9,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { buildCardTree, CARD_FONTS, CARD_COLORWAYS, TYPE_LAYOUTS, CARD_WIDTH, CARD_HEIGHT } from '../src/share/cardTemplate.js';
 import { getFlagshipMission } from '../src/data/flagshipMissions.js';
 import { getChallenge } from '../src/data/challenges.js';
+import { CORE_CAMPAIGNS } from '../src/data/coreCampaigns.js';
 
 const require = createRequire(import.meta.url);
 const fonts = CARD_FONTS.map(({ name, weight, style, file }) => ({ name, weight, style, data: readFileSync(require.resolve(file)) }));
@@ -70,6 +71,7 @@ const samples = {
     'flagship-earth-day': { kind: 'flagship', data: { ...getFlagshipMission('earth-day'), people: 1840, states: 37, crews: 212, cities: 160 } },
     'flagship-meetup': { kind: 'flagship', data: { ...getFlagshipMission('big-meetup'), people: 0, crews: 0, cities: 0 } },
     question: { kind: 'question', data: { question: 'If your block got one thing next month, what should it be?', choices: ['More trees', 'Benches', 'A safer crossing', 'A tool library'], theme: 'city', answers: 318 } },
+    ...Object.fromEntries(CORE_CAMPAIGNS.map((c) => [`core-${c.slug}`, { kind: 'core', data: { ...c, towns: 0, picture: dataUri('../public/campaigns/bring-it-back-card.jpg', 'image/jpeg') } }])),
     challenge: { kind: 'challenge', data: { ...getChallenge('meet-five'), people: 412, finished: 97 } },
     site: { kind: 'site' },
 };
