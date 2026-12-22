@@ -1,6 +1,8 @@
 // Volunteer events, sign-ups and check-in. Talks to the functions in
 // supabase/migrations/20261222000000_volunteer_events.sql.
 import { supabase } from '../../supabaseClient';
+import { setEventLocation } from '../missions/api';
+import { geocodeCity } from '../missions/geocode';
 
 const unwrap = ({ data, error }) => {
     if (error) {
@@ -158,13 +160,39 @@ export const getEventPrivate = async (eventId) => {
 export const getRoster = async (eventId) => unwrap(await supabase.rpc('get_event_roster', { p_event_id: eventId })) || [];
 export const listHostableSpaces = async () => unwrap(await supabase.rpc('list_hostable_spaces')) || [];
 
-export const createEvent = async (f) => unwrap(await supabase.rpc('create_event', {
+const eventArgs = (f) => ({
     p_idea_id: f.ideaId || null, p_group_id: f.groupId || null, p_title: f.title, p_description: f.description,
     p_kind: f.kind, p_starts_at: f.startsAt, p_ends_at: f.endsAt, p_is_online: !!f.isOnline,
     p_city: f.isOnline ? null : f.city, p_place_name: f.isOnline ? null : f.placeName, p_spots: Number(f.spots) || 20,
     p_bring: f.bring, p_safety_notes: f.safetyNotes,
     p_address: f.isOnline ? null : f.address, p_meeting_link: f.isOnline ? f.meetingLink : null, p_contact_note: f.contactNote,
-}));
+});
+// Posts the event, or sends a new host's in-person event to a person to check
+// first (supabase/migrations/20270107100000_ready_made_clubs.sql). Returns
+// { id } for an event that is open now, or { checkId } for one that waits.
+export const hostEvent = async (f) => {
+    let saved = await supabase.rpc('host_event', eventArgs(f));
+    // Before that migration has run, the older function posts it (or says why it can't).
+    if (saved.error?.code === 'PGRST202') {
+        saved = await supabase.rpc('create_event', eventArgs(f));
+        if (!saved.error) saved = { data: { event_id: (Array.isArray(saved.data) ? saved.data[0] : saved.data)?.id } };
+    }
+    const made = unwrap(saved);
+    // Put an in-person event on the Missions globe (rounded to about 1 km).
+    if (made?.event_id && !f.isOnline) void placeOnGlobe(made.event_id, f.city);
+    return { id: made?.event_id || null, checkId: made?.check_id || null };
+};
+// Best effort: the event is saved either way.
+const placeOnGlobe = async (eventId, city) => {
+    try { const p = await geocodeCity(city); if (p) await setEventLocation(eventId, p.lat, p.lng); } catch { /* it still shows in lists */ }
+};
+export const listEventChecks = async (scope = 'mine', groupId = null) => unwrap(await supabase.rpc('list_event_checks', { p_scope: scope, p_group_id: groupId })) || [];
+export const reviewEventCheck = async (check, approve, note = null) => {
+    const made = unwrap(await supabase.rpc('review_event_check', { p_check_id: check.id, p_approve: approve, p_note: note }));
+    if (made?.event_id) void placeOnGlobe(made.event_id, check.city);
+    return made;
+};
+export const withdrawEventCheck = async (id) => unwrap(await supabase.rpc('withdraw_event_check', { p_check_id: id }));
 export const updateEvent = async (eventId, f) => unwrap(await supabase.rpc('update_event', {
     p_event_id: eventId, p_title: f.title, p_description: f.description, p_starts_at: f.startsAt, p_ends_at: f.endsAt,
     p_place_name: f.isOnline ? null : f.placeName, p_spots: Number(f.spots) || 20, p_bring: f.bring, p_safety_notes: f.safetyNotes,
@@ -204,3 +232,11 @@ export const openEventById = (eventId) => {
         window.dispatchEvent(new PopStateEvent('popstate'));
     } catch (_) { /* ignore */ }
 };
+
+// "Host an event" from a club page: the Volunteer page opens its form for that club.
+const HOST_FOR_KEY = 'woi_host_event_for';
+export const hostForClub = (club) => { try { sessionStorage.setItem(HOST_FOR_KEY, JSON.stringify({ groupId: club.id, city: club.place || '' })); } catch { /* the form lets them pick */ } };
+export const peekHostFor = () => { try { return JSON.parse(sessionStorage.getItem(HOST_FOR_KEY) || 'null'); } catch { return null; } };
+export const clearHostFor = () => { try { sessionStorage.removeItem(HOST_FOR_KEY); } catch { /* nothing kept */ } };
+/** What to say after hostEvent(). */
+export const hostedNotice = (saved) => (saved?.checkId ? 'Sent. A person checks a new host’s first in-person events, and we’ll tell you when it opens.' : 'Your event is posted. People can sign up now.');

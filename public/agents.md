@@ -72,6 +72,8 @@ When staff turn it on, Claude rates each idea for how clear and doable it is and
 ### Clubs
 Groups around a topic or place. Every club has a page, members, ideas and leaders. Club team spaces (chat, forum, files, roles, rules, votes) are a wave feature (section 4).
 
+**Ready-made pages for groups that already exist.** A church, co-op, run club, cleanup crew, garden or neighborhood group can set up its page and a small first event in one short form: Clubs > "Set up our page", or a direct link, `/?start=church`, `run-club`, `cleanup-crew`, `co-op`, `garden` or `neighbors`. The words are already written and they can change any of them. Only someone who helps run the group should set it up. A new host's first in-person events (Helper Trust under 50) wait for a moderator to check them before anyone can sign up. The host sees them on the Volunteer page and gets a note when one opens or needs a change.
+
 ### People and messages
 Profiles with a unique @handle, skills, "open to" tags, connections and direct messages. Lookalike and impersonation handles are blocked; verified badges are granted by staff after proof.
 

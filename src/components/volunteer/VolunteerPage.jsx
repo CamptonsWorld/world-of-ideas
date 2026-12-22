@@ -6,7 +6,8 @@ import { ui } from '../plan/ui';
 import EventCard from './EventCard';
 import HostEventForm from './HostEventForm';
 import OrganizerKit from './OrganizerKit';
-import { EVENT_KINDS, OPEN_EVENT_KEY, getEvent, listEvents } from './api';
+import EventChecks from './EventChecks';
+import { EVENT_KINDS, OPEN_EVENT_KEY, getEvent, hostedNotice, listEvents, clearHostFor, peekHostFor } from './api';
 
 const TABS = [
     { id: 'upcoming', label: 'Upcoming' },
@@ -48,7 +49,7 @@ export default function VolunteerPage() {
     const [kind, setKind] = useState('');
     const [events, setEvents] = useState(null);
     const [error, setError] = useState('');
-    const [hosting, setHosting] = useState(false);
+    const [hosting, setHosting] = useState(peekHostFor); // null, or what the host form starts with
     const [notice, setNotice] = useState('');
     const [focusId, setFocusId] = useState(peekOpenEvent);
     const [focused, setFocused] = useState(null);
@@ -58,7 +59,7 @@ export default function VolunteerPage() {
 
     // Links from notifications (/?event=<id>) land here.
     useEffect(() => {
-        clearOpenEvent();
+        clearOpenEvent(); clearHostFor();
         const onOpen = () => { const id = peekOpenEvent(); clearOpenEvent(); if (id) { setFocusId(id); setTab('upcoming'); } };
         window.addEventListener('woi-open-event', onOpen);
         return () => window.removeEventListener('woi-open-event', onOpen);
@@ -92,7 +93,7 @@ export default function VolunteerPage() {
 
     const shown = (events || []).filter((e) => (!kind || e.kind === kind) && e.id !== focused?.id);
 
-    const host = () => { setHosting(true); setNotice(''); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    const host = () => { setHosting({}); setNotice(''); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
     if (kitFor) {
         return (
@@ -118,9 +119,9 @@ export default function VolunteerPage() {
 
             {hosting && (
                 <div style={{ marginBottom: '1rem' }}>
-                    <HostEventForm onCancel={() => setHosting(false)} onDone={(ev) => {
-                        setHosting(false);
-                        setNotice('Your event is posted. People can sign up now.');
+                    <HostEventForm preset={hosting} onCancel={() => setHosting(null)} onDone={(ev) => {
+                        setHosting(null);
+                        setNotice(hostedNotice(ev));
                         setFocusId(ev?.id || null);
                         setTab('upcoming');
                         reload();
@@ -128,6 +129,7 @@ export default function VolunteerPage() {
                 </div>
             )}
             {notice && <div role="status" style={{ color: 'var(--color-secondary)', fontWeight: 700, marginBottom: '0.8rem' }}>{notice}</div>}
+            <EventChecks reloadKey={reloadKey} onChanged={reload} />
 
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '0.8rem' }}>
                 <Segmented options={TABS} value={tab} onChange={(id) => { setTab(id); setFocusId(null); }} label="Events" />
