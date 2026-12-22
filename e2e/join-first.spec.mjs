@@ -9,8 +9,13 @@ const cards = (page) => page.locator('.jf-card');
 const noErrors = (page) => expect(page.errors || [], 'no page errors').toEqual([]);
 const joinButton = (page, title) => page.getByRole('button', { name: `Join: ${title}` });
 const showCards = (page) => scrollTo(page, page.getByRole('heading', { name: 'Pick one and join' })); // drawn as they get near
+// The ideas have loaded and have their real height, so what's below them stays put.
+const ideasLoaded = async (page) => {
+    await expect(page.locator('.featured-idea-container')).toBeVisible();
+    await expect(page.locator('.feed-list .skeleton')).toHaveCount(0);
+};
 const showGlobe = async (page, globe) => {
-    await expect(page.locator('.featured-idea-container')).toBeVisible(); // the ideas above it have their real height
+    await ideasLoaded(page);
     await scrollTo(page, globe.locator('canvas'));
 };
 
@@ -32,15 +37,22 @@ test('a visitor sees the ideas, then the globe, then three real things to join',
 });
 
 test('a town typed at the top takes them to the globe and what they can join there', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await stubSite(page);
-    await page.route(/geocoding-api/, (route) => route.fulfill({ json: { results: [{ name: 'Phoenix', admin1: 'Arizona', country: 'United States', latitude: 33.45, longitude: -112.07 }] } }));
+    await page.route(/geocoding-api/, (route) => route.fulfill({ json: { results: ['Arizona', 'Oregon', 'New York', 'Maryland', 'Illinois'].map((admin1) => ({ name: 'Phoenix', admin1, country: 'United States', latitude: 33.45, longitude: -112.07 })) } }));
     await page.goto('/');
+    await ideasLoaded(page);
     const hero = page.locator('.home-hero').first();
     await hero.getByRole('textbox', { name: 'Your town' }).fill('Phoenix');
     await hero.getByRole('button', { name: 'Find' }).click();
-    await expect(page.getByRole('heading', { name: 'Globe of missions and ideas' })).toBeInViewport();
+    await hero.getByRole('button', { name: 'Phoenix, Arizona, United States' }).click();
+    // The list of places above it is gone by then, and the globe's heading still lands right under the top bar.
+    const heading = page.getByRole('heading', { name: 'Globe of missions and ideas' });
     await expect(cards(page)).toHaveCount(3);
+    let y;
+    await expect.poll(async () => { const was = y; y = await page.evaluate(() => window.scrollY); return y > 0 && y === was; }, { intervals: [400] }).toBe(true);
+    const { y: top } = await heading.boundingBox();
+    expect(top).toBeGreaterThan(50);
+    expect(top).toBeLessThan(140);
     await expect(hero).toContainText('Near Phoenix');
     // Changing it at the top only opens the box again.
     await scrollTo(page, hero.getByRole('button', { name: 'Change' }));

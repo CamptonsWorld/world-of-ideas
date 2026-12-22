@@ -85,13 +85,15 @@ export default function HomeScreen({ onPost, newHere }) {
     const nearTown = useRef(null);
     const [town, setTown] = useState(getMyTown);
     const pickTown = (next) => { setMyTown(next); setTown(next); };
-    // What's near a town is further down the page, so a town typed at the top takes them there.
-    const goToTown = (next) => {
-        pickTown(next);
-        if (!next) return;
+    // What's near a town is further down the page, so a town typed at the top takes them there:
+    // after the next draw, because the list of places above it goes away and moves everything up.
+    const [trips, setTrips] = useState(0);
+    const goToTown = (next) => { pickTown(next); if (next) setTrips((n) => n + 1); };
+    useEffect(() => {
+        if (!trips) return;
         nearTown.current?.focus({ preventScroll: true });
         nearTown.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
-    };
+    }, [trips]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const home = !selectedIdea;
     return (
