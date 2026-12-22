@@ -884,7 +884,7 @@ const SubmissionForm = ({ initialTitle = '', initialData = null, onClose }) => {
                                                     if (user) setCurrentStep(1);
                                                     else safeClose();
                                                 }} style={{ background: 'none', border: 'none', fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer', color: 'inherit' }}>
-                                                    {user ? "Ready to change the world? Let's go ->" : "Sign in to submit an idea."}
+                                                    {user ? "Ready? Let's find people to help ->" : "Sign in to submit an idea."}
                                                 </button>
                                             </div>
                                         </>

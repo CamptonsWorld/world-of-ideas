@@ -111,6 +111,8 @@ const FinishSignup = () => {
             await getProfileFresh?.(userId);
             clearPendingSignup();
             setOpen(false);
+            // Pages waiting on the age range can go on (PlansContext, src/join/JoinFollowUp.jsx).
+            window.dispatchEvent(new CustomEvent('woi-age-band', { detail: band.band }));
         } finally {
             setSaving(false);
         }

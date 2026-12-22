@@ -2,7 +2,8 @@
 // plus small check marks for work already done. Zoomed in, a click on the map
 // drops a pin for a new mission. Loaded on demand (React.lazy) so three.js
 // stays out of the main bundle. Pins are built with textContent only: titles
-// come from users.
+// come from users. On Home it sits in the middle of a page people scroll, so
+// there (`zoomLabels`) the mouse wheel scrolls the page and buttons do the zooming.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLessMotion } from '../../a11y/settings';
 import Globe from 'react-globe.gl';
@@ -24,6 +25,14 @@ function cluster(pins, deg) {
     return out;
 }
 
+// A group of different pins gets a ring that shows how much of each colour is in it.
+const ringFor = (items) => {
+    const share = {};
+    for (const p of items) share[colorFor(p)] = (share[colorFor(p)] || 0) + 100 / items.length;
+    let at = 0;
+    const stops = Object.entries(share).map(([color, part]) => { const from = at; at += part; return `${color} ${from}% ${at}%`; });
+    return `radial-gradient(circle closest-side, #2d3436 72%, transparent 75%), conic-gradient(${stops.join(',')})`;
+};
 const colorFor = (p) => (p.pin_type === 'mission' ? (MISSION_KINDS[p.kind]?.color || PIN_COLORS.mission) : PIN_COLORS[p.pin_type] || '#2d3436');
 const shortDate = (d) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
@@ -55,11 +64,13 @@ function buildPin(c, { onSelect, onZoomTo, onHover }) {
     const root = el('div', 'transform: translate(-50%, -100%); cursor: pointer; pointer-events: auto; position: relative;');
     root.setAttribute('role', 'button');
     root.tabIndex = 0;
+    // Otherwise the globe under the pin counts it as a click too, and closes the list this pin just opened.
+    root.onpointerdown = (e) => e.stopPropagation();
     if (c.items.length > 1) {
         const types = new Set(c.items.map((p) => p.pin_type));
-        const color = types.size === 1 ? colorFor(c.items[0]) : '#2d3436';
+        const color = types.size === 1 ? colorFor(c.items[0]) : ringFor(c.items);
         const allDone = types.size === 1 && types.has('done');
-        const size = allDone ? 24 : 32;
+        const size = allDone ? 24 : 34;
         const bubble = el('div', `display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:50%;
             background:${color};border:2px solid #fff;color:#fff;font:800 ${allDone ? 11 : 13}px system-ui,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.35);
             opacity:${allDone ? 0.85 : 1};transform: translateY(${size / 2}px);`, allDone ? `✓${c.items.length}` : String(c.items.length));
@@ -101,7 +112,7 @@ function buildPin(c, { onSelect, onZoomTo, onHover }) {
     return root;
 }
 
-export default function MissionGlobe({ pins, onSelect, focus, height = 560, draft = null, onDropPin = null, onZoomChange = null }) {
+export default function MissionGlobe({ pins, onSelect, focus, height = 560, draft = null, onDropPin = null, onZoomChange = null, start = null, zoomLabels = null }) {
     const globeRef = useRef();
     const boxRef = useRef();
     const [width, setWidth] = useState(800);
@@ -112,6 +123,23 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
     const listening = useRef(false);
     // No spinning for people who asked for less motion, here or on their device.
     const still = useLessMotion();
+    const inPage = !!zoomLabels;
+    const zoom = (by) => globeRef.current?.pointOfView({ altitude: Math.min(3, Math.max(0.1, altRef.current * by)) }, 400);
+
+    useEffect(() => { if (start && !focus) globeRef.current?.pointOfView(start); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Scrolled out of view, the globe stops drawing: it would only drain the battery.
+    useEffect(() => {
+        const box = boxRef.current;
+        if (!box) return undefined;
+        const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(([e]) => {
+            if (e.isIntersecting) globeRef.current?.resumeAnimation(); else globeRef.current?.pauseAnimation();
+        }) : null;
+        io?.observe(box);
+        const wheel = (e) => { if (!e.ctrlKey) e.stopPropagation(); }; // ctrl + wheel is also a trackpad pinch
+        if (inPage) box.addEventListener('wheel', wheel, { capture: true, passive: true });
+        return () => { io?.disconnect(); box.removeEventListener('wheel', wheel, { capture: true }); };
+    }, [inPage]);
 
     useEffect(() => {
         const measure = () => { if (boxRef.current) setWidth(boxRef.current.clientWidth); };
@@ -138,8 +166,9 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
             controls.addEventListener('start', () => { touched.current = true; controls.autoRotate = false; });
         }
         if (focus) g.pointOfView({ lat: focus.lat, lng: focus.lng, altitude: focus.altitude ?? 0.2 }, 1500);
+        else if (start && altRef.current < 1.5) g.pointOfView({ altitude: start.altitude }, 1200);
         setPicked(null);
-    }, [focus, still]);
+    }, [focus, still, start]);
 
     // Cluster less as you zoom in (altitude 2.5 = whole Earth, 0.2 = a city).
     // About 60 px on screen at any zoom.
@@ -153,16 +182,17 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
 
     const handlers = useMemo(() => ({
         onSelect,
-        // Zoom into a cluster; once zoomed all the way in, list what's there.
+        // Zoom into a cluster; once zoomed all the way in, or when its pins share one spot, list what's there.
         onZoomTo: (c) => {
-            if (altRef.current <= 0.26) { setPicked(c); return; }
+            if (altRef.current <= 0.26 || c.items.every((p) => Math.abs(p.lat - c.lat) < 0.05 && Math.abs(p.lng - c.lng) < 0.05)) { setPicked(c); return; }
             globeRef.current?.pointOfView({ lat: c.lat, lng: c.lng, altitude: Math.max(0.2, altRef.current / 3) }, 900);
         },
         onHover: (on) => { const g = globeRef.current; if (g && !touched.current && !still) g.controls().autoRotate = !on && !focus; },
     }), [onSelect, focus, still]);
 
     return (
-        <div ref={boxRef} style={{ width: '100%', height, borderRadius: 20, overflow: 'hidden', background: 'radial-gradient(circle at 50% 40%, #0b1a33, #020409 70%)', position: 'relative' }}>
+        // Always left to right: the pins are placed from the left edge, so in Arabic they would land outside the box.
+        <div ref={boxRef} dir="ltr" style={{ width: '100%', height, borderRadius: 20, overflow: 'hidden', background: 'radial-gradient(circle at 50% 40%, #0b1a33, #020409 70%)', position: 'relative' }}>
             <Globe
                 ref={globeRef}
                 width={width}
@@ -187,6 +217,14 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
                     onZoomChange?.(altRef.current <= DROP_ALTITUDE);
                 }}
             />
+            {inPage && (
+                <div style={{ position: 'absolute', right: 12, bottom: 12, display: 'grid', gap: 6 }}>
+                    {[[0.55, '+'], [1.8, '−']].map(([by, sign], i) => (
+                        <button key={sign} type="button" onClick={() => zoom(by)} aria-label={zoomLabels[i]} title={zoomLabels[i]}
+                            style={{ width: 40, height: 40, borderRadius: 12, border: '1px solid rgba(255,255,255,.28)', background: 'rgba(4,10,24,.72)', color: '#fff', font: '600 20px/1 system-ui,sans-serif', cursor: 'pointer' }}>{sign}</button>
+                    ))}
+                </div>
+            )}
             {picked && (
                 <div role="dialog" aria-label="Pins here" style={{ position: 'absolute', right: 12, top: 12, width: 260, maxHeight: height - 24, overflowY: 'auto',
                     background: '#fff', color: '#2d3436', borderRadius: 12, boxShadow: '0 12px 30px rgba(0,0,0,.35)', padding: '0.6rem' }}>

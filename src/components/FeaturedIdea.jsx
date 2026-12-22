@@ -6,9 +6,11 @@ import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 import { markdownToPlain } from './editor/markdown';
 import { asButton } from '../a11y/asButton';
 
-const FeaturedIdea = ({ onOpen }) => {
+// `idea` features that one; without it, the most voted idea is featured.
+const FeaturedIdea = ({ onOpen, idea = null }) => {
     const { ideas, voteIdea, votedIdeaIds, downvotedIdeaIds, getFeaturedIdea, getUser } = useAppContext();
-    const [featured, setFeatured] = useState(null);
+    const [picked, setFeatured] = useState(null);
+    const featured = idea || picked;
     const isUpvoted = featured && votedIdeaIds ? votedIdeaIds.includes(featured.id) : false;
     const isDownvoted = featured && downvotedIdeaIds ? downvotedIdeaIds.includes(featured.id) : false;
 
@@ -29,7 +31,7 @@ const FeaturedIdea = ({ onOpen }) => {
     // Load real top idea on mount
     useEffect(() => {
         let active = true;
-        if (getFeaturedIdea) {
+        if (getFeaturedIdea && !idea) {
             getFeaturedIdea({ ttlMs: 60000 }).then(idea => {
                 if (active && idea) {
                     setFeatured(idea);
@@ -42,7 +44,7 @@ const FeaturedIdea = ({ onOpen }) => {
     }, []);
 
     useEffect(() => {
-        if (ideas.length > 0) {
+        if (ideas.length > 0 && !idea) {
             if (featured) {
                 // Try to keep the same idea updated if it exists in the feed
                 const updated = ideas.find(i => i.id === featured.id);
@@ -61,7 +63,7 @@ const FeaturedIdea = ({ onOpen }) => {
                 : ideas[0];
             setFeatured(selection);
         }
-    }, [ideas, featured]);
+    }, [ideas, featured, idea]);
 
     if (!featured) return null;
 
@@ -157,23 +159,6 @@ const FeaturedIdea = ({ onOpen }) => {
                         }}>
                             FEATURED
                         </div>
-
-                        {/* Temp Icon Overlay */}
-                        <div style={{
-                            position: 'absolute',
-                            inset: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            background: 'rgba(0,0,0,0.1)', // Slight overlay
-                            zIndex: 1
-                        }}>
-                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.8, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.2))' }}>
-                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                <line x1="8" y1="21" x2="16" y2="21"></line>
-                                <line x1="12" y1="17" x2="12" y2="21"></line>
-                            </svg>
-                        </div>
                     </div>
 
                     {/* Right Box: Info */}
@@ -255,7 +240,7 @@ const FeaturedIdea = ({ onOpen }) => {
                             WebkitBoxOrient: 'vertical',
                             overflow: 'hidden'
                         }}>
-                            {markdownToPlain(featured.solution || featured.utility || featured.body || featured.problem)}
+                            {markdownToPlain(featured.subtitle || featured.solution || featured.utility || featured.body || featured.problem)}
                         </p>
                     </div>
                 </div>

@@ -1,6 +1,7 @@
 // Missions and globe pins. Talks to the functions in
 // supabase/migrations/20261227100000_missions_and_globe.sql.
 import { supabase } from '../../supabaseClient';
+export { distanceKm } from '../../utils/geo.js';
 
 const unwrap = ({ data, error }) => {
     if (error) {
@@ -115,15 +116,6 @@ export const daysLeft = (deadline) => {
 
 export const OPEN_MISSION_KEY = 'woi_open_mission_id';
 
-// Kilometres between two points (haversine). For "near me" sorting only.
-export const distanceKm = (a, b) => {
-    if (!a || !b || a.lat == null || b.lat == null) return null;
-    const rad = Math.PI / 180;
-    const dLat = (b.lat - a.lat) * rad;
-    const dLng = (b.lng - a.lng) * rad;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
-    return 6371 * 2 * Math.asin(Math.sqrt(h));
-};
 export const formatKm = (km) => (km == null ? '' : km < 1 ? 'under 1 km away' : `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString()} km away`);
 
 // /mi/<id> unfurls as a share card on X, iMessage, WhatsApp and so on (api/share.js).

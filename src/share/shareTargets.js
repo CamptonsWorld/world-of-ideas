@@ -85,7 +85,7 @@ export function composePost({ kind, data = {}, isOwner = false }) {
         const tags = Array.isArray(data.share?.tags) ? ` ${data.share.tags.join(' ')}` : '';
         return `${short(data.share?.line || `I\u2019m doing ${data.title || 'a challenge'}. Do it with me:`, 200)} \u{1F447}${tags}`;
     }
-    return 'Submit your idea. Change the world.';
+    return 'Fix something in your town. Find people to help.';
 }
 
 // The networks offered in the share sheet, in order.

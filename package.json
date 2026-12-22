@@ -48,6 +48,7 @@
     "test:security": "node supabase/tests/security_hardening.test.mjs",
     "test:social": "node supabase/tests/social_signin.test.mjs",
     "test:join": "node --test test/join-prompt.test.mjs",
+    "test:join-first": "node --test test/join-first.test.mjs",
     "test:engagement": "node supabase/tests/engagement.test.mjs",
     "test:raids": "node supabase/tests/raid_shield.test.mjs",
     "test:helpers": "node supabase/tests/team_helpers.test.mjs",

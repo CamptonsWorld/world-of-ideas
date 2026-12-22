@@ -79,11 +79,11 @@ const themeLabel = (id) => THEMES.find((t) => t.id === id)?.label || id;
 const memberIds = (club) => (Array.isArray(club?.members) ? club.members.map((m) => String(m?.user_id ?? m?.id ?? m)) : []);
 const memberCount = (club) => (Array.isArray(club?.members) ? club.members.length : Number(club?.member_count ?? 0) || 0);
 
-/** Clubs ranked for this member. Leaves out clubs they are in and invite-only clubs. */
+/** Clubs ranked for this member. Leaves out clubs they are in, invite-only clubs and demo clubs (nobody is in those). */
 export function rankClubs(clubs = [], { interests = [], userId = null } = {}) {
     const want = new Set(interests);
     return clubs
-        .filter((c) => c && c.id && c.join_policy !== 'invite' && c.is_public !== false && !(userId && memberIds(c).includes(String(userId))))
+        .filter((c) => c && c.id && !c.is_seed && c.join_policy !== 'invite' && c.is_public !== false && !(userId && memberIds(c).includes(String(userId))))
         .map((c) => {
             const themes = clubThemes(c);
             const matched = themes.filter((t) => want.has(t));
@@ -94,13 +94,13 @@ export function rankClubs(clubs = [], { interests = [], userId = null } = {}) {
         .sort((a, b) => b.score - a.score || String(a.item.name).localeCompare(String(b.item.name)));
 }
 
-/** Ideas ranked for this member. Leaves out their own ideas and ones they already saved. */
+/** Ideas ranked for this member. Leaves out demo ideas, their own, and ones they already saved. */
 export function rankIdeas(ideas = [], { interests = [], userId = null, savedIds = [] } = {}) {
     const want = new Set(interests);
     const saved = new Set(savedIds.map(String));
     const order = Object.fromEntries(interests.map((t, n) => [t, n]));
     return ideas
-        .filter((i) => i && i.id && !saved.has(String(i.id)) && !(userId && String(i.author_id ?? i.authorId ?? '') === String(userId))
+        .filter((i) => i && i.id && !i.is_seed && !saved.has(String(i.id)) && !(userId && String(i.author_id ?? i.authorId ?? '') === String(userId))
             && i.stage !== 'paused' && !i.held_at)
         .map((i) => {
             const theme = themeOfIdea(i);
@@ -142,7 +142,8 @@ export function pickFirstSteps({ interests = [], ways = [], ideas = [], clubs = 
     const clubsRanked = rankClubs(clubs, { interests, userId }).slice(0, spares + 1);
     const ideasRanked = rankIdeas(ideas, { interests, userId, savedIds }).slice(0, spares + 1);
     // Don't suggest a task on the same idea we suggest following, when there is another.
-    const tasksAll = rankTasks(tasks, { interests, ways });
+    const demo = new Set(ideas.filter((i) => i?.is_seed).map((i) => String(i.id)));
+    const tasksAll = rankTasks(tasks.filter((t) => !demo.has(String(t?.idea_id))), { interests, ways });
     const firstIdea = ideasRanked[0]?.item?.id;
     const tasksRanked = [...tasksAll.filter((t) => String(t.item.idea_id) !== String(firstIdea)), ...tasksAll.filter((t) => String(t.item.idea_id) === String(firstIdea))]
         .slice(0, spares + 1);

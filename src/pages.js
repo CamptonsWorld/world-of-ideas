@@ -130,6 +130,9 @@ export const SIDE_GROUPS = [
     { id: 'takePart', label: 'Take part', ids: ['flagship', 'challenges', 'work', 'calendar', 'causes'], open: false },
 ];
 
+/** What someone new sees: the rest opens once they join something (src/join/newcomer.js). */
+export const NEWCOMER_NAV = ['home', 'missions', 'groups'];
+
 export const PAGE_BY_ID = Object.fromEntries(PAGES.map((p) => [p.id, p]));
 export const MAIN_NAV = PAGES.filter((p) => p.nav === 'main');
 export const COMMONS_NAV = PAGES.filter((p) => p.nav === 'commons');

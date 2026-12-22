@@ -14,6 +14,7 @@ import {
     getEventPrivate, getRoster, signUp, cancelSignup, checkIn, markNoShow, completeEvent, cancelEvent,
 } from './api';
 import { askToJoin } from '../../auth/joinPrompt';
+import { rememberWanted, showAfterJoin } from '../../join/api';
 
 const STATUS_LABELS = {
     going: 'Going', waitlist: 'On the waitlist', attended: 'Checked in', no_show: 'Didn\u2019t come', cancelled: 'Cancelled',
@@ -91,7 +92,7 @@ function Roster({ event, onChanged, onPrint }) {
     );
 }
 
-export default function EventCard({ event, onChanged, onPrint, defaultOpen = false, compact = false }) {
+export default function EventCard({ event, onChanged, onPrint, onHost, defaultOpen = false, compact = false }) {
     const { user, isModerator } = useAppContext();
     const { ageBand, confirmAge } = usePlans();
     const [open, setOpen] = useState(defaultOpen);
@@ -126,17 +127,21 @@ export default function EventCard({ event, onChanged, onPrint, defaultOpen = fal
         try { await fn(); if (msg) setNotice(msg); onChanged?.(); return true; } catch (e) { setError(e.message); return false; } finally { setBusy(false); }
     };
 
+    const pick = { kind: 'event', id: event.id, title: event.title, place: [event.place_name, event.city].filter(Boolean).join(', '), startsAt: new Date(event.starts_at).getTime(), ends: new Date(event.ends_at).getTime(), adultsOnly: !event.is_online };
     const doSignUp = () => run(async () => {
         const row = await signUp(event.id);
         setGate(null);
         setOpen(true);
         if (row?.status === 'waitlist') setNotice('You\u2019re on the waitlist. We\u2019ll tell you if a spot opens.');
-        else setNotice('You\u2019re going. The exact place is below.');
+        else {
+            setNotice('You\u2019re going. The exact place is below.');
+            showAfterJoin(pick);
+        }
     });
 
     const startSignUp = () => {
         setError(''); setNotice('');
-        if (!user) { askToJoin('Join to sign up for this event.', { event: event.id }); return; }
+        if (!user) { rememberWanted(pick); askToJoin('Join to sign up for this event.', { event: event.id }); return; }
         if (event.is_online) { void doSignUp(); return; }
         if (!ageBand) { setGate('age'); return; }
         if (ageBand !== '18+') { setError('In-person events are for adults (18+). Online events are open to you.'); return; }
@@ -204,7 +209,9 @@ export default function EventCard({ event, onChanged, onPrint, defaultOpen = fal
                     </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'flex-end', flexShrink: 0 }}>
-                    {scheduled && !ended && !isOrganizer && !['going', 'waitlist'].includes(event.my_status) && (
+                    {/* Demo days show what one looks like; nobody will be there, so there is no sign-up. */}
+                    {event.is_seed && scheduled && !ended && user && onHost && <button type="button" onClick={onHost} style={ui.btnGhost}>Host one like this</button>}
+                    {!event.is_seed && scheduled && !ended && !isOrganizer && !['going', 'waitlist'].includes(event.my_status) && (
                         <button type="button" disabled={busy} onClick={startSignUp} style={ui.btnPrimary}>{full ? 'Join waitlist' : 'Sign up'}</button>
                     )}
                     {scheduled && !ended && !isOrganizer && ['going', 'waitlist'].includes(event.my_status) && (

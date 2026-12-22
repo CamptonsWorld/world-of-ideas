@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import QuickSubmit from './components/QuickSubmit';
+import HomeBrand from './components/HomeBrand';
 import Feed from './components/Feed';
 import { captureShareRef, useRecordShareArrival } from './components/impact/spread';
 import { AppProvider, useAppContext } from './context/AppContext';
@@ -55,6 +56,9 @@ const HoursPage = lazy(() => import('./hours/HoursPage'));
 const CalendarPage = lazy(() => import('./components/calendar/CalendarPage'));
 const FlagshipPage = lazy(() => import('./components/flagship/FlagshipPage'));
 import FlagshipBanner from './components/flagship/FlagshipBanner';
+import JoinFirst from './join/JoinFirst';
+import { noteJoined } from './join/joined';
+import { useNewcomer, useNewcomerWatch } from './join/newcomer';
 const StartHerePage = lazy(() => import('./launch/StartHerePage'));
 const ChallengesPage = lazy(() => import('./launch/ChallengesPage'));
 const QuestionPage = lazy(() => import('./launch/QuestionPage'));
@@ -125,7 +129,7 @@ function AppContent() {
     const {
         isFormOpen, setIsFormOpen, draftTitle, setDraftTitle, draftData,
         currentPage, selectedIdea, setSelectedIdea, ideas, loading, refreshIdeas, setCurrentPage,
-        selectedProfileUserId, setSelectedProfileUserId, user
+        selectedProfileUserId, setSelectedProfileUserId, user, canModerate
     } = useAppContext();
     const [isDarkMode, setIsDarkMode] = React.useState(false);
     const [pendingIdeaId, setPendingIdeaId] = React.useState(null);
@@ -410,6 +414,9 @@ function AppContent() {
     const variant = getVariant();
     const Shell = isRedesign(variant) ? AppShell : Layout;
     const v2 = isRedesign(variant);
+    // Someone new gets the top of Home and a few real ideas; the busy parts come once they join something.
+    useNewcomerWatch(user, canModerate);
+    const newHere = useNewcomer() && v2;
 
     return (
         <Suspense fallback={<PageLoading />}>
@@ -426,6 +433,7 @@ function AppContent() {
                         setIsFormOpen(false);
                         // If an idea was passed, navigate to it (ideas open from the home feed)
                         if (submittedIdea && submittedIdea.id) {
+                            noteJoined();
                             if (currentPage !== 'home') setCurrentPage('home');
                             setSelectedIdea(submittedIdea);
                         }
@@ -436,29 +444,21 @@ function AppContent() {
             {currentPage === 'home' && (
                 <>
                     {/* Hide Hero/QuickSubmit when viewing an idea to prevent ghost clicks and glitches */}
-                    {!selectedIdea && (
-                        <>
-                            {/* Header / Hero */}
-                            <div className="hero-section home-hero">
-                                <div className="home-brand">
-                                    <img src={logo} alt="World of Ideas Logo" className="home-brand-logo" />
-                                    <h1 className="hero-title home-brand-title" dir="auto">{t('home.title')}</h1>
-                                    <p className="subtitle home-brand-sub">{t('home.tagline')}</p>
-                                </div>
-                                {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
-                            </div>
-
-                            {/* Activity Feed */}
-                            <ActivityFeed />
-
-                        </>
+                    {/* One top for everyone: the welcome, three things to join, then the idea box. */}
+                    {!selectedIdea && v2 && <JoinFirst onPost={isFormOpen ? null : handleQuickStart} />}
+                    {!selectedIdea && !v2 && (
+                        <div className="hero-section home-hero">
+                            <HomeBrand />
+                            {!isFormOpen && <QuickSubmit onExpand={handleQuickStart} />}
+                        </div>
                     )}
-                    <FlagshipBanner />
-                    <Feed />
+                    {!selectedIdea && !newHere && <ActivityFeed />}
+                    {!newHere && <FlagshipBanner />}
+                    <Feed simple={newHere} />
 
                     {/* People & Guides moved after Feed */}
-                    <PeopleFeed />
-                    <GuidesFeed />
+                    {!newHere && <PeopleFeed />}
+                    {!newHere && <GuidesFeed />}
                 </>
             )}
             <Suspense fallback={<PageLoading />}>

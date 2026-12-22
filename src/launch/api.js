@@ -3,6 +3,7 @@
 // src/data/usStates.js.
 import { supabase } from '../supabaseClient';
 import { US_STATE_BY_CODE } from '../data/usStates';
+import { noteJoined } from '../join/joined';
 
 const unwrap = ({ data, error }) => {
     if (error) {
@@ -41,7 +42,11 @@ export const QUESTION_THEMES = {
 
 // --- challenges ----------------------------------------------------------------------------
 export const challengeOverview = async () => unwrap(await supabase.rpc('challenge_overview')) || [];
-export const joinChallenge = async (slug) => unwrap(await supabase.rpc('challenge_join', { p_slug: slug }));
+export const joinChallenge = async (slug) => {
+    const row = unwrap(await supabase.rpc('challenge_join', { p_slug: slug }));
+    noteJoined();
+    return row;
+};
 export const tickStep = async (slug, step, done) => unwrap(await supabase.rpc('challenge_step', { p_slug: slug, p_step: step, p_done: done }));
 export const leaveChallenge = async (slug) => unwrap(await supabase.rpc('challenge_leave', { p_slug: slug }));
 

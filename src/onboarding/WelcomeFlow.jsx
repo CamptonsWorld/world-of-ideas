@@ -9,16 +9,22 @@ import { THEMES, getCategory } from '../data/categories';
 import useOpenResult from '../search/useOpenResult';
 import { WAYS, MAX_WAYS, pickFirstSteps, cleanPicks } from './picks';
 import { saveOnboarding } from './api';
+import { MISSION_CATEGORIES } from '../components/missions/api';
+import { loadJoinables, openPick } from '../join/api';
+import { missionPick } from '../join/picks';
 import logo from '../assets/logo.png';
 import './onboarding.css';
 
 const STEPS = 3;
 const SIZE = { hour: 'About an hour', day: 'About a day', week: 'About a week' };
 
+// A real open mission, in the shape of a task, for when no idea needs a hand yet.
+const missionTask = (m) => ({ id: m.id, mission: true, title: m.title, details: m.description, size: m.effort, is_remote: m.is_remote, city: m.city, idea_category: MISSION_CATEGORIES[m.category]?.site });
+
 const firstName = (u) => String(u?.display_name || u?.username || '').trim().split(/\s+/)[0] || '';
 
 export default function WelcomeFlow({ initial, onDone }) {
-    const { user, ideas, getGroups, joinGroup, saveIdea, savedIdeaIds } = useAppContext();
+    const { user, ideas, getGroups, joinGroup, saveIdea, savedIdeaIds, setCurrentPage } = useAppContext();
     const { getNeedsYou } = usePlans();
     const openResult = useOpenResult();
     const [step, setStep] = useState(0);
@@ -37,7 +43,10 @@ export default function WelcomeFlow({ initial, onDone }) {
     useEffect(() => {
         let live = true;
         Promise.resolve(getGroups?.()).then((rows) => live && setClubs(Array.isArray(rows) ? rows : [])).catch(() => live && setClubs([]));
-        Promise.resolve(getNeedsYou?.(40)).then((rows) => live && setTasks(Array.isArray(rows) ? rows : [])).catch(() => live && setTasks([]));
+        Promise.all([
+            Promise.resolve(getNeedsYou?.(40)).catch(() => []),
+            loadJoinables().then((r) => r.missions.filter((m) => missionPick(m, { userId: user?.id }))).catch(() => []),
+        ]).then(([rows, missions]) => { if (live) setTasks([...(Array.isArray(rows) ? rows : []), ...missions.map(missionTask)]); });
         return () => { live = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -69,7 +78,7 @@ export default function WelcomeFlow({ initial, onDone }) {
         if (after) after();
         await saveOnboarding(user?.id, {
             ...p,
-            first: { club: did.club ? club?.item?.id : null, idea: did.idea ? idea?.item?.id : null, task: did.task ? (task?.item?.task_id || task?.item?.id) : null },
+            first: { club: did.club ? club?.item?.id : null, idea: did.idea ? idea?.item?.id : null, task: did.task && !task?.item?.mission ? (task?.item?.task_id || task?.item?.id) : null },
             took: did,
             done: how,
             seconds,
@@ -104,6 +113,10 @@ export default function WelcomeFlow({ initial, onDone }) {
     };
     const openTask = () => {
         if (!task) return;
+        if (task.item.mission) {
+            void finish('completed', () => openPick({ kind: 'mission', id: task.item.id }, setCurrentPage), { task: 'opened' });
+            return;
+        }
         const row = { kind: 'work', id: task.item.task_id || task.item.id, meta: { type: 'task', idea_id: task.item.idea_id } };
         void finish('completed', () => { void openResult(row); }, { task: 'opened' });
     };

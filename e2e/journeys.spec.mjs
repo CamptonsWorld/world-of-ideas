@@ -25,10 +25,10 @@ test('keyboard users can vote too', async ({ page }) => {
     await expect(sheet(page)).toContainText('Join to vote for the ideas you want to see happen.');
 });
 
-test('Create asks a visitor to join first, and says why', async ({ page }) => {
+test('Post asks a visitor to join first, and says why', async ({ page }) => {
     await stubSite(page);
     await page.goto('/');
-    await page.getByRole('button', { name: 'Create' }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'Post', exact: true }).filter({ visible: true }).first().click();
     await expect(sheet(page)).toContainText('Join to share your idea');
 });
 

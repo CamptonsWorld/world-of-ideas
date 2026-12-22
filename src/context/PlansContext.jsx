@@ -4,6 +4,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { useAppContext } from './AppContext';
+import { noteJoined } from '../join/joined';
 
 const PlansContext = createContext(null);
 
@@ -41,7 +42,10 @@ export function PlansProvider({ children }) {
         // Only the owner can read this row (supabase/migrations/20261220100000_private_age_band.sql).
         supabase.from('profile_private').select('age_band').eq('user_id', userId).maybeSingle()
             .then(({ data }) => { if (active) setAgeBand(data?.age_band || null); });
-        return () => { active = false; };
+        // Set during "Finish setting up" (src/auth/FinishSignup.jsx).
+        const onBand = (e) => setAgeBand(e.detail || null);
+        window.addEventListener('woi-age-band', onBand);
+        return () => { active = false; window.removeEventListener('woi-age-band', onBand); };
     }, [userId]);
 
     const confirmAge = useCallback(async (birthDate) => {
@@ -86,7 +90,11 @@ export function PlansProvider({ children }) {
         .update(fields).eq('id', id).select().single()), []);
     const deleteTask = useCallback(async (id) => unwrap(await supabase.from('plan_tasks').delete().eq('id', id)), []);
 
-    const claimTask = useCallback(async (taskId) => unwrap(await supabase.rpc('claim_task', { p_task_id: taskId })), []);
+    const claimTask = useCallback(async (taskId) => {
+        const row = unwrap(await supabase.rpc('claim_task', { p_task_id: taskId }));
+        noteJoined();
+        return row;
+    }, []);
     const releaseTask = useCallback(async (taskId) => unwrap(await supabase.rpc('release_task', { p_task_id: taskId })), []);
     // Follow-through: 'on_track', 'need_help' or 'let_go' (releases the task).
     const taskCheckin = useCallback(async (taskId, status, note = '') => unwrap(
@@ -107,8 +115,8 @@ export function PlansProvider({ children }) {
         .eq('space_type', spaceType).eq('space_id', spaceId)
         .order('updated_at', { ascending: false })) || [], []);
 
-    const setCommitment = useCallback(async (spaceType, spaceId, level, extra = {}) => unwrap(
-        await supabase.rpc('set_commitment', {
+    const setCommitment = useCallback(async (spaceType, spaceId, level, extra = {}) => {
+        const row = unwrap(await supabase.rpc('set_commitment', {
             p_space_type: spaceType,
             p_space_id: spaceId,
             p_level: level,
@@ -116,7 +124,10 @@ export function PlansProvider({ children }) {
             p_skills: Array.isArray(extra.skills) ? extra.skills : [],
             p_hours: Number.isFinite(extra.hours) ? extra.hours : null,
             p_message: extra.message || '',
-        })), []);
+        }));
+        noteJoined();
+        return row;
+    }, []);
     const leaveSpace = useCallback(async (spaceType, spaceId) => unwrap(
         await supabase.rpc('leave_space', { p_space_type: spaceType, p_space_id: spaceId })), []);
     const reviewCommitment = useCallback(async (commitmentId, approve) => unwrap(
