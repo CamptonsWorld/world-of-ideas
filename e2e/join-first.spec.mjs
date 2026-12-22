@@ -242,3 +242,18 @@ test('demo missions on the Globe page can be copied, not taken', async ({ page }
     await expect(demo.getByRole('button', { name: 'Take it' })).toHaveCount(0);
     await expect(page.getByRole('article').first()).not.toContainText('Demo');
 });
+
+test('on the Globe page the list of pins in one spot covers the pins under it', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'on a wide screen the list opens beside the pin');
+    const pin = { pin_type: 'mission', title: 'Water the young trees', category: 'cleanup', kind: 'volunteer', lat: 20, lng: 0, city: null, is_seed: false };
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await stubSite(page, { rpc: { globe_pins: () => [{ ...pin, id: MISSIONS[0].id }, { ...pin, id: MISSIONS[1].id, title: 'Paint the crossing' }] } });
+    await page.goto('/?page=missions');
+    const spot = page.getByRole('button', { name: '2 pins here. Zoom in' });
+    await spot.click();
+    const list = page.getByRole('dialog', { name: 'Pins here' });
+    await expect(list).toBeVisible();
+    const box = await spot.boundingBox();
+    const inList = await list.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [box.x + box.width / 2, box.y + box.height - 4]);
+    expect(inList).toBe(true);
+});

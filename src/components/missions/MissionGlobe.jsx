@@ -199,8 +199,9 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
     return (
         // Always left to right: the pins are placed from the left edge, so in Arabic they would land outside the box.
         <div ref={boxRef} dir="ltr" style={{ width: '100%', height, position: 'relative', ...(inPage ? {} : { borderRadius: 20, overflow: 'hidden', background: 'radial-gradient(circle at 50% 40%, #0b1a33, #020409 70%)' }) }}>
-            {/* On Home the picture is cut to a circle, so zoomed in it still sits on the page like a globe. */}
-            <div style={inPage ? { clipPath: 'circle()' } : undefined}>
+            {/* On Home the picture is cut to a circle, so zoomed in it still sits on the page like a globe.
+                Isolated, because pins carry a z-index each and would show through the list of pins. */}
+            <div style={{ isolation: 'isolate', ...(inPage ? { clipPath: 'circle()' } : {}) }}>
             <Globe
                 ref={globeRef}
                 width={width}
