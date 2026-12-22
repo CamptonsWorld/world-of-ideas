@@ -6,7 +6,7 @@
 
 **Your first visit**
 1. Press **Show me around** on Home. In about a minute you pick the topics you care about, follow a few ideas, find clubs and people, and get one small thing to do first. You don't need an account: what you pick is kept on your device and is yours once you join.
-2. Prefer to look for yourself? Home starts with three real things to join. Tap **Join** on one. None of them fit? Press **Show three others**. Under them are the ideas, then a globe of everything with a place. Type your town, if you like, and the globe flies there. Tap a pin and you read what it is right beside the globe.
+2. Prefer to look for yourself? Home starts with ideas people are working on, then a globe of everything with a place. Type your town, if you like, and you go straight to it on the globe. Tap a pin and you read what it is right beside it. Under the globe are three real things to join. Tap **Join** on one. None of them fit? Press **Show three others**.
 3. Pick a day, put it in your calendar, and bring one friend. It's easier to show up with someone.
 4. Afterwards, send your proof (a link, photo or note). When someone confirms it, you earn your first impact points.
 

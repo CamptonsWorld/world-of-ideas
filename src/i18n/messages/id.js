@@ -248,7 +248,6 @@ export default {
     'globe.ideaAbout': 'Rencana yang mencari orang',
     'globe.here': 'Di tempat ini',
     'globe.copy': 'Buat yang seperti ini',
-    'globe.more': 'Hal lain yang bisa kamu lakukan',
 
     // The Commons on Home
     'commons.talk': 'Bicara',

@@ -1,6 +1,6 @@
 // The globe on Home, under the ideas: every mission, volunteer day and idea with
 // a place, turning slowly on the page itself. Beside it: your town, what the
-// pins mean, what is under the pin you tapped, and a few more things to do.
+// pins mean, and what is under the pin you tapped.
 // With a town typed, it flies there. three.js is big, so Home draws this only as
 // the reader gets near it (WhenNear), and it stays away for people saving data
 // or without 3D graphics: the Globe page has the same list.
@@ -13,7 +13,6 @@ import { PIN_COLORS, globePins } from '../components/missions/api';
 import { openIdeaById } from '../components/impact/api';
 import { Button, go } from '../redesign/ui';
 import { openPick } from './api';
-import { emojiOf, factsOf } from './JoinFirst';
 import TownRow from './TownRow';
 
 const MissionGlobe = lazy(() => import('../components/missions/MissionGlobe'));
@@ -72,8 +71,8 @@ function Here({ items, onOpen, onClose }) {
     );
 }
 
-/** `town` is where to fly; `picks` are the cards on top and `next` the ones after them, so what people do in their own town gets a pin there. */
-export default function HomeGlobe({ town, onTown, picks, next = [] }) {
+/** `town` is where to fly; `picks` are the cards under the globe, so what people do in their own town gets a pin there. */
+export default function HomeGlobe({ town, onTown, picks }) {
     const { setCurrentPage } = useAppContext();
     const { t, lang } = useI18n();
     const on = useFeature('missions_globe');
@@ -91,10 +90,10 @@ export default function HomeGlobe({ town, onTown, picks, next = [] }) {
 
     const all = useMemo(() => {
         if (!town) return pins;
-        const mine = [...(picks || []), ...next].filter((p) => p.kind === 'mission' && p.where === 'yours')
+        const mine = (picks || []).filter((p) => p.kind === 'mission' && p.where === 'yours')
             .map((p) => ({ pin_type: 'mission', id: p.id, title: p.title, category: p.category, kind: 'volunteer', lat: town.lat, lng: town.lng, city: t('join.yours'), deadline: p.ends, is_seed: false }));
         return [...mine, ...pins];
-    }, [pins, picks, next, town, t]);
+    }, [pins, picks, town, t]);
     const shown = useMemo(() => all.filter((p) => !off.includes(p.pin_type)), [all, off]);
     // Demo pins are never counted as if people had posted them.
     const counts = useMemo(() => Object.fromEntries(TYPES.map((type) => [type, all.filter((p) => p.pin_type === type && p.is_seed === false).length])), [all]);
@@ -125,20 +124,7 @@ export default function HomeGlobe({ town, onTown, picks, next = [] }) {
                                 </button>
                             ))}
                         </div>
-                        {here.length > 0 ? <Here items={here} onOpen={open} onClose={() => setHere([])} /> : next.length > 0 && (
-                            <div>
-                                <h3 className="ds-h3">{t('globe.more')}</h3>
-                                <ul className="jf-do">
-                                    {next.map((p) => (
-                                        <li key={`${p.kind}-${p.id}`}><button type="button" onClick={() => open(p)}>
-                                            <span aria-hidden="true">{emojiOf(p)}</span>
-                                            <span><strong dir="auto">{p.title}</strong><small>{factsOf(p, t, lang)}</small></span>
-                                            <ArrowRight size={16} aria-hidden="true" />
-                                        </button></li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
+                        {here.length > 0 && <Here items={here} onOpen={open} onClose={() => setHere([])} />}
                         <button type="button" className="ds-link jf-all" onClick={() => go(setCurrentPage, 'missions')}>{t('join.map')} <ArrowRight size={14} aria-hidden="true" /></button>
                     </div>
                 </div>

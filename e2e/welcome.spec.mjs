@@ -46,7 +46,7 @@ test('a visitor is shown around, and what they pick is kept until they join', as
     expect([kept.interests, kept.ideas[0].id, kept.clubs[0].id, kept.people[0].id]).toEqual([['community'], IDEA.id, CREW.id, ROSA.id]);
     // Home remembers: no second invitation, and the same person shows as followed.
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Pick one and join' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Show me around/ })).toHaveCount(0);
     await scrollTo(page, page.getByRole('main').getByRole('button', { name: 'Follow Rosa' }));
     await expect(page.getByRole('main').getByRole('button', { name: 'Follow Rosa' })).toHaveAttribute('aria-pressed', 'true');
@@ -94,7 +94,7 @@ test('Escape skips the welcome, and it stays away', async ({ page }) => {
     await page.keyboard.press('Escape');
     await expect(welcome(page)).toHaveCount(0);
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Pick one and join' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'World of Ideas.' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Show me around/ })).toHaveCount(0);
 });
 
