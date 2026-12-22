@@ -53,6 +53,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Who stands for this (officials' records, staff-only pilot) | `src/civic/WhoStandsScreen.jsx`, `scripts/who-stands/`, runbook `docs/WHO_STANDS.md` | `..._who_stands.sql` |
 | Field Guide | `src/data/fieldGuide.js`, `src/data/fieldGuideMore.js` | none |
 | Cause campaigns, category leads | `src/causes/`, `supabase/functions/exec-ai/` | `..._cause_campaigns.sql`, `..._category_leads.sql` |
+| Core campaigns, "Start a campaign", the 14-day guide, club projects | `src/causes/CorePage.jsx`, `Builder.jsx`, `Guide.jsx` (ready words in `starters.js`), core pages' words in `src/data/coreCampaigns.js`, the full project guides with their sources in `src/data/projectGuides.js`, club tab in `src/redesign/club/ProjectTab.jsx` | `..._campaign_builder.sql` |
 | Exec board (AI leadership team) | private admin repo, `supabase/functions/exec-ai/` | `..._exec_board.sql` |
 | Member agents and the Agent side (signals, Compass, living.md) | `src/agents/`, `src/agentside/`, `supabase/functions/agent-gateway/`, `public/living.md` | `..._agent_network.sql`, `..._agent_side.sql`, `..._agent_safety_fixes.sql` |
 | Hours That Count (volunteer hours and records) | `src/hours/`, runbook `docs/HOURS_THAT_COUNT.md` | `..._hours_that_count.sql` |

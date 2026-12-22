@@ -12,6 +12,41 @@ const PRIVATE = ['Keep private details private', 'This page is public. No phone 
 const NEIGHBORS = ['We work on places, not politics', 'Talk about the street, the park or the shelf. Leave candidates and parties for somewhere else.'];
 
 export const STARTERS = [
+    // The three projects that end hunger and houselessness (src/data/projectGuides.js).
+    // `project` gives the club its Project tab with the full guide.
+    {
+        id: 'free-grocery', project: 'store', label: 'Free grocery store', emoji: '🛒', color: '#1f6f78', category: 'Health & food',
+        about: 'We\u2019re opening a store where the price is zero. We start with one table a week. Take what you need, or help us stock it.',
+        rules: [EVERYONE, ['Nobody has to explain', 'No ID, no proof, no questions about why someone came.'], ['Keep people private', 'No photos of shoppers and no names. What happens at the table stays at the table.']],
+        event: {
+            kind: 'food', title: 'One free grocery table', hours: 2, spots: 10,
+            description: 'We set out one table of free groceries: sealed food and whole fruit and vegetables. Some of us set up, some say hello, some carry bags.\n\nPlease bring one friend.',
+            bring: 'One bag of rice or beans if you can. Come anyway if you can\u2019t.',
+            safety: 'Sealed food and whole produce only. Wash hands first and check every date. No photos of people picking up food.',
+        },
+    },
+    {
+        id: 'food-garden', project: 'garden', label: 'Free food garden', emoji: '🥕', color: '#2e7d4f', category: 'Health & food',
+        about: 'We turn an empty lot into food anyone can pick up for free. No experience needed: someone will show you how.',
+        rules: [EVERYONE, ['Pick what you need', 'Leave some for the next person, and water before you go.'], PRIVATE],
+        event: {
+            kind: 'planting', title: 'Build and plant the first two beds', hours: 2, spots: 12,
+            description: 'We build two raised beds, fill them and plant food our neighbors asked for. Drill, dig or carry: there\u2019s a job for everyone.\n\nPlease bring one friend.',
+            bring: 'Water, a hat, gloves, and a drill if you have one.',
+            safety: 'We only use a lot when the owner has said yes in writing. No digging before the lines are marked (call 811). Take breaks in the shade.',
+        },
+    },
+    {
+        id: 'micro-homes', project: 'homes', label: 'Micro-home build crew', emoji: '🏠', color: '#c2512a', category: 'Community',
+        about: 'We build small, warm homes with doors that lock, together with people who need one. Builders, cooks, planners and beginners all have a job here.',
+        rules: [EVERYONE, ['People who need a home help lead', 'They decide with us what gets built and how it runs.'], ['Permits first, safety always', 'Nobody builds without the owner\u2019s and the city\u2019s yes. Nobody moves in before the inspector says so.']],
+        event: {
+            kind: 'build', title: 'Build day: beds and planters', hours: 2, spots: 12,
+            description: 'We build beds and planters from safe, heat-treated pallets and plan our first home around one table. A skilled lead works with each team.\n\nPlease bring one friend.',
+            bring: 'Closed shoes, gloves and water. Eye protection if you have it.',
+            safety: 'Eye protection and gloves on. Only pallets stamped HT, never ones that are stained or stamped MB. The team lead runs the power tools.',
+        },
+    },
     {
         id: 'cleanup-crew', label: 'Cleanup crew', emoji: '🧹', color: '#15803d', category: 'Climate & nature',
         about: 'We clean up the places we walk past every day. Come once or come every time: gloves and bags are here for you.',

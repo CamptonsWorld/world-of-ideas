@@ -1,6 +1,7 @@
 // Cause campaigns and category leads. Talks to
 // supabase/migrations/20270104100000_cause_campaigns.sql and
-// 20270104200000_category_leads.sql (see docs/EXEC_BOARD.md).
+// 20270104200000_category_leads.sql (see docs/EXEC_BOARD.md), and to
+// 20270107200000_campaign_builder.sql for core campaigns and the builder.
 import { supabase } from '../supabaseClient';
 
 const friendly = (raw) => {
@@ -32,14 +33,51 @@ export const leads = () => rpc('lead_directory');
 export const askLead = (lead, question) => rpc('ask_category_lead', { p_agent: lead, p_question: question });
 export const myQuestions = () => rpc('my_lead_questions');
 
-// /?page=causes&campaign=<id> or &tab=leads (links in notifications).
+// --- Core campaigns and the builder ---------------------------------------------------------
+export const coreCampaigns = async () => (await rpc('core_campaigns')) || [];
+export const startCampaign = ({ starter, place, title, goal, target, thing, fixed, hours, id }) => rpc('start_cause_campaign', {
+    p_starter: starter, p_place: place, p_title: title, p_goal: goal, p_target: Number(target), p_thing: thing, p_fixed: fixed, p_hours: Number(hours) || 2, p_id: id || null,
+});
+export const myGuide = (id) => rpc('my_cause_guide', { p_id: id });
+export const markStep = (id, step, on = true) => rpc('mark_cause_step', { p_id: id, p_step: step, p_on: on });
+export const setDay = (id, day) => rpc('set_cause_day', { p_id: id, p_day: day || null });
+export const joined = (id) => rpc('cause_campaign_joined', { p_id: id });
+export const join = (id, job = null) => rpc('join_cause_campaign', { p_id: id, p_job: job });
+export const leave = (id) => rpc('leave_cause_campaign', { p_id: id });
+
+// --- A group's project (src/redesign/club/ProjectTab.jsx) --------------------------------------
+export const groupProject = (group) => rpc('group_project', { p_group: group });
+export const setGroupProject = (group, project) => rpc('set_group_project', { p_group: group, p_project: project });
+export const markStage = (group, stage, on = true) => rpc('mark_group_stage', { p_group: group, p_stage: stage, p_on: on });
+export const linkGroupCampaign = (group, id) => rpc('link_group_campaign', { p_group: group, p_campaign: id });
+export const openClub = (id, tab) => {
+    try { localStorage.setItem('woi_open_club_id', String(id)); if (tab) sessionStorage.setItem(`woi_club_tab:${id}`, tab); } catch { /* private mode */ }
+};
+// Opens the form that makes a group for a project (src/redesign/club/ReadyMade.jsx).
+export const startGroup = (kind) => { try { localStorage.setItem('woi_open_start', kind); } catch { /* private mode */ } };
+
+// What someone typed in the builder, and the friends they mean to ask. Kept on this
+// device only: friends' names never go to the server.
+const DRAFT_KEY = 'woi_campaign_draft';
+const NAMES_KEY = 'woi_campaign_names';
+const readJson = (key) => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
+const writeJson = (key, value) => { try { if (value) localStorage.setItem(key, JSON.stringify(value)); else localStorage.removeItem(key); } catch { /* private mode */ } };
+export const readDraft = () => readJson(DRAFT_KEY);
+export const saveDraft = (draft) => writeJson(DRAFT_KEY, draft);
+export const namesFor = (id) => { const n = (readJson(NAMES_KEY) || {})[id]; return Array.isArray(n) ? n : []; };
+export const saveNames = (id, names) => writeJson(NAMES_KEY, { ...(readJson(NAMES_KEY) || {}), [id]: names });
+
+export const campaignLink = (id) => `${window.location.origin}/?page=causes&campaign=${encodeURIComponent(id)}`;
+
+// /?page=causes with &campaign=<id> or &tab=leads (links in notifications),
+// &core=<slug> (a core campaign), &build=1 (start one) or &run=<id> (the guide).
+const LINK_KEYS = ['campaign', 'tab', 'core', 'build', 'run', 'starter'];
 export const readLink = () => {
     try {
         const url = new URL(window.location.href);
-        const out = { campaign: url.searchParams.get('campaign'), tab: url.searchParams.get('tab') };
-        if (out.campaign || out.tab) {
-            url.searchParams.delete('campaign');
-            url.searchParams.delete('tab');
+        const out = Object.fromEntries(LINK_KEYS.map((k) => [k, url.searchParams.get(k)]));
+        if (LINK_KEYS.some((k) => out[k])) {
+            LINK_KEYS.forEach((k) => url.searchParams.delete(k));
             window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
         }
         return out;

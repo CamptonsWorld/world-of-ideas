@@ -87,7 +87,7 @@ const UnsubscribePage = lazy(() => import('./notify/UnsubscribePage'));
 const SwipeScreen = lazy(() => import('./swipe/SwipeScreen'));
 import { UNSUB_KEY } from './notify/unsubscribeKey';
 import { notificationTarget } from './notify/notificationLink';
-import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, extractMissionIdFromLocation, isSharePath } from './utils/deepLinks';
+import { extractIdeaIdFromLocation, extractProfileIdFromLocation, extractClubIdFromLocation, extractFlagshipSlugFromLocation, extractPollPath, extractBillPath, extractQuestionIdFromLocation, extractChallengeSlugFromLocation, extractMissionIdFromLocation, extractCoreSlug, isSharePath } from './utils/deepLinks';
 import { PAGES, AGENT_SIDE_PAGES } from './pages';
 import { markAddressRead, readAgentAddress, rememberThread } from './agentside/agentAddress';
 
@@ -114,7 +114,7 @@ const ITEM_LINKS = {
 };
 // /?page=forum|wiki|votes|top|ai-helpers|agents|mini|polls|bills|causes opens a Commons page;
 // the page reads its own item from the URL (?thread=, ?wiki=, ?policy=, ?tab=,
-// ?mini=, ?poll=, ?bill=, ?campaign=). Share links /p/<poll> and /b/<bill> land here too.
+// ?mini=, ?poll=, ?bill=, ?campaign=, ?core=, ?build=, ?run=). Share links /p/<poll> and /b/<bill> land here too.
 // The Agent side's pages work the same way (/?page=agent-idea&about=<idea id>;
 // ?idea= is taken: it opens the idea itself on the people side).
 const COMMONS_PAGES = ['forum', 'wiki', 'votes', 'top', 'ai-helpers', 'agents', 'mini', 'polls', 'bills', 'causes', ...AGENT_SIDE_PAGES];
@@ -175,6 +175,16 @@ function AppContent() {
             if (pagePath === '/rules' || pagePath === '/safety' || pagePath === '/helpers' || pagePath === '/apply') {
                 setCurrentPage(pagePath.slice(1));
                 window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+            }
+            // /go/<slug>: a core campaign's share link.
+            {
+                const coreSlug = extractCoreSlug();
+                if (coreSlug) {
+                    const linkUrl = new URL(window.location.href);
+                    linkUrl.searchParams.set('page', 'causes');
+                    linkUrl.searchParams.set('core', coreSlug);
+                    window.history.replaceState({}, '', `/${linkUrl.search}${linkUrl.hash}`);
+                }
             }
             // /p/<poll> and /b/<bill> share links open that poll or bill.
             {

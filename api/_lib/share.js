@@ -4,6 +4,7 @@
 export { SITE_NAME } from '../../src/share/cardTemplate.js';
 import { getFlagshipMission } from '../../src/data/flagshipMissions.js';
 import { getChallenge } from '../../src/data/challenges.js';
+import { getCoreCampaign } from '../../src/data/coreCampaigns.js';
 
 // kind in the URL -> table, columns to read, and the in-app link
 export const KINDS = {
@@ -26,15 +27,18 @@ export const KINDS = {
         cols: 'id,title,description,kind,category,effort,is_remote,city,place_name,deadline,status,is_seed' },
   // Challenges are words in src/data/challenges.js plus live totals.
   ch: { template: 'challenge', app: (id) => `/?challenge=${id}` },
+  // Core campaigns are words in src/data/coreCampaigns.js plus how many towns take part.
+  go: { template: 'core', app: (id) => `/?page=causes&core=${id}` },
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isValidId = (id) => typeof id === 'string' && UUID.test(id);
 const SLUG = /^[a-z0-9-]{3,40}$/;
-// Ideas, profiles, clubs and questions use uuids; flagship missions and challenges use their slug.
+// Ideas, profiles, clubs and questions use uuids; flagship missions, challenges and core campaigns use their slug.
 export const isValidFor = (kind, id) => {
   if (kind === 'm') return typeof id === 'string' && SLUG.test(id) && !!getFlagshipMission(id);
   if (kind === 'ch') return typeof id === 'string' && SLUG.test(id) && !!getChallenge(id);
+  if (kind === 'go') return typeof id === 'string' && SLUG.test(id) && !!getCoreCampaign(id);
   return isValidId(id);
 };
 
@@ -93,6 +97,7 @@ export async function fetchRow(kind, id, { badge = null } = {}) {
   const key = env('SUPABASE_ANON_KEY') || env('VITE_SUPABASE_ANON_KEY');
   if (kind === 'm') return fetchFlagship(base, key, id);
   if (kind === 'ch') return fetchChallenge(base, key, id);
+  if (kind === 'go') return fetchCore(base, key, id);
   if (kind === 'q') return isValidId(id) && base && key ? rpc(base, key, 'daily_question_card', { p_id: id }) : null;
   if (!spec || !isValidId(id) || !base || !key) return null;
   if (kind === 'u') {
@@ -164,6 +169,15 @@ async function fetchChallenge(base, key, slug) {
   const o = Array.isArray(all) ? all.find((x) => x?.slug === slug) : null;
   if (o?.real) Object.assign(row, { people: Number(o.real.people) || 0, finished: Number(o.real.finished) || 0 });
   return row;
+}
+
+// A core campaign card: the words, plus the towns taking part when the database answers.
+async function fetchCore(base, key, slug) {
+  const c = isValidFor('go', slug) ? getCoreCampaign(slug) : null;
+  if (!c) return null;
+  const all = base && key ? await rpc(base, key, 'core_campaigns', {}) : null;
+  const o = Array.isArray(all) ? all.find((x) => x?.core_slug === slug) : null;
+  return { ...c, towns: Array.isArray(o?.towns) ? o.towns.length : 0 };
 }
 
 async function countRows(base, key, path) {

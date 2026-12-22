@@ -11,7 +11,7 @@
 // reads: mission, event, role, club, idea, profile...).
 
 // Link parameters a page reads for itself, kept on the way back.
-const KEPT_PARAMS = ['idea', 'profile', 'club', 'thread', 'wiki', 'poll', 'bill', 'mini', 'campaign', 'policy', 'tab'];
+const KEPT_PARAMS = ['idea', 'profile', 'club', 'thread', 'wiki', 'poll', 'bill', 'mini', 'campaign', 'core', 'build', 'run', 'policy', 'tab'];
 // Pages a link cannot reopen (staff, email settings) or that need no page param.
 const NO_RETURN_PAGES = ['home', 'admin', 'unsubscribe', 'dashboard'];
 

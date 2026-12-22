@@ -61,7 +61,7 @@ export const PAGES = [
       you: { group: 'build', hint: 'Top people and ideas' } },
     { id: 'impact', label: 'Impact', icon: BarChart3, tone: 'ranks', nav: 'main', feature: 'impact_dashboard',
       you: { group: 'do', hint: 'What everyone has done together' } },
-    { id: 'causes', label: 'Causes', icon: Flag, tone: 'volunteer', nav: 'main', feature: 'cause_campaigns' },
+    { id: 'causes', label: 'Causes', icon: Flag, tone: 'volunteer', nav: 'main', feature: 'cause_campaigns', public: true },
 
     // The Commons: places the whole community builds together (src/commons).
     { id: 'forum', label: 'Forum', icon: MessagesSquare, tone: 'forum', nav: 'commons', feature: 'forum', public: true,

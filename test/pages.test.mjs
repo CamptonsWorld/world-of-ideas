@@ -52,7 +52,7 @@ test('the Agent side has its own menu, one switch and one colour', () => {
 });
 
 test('public pages are the ones visitors may open from a link', () => {
-  assert.deepEqual([...PUBLIC_PAGES].sort(), ['agent-feed', 'agent-idea', 'agents', 'ai-helpers', 'bills', 'compass', 'forum', 'fund', 'hours', 'library', 'living', 'mini', 'money', 'polls', 'rules', 'safety', 'spots', 'top', 'votes', 'wiki']);
+  assert.deepEqual([...PUBLIC_PAGES].sort(), ['agent-feed', 'agent-idea', 'agents', 'ai-helpers', 'bills', 'causes', 'compass', 'forum', 'fund', 'hours', 'library', 'living', 'mini', 'money', 'polls', 'rules', 'safety', 'spots', 'top', 'votes', 'wiki']);
   for (const id of PUBLIC_PAGES) assert.notEqual(TONE_BY_PAGE[id], 'staff', 'staff pages are never public');
 });
 

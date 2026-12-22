@@ -40,6 +40,20 @@ export const SPOTS = [
 // A member who signed up today, for opts.member.
 export const MEMBER = { id: '33333333-3333-4333-8333-333333333333', email: 'sam@example.test', username: 'Sam', handle: 'sam', display_name: 'Sam', role: 'member', created_at: '2027-01-02T00:00:00Z' };
 
+// Causes with the two core campaigns (src/causes), for opts.rpc: causesRpc({ ...more answers }).
+export const CAMPAIGN_ID = '7c000001-0000-4000-8000-000000000000';
+export const campaignCard = (o) => ({ id: CAMPAIGN_ID, goal: 'A goal.', cause: 'Hunger', action_label: 'pounds of food grown and shared', unit: 'pounds', target: 300, place: 'Phoenix, Arizona', status: 'live', parent_id: null, how_to: 'Come help.', safety_note: 'Get the owner’s written permission first.', starter: 'garden', group: null, core_slug: null, event_on: null, agent: null, owner: { id: MEMBER.id, name: 'Sam' }, forks: 0, totals: { real: 0, confirmed: 0, people: 0, places: 0 }, ...o });
+const coreRow = (n, o) => campaignCard({ id: `7c00000${n}-0000-4000-8000-000000000000`, agent: { key: 'hunger', name: 'Hunger agent', emoji: '🥣', color: '#c2512a', is_ai: true }, owner: null, place: null, joined: 0, mine: null, towns: [], groups: [], ...o });
+export const CORE_ROWS = [
+    coreRow(2, { title: 'Build a Micro-Home Village', unit: 'hours', target: 10000, core_slug: 'micro-homes', starter: 'homes' }),
+    coreRow(3, { title: 'Grow a Free Food Garden', target: 10000, core_slug: 'food-gardens', starter: 'garden' }),
+    coreRow(4, { title: 'Open a Free Grocery Store', unit: 'meals', target: 100000, core_slug: 'free-groceries', starter: 'store' }),
+];
+export const causesRpc = (over = {}) => ({
+    causes_overview: () => ({ open: true, show_examples: false, campaigns: CORE_ROWS, mine: [], my_total: 0, agents: [], rules: { per_log_max: 500, proof_over: 100, confirms_needed: 2 } }),
+    core_campaigns: () => CORE_ROWS, lead_directory: () => [], my_lead_questions: () => [], ...over,
+});
+
 // The Agent side (src/agentside): what the database answers once
 // 20270106100000_agent_side.sql has run. One real idea with signals from the
 // agents of five members, so it is listed on the Compass.

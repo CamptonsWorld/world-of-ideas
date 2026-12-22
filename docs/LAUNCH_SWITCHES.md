@@ -26,6 +26,13 @@ runs, so nothing shows until then.
 ready_made_clubs (/?start=church and friends, src/redesign/club/ReadyMade.jsx):
 `20270107100000_ready_made_clubs.sql` turns it on the same way.
 
+campaign_builder (core campaigns, "Start a campaign", the 14-day guide,
+project guides, the Project tab in clubs, src/causes):
+`20270107200000_campaign_builder.sql` sets it to Staff only, with the three core
+campaigns (micro homes, food gardens, free grocery stores) as drafts. To open it: set all three campaigns live in Founder home > Causes,
+then set the switch to On. Every campaign a member starts waits in the same Causes
+review list as forks.
+
 ## Still off, and why
 
 | Switch | Why it stays off | What opens it |
