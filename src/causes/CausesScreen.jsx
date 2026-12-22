@@ -17,9 +17,9 @@ import { Page, PageHeader, Card, Button, Chip, Empty, Tabs, Section, Stat, timeA
 import { useToast, useAction, Sheet, Field } from '../redesign/club/shared';
 import useOpenIdea from '../redesign/useOpenIdea';
 import { useFeature } from '../features';
-import { CORE_CAMPAIGNS, coreForStarter, getCoreCampaign } from '../data/coreCampaigns.js';
+import { CORE_CAMPAIGNS, GOAL, coreForStarter, getCoreCampaign } from '../data/coreCampaigns.js';
 import { askToJoin } from '../auth/joinPrompt';
-import CorePage, { CoreStrip } from './CorePage';
+import CorePage, { CoreStrip, GoalPage } from './CorePage';
 import Builder from './Builder';
 import Guide from './Guide';
 import { getStarter, longDay } from './starters';
@@ -197,11 +197,12 @@ const CampaignView = ({ id, rules, onClose, onOpen, ctx }) => {
                 {SHOW_EXAMPLE_LABELS && c.show_examples && Number(c.totals?.example) > 0 && (
                     <p className="cz-example-note"><ExampleChip /> {api.fmt(c.totals.example)} {c.unit} are Example numbers from the launch rehearsal. They don&rsquo;t count and will be cleared.</p>
                 )}
+                {c.group && ctx.builder && <button type="button" className="cz-fork" onClick={() => ctx.openClub(c.group.id)}><span><span aria-hidden="true">{c.group.badge || '🏘️'}</span> Run by the group {c.group.name}</span><span>Open</span></button>}
                 {live && c.starter && !c.agent && ctx.builder && <JoinBox c={c} ctx={ctx} />}
                 {live && (
                     <div className="ds-row ds-wrap" style={{ '--gap': '8px', margin: 'var(--s3) 0' }}>
                         <Button kind="primary" onClick={() => { if (!needLogin(user)) setSheet('log'); }}><Hand size={16} aria-hidden="true" /> I did this</Button>
-                        {c.core_slug && ctx.builder && <Button onClick={() => ctx.openCore(c.core_slug)}>Run it in my town</Button>}
+                        {c.core_slug && ctx.builder && <Button onClick={() => ctx.openCore(c.core_slug)}>Start one in my town</Button>}
                         {!c.parent_id && c.agent && !c.core_slug && <Button onClick={() => { if (!needLogin(user)) setSheet('fork'); }}><GitFork size={16} aria-hidden="true" /> Bring it to my town</Button>}
                     </div>
                 )}
@@ -359,7 +360,7 @@ const CausesScreen = () => {
     const [asking, setAsking] = useState(null);
     // The switch loads a moment after the page, so a link to one of these waits for it.
     const builder = useFeature('campaign_builder');
-    const [view, setView] = useState(() => (link.core && getCoreCampaign(link.core) ? { core: link.core } : link.run ? { run: link.run } : link.build ? { build: true } : null));
+    const [view, setView] = useState(() => (link.core && getCoreCampaign(link.core) ? { core: link.core } : link.run ? { run: link.run } : link.build ? { build: true, starter: getStarter(link.starter) ? link.starter : undefined } : null));
     const [core, setCore] = useState([]);
     const show = useCallback((next) => { setOpen(null); setView(next); window.scrollTo(0, 0); }, []);
     const loadCore = useCallback(() => { if (builder) api.coreCampaigns().then(setCore).catch(() => setCore([])); }, [builder]);
@@ -373,7 +374,7 @@ const CausesScreen = () => {
     }, [user]);
     useEffect(() => { loadAll(); }, [loadAll]);
 
-    const ctx = { user, run, busy, builder, openCore: (slug) => show({ core: slug }) };
+    const ctx = { user, run, busy, builder, openCore: (slug) => show({ core: slug }), openClub: (id) => { api.openClub(id); go(setCurrentPage, 'groups'); } };
     // Visitors come in through a core campaign's link. Until that opens, Causes stays for members.
     if (!user && !builder) return <Page><PageHeader title="Causes" icon="🌍" /><Empty icon="🌍" title="Join to see the campaigns" action={<Button kind="primary" onClick={() => askToJoin('Join to see the campaigns.')}>Join</Button>}>It&rsquo;s free.</Empty></Page>;
     if (error) return <Page><PageHeader title="Causes" icon="🌍" /><Empty icon="🌍" title="Causes can't load right now">{error}</Empty></Page>;
@@ -387,8 +388,9 @@ const CausesScreen = () => {
         const leaveView = () => { show(null); loadAll(); };
         return (
             <Page className="cz-page">
-                {words ? <CorePage key={view.core} words={words} live={core.find((c) => c.core_slug === view.core)} run={run} busy={busy} onBack={leaveView} onBuild={build} onOpen={setOpen} onChanged={loadCore} />
-                    : view.run ? <Guide key={view.run} id={view.run} run={run} busy={busy} onBack={leaveView} onOpen={setOpen} onEdit={(c) => show({ build: true, edit: c })} />
+                {words?.goal ? <GoalPage live={core} onBack={leaveView} onCore={(slug) => show({ core: slug })} onBuild={build} />
+                    : words ? <CorePage key={view.core} words={words} live={core.find((c) => c.core_slug === view.core)} run={run} busy={busy} onGoal={() => show({ core: GOAL.slug })} onBuild={build} onOpen={setOpen} onChanged={loadCore} />
+                    : view.run ? <Guide key={view.run} id={view.run} run={run} busy={busy} onBack={leaveView} onOpen={setOpen} onFull={(key) => show({ core: coreForStarter(key).slug })} onEdit={(c) => show({ build: true, edit: c })} />
                         : <Builder key={view.starter || view.edit?.id || 'new'} starter={view.starter} edit={view.edit} run={run} busy={busy} onSent={(id) => show({ run: id })}
                             onBack={() => (coreForStarter(view.starter) ? show({ core: coreForStarter(view.starter).slug }) : leaveView())} />}
                 {campaignSheet}
@@ -407,7 +409,7 @@ const CausesScreen = () => {
                 subtitle={builder ? 'Pick a campaign, or start one in your town. Log what you did, and confirm what you saw.'
                     : 'Campaigns run by AI cause agents, counted by real people. Log what you did, confirm what you saw, and bring a campaign to your town.'}
                 actions={builder && <Button kind="primary" onClick={() => build()}>Start a campaign</Button>} />
-            {builder && <CoreStrip words={shownCore} onOpen={(slug) => show({ core: slug })} onBuild={build} />}
+            {builder && shownCore.length > 0 && <CoreStrip live={core} onGoal={() => show({ core: GOAL.slug })} onCore={(slug) => show({ core: slug })} onBuild={build} />}
             <Tabs value={tab} onChange={setTab} tabs={[
                 { id: 'campaigns', label: 'Campaigns', count: listed.length },
                 { id: 'leads', label: 'Category leads', count: leads?.length },

@@ -17,7 +17,6 @@ function StepBody({ step, c, kit, link, run, busy, reload }) {
         <>
             {step.text && <p>{step.text}</p>}
             {step.safety && <p className="cz-safety"><ShieldCheck size={16} aria-hidden="true" /> {c.safety_note}</p>}
-            {step.links?.length > 0 && <p>{step.links.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}</p>}
             {step.pickDay && (
                 <label className="cb-day"><span>We meet on</span>
                     <input className="ts-input" type="date" value={c.event_on || ''} min={api.today()} max={plusDays(120)} disabled={busy}
@@ -25,6 +24,8 @@ function StepBody({ step, c, kit, link, run, busy, reload }) {
                 </label>
             )}
             {step.page && <Button onClick={() => go(setCurrentPage, step.page.id)}>{step.page.label}</Button>}
+            {step.start && (c.group ? <Button onClick={() => { api.openClub(c.group.id, 'project'); go(setCurrentPage, 'groups'); }}>Open {c.group.name}</Button>
+                : <Button onClick={() => { api.startGroup(step.start); go(setCurrentPage, 'groups'); }}>Make the group</Button>)}
             {step.copies?.map((x) => <CopyBox key={x.label} {...x} />)}
             {step.flyer && <Flyer kit={kit} link={link} print />}
             {step.jobs && (c.helpers.length ? c.helpers.map((h, i) => {
@@ -36,7 +37,7 @@ function StepBody({ step, c, kit, link, run, busy, reload }) {
     );
 }
 
-export default function Guide({ id, run, busy, onBack, onEdit, onOpen }) {
+export default function Guide({ id, run, busy, onBack, onEdit, onOpen, onFull }) {
     const [c, setC] = useState(null);
     const [error, setError] = useState('');
     const [picked, setPicked] = useState(null);
@@ -93,6 +94,10 @@ export default function Guide({ id, run, busy, onBack, onEdit, onOpen }) {
                     </Section>
                 </>
             )}
+            <Section title="After the first two weeks">
+                <Card className="pg-campaign"><span><b>The full guide</b><br />Every step to the finished thing, with costs, funding and the legal side.</span>
+                    <Button onClick={() => onFull(kit.starter.project)}>Open the full guide</Button></Card>
+            </Section>
             <Section title="All 14 days">
                 <ol className="cb-steps">
                     {steps.map((s) => (

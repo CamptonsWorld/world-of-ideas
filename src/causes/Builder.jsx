@@ -40,11 +40,8 @@ export default function Builder({ starter, edit, run, busy, onBack, onSent }) {
     const set = (patch) => setA((x) => ({ ...x, ...patch }));
     // The ready name and goal follow the answers until they write their own.
     const kit = useMemo(() => buildKit({ ...a, place: plainPlace(a.place) }), [a]);
-    const choose = (key) => {
-        const next = getStarter(key);
-        set({ starter: key, thing: next.key === 'child' ? next.thing : (s?.key === 'child' ? '' : a.thing), fixed: next.key === 'child' ? next.fixed : (s?.key === 'child' ? '' : a.fixed), title: '', target: '' });
-    };
-    useEffect(() => { if (s?.key === 'child' && !a.thing) set({ thing: s.thing, fixed: s.fixed }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Another project has other places and another picture of done, so those start again.
+    const choose = (key) => { if (key !== a.starter) set({ starter: key, thing: '', fixed: '', title: '', target: '' }); };
 
     const ready = [s && len(a.thing) >= 3, PLACE.test(plainPlace(a.place)), len(a.fixed) >= 3, a.circles.length > 0, true];
     const minor = ageBand === '13-17';
@@ -59,29 +56,30 @@ export default function Builder({ starter, edit, run, busy, onBack, onSent }) {
 
     const questions = [
         <>
-            <h2>What do you want to fix?</h2>
+            <h2>What do you want to start?</h2>
+            <p className="ds-muted">Every one of these helps end hunger and houselessness.</p>
             <div className="cb-choices">
                 {STARTERS.filter((x) => !(x.adults && minor)).map((x) => (
                     <Choice key={x.key} on={a.starter === x.key} onClick={() => choose(x.key)}><i aria-hidden="true">{x.emoji}</i><span><b>{x.label}</b><small>{x.hint}</small></span></Choice>
                 ))}
             </div>
-            {s && s.key !== 'child' && (
-                <Field label="Name it in a few words" hint={`Like: ${s.thing}`}>
+            {s && (
+                <Field label="Which place do you have in mind?" hint={`Like: ${s.thing}`}>
                     <input className="ts-input" value={a.thing} maxLength={90} onChange={(e) => set({ thing: e.target.value })} />
                 </Field>
             )}
         </>,
         <>
-            <h2>Where is it?</h2>
+            <h2>Which town?</h2>
             <Field label="Town or city" hint="No street addresses. This part is public.">
                 <input className="ts-input" value={a.place} maxLength={60} autoComplete="address-level2" onChange={(e) => set({ place: e.target.value })} />
             </Field>
             {len(a.place) > 1 && !ready[1] && <p className="ts-field-error" role="alert">Letters only, please. Just the town.</p>}
         </>,
         <>
-            <h2>What does “fixed” look like?</h2>
+            <h2>What does done look like?</h2>
             <p className="ds-muted">Say something you could take a photo of. That’s what people will show up for.</p>
-            <Field label="Fixed means" hint={s ? `Like: ${s.fixed}` : ''}>
+            <Field label="Done means" hint={s ? `Like: ${s.fixed}` : ''}>
                 <input className="ts-input" value={a.fixed} maxLength={120} onChange={(e) => set({ fixed: e.target.value })} />
             </Field>
         </>,
@@ -124,7 +122,7 @@ export default function Builder({ starter, edit, run, busy, onBack, onSent }) {
                     <p className="cb-hook">Change anything you like, then send it.</p>
                     <Card className="cb-question">
                         <Field label="Name"><input className="ts-input" value={a.title || kit.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} /></Field>
-                        <Field label={`Goal (${kit.unit})`} hint={kit.starter.key === 'child' ? 'About 920 nets save about one life.' : 'Pick a number you can reach. You can always do it again.'}>
+                        <Field label={`Goal (${kit.unit})`} hint="Pick a number you can reach. You can always do it again.">
                             <input className="ts-input" type="number" min="1" max="100000" value={a.target || kit.target} onChange={(e) => set({ target: e.target.value })} />
                         </Field>
                         <p className="cb-goal">{kit.goal}</p>

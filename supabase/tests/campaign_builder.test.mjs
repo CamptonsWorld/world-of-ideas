@@ -7,7 +7,7 @@ import { bootDb } from './_harness.mjs';
 import { CIRCLES, STARTERS, buildKit, guideSteps } from '../../src/causes/starters.js';
 import { CORE_CAMPAIGNS } from '../../src/data/coreCampaigns.js';
 
-const { db, ok, as, asAnon, fails, q, one, addUsers, done } = await bootDb([]);
+const { db, ok, as, asAnon, asService, fails, q, one, addUsers, done } = await bootDb([]);
 const id = (n) => `00000000-0000-4000-8000-0000000071${String(n).padStart(2, '0')}`;
 const [ADMIN, ANA, BEN, TEEN, NOAGE, CAL] = [1, 2, 3, 4, 5, 6].map(id);
 await addUsers([{ id: ADMIN, name: 'Ad Min' }, { id: ANA, name: 'Ana' }, { id: BEN, name: 'Ben' }, { id: TEEN, name: 'Tee', age: '13-17' }, { id: NOAGE, name: 'No Age' }, { id: CAL, name: 'Cal' }]);
@@ -15,7 +15,7 @@ await db.exec(`update public.profiles set role = 'admin' where id = '${ADMIN}';
   update public.profile_private set age_band = null where user_id = '${NOAGE}';`);
 const flag = (k, s) => as(ADMIN, () => q('select set_feature($1, $2)', [k, s]));
 const start = (who, a = {}, pid = null) => as(who, async () => {
-  const answers = { starter: 'place', thing: 'The empty lot by the library', place: 'Phoenix, Arizona', fixed: 'Shade and benches', circles: ['friends'], hours: 2, ...a };
+  const answers = { starter: 'garden', thing: 'The empty lot by the library', place: 'Phoenix, Arizona', fixed: 'Six raised beds', circles: ['friends'], hours: 2, ...a };
   const kit = buildKit(answers) || {};
   return (await one('select start_cause_campaign($1,$2,$3,$4,$5,$6,$7,$8,$9) r', [answers.starter, answers.place, a.title ?? kit.title, a.goal ?? kit.goal, a.target ?? kit.target, answers.thing, answers.fixed, answers.hours, pid])).r;
 });
@@ -27,25 +27,25 @@ const core = async (who) => (who ? as(who, () => one('select core_campaigns() c'
 const rows = await q('select key, unit, target, adults_only from cause_starters order by key');
 ok('the same starters, units, goals and age rule on both sides', JSON.stringify(rows) === JSON.stringify([...STARTERS].sort((a, b) => a.key.localeCompare(b.key)).map((s) => ({ key: s.key, unit: s.unit, target: s.target, adults_only: !!s.adults }))), JSON.stringify(rows));
 const cores = await q('select core_slug, title, starter, status, is_seed, owner_id from cause_campaigns where core_slug is not null order by created_at, core_slug');
-ok('both core campaigns exist, as drafts, and match their pages', cores.length === CORE_CAMPAIGNS.length && cores.every((c) => c.status === 'draft' && !c.is_seed && CORE_CAMPAIGNS.some((w) => w.slug === c.core_slug && w.title === c.title && w.starter === c.starter)), JSON.stringify(cores));
+ok('all three core campaigns exist, as drafts, and match their pages', cores.length === CORE_CAMPAIGNS.length && cores.every((c) => c.status === 'draft' && !c.is_seed && CORE_CAMPAIGNS.some((w) => w.slug === c.core_slug && w.title === c.title && w.starter === c.starter)), JSON.stringify(cores));
 
 // --- the switch ---
 await flag('cause_campaigns', 'on');
 ok('it starts for staff only', (await one(`select state from feature_flags where key = 'campaign_builder'`)).state === 'staff');
 ok('members and visitors see nothing yet', (await core(ANA)).length === 0 && (await core(null)).length === 0);
-ok('staff see the drafts, to look first', (await core(ADMIN)).length === 2);
+ok('staff see the drafts, to look first', (await core(ADMIN)).length === 3);
 ok('members cannot start one yet', /isn't open yet/.test(await fails(() => start(ANA))));
 await flag('campaign_builder', 'on');
 ok('a draft core campaign stays hidden after it opens', (await core(ANA)).length === 0);
 
 // --- who can start, and with what ---
-ok('visitors cannot start one', !!(await fails(() => asAnon(() => q(`select start_cause_campaign('place','Phoenix','Title here','A goal that is long enough',5,'lot','shade')`)))));
+ok('visitors cannot start one', !!(await fails(() => asAnon(() => q(`select start_cause_campaign('garden','Phoenix','Title here','A goal that is long enough',5,'lot','shade')`)))));
 ok('nobody without an age', /age group/.test(await fails(() => start(NOAGE))));
-ok('needs a starter it knows', /what you want to fix/.test(await fails(() => start(ANA, { starter: 'nope', title: 'Some title', goal: 'A goal that is long enough', target: 5 }))));
+ok('needs a starter it knows', /what you want to start/.test(await fails(() => start(ANA, { starter: 'nope', title: 'Some title', goal: 'A goal that is long enough', target: 5 }))));
 ok('no street addresses', /letters only/.test(await fails(() => start(ANA, { place: '12 Main St' }))));
-ok('needs what and what fixed looks like', /needs fixing/.test(await fails(() => start(ANA, { thing: '' }))) && /looks like/.test(await fails(() => start(ANA, { fixed: '' }))));
+ok('needs the place and what done looks like', /Name the place/.test(await fails(() => start(ANA, { thing: '' }))) && /looks like/.test(await fails(() => start(ANA, { fixed: '' }))));
 ok('a sane goal', /goal between/.test(await fails(() => start(ANA, { target: 0 }))));
-ok('money campaigns are for adults', /18 and over/.test(await fails(() => start(TEEN, { starter: 'child' }))));
+ok('building homes is led by adults', /18 and over/.test(await fails(() => start(TEEN, { starter: 'homes' }))));
 ok('nobody writes the tables directly', !!(await fails(() => as(ANA, () => q(`insert into cause_joins values ('${id(9)}','${ANA}')`)))) && !!(await fails(() => as(ANA, () => q(`insert into cause_guides (campaign_id, thing, fixed) values ('${id(9)}','abc','abc')`)))));
 
 // --- every starter's ready words fit ---
@@ -57,7 +57,7 @@ for (const s of STARTERS) {
     const kit = buildKit({ ...a, day: '2027-01-09' });
     const words = JSON.stringify([kit, guideSteps(kit, { names: ['Sam'] })]);
     if (/undefined|null null|—|\bNaN\b/.test(words)) bad.push(`${s.key}: odd words`);
-    if (new Set(guideSteps(kit).map((x) => x.id)).size !== 12) bad.push(`${s.key}: steps`);
+    if (new Set(guideSteps(kit).map((x) => x.id)).size !== 13) bad.push(`${s.key}: steps`);
   }
 }
 ok('every ready-made campaign saves as it is, with clean words', !bad.length, bad.join('; '));
@@ -67,16 +67,16 @@ ok('long answers still fit', !!long.id);
 // --- starting one ---
 const c1 = await start(ANA);
 const row1 = await one('select * from cause_campaigns where id = $1', [c1.id]);
-ok('it waits for staff, owned by the member', c1.status === 'review' && row1.owner_id === ANA && row1.unit === 'hours' && row1.starter === 'place');
-ok('the name reads well', row1.title === 'Bring back the empty lot by the library in Phoenix', row1.title);
+ok('it waits for staff, owned by the member', c1.status === 'review' && row1.owner_id === ANA && row1.unit === 'pounds' && row1.starter === 'garden');
+ok('the name reads well', /Phoenix/.test(row1.title), row1.title);
 ok('the safety words come from us, not the browser', /written permission/.test(row1.safety_note));
 ok('admins are told', (await one(`select count(*)::int n from notifications where user_id = $1 and message like 'New campaign to check%'`, [ADMIN])).n >= 1);
 ok('others cannot see it yet', !!(await fails(() => as(BEN, () => q('select cause_campaign($1)', [c1.id])))) && !(await as(BEN, () => q('select 1 from cause_campaigns where id = $1', [c1.id]))).length);
 ok('the same one twice is refused', /already have this/.test(await fails(() => start(ANA))));
 ok('nobody can join before it is live', /isn't open/.test(await fails(() => as(BEN, () => q('select join_cause_campaign($1)', [c1.id])))));
-await start(ANA, { starter: 'food', thing: 'families here', fixed: 'a full shelf' });
-await start(ANA, { starter: 'trees', thing: 'the bus stop', fixed: 'shade' });
-ok('three at a time', /3 campaigns/.test(await fails(() => start(ANA, { starter: 'repair', thing: 'broken things', fixed: 'a table' }))));
+await start(ANA, { starter: 'fridge', thing: 'the library wall', fixed: 'a full shelf' });
+await start(ANA, { starter: 'store', thing: 'the empty shop', fixed: 'open twice a week' });
+ok('three at a time', /3 campaigns/.test(await fails(() => start(ANA, { starter: 'rescue', thing: 'the bakery', fixed: 'no waste' }))));
 
 // --- the guide is private ---
 ok('the owner opens the guide', (await guide(ANA, c1.id)).thing === 'The empty lot by the library');
@@ -95,7 +95,7 @@ await start(ANA, { thing: 'the old Kmart lot', title: 'Bring back the Kmart lot'
 const again = await one('select title, status from cause_campaigns where id = $1', [c1.id]);
 ok('fixing it sends it again', again.status === 'review' && again.title === 'Bring back the Kmart lot');
 ok('someone else cannot change it', /your own/.test(await fails(() => start(BEN, {}, c1.id))));
-await as(ADMIN, () => q(`select set_cause_campaign(id, '{"status":"live"}') from cause_campaigns where core_slug = 'bring-it-back'`));
+await as(ADMIN, () => q(`select set_cause_campaign(id, '{"status":"live"}') from cause_campaigns where core_slug = 'food-gardens'`));
 await review(c1.id, true);
 ok('once live it cannot be rewritten', /already live/.test(await fails(() => start(ANA, {}, c1.id))));
 
@@ -123,11 +123,55 @@ await db.exec(`insert into cause_actions (campaign_id, user_id, amount, did_on) 
 const page = (await core(null))[0];
 ok('the core page shows the town, its day and its numbers', (await core(null)).length === 1 && page.towns.length === 1 && page.towns[0].place === 'Phoenix, Arizona' && page.towns[0].event_on === inDays(5) && page.totals.real === 4 && page.joined === 2, JSON.stringify(page));
 ok('no names on it', !JSON.stringify(page).includes('Ben') && !JSON.stringify(page).includes('review_note'));
-await as(ADMIN, () => q(`select set_cause_campaign(id, '{"status":"live"}') from cause_campaigns where core_slug = 'save-a-child'`));
-const childCore = (await one(`select id from cause_campaigns where core_slug = 'save-a-child'`)).id;
+await as(ADMIN, () => q(`select set_cause_campaign(id, '{"status":"live"}') from cause_campaigns where core_slug = 'micro-homes'`));
+const homesCore = (await one(`select id from cause_campaigns where core_slug = 'micro-homes'`)).id;
 await db.exec(`update profiles set created_at = now() - interval '9 days' where id = '${TEEN}'`);
-ok('a plain fork cannot get around the builder\'s checks', /own page/.test(await fails(() => as(TEEN, () => q(`select fork_cause_campaign($1, 'Mesa')`, [childCore])))));
+ok('a plain fork cannot get around the builder\'s checks', /own page/.test(await fails(() => as(TEEN, () => q(`select fork_cause_campaign($1, 'Mesa')`, [homesCore])))));
+
+// --- a group's project ---
+const newClub = async (who, name) => {
+  const g = await as(who, () => one(`insert into groups (name, description, kind, place, leader_id, badge, color, category) values ($1, 'About us', 'local', 'Phoenix, Arizona', $2, 'x', '#15803d', 'Community') returning id`, [name, who]));
+  await as(who, () => q(`insert into group_members (group_id, user_id, role) values ($1, $2, 'leader') on conflict do nothing`, [g.id, who]));
+  return g.id;
+};
+const G = await newClub(ANA, 'Sunnyslope Garden Crew'); const TG = await newClub(TEEN, 'Teen Food Crew'); const CG = await newClub(CAL, 'Other Crew');
+const pick = (who, g, p) => as(who, async () => (await one('select set_group_project($1,$2) r', [g, p])).r);
+const stage = (who, g, s, on = true) => as(who, async () => (await one('select mark_group_stage($1,$2,$3) r', [g, s, on])).r);
+const link = (who, g, c) => as(who, async () => (await one('select link_group_campaign($1,$2) r', [g, c])).r);
+const project = async (who, g) => (who ? as(who, () => one('select group_project($1) r', [g])) : asAnon(() => one('select group_project($1) r', [g]))).then((r) => r.r);
+ok('a club has no project until a lead picks one', (await project(BEN, G)) === null);
+ok('only leads pick it', !!(await fails(() => pick(BEN, G, 'garden'))) && !!(await fails(() => asAnon(() => q(`select set_group_project('${G}','garden')`)))));
+ok('only real projects, and homes are led by adults', /three projects/.test(await fails(() => pick(ANA, G, 'castle'))) && /18 and over/.test(await fails(() => pick(TEEN, TG, 'homes'))) && (await pick(TEEN, TG, 'garden')).project === 'garden');
+await pick(ANA, G, 'garden'); await stage(ANA, G, 'land'); await stage(ANA, G, 'land');
+ok('leads tick steps, everyone sees them', (await stage(ANA, G, 'agree')).join() === 'land,agree' && (await project(null, G)).done.length === 2 && !!(await fails(() => stage(BEN, G, 'soil'))));
+ok('nobody writes the table directly', !!(await fails(() => as(ANA, () => q(`insert into group_projects (group_id, project) values ('${CG}','store')`)))));
+ok('you can only connect your own campaign', /you started/.test(await fails(() => link(CAL, CG, c1.id))));
+await link(ANA, G, c1.id);
+ok('the club and the campaign point to each other', (await project(BEN, G)).campaign.id === c1.id && (await asAnon(() => one('select cause_campaign($1) c', [c1.id]))).c.group.name === 'Sunnyslope Garden Crew');
+ok('the core page lists the club', (await core(null)).find((c) => c.core_slug === 'food-gardens').groups.some((g) => g.id === G && g.done === 2));
+const waits = (await as(ANA, () => q(`select id from cause_campaigns where owner_id = $1 and starter = 'fridge'`, [ANA])))[0].id;
+const G2 = await newClub(BEN, 'Second Crew'); await db.exec(`update cause_campaigns set owner_id = '${BEN}' where id = '${waits}'`);
+await pick(BEN, G2, 'store');
+const w2 = await link(BEN, G2, waits);
+ok('a campaign staff have not checked is not shown', w2.waiting === true && w2.campaign === null && !JSON.stringify(await project(null, G2)).includes(waits));
+await pick(ANA, G, 'store');
+ok('another project starts its steps again', (await project(ANA, G)).done.length === 0 && (await project(ANA, G)).campaign === null);
+
+// --- badges for confirmed work only ---
+const badges = async (who) => (await q(`select badge_key, tier from badge_awards where user_id = $1 and badge_key in ('food_and_homes','campaign_lead')`, [who]));
+ok('nothing for work nobody confirmed', !(await badges(BEN)).length);
+await db.exec(`update cause_actions set status = 'confirmed' where user_id = '${BEN}'`);
+ok('a confirmed day earns one', (await badges(BEN)).some((b) => b.badge_key === 'food_and_homes' && b.tier === 1), JSON.stringify(await badges(BEN)));
+for (const n of [31, 32, 33, 34]) { await addUsers([{ id: id(n), name: `Helper ${n}` }]); await db.exec(`insert into cause_actions (campaign_id, user_id, amount, did_on, status) values ('${c1.id}', '${id(n)}', 2, current_date, 'confirmed')`); }
+ok('five people moving earns the starter theirs', (await badges(ANA)).some((b) => b.badge_key === 'campaign_lead'), JSON.stringify(await badges(ANA)));
+await db.exec(`delete from cause_actions where user_id = '${BEN}'`);
+ok('and it goes when the work is taken back', !(await badges(BEN)).length && !(await badges(ANA)).some((b) => b.badge_key === 'campaign_lead'));
+await asService(() => q('select woi_prepare_account_deletion($1, false)', [id(31)]));
+const gone = await fails(() => db.exec(`delete from auth.users where id = '${id(31)}'`));
+ok('closing an account still works', !gone, gone);
+
 await flag('campaign_builder', 'off');
+ok('switched off, clubs show no project', (await project(ANA, G)) === null);
 ok('switched off, it is gone', (await core(ANA)).length === 0 && !!(await fails(() => join(CAL, c1.id))) && !!(await fails(() => guide(ANA, c1.id))));
 
 done('campaign builder');

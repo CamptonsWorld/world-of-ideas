@@ -238,11 +238,11 @@ const C = async (title) => one(`select * from cause_campaigns where title = $1`,
 {
   ok('cause campaigns start switched off', (await one(`select state from feature_flags where key = 'cause_campaigns'`)).state === 'off');
   ok('while off, the page says so', (await as(MEMBER, () => one(`select causes_overview() o`))).o.open === false);
-  ok('eleven cause agents (two run the core campaigns), all labeled AI in the overview', Number((await one(`select count(*) n from cause_agents where kind <> 'lead'`)).n) === 11);
+  ok('nine cause agents, all labeled AI in the overview', Number((await one(`select count(*) n from cause_agents where kind <> 'lead'`)).n) === 9);
   const seeds = await q(`select status, agent_key, is_seed from cause_campaigns where core_slug is null`);
   ok('seeded campaigns start as drafts run by agents', seeds.length >= 9 && seeds.every((c) => c.status === 'draft' && c.agent_key && c.is_seed));
   await as(ADMIN, () => q(`select set_feature('cause_campaigns', 'on')`));
-  const hunger = await one(`select id from cause_campaigns where agent_key = 'hunger'`);
+  const hunger = await one(`select id from cause_campaigns where core_slug is null and agent_key = 'hunger'`);
   ok('drafts are hidden from members', (await as(MEMBER, () => one(`select causes_overview() o`))).o.campaigns.length === 0);
   ok('only admins launch a campaign', !!(await as(MOD, () => fails(() => q(`select set_cause_campaign($1, '{"status":"live"}')`, [hunger.id])))));
   await as(ADMIN, () => q(`select set_cause_campaign($1, '{"status":"live"}')`, [hunger.id]));
@@ -253,7 +253,7 @@ const C = async (title) => one(`select * from cause_campaigns where title = $1`,
 
 // --- 8. Tallies, confirms, flags --------------------------------------------------------------
 {
-  const hunger = await one(`select id from cause_campaigns where agent_key = 'hunger'`);
+  const hunger = await one(`select id from cause_campaigns where core_slug is null and agent_key = 'hunger'`);
   ok('anon cannot log an action', !!(await asAnon(() => fails(() => q(`select log_cause_action($1, 5)`, [hunger.id])))));
   ok('a brand-new account waits a day', !!(await as(NEWBIE, () => fails(() => q(`select log_cause_action($1, 5)`, [hunger.id])))));
   const a1 = await as(MEMBER, () => one(`select * from log_cause_action($1, 40, null, 'Phoenix', 'Food bank shift')`, [hunger.id]));
@@ -284,7 +284,7 @@ const C = async (title) => one(`select * from cause_campaigns where title = $1`,
 
 // --- 9. Forks and updates ----------------------------------------------------------------------
 {
-  const hunger = await one(`select id, target from cause_campaigns where agent_key = 'hunger'`);
+  const hunger = await one(`select id, target from cause_campaigns where core_slug is null and agent_key = 'hunger'`);
   ok('a new account cannot fork', !!(await as(NEWBIE, () => fails(() => q(`select fork_cause_campaign($1, 'Tucson')`, [hunger.id])))));
   ok('a fork needs a place', !!(await as(MEMBER, () => fails(() => q(`select fork_cause_campaign($1, '')`, [hunger.id])))));
   const f = await as(MEMBER, () => one(`select * from fork_cause_campaign($1, 'Tucson')`, [hunger.id]));
@@ -309,7 +309,7 @@ const C = async (title) => one(`select * from cause_campaigns where title = $1`,
 
 // --- 10. Agents: AI drafts and the launch simulation -----------------------------------------
 {
-  const hunger = await one(`select id from cause_campaigns where agent_key = 'hunger'`);
+  const hunger = await one(`select id from cause_campaigns where core_slug is null and agent_key = 'hunger'`);
   ok('the browser cannot read agent context', !!(await as(ADMIN, () => fails(() => q(`select cause_ai_context()`)))));
   const ctx = (await asServer(() => one(`select cause_ai_context() c`))).c;
   ok('agents get only live agent campaigns, real totals only', ctx.length === 1 && ctx[0].totals.example === undefined);
@@ -335,7 +335,7 @@ const C = async (title) => one(`select * from cause_campaigns where title = $1`,
   const cleared = (await as(ADMIN, () => one(`select clear_cause_sim() c`))).c;
   ok('clearing the simulation removes every Example row', cleared.actions >= 1 && Number((await one(`select count(*) n from cause_actions where is_simulated`)).n) === 0);
   const staff = (await as(MOD, () => one(`select cause_staff_overview() s`))).s;
-  ok('staff overview has agents, campaigns, queues and totals', staff.agents.length === 11 && staff.campaigns.length >= 9 && staff.totals.real === 665 && Array.isArray(staff.updates_waiting));
+  ok('staff overview has agents, campaigns, queues and totals', staff.agents.length === 9 && staff.campaigns.length >= 9 && staff.totals.real === 665 && Array.isArray(staff.updates_waiting));
   ok('members cannot open the staff overview', !!(await as(MEMBER, () => fails(() => q(`select cause_staff_overview()`)))));
   const feed = (await as(ADMIN, () => one(`select exec_feed(200) f`))).f;
   ok('cause events join the exec feed', feed.some((x) => x.kind === 'cause'));

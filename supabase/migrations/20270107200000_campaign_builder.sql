@@ -5,13 +5,16 @@
 --      how to help and how to stay safe (the member writes the rest)
 --   2. Campaigns a member starts from five questions (src/causes/Builder.jsx),
 --      with a private 14-day guide, and "I'm in" for people who want to help
---   3. Core campaigns: two campaigns with a page of their own
---      (Bring It Back to Life, Every Town Saves a Child). They start as drafts.
---   4. The switch (campaign_builder), staff only until Campton opens it
+--   3. Projects in a group: a club takes on one of the three projects, ticks
+--      off its guide together, and can run the town's campaign (ProjectTab.jsx)
+--   4. Two badges for confirmed work on these campaigns
+--   5. The goal, End Hunger and Houselessness: three core campaigns with a page
+--      each (micro homes, food gardens, free groceries). They start as drafts.
+--   6. The switch (campaign_builder), staff only until Campton opens it
 --
 -- Rules this file keeps:
 --   * A member's campaign waits for staff, like a fork, before anyone sees it.
---   * No money moves here. "Every Town Saves a Child" is started by adults only.
+--   * No money moves here. Micro homes are started by adults only.
 --   * Who said "I'm in" is private: the person running the campaign sees the
 --     names, everyone else sees a number.
 --   * Friends' names typed into the builder stay on the member's device.
@@ -39,36 +42,24 @@ create policy cause_starters_read on public.cause_starters for select using (tru
 revoke insert, update, delete on public.cause_starters from anon, authenticated;
 
 insert into public.cause_starters (key, agent_key, cause, action_label, unit, target, adults_only, how_to, safety_note) values
-  ('place', 'places', 'Dead places', 'hours spent bringing places back', 'hours', 60, false,
-   'Come to a work day, or give an hour of what you are good at: design, permits, plants, tools, food. Log the hours you gave.',
-   'Get the owner''s written permission before anyone steps on the lot. Never go inside an empty building. Wear gloves and closed shoes, and leave needles or chemicals for the city.'),
-  ('child', 'children', 'Child survival', 'malaria nets funded', 'nets', 920, true,
-   'Give straight to the charity on its own site, never through this site. About $6 is one net. Log the nets your gift covers and link to proof with your private details covered.',
-   'Adults only. Never collect cash for others. Every gift goes from the giver to the charity.'),
-  ('cleanup', 'oceans', 'Oceans and cleanups', 'pounds of trash removed', 'pounds', 500, false,
-   'Bring gloves and a friend, fill a bag, and weigh it (a full kitchen bag is about 10 pounds).',
-   'Wear gloves and closed shoes, stay out of the road and away from fast water, and leave needles or anything hazardous for the city.'),
-  ('food', 'hunger', 'World hunger', 'meals shared', 'meals', 500, false,
-   'Take a food bank shift, stock a community fridge, or collect food (about 1.2 pounds of food is one meal). Log the meals.',
-   'Go through a food bank or pantry for anything you cook or collect. Never post photos of the people you serve.'),
-  ('trees', 'trees', 'Trees and climate', 'trees planted or cared for', 'trees', 25, false,
-   'Plant with a park, school or nursery, or water and mulch the young trees you already have. Log each tree.',
-   'Only plant where you have permission, and call your local "call before you dig" line first.'),
-  ('learn', 'learning', 'Learning for all', 'hours taught', 'hours', 50, false,
-   'Read with someone, tutor, or teach one skill you know. Log the hours you taught.',
-   'Meet young people only through a school, library or program that checks volunteers, and in public places.'),
-  ('repair', null, 'Repair and sharing', 'things fixed or shared', 'things', 50, false,
-   'Bring something broken, or bring your tools. Log each thing you fixed, lent or gave away.',
-   'Unplug before you repair. Leave gas, microwaves and anything with a big battery to a professional.'),
-  ('company', null, 'Company and care', 'friendly visits and calls', 'visits', 50, false,
-   'Call or visit someone who is on their own a lot. Log each visit or call. Never write who it was.',
-   'Go in pairs the first time, meet through someone they already know, and never handle anyone''s money or medicine.'),
-  ('cityhall', 'civic', 'Local democracy', 'public comments made', 'comments', 20, false,
+  ('homes', 'shelter', 'Homes for everyone', 'hours given to micro homes', 'hours', 300, true,
+   'Come to a build day, or give an hour of what you are good at: finding land, design, wiring, permits, cooking for the crew. Log the hours you gave.',
+   'Nobody builds before the owner and the city say yes in writing, and nobody moves in before an inspector signs off. A licensed person does the wiring. Wear eye protection, gloves and closed shoes. Never share where residents sleep or show their faces.'),
+  ('garden', 'hunger', 'Food for everyone', 'pounds of food grown and shared', 'pounds', 300, false,
+   'Build a bed, take a week of watering, or help pick and share. Weigh what you give away and log the pounds.',
+   'Get the owner''s written permission, test the soil for lead before you plant, and call 811 before you dig. Give whole fruit and vegetables, and wash your hands first.'),
+  ('store', 'hunger', 'Food for everyone', 'meals shared', 'meals', 1000, false,
+   'Host a table, stock shelves, drive a pickup or ask a shop for food. About 1.2 pounds of food is one meal. Log the meals.',
+   'Work with a food bank or a charity, and ask the health department what you can give out. Keep cold food at 41 degrees F or below. No ID, no questions about why, and no photos of shoppers.'),
+  ('fridge', 'hunger', 'Food for everyone', 'meals shared', 'meals', 300, false,
+   'Take one day a week to stock or check the shelf. About 1.2 pounds of food is one meal. Log the meals you put in.',
+   'Get the owner''s written permission and ask the health department first. Check and clean it every day. Sealed food and whole vegetables only, nothing home-cooked or home-canned.'),
+  ('rescue', 'hunger', 'Food for everyone', 'meals shared', 'meals', 1000, false,
+   'Do one pickup a week, or ask shops what they throw away. About 1.2 pounds of food is one meal. Log the meals.',
+   'Take the food to a charity the same day. Keep it covered, keep cold food cold, and leave anything that looks or smells wrong. Drivers need a license and their own insurance.'),
+  ('cityhall', 'civic', 'Homes for everyone', 'public comments made', 'comments', 20, false,
    'Speak for two minutes at a public meeting, or send a comment in writing. Log each comment.',
-   'Speak about the issue, never against a person. This stays nonpartisan: no candidates and no parties.'),
-  ('other', null, 'Something else', 'hours given', 'hours', 50, false,
-   'Come help, then log the hours you gave.',
-   'Meet in public places, tell someone where you are, and get permission before you change anything.');
+   'Speak about homes and land, never against a person. This stays nonpartisan: no candidates and no parties.');
 
 -- -----------------------------------------------------------------------------
 -- 2. Campaigns members start, their guide, and who is in
@@ -104,6 +95,23 @@ alter table public.cause_joins enable row level security;
 create policy cause_joins_own on public.cause_joins for select using (user_id = auth.uid());
 revoke insert, update, delete on public.cause_joins from anon, authenticated;
 
+-- A group's project: which guide it follows, the stages it has ticked, and the
+-- campaign it runs. Everyone can read it, like the rest of a club; only the
+-- functions in part 3 write it.
+create table public.group_projects (
+  group_id    uuid primary key references public.groups(id) on delete cascade,
+  project     text not null check (project in ('homes', 'garden', 'store')),
+  done        text[] not null default '{}',
+  campaign_id uuid unique references public.cause_campaigns(id) on delete set null,
+  started_by  uuid references public.profiles(id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index idx_group_projects_project on public.group_projects (project, created_at desc);
+alter table public.group_projects enable row level security;
+create policy group_projects_read on public.group_projects for select using (public.woi_feature_on('campaign_builder', auth.uid()));
+revoke insert, update, delete on public.group_projects from anon, authenticated;
+
 create function public.woi_builder_member()
 returns uuid language plpgsql stable security definer set search_path = public as $$
 declare v_me uuid := public.woi_cause_member_ok(0); v_until timestamptz;
@@ -126,6 +134,8 @@ returns jsonb language sql stable security definer set search_path = public as $
     'safety_note', c.safety_note, 'is_seed', c.is_seed, 'paused_reason', c.paused_reason,
     'starter', c.starter, 'core_slug', c.core_slug,
     'event_on', case when c.event_on >= public.woi_phoenix_today() then c.event_on end,
+    'group', (select jsonb_build_object('id', g.id, 'name', g.name, 'badge', g.badge) from public.group_projects gp
+              join public.groups g on g.id = gp.group_id where gp.campaign_id = c.id),
     'agent', (select jsonb_build_object('key', a.key, 'name', a.name, 'emoji', a.emoji, 'color', a.color, 'cause', a.cause,
                                         'kind', a.kind, 'is_ai', true)
               from public.cause_agents a where a.key = c.agent_key),
@@ -172,14 +182,14 @@ declare
   v_parent uuid;
 begin
   select * into s from public.cause_starters where key = p_starter;
-  if not found then raise exception 'Pick what you want to fix.'; end if;
+  if not found then raise exception 'Pick what you want to start.'; end if;
   if s.adults_only and public.woi_age_band(v_me) <> '18+' then raise exception 'This one is for people 18 and over. Pick another way to help.'; end if;
   if char_length(v_place) not between 2 and 60 or v_place !~ '^[[:alpha:][:space:].,''-]+$' then
     raise exception 'Name your town or city, letters only. No street addresses.';
   end if;
   if char_length(v_title) not between 5 and 120 then raise exception 'Give it a name, 5 to 120 letters.'; end if;
-  if char_length(trim(coalesce(p_thing, ''))) not between 3 and 90 then raise exception 'Say what needs fixing in a few words.'; end if;
-  if char_length(trim(coalesce(p_fixed, ''))) not between 3 and 120 then raise exception 'Say what "fixed" looks like in a few words.'; end if;
+  if char_length(trim(coalesce(p_thing, ''))) not between 3 and 90 then raise exception 'Name the place in a few words.'; end if;
+  if char_length(trim(coalesce(p_fixed, ''))) not between 3 and 120 then raise exception 'Say what done looks like in a few words.'; end if;
   if char_length(trim(coalesce(p_goal, ''))) not between 10 and 1500 then raise exception 'Say the goal in a sentence or two.'; end if;
   if p_target is null or p_target not between 1 and 100000 then raise exception 'Pick a goal between 1 and 100,000 %.', s.unit; end if;
 
@@ -310,7 +320,10 @@ begin
                  'event_on', case when f.event_on >= public.woi_phoenix_today() then f.event_on end,
                  'totals', public.woi_cause_totals(f.id) - 'example' - 'flagged') order by f.created_at desc)
                  from (select * from public.cause_campaigns x where x.parent_id = c.id and x.status = 'live'
-                       order by x.created_at desc limit 24) f), '[]'::jsonb)) order by c.created_at, c.core_slug)
+                       order by x.created_at desc limit 24) f), '[]'::jsonb),
+      'groups', coalesce((select jsonb_agg(jsonb_build_object('id', g.id, 'name', g.name, 'badge', g.badge, 'place', g.place, 'done', cardinality(gp.done)) order by gp.created_at desc)
+                 from (select * from public.group_projects y where y.project = c.starter order by y.created_at desc limit 24) gp
+                 join public.groups g on g.id = gp.group_id where not coalesce(g.is_seed, false)), '[]'::jsonb)) order by c.created_at, c.core_slug)
     from public.cause_campaigns c
     where c.core_slug is not null and (c.status in ('live', 'paused', 'done') or public.woi_is_admin_or_moderator(v_me))), '[]'::jsonb);
 end $$;
@@ -346,7 +359,7 @@ create function public.woi_core_no_plain_fork()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if exists (select 1 from public.cause_campaigns where id = new.parent_id and core_slug is not null) then
-    raise exception 'Start this one from its own page, with "Run this in my town".';
+    raise exception 'Start this one from its own page, with "Start one in my town".';
   end if;
   return new;
 end $$;
@@ -366,34 +379,157 @@ to authenticated;
 grant execute on function public.core_campaigns(), public.cause_campaign_joined(uuid) to anon, authenticated;
 
 -- -----------------------------------------------------------------------------
--- 3. The two core campaigns. Drafts: an admin sets each one live in
--- Founder home > Causes. Real, not demo, and every count starts at zero.
+-- 3. Projects in a group. Leads choose the project and tick its stages.
 -- -----------------------------------------------------------------------------
-insert into public.cause_agents (key, name, cause, kind, emoji, color, sort, about, voice) values
-  ('places', 'Places agent', 'Dead places', 'cause', '🏚️', '#2e8b57', 4,
-   'Runs the campaign to bring dead lots, storefronts and malls back to life, one place at a time, with the owner''s permission.',
-   'Hopeful and exact. Shows before and after, never promises what an owner has not agreed to.'),
-  ('children', 'Child survival agent', 'Child survival', 'cause', '🛡️', '#e0662f', 6,
-   'Runs the campaign for every town to fund enough malaria nets to save about one child''s life, given straight to the charity.',
-   'Gentle and exact. Always says "about", never uses pictures of suffering, never pushes anyone to give.')
+create function public.woi_project_lead(p_group uuid)
+returns uuid language plpgsql stable security definer set search_path = public as $$
+declare v_me uuid := public.woi_builder_member();
+begin
+  if not public.woi_can_lead_group(p_group, v_me) then raise exception 'Only the people leading this club can change its project.'; end if;
+  return v_me;
+end $$;
+revoke execute on function public.woi_project_lead(uuid) from public, anon, authenticated;
+
+create function public.group_project(p_group uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.woi_feature_on('campaign_builder', auth.uid()) then return null; end if;
+  return (select jsonb_build_object('project', gp.project, 'done', gp.done, 'started_at', gp.created_at,
+            'waiting', exists (select 1 from public.cause_campaigns c where c.id = gp.campaign_id and c.status = 'review'),
+            'campaign', (select public.woi_cause_card(c, false) from public.cause_campaigns c where c.id = gp.campaign_id and c.status in ('live', 'paused', 'done')))
+          from public.group_projects gp where gp.group_id = p_group);
+end $$;
+
+-- Take on a project, change it (which starts its guide again), or with null stop.
+create function public.set_group_project(p_group uuid, p_project text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_me uuid := public.woi_project_lead(p_group);
+begin
+  if p_project is null then
+    delete from public.group_projects where group_id = p_group;
+    return null;
+  end if;
+  if p_project not in ('homes', 'garden', 'store') then raise exception 'Pick one of the three projects.'; end if;
+  if p_project = 'homes' and public.woi_age_band(v_me) is distinct from '18+' then raise exception 'Micro homes are led by people 18 and over. Pick another project.'; end if;
+  insert into public.group_projects (group_id, project, started_by) values (p_group, p_project, v_me)
+  on conflict (group_id) do update set
+    done = case when group_projects.project = excluded.project then group_projects.done else '{}' end,
+    campaign_id = case when group_projects.project = excluded.project then group_projects.campaign_id end,
+    project = excluded.project, updated_at = now();
+  return public.group_project(p_group);
+end $$;
+
+create function public.mark_group_stage(p_group uuid, p_stage text, p_on boolean default true)
+returns text[] language plpgsql security definer set search_path = public as $$
+declare v_me uuid := public.woi_project_lead(p_group); v_done text[];
+begin
+  if p_stage is null or p_stage !~ '^[a-z]{2,20}$' then raise exception 'unknown stage'; end if;
+  update public.group_projects g set updated_at = now(),
+         done = case when p_on then (array_remove(g.done, p_stage) || p_stage)[1:20] else array_remove(g.done, p_stage) end
+   where g.group_id = p_group returning done into v_done;
+  if not found then raise exception 'Pick a project for this club first.'; end if;
+  return v_done;
+end $$;
+
+-- A lead connects a campaign they started, so its page points to the club.
+create function public.link_group_campaign(p_group uuid, p_campaign uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_me uuid := public.woi_project_lead(p_group);
+begin
+  if p_campaign is not null and not exists (select 1 from public.cause_campaigns where id = p_campaign and owner_id = v_me and starter is not null and status in ('review', 'live')) then
+    raise exception 'You can only connect a campaign you started.';
+  end if;
+  if exists (select 1 from public.group_projects where campaign_id = p_campaign and group_id <> p_group) then
+    raise exception 'That campaign is already connected to another club.';
+  end if;
+  update public.group_projects set campaign_id = p_campaign, updated_at = now() where group_id = p_group;
+  if not found then raise exception 'Pick a project for this club first.'; end if;
+  return public.group_project(p_group);
+end $$;
+
+revoke execute on function public.set_group_project(uuid, text), public.mark_group_stage(uuid, text, boolean), public.link_group_campaign(uuid, uuid) from public, anon;
+grant execute on function public.set_group_project(uuid, text), public.mark_group_stage(uuid, text, boolean), public.link_group_campaign(uuid, uuid) to authenticated;
+grant execute on function public.group_project(uuid) to anon, authenticated;
+
+-- -----------------------------------------------------------------------------
+-- 4. Badges. Only entries other people confirmed count, and a badge goes away
+-- if those entries are removed. No coins, no money.
+-- -----------------------------------------------------------------------------
+insert into public.badge_catalog (key, name, family, description, how, tiers, unit, icon, tone, staff_only, sort) values
+  ('food_and_homes', 'Food and homes', 'help', 'Worked to end hunger and houselessness, confirmed by people who saw it.', 'Log what you did on a campaign and have two people confirm it.', '[{"at":1,"label":"Bronze"},{"at":5,"label":"Silver"},{"at":20,"label":"Gold"}]', 'days', 'heart-handshake', 'volunteer', false, 92),
+  ('campaign_lead', 'Campaign lead', 'help', 'Started a campaign and got other people moving.', 'Start a campaign where 5 other people do confirmed work.', '[{"at":5,"label":"Bronze"},{"at":25,"label":"Silver"},{"at":100,"label":"Gold"}]', 'people', 'flag', 'volunteer', false, 94)
 on conflict (key) do nothing;
 
+create function public.woi_refresh_cause_badges(p_user uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r record; v_tier smallint; v_old public.badge_awards; v_label text;
+begin
+  if not exists (select 1 from public.profiles where id = p_user) then return; end if;   -- their account is being deleted
+  for r in
+    select c.key, c.name, c.tiers, case c.key
+        when 'food_and_homes' then (select count(distinct a.did_on)::integer from public.cause_actions a join public.cause_campaigns k on k.id = a.campaign_id
+                                    where a.user_id = p_user and a.status = 'confirmed' and not a.is_simulated and k.starter is not null)
+        else (select count(distinct a.user_id)::integer from public.cause_actions a join public.cause_campaigns k on k.id = a.campaign_id
+              where k.owner_id = p_user and a.user_id <> p_user and a.status = 'confirmed' and not a.is_simulated and k.starter is not null) end as n
+      from public.badge_catalog c where c.key in ('food_and_homes', 'campaign_lead') and c.active
+  loop
+    v_tier := public.woi_badge_tier(r.tiers, r.n);
+    select * into v_old from public.badge_awards where user_id = p_user and badge_key = r.key;
+    if v_tier = 0 then
+      delete from public.badge_awards where user_id = p_user and badge_key = r.key and awarded_by is null;
+      update public.profiles set showcase_badges = array_remove(showcase_badges, r.key) where id = p_user and r.key = any(showcase_badges);
+      continue;
+    end if;
+    insert into public.badge_awards (user_id, badge_key, tier, progress) values (p_user, r.key, v_tier, r.n)
+    on conflict (user_id, badge_key) do update set tier = excluded.tier, progress = excluded.progress,
+      tier_at = case when badge_awards.tier <> excluded.tier then now() else badge_awards.tier_at end;
+    if v_tier > coalesce(v_old.tier, 0) then
+      v_label := public.woi_tier_label(r.tiers, v_tier);
+      insert into public.notifications (user_id, actor_id, type, message, link)
+      values (p_user, null, 'badge', 'You earned the ' || r.name || coalesce(' (' || v_label || ')', '') || ' badge.', '/?profile=' || p_user || '&tab=badges&badge=' || r.key);
+    end if;
+  end loop;
+end $$;
+revoke execute on function public.woi_refresh_cause_badges(uuid) from public, anon, authenticated;
+
+create function public.woi_cause_badges_after()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare a public.cause_actions;
+begin
+  if tg_op = 'DELETE' then a := old; else a := new; end if;
+  if a.is_simulated then return null; end if;
+  if tg_op = 'UPDATE' and old.status is not distinct from new.status then return null; end if;
+  if 'confirmed' in (a.status, case when tg_op = 'UPDATE' then old.status end) then
+    perform public.woi_refresh_cause_badges(a.user_id);
+    perform public.woi_refresh_cause_badges((select owner_id from public.cause_campaigns where id = a.campaign_id and starter is not null));
+  end if;
+  return null;
+end $$;
+create trigger cause_actions_badges after insert or update of status or delete on public.cause_actions
+for each row execute function public.woi_cause_badges_after();
+
+-- -----------------------------------------------------------------------------
+-- 5. The three core campaigns. Drafts: an admin sets each one live in
+-- Founder home > Causes. Real, not demo, and every count starts at zero.
+-- -----------------------------------------------------------------------------
 insert into public.cause_campaigns (id, agent_key, core_slug, starter, cause, title, goal, action_label, unit, target, how_to, safety_note)
 select md5('core-campaign-' || v.slug)::uuid, s.agent_key, v.slug, s.key, s.cause, v.title, v.goal, s.action_label, s.unit, v.target, s.how_to, s.safety_note
 from (values
-  ('bring-it-back', 'place', 'Bring It Back to Life', 10000,
-   'Every town has a dead lot, an empty shop or a quiet mall. Pick one, get the owner''s yes, and bring it back: shade, food, homes, a place to be. 10,000 hours of neighbors'' work gets us started.'),
-  ('save-a-child', 'child', 'Every Town Saves a Child', 92000,
-   'A malaria net costs about $6. About 920 nets save about one child''s life. If 100 towns each fund 920 nets, that is about 100 children who grow up.')
+  ('micro-homes', 'homes', 'Build a Micro-Home Village', 10000,
+   'Small, warm rooms with doors that lock, around a shared kitchen and showers. Find the land, get the city''s yes, build one, then build the rest in teams. 10,000 hours of neighbors'' work gets us started.'),
+  ('food-gardens', 'garden', 'Grow a Free Food Garden', 10000,
+   'Turn empty lots into food anyone can pick up for free. Six beds and a tap are enough to start. Together we grow and share 10,000 pounds.'),
+  ('free-groceries', 'store', 'Open a Free Grocery Store', 50000,
+   'A store where people choose what they want and the price is zero. Start with one table, once a week. Together we share 50,000 meals.')
 ) v(slug, starter, title, target, goal) join public.cause_starters s on s.key = v.starter
 on conflict (id) do nothing;
 
 -- -----------------------------------------------------------------------------
--- 4. The switch
+-- 6. The switch
 -- -----------------------------------------------------------------------------
 insert into public.feature_flags (key, label, description, state, sort) values
-  ('campaign_builder', 'Core campaigns and campaign builder',
-   'Two core campaign pages, "Start a campaign" in five questions, a 14-day guide, and "I''m in". Staff check each campaign first.', 'staff', 96)
+  ('campaign_builder', 'End hunger and houselessness campaigns',
+   'Three core campaigns with full guides (micro homes, food gardens, free groceries), "Start a campaign" in five questions, a 14-day guide, "I''m in", and the Project tab in clubs. Staff check each campaign first.', 'staff', 96)
 on conflict (key) do nothing;
 
 notify pgrst, 'reload schema';

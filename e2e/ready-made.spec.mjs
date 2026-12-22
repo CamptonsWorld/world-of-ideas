@@ -120,3 +120,16 @@ test('with the switch off there is no trace of it', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1, name: 'Clubs' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Set up our page' })).toHaveCount(0);
 });
+
+test('a food garden group starts with its project and the full guide', async ({ page }) => {
+    const set = [];
+    const { sent } = await stubClubs(page, { member: true, rpc: { set_group_project: (a) => { set.push(a); return { project: a.p_project, done: [] }; } } });
+    await page.goto('/?start=food-garden');
+    await expect(form(page).getByRole('button', { name: 'Free food garden' })).toHaveAttribute('aria-pressed', 'true');
+    await fill(page);
+    await form(page).getByRole('button', { name: 'Make our page and event' }).click();
+    await expect(page.getByRole('button', { name: 'Open our page and guide' })).toBeVisible();
+    expect(set[0]).toMatchObject({ p_group: CLUB.id, p_project: 'garden' });
+    expect(sent.events[0]).toMatchObject({ p_kind: 'planting' });
+    noErrors(page);
+});

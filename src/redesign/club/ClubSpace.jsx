@@ -1,6 +1,6 @@
 // One club's team space: Home, Chat, Forum, Files & links, Votes, Members,
 // Governance. Every club is public; who can post depends on the club.
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Share2, LogOut, Lock, Megaphone } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import ShareSheet from '../../share/ShareSheet';
@@ -23,8 +23,12 @@ import { useFeatures } from '../../features';
 import { showAfterJoin } from '../../join/api';
 import './team.css';
 
+// Loaded when it's opened: the project guides are long.
+const ProjectTab = lazy(() => import('./ProjectTab'));
+
 const TABS = [
     { id: 'home', label: 'Home' },
+    { id: 'project', label: 'Project' },
     { id: 'chat', label: 'Chat' },
     { id: 'forum', label: 'Forum' },
     { id: 'files', label: 'Files & links' },
@@ -38,7 +42,7 @@ const TAB_KEY = 'woi_club_tab';
 // Chat, forum, files and votes are the club_spaces wave (src/features.jsx).
 const SPACE_TABS = ['chat', 'forum', 'files', 'votes'];
 // The calendar and impact tabs open with their own waves.
-const WAVE_TABS = { calendar: 'events_calendar', impact: 'impact_dashboard' };
+const WAVE_TABS = { project: 'campaign_builder', calendar: 'events_calendar', impact: 'impact_dashboard' };
 const CalendarTab = ({ ctx }) => <CalendarPage groupId={ctx.club.id} groupName={ctx.club.name} embedded />;
 const ImpactTab = ({ ctx }) => <ImpactDashboard groupId={ctx.club.id} embedded />;
 
@@ -176,7 +180,7 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
     const hiddenTab = (id) => (!spaces && SPACE_TABS.includes(id)) || (WAVE_TABS[id] && !isOn(WAVE_TABS[id]));
     const shownTab = hiddenTab(tab) ? 'home' : tab;
     const tabs = TABS.filter((t) => !hiddenTab(t.id));
-    const Tab = { home: HomeTab, chat: ChatTab, forum: ForumTab, files: FilesTab, votes: VotesTab, calendar: CalendarTab, impact: ImpactTab, members: MembersTab, rules: RulesTab }[shownTab] || HomeTab;
+    const Tab = { home: HomeTab, project: ProjectTab, chat: ChatTab, forum: ForumTab, files: FilesTab, votes: VotesTab, calendar: CalendarTab, impact: ImpactTab, members: MembersTab, rules: RulesTab }[shownTab] || HomeTab;
     // The forum shows its composer to members; in leads-only and read-only
     // clubs only people who can post count.
     const ctx = shownTab === 'forum' ? { ...spaceCtx, isMember: spaceCtx.isMember && spaceCtx.canPost } : spaceCtx;
@@ -213,7 +217,7 @@ const ClubSpace = ({ clubId, onBack, initialTab, initialProposal }) => {
             </div>
             <Tabs tabs={tabs} value={shownTab} onChange={setTab} style={{ marginBottom: 'var(--s5)' }} />
             {(shownTab === 'chat' || shownTab === 'forum' || shownTab === 'home') && <RaidShieldPanel targetType="group" targetId={clubId} />}
-            <Tab ctx={ctx} initialProposal={shownTab === 'votes' ? initialProposal : undefined} />
+            <Suspense fallback={<p className="ds-muted">Loading…</p>}><Tab ctx={ctx} initialProposal={shownTab === 'votes' ? initialProposal : undefined} /></Suspense>
             {joining && <JoinSheet club={club} rules={rules} busy={busy} onClose={() => setJoining(false)} onJoin={join} />}
             {sharing && (
                 <ShareSheet kind="club" id={club.id} title="Invite people to this club"

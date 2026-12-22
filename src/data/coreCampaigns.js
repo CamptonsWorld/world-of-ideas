@@ -1,46 +1,62 @@
-// The core campaigns: words for each campaign's own page (/go/<slug>), its share
-// card and its link preview. Counts, towns and dates come from the database
+// The big goal and its three core campaigns: words for each page (/go/<slug>), its
+// share card and its link preview. Counts, towns and dates come from the database
 // (core_campaigns in supabase/migrations/20270107200000_campaign_builder.sql).
 // Plain data with no imports: api/_lib/share.js reads it on the server too.
+// The full guides (steps, costs, funding, legal) are in projectGuides.js.
 //
 // Every number here has a source on the page. Say "about" for estimates.
 // Pictures of a future are made up and say "Concept".
 
+export const GOAL = {
+    slug: 'end-hunger-and-houselessness', goal: true, color: '#c2512a', emoji: '🏡',
+    title: 'End Hunger and Houselessness',
+    hook: 'A door that locks. Food on the table. One town at a time.',
+    why: 'Pick one empty lot. Put up small homes, plant food, and open a store where the price is zero. Neighbors build it, and people who need it help run it.',
+    numbers: [
+        { value: '698,425', text: 'people were without a home on one night in January 2026, by the US government’s count.', source: 'HUD count, reported by WRE News', url: 'https://wrenews.com/hud-2026-homelessness-count-698425-down-6-percent/' },
+        { value: '1 in 7', text: 'US homes had trouble affording enough food in 2024. That’s 18.3 million homes.', source: 'USDA, December 2025', url: 'https://ers.usda.gov/sites/default/files/_laserfiche/publications/113623/ERR-358_Summary.pdf' },
+    ],
+    share: { line: 'Small homes, free food, one empty lot. That’s how a town ends hunger and houselessness. Ours is next. Is yours?', tags: ['#FedAndHoused'] },
+};
+
 export const CORE_CAMPAIGNS = [
     {
-        slug: 'bring-it-back', starter: 'place', color: '#2e8b57', emoji: '🏚️',
-        title: 'Bring It Back to Life',
-        hook: 'Every town has a dead place. Pick one. Bring it back.',
-        why: 'An empty lot, a boarded shop, a quiet mall. It starts with a photo, the owner’s yes, and one Saturday morning.',
+        slug: 'micro-homes', starter: 'homes', color: '#c2512a', emoji: '🏠', adults: true, picture: 'homes',
+        title: 'Build a Micro-Home Village',
+        short: 'Small, warm rooms with a door that locks.',
+        hook: 'Ten small homes. Ten doors that lock. Built by neighbors.',
+        why: 'A warm room of your own is where getting back on your feet starts. Start with one home, then build the rest in teams.',
         number: {
-            value: '41.5%', text: 'drop in feelings of depression for people living near empty lots that were turned green, compared with lots left alone, in a Philadelphia trial.',
-            source: 'University of Pennsylvania, 2018', url: 'https://penntoday.upenn.edu/news/greening-vacant-lots-reduces-depression-city-dwellers',
+            value: '$2,000', text: 'in materials built one simple room at Opportunity Village in Eugene, Oregon. It opened in 2013 with 30 small homes. Expect to pay more today.',
+            source: 'SquareOne Villages', url: 'https://www.squareonevillages.org/opportunity-faq',
         },
-        how: [
-            ['Pick the place', 'Take a photo of the spot everyone walks past.'],
-            ['Get the owner’s yes', 'In writing, before anyone steps on it. We give you the letter.'],
-            ['One morning, ten people', 'Clean it, plant it, sit down in it. Then do the next one.'],
-        ],
-        first: { label: 'Post a dead place', page: 'spots' },
-        share: { line: 'Every town has a dead place. We’re bringing ours back. What’s yours?', tags: ['#BringItBack'] },
+        note: 'Adults start and run this one, because it means building and leases. Anyone can help with the beds, gardens and food.',
+        share: { line: 'Ten small homes. Ten doors that lock. Built by neighbors. Who’s in?', tags: ['#ADoorThatLocks'] },
     },
     {
-        slug: 'save-a-child', starter: 'child', color: '#c2512a', emoji: '🛡️', adults: true,
-        title: 'Every Town Saves a Child',
-        hook: 'One town. About 920 nets. About one child who grows up.',
-        why: 'Malaria kills mostly small children, and a net over the bed helps stop it. One town can cover enough nets to save about one life.',
+        slug: 'food-gardens', starter: 'garden', color: '#2e7d4f', emoji: '🥕', picture: 'garden',
+        title: 'Grow a Free Food Garden',
+        short: 'Turn an empty lot into food anyone can pick up.',
+        hook: 'An empty lot in spring. Free dinner by summer.',
+        why: 'Six raised beds and a tap are enough to start. Neighbors grow it, and anyone can take what they need.',
         number: {
-            value: 'about $6', text: 'gives one malaria net. GiveWell estimates about $5,500 given to nets saves one life.',
-            source: 'GiveWell, updated October 2026', url: 'https://www.givewell.org/charities/top-charities',
+            value: '$1,000 to $5,000', text: 'starts a basic community food garden on a quarter acre, without paid staff.',
+            source: 'NC State Extension', url: 'https://content.ces.ncsu.edu/funding-and-resources',
         },
-        how: [
-            ['Start with ten friends', 'One table, one hour. We give you the words.'],
-            ['Give straight to the charity', 'On its own site. No money ever comes through World of Ideas, or through the person who asked you.'],
-            ['Count the nets', 'Everyone logs theirs. At about 920, your town has saved about one life. Then ask the next town.'],
-        ],
-        note: 'Giving is for adults, and only if you want to. Under 18? You can still tell people about it.',
-        share: { line: 'About 920 nets save about one child’s life. Our town can do that. Can yours?', tags: ['#EveryTownSavesAChild'] },
+        share: { line: 'That empty lot could be dinner. We’re planting ours. Where’s yours?', tags: ['#FreeFoodGarden'] },
+    },
+    {
+        slug: 'free-groceries', starter: 'store', color: '#1f6f78', emoji: '🛒', picture: 'store',
+        title: 'Open a Free Grocery Store',
+        short: 'Take a basket, choose your food. The price is zero.',
+        hook: 'It looks like a grocery store. The price is zero.',
+        why: 'People choose what they want and nobody asks why they came. Start with one table, once a week.',
+        number: {
+            value: 'about 60', text: 'households a day shop at one free market in Newark, New Jersey. Yours can start with one table.',
+            source: 'The New York Times, by way of The Star', url: 'https://www.thestar.com.my/lifestyle/living/2026/11/21/to-avoid-waste-this-us-food-pantry-recast-itself-to-look-like-a-grocery-store',
+        },
+        share: { line: 'It looks like a grocery store. The price is zero. Let’s open one here.', tags: ['#FreeGroceries'] },
     },
 ];
-export const getCoreCampaign = (slug) => CORE_CAMPAIGNS.find((c) => c.slug === slug) || null;
+export const getCoreCampaign = (slug) => (slug === GOAL.slug ? GOAL : CORE_CAMPAIGNS.find((c) => c.slug === slug) || null);
 export const coreForStarter = (key) => CORE_CAMPAIGNS.find((c) => c.starter === key) || null;

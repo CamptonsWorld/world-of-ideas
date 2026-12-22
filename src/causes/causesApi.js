@@ -45,6 +45,17 @@ export const joined = (id) => rpc('cause_campaign_joined', { p_id: id });
 export const join = (id, job = null) => rpc('join_cause_campaign', { p_id: id, p_job: job });
 export const leave = (id) => rpc('leave_cause_campaign', { p_id: id });
 
+// --- A group's project (src/redesign/club/ProjectTab.jsx) --------------------------------------
+export const groupProject = (group) => rpc('group_project', { p_group: group });
+export const setGroupProject = (group, project) => rpc('set_group_project', { p_group: group, p_project: project });
+export const markStage = (group, stage, on = true) => rpc('mark_group_stage', { p_group: group, p_stage: stage, p_on: on });
+export const linkGroupCampaign = (group, id) => rpc('link_group_campaign', { p_group: group, p_campaign: id });
+export const openClub = (id, tab) => {
+    try { localStorage.setItem('woi_open_club_id', String(id)); if (tab) sessionStorage.setItem(`woi_club_tab:${id}`, tab); } catch { /* private mode */ }
+};
+// Opens the form that makes a group for a project (src/redesign/club/ReadyMade.jsx).
+export const startGroup = (kind) => { try { localStorage.setItem('woi_open_start', kind); } catch { /* private mode */ } };
+
 // What someone typed in the builder, and the friends they mean to ask. Kept on this
 // device only: friends' names never go to the server.
 const DRAFT_KEY = 'woi_campaign_draft';
@@ -60,7 +71,7 @@ export const campaignLink = (id) => `${window.location.origin}/?page=causes&camp
 
 // /?page=causes with &campaign=<id> or &tab=leads (links in notifications),
 // &core=<slug> (a core campaign), &build=1 (start one) or &run=<id> (the guide).
-const LINK_KEYS = ['campaign', 'tab', 'core', 'build', 'run'];
+const LINK_KEYS = ['campaign', 'tab', 'core', 'build', 'run', 'starter'];
 export const readLink = () => {
     try {
         const url = new URL(window.location.href);

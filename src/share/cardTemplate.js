@@ -674,8 +674,8 @@ const challengeCard = (c, host) => {
     ]);
 };
 
-// A core campaign (/go/<slug>): the name, one line, and the picture people remember:
-// the same place before and after, or the sign a town could put up. Both are made up and say "Concept".
+// A core campaign (/go/<slug>): the name, one line, and a made-up picture of the
+// place it builds, which says "Concept".
 const coreCard = (c, host, origin) => {
     const accent = accentFor(c.color);
     usePalette(accent);
@@ -687,20 +687,13 @@ const coreCard = (c, host, origin) => {
             textBlock(clip(c.hook || '', 100), { fontSize: 30, fontWeight: 700, lineHeight: 1.3, color: INK }, 3),
         ]),
         el('div', { display: 'flex', alignItems: 'center', gap: 24 }, [
-            cta('Run it in your town', accent),
+            cta('Start one in your town', accent),
             ...(towns ? [stats([[towns, towns === 1 ? 'town' : 'towns']])] : []),
         ]),
     ]);
     const concept = el('div', { position: 'absolute', right: 20, bottom: 18, display: 'flex', fontSize: 18, fontWeight: 500, color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.55)', padding: '4px 12px', borderRadius: 99 }, 'Concept');
-    const sign = el('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, width: 380, height: 270, borderRadius: 24, border: '6px solid #FFFFFF', backgroundColor: '#1F6B45', color: '#FFFFFF', boxShadow: '0 20px 50px rgba(0,0,0,0.25)' }, [
-        el('div', { display: 'flex', fontSize: 24, fontWeight: 500 }, 'Welcome to'),
-        el('div', { display: 'flex', fontSize: 50, fontWeight: 800 }, 'Your Town'),
-        el('div', { display: 'flex', fontSize: 27, fontWeight: 800, color: '#FFD98A' }, 'We saved a child\u2019s life'),
-    ]);
-    const side = c.slug === 'save-a-child'
-        ? el('div', { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 450, flexShrink: 0, height: CARD_HEIGHT, backgroundImage: 'linear-gradient(180deg, #8ED1EA 0%, #FCE9C4 70%, #B9CF85 70%)' }, [sign, concept])
-        : el('div', { position: 'relative', display: 'flex', width: 450, flexShrink: 0, height: CARD_HEIGHT }, [
-            el('img', { width: 450, height: CARD_HEIGHT, objectFit: 'cover' }, undefined, { src: c.picture || `${origin || ''}/campaigns/bring-it-back-card.jpg`, width: 450, height: CARD_HEIGHT }), concept]);
+    const side = el('div', { position: 'relative', display: 'flex', width: 450, flexShrink: 0, height: CARD_HEIGHT }, [
+            el('img', { width: 450, height: CARD_HEIGHT, objectFit: 'cover' }, undefined, { src: c.image || `${origin || ''}/campaigns/${c.goal ? 'village' : c.picture}-card.jpg`, width: 450, height: CARD_HEIGHT }), concept]);
     return frame(accent, [el('div', { position: 'relative', display: 'flex', width: CARD_WIDTH, height: CARD_HEIGHT }, [words, side])]);
 };
 

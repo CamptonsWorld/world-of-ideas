@@ -20,6 +20,7 @@ import { dayKey } from '../../join/picks';
 import { Page, PageHeader, Card, Button } from '../ui';
 import * as api from '../../team/teamApi';
 import { Field } from './shared';
+import { setGroupProject } from '../../causes/causesApi';
 import { STARTERS, firstSaturday, starterById, starterPage } from './starters';
 import '../../join/join.css';
 import './team.css';
@@ -48,6 +49,9 @@ export default function ReadyMade({ kind = null, onBack, onOpenClub }) {
     const { user, setCurrentPage } = useAppContext();
     const { ageBand } = usePlans();
     const canEvent = useFeature('volunteer_days');
+    // The project groups open with the campaigns they belong to.
+    const projects = useFeature('campaign_builder');
+    const kinds = STARTERS.filter((s) => !s.project || (projects && !(s.project === 'homes' && ageBand && ageBand !== '18+')));
     const [form, setForm] = useState(() => readDraft() || blank(kind));
     const [check, setCheck] = useState(null); // { problem, similar }
     const [busy, setBusy] = useState(false);
@@ -122,6 +126,8 @@ export default function ReadyMade({ kind = null, onBack, onOpenClub }) {
                 clearDraft();
                 noteJoined();
                 for (let i = 0; i < page.rules.length; i += 1) await api.addRule(club.id, page.rules[i][0], page.rules[i][1], i + 1).catch(() => {});
+                // Without it the page still works: a lead can pick the project on its Project tab.
+                if (starter.project && projects) await setGroupProject(club.id, starter.project).catch(() => {});
             }
             if (!wantsEvent) { setDone({ event: null }); window.scrollTo(0, 0); return; }
             const sent = await hostEvent({
@@ -149,7 +155,7 @@ export default function ReadyMade({ kind = null, onBack, onOpenClub }) {
                     <BringFriend link={link} title="Invite your people" hint="Ask them one by one. A message with a name on it works far better than a post."
                         message={done.event === 'open' ? `${made.name} has a page now. Our first event is ${form.title}, ${done.when}. Want to come, and bring one friend?` : `${made.name} has a page now. Want to join, and bring one friend?`} />
                     <div className="jf-after-row">
-                        <Button onClick={() => onOpenClub(made.id)}>Open our page</Button>
+                        <Button onClick={() => { if (starter?.project && projects) { try { sessionStorage.setItem(`woi_club_tab:${made.id}`, 'project'); } catch { /* private mode */ } } onOpenClub(made.id); }}>{starter?.project && projects ? 'Open our page and guide' : 'Open our page'}</Button>
                         {done.event && <Button onClick={() => { setCurrentPage('volunteer'); window.scrollTo(0, 0); }}>See our event</Button>}
                     </div>
                 </Card>
@@ -167,7 +173,7 @@ export default function ReadyMade({ kind = null, onBack, onOpenClub }) {
                         <div>
                             <p className="rm-label" id="rm-kind">What kind of group is it?</p>
                             <div className="jf-help" role="group" aria-labelledby="rm-kind">
-                                {STARTERS.map((s) => <button key={s.id} type="button" aria-pressed={form.kind === s.id} onClick={() => pickKind(s.id)}><span aria-hidden="true">{s.emoji}</span> {s.label}</button>)}
+                                {kinds.map((s) => <button key={s.id} type="button" aria-pressed={form.kind === s.id} onClick={() => pickKind(s.id)}><span aria-hidden="true">{s.emoji}</span> {s.label}</button>)}
                             </div>
                         </div>
                         {starter && (

@@ -41,6 +41,6 @@
 
 **Cause campaigns.** On the Causes page, AI cause agents (labeled AI) run big shared goals like "10,000 meals shared". You do the work in your own town, log it, and other people who saw it confirm it. Like a campaign? Bring it to your town and run the local version yourself. Only what real people logged counts.
 
-**Start a campaign (opening soon).** Answer five questions: what you want to fix, where, what "fixed" looks like, who you already know, and how much time you have. You get a name, a goal, three jobs to give away, words to say, a flyer and a 14-day guide that shows one step at a time. A person on our team checks it before anyone sees it. People tap "I'm in", and only you see their names.
+**Start a campaign (opening soon).** Answer five questions: what you want to start (small homes, a food garden, a free grocery store and more), where, what done looks like, who you already know, and how much time you have. You get a name, a goal, three jobs to give away, words to say, a flyer and a 14-day guide that shows one step at a time. A person on our team checks it before anyone sees it. People tap "I'm in", and only you see their names. Clubs can also pick one of these as their project and get the full guide as a shared checklist: steps, costs, how to pay for it and the legal side.
 
 [Back to Start here](start-here.md)

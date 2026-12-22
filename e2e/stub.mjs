@@ -42,10 +42,12 @@ export const MEMBER = { id: '33333333-3333-4333-8333-333333333333', email: 'sam@
 
 // Causes with the two core campaigns (src/causes), for opts.rpc: causesRpc({ ...more answers }).
 export const CAMPAIGN_ID = '7c000001-0000-4000-8000-000000000000';
-export const campaignCard = (o) => ({ id: CAMPAIGN_ID, goal: 'A goal.', cause: 'Dead places', action_label: 'hours spent bringing places back', unit: 'hours', target: 60, place: 'Phoenix, Arizona', status: 'live', parent_id: null, how_to: 'Come help.', safety_note: 'Get the owner’s written permission first.', starter: 'place', core_slug: null, event_on: null, agent: null, owner: { id: MEMBER.id, name: 'Sam' }, forks: 0, totals: { real: 0, confirmed: 0, people: 0, places: 0 }, ...o });
+export const campaignCard = (o) => ({ id: CAMPAIGN_ID, goal: 'A goal.', cause: 'Hunger', action_label: 'pounds of food grown and shared', unit: 'pounds', target: 300, place: 'Phoenix, Arizona', status: 'live', parent_id: null, how_to: 'Come help.', safety_note: 'Get the owner’s written permission first.', starter: 'garden', group: null, core_slug: null, event_on: null, agent: null, owner: { id: MEMBER.id, name: 'Sam' }, forks: 0, totals: { real: 0, confirmed: 0, people: 0, places: 0 }, ...o });
+const coreRow = (n, o) => campaignCard({ id: `7c00000${n}-0000-4000-8000-000000000000`, agent: { key: 'hunger', name: 'Hunger agent', emoji: '🥣', color: '#c2512a', is_ai: true }, owner: null, place: null, joined: 0, mine: null, towns: [], groups: [], ...o });
 export const CORE_ROWS = [
-    campaignCard({ id: '7c000002-0000-4000-8000-000000000000', title: 'Bring It Back to Life', target: 10000, core_slug: 'bring-it-back', agent: { key: 'places', name: 'Places agent', emoji: '🏚️', color: '#2e8b57', is_ai: true }, owner: null, place: null, joined: 0, mine: null, towns: [] }),
-    campaignCard({ id: '7c000003-0000-4000-8000-000000000000', title: 'Every Town Saves a Child', unit: 'nets', target: 92000, core_slug: 'save-a-child', starter: 'child', agent: { key: 'children', name: 'Child survival agent', emoji: '🛡️', color: '#c2512a', is_ai: true }, owner: null, place: null, joined: 0, mine: null, towns: [] }),
+    coreRow(2, { title: 'Build a Micro-Home Village', unit: 'hours', target: 10000, core_slug: 'micro-homes', starter: 'homes' }),
+    coreRow(3, { title: 'Grow a Free Food Garden', target: 10000, core_slug: 'food-gardens', starter: 'garden' }),
+    coreRow(4, { title: 'Open a Free Grocery Store', unit: 'meals', target: 100000, core_slug: 'free-groceries', starter: 'store' }),
 ];
 export const causesRpc = (over = {}) => ({
     causes_overview: () => ({ open: true, show_examples: false, campaigns: CORE_ROWS, mine: [], my_total: 0, agents: [], rules: { per_log_max: 500, proof_over: 100, confirms_needed: 2 } }),

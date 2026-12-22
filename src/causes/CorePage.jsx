@@ -1,51 +1,85 @@
 // A core campaign's own page: one picture, one number, one button. The words are
 // in src/data/coreCampaigns.js; counts, towns and days are real and start at zero.
 import React, { useState } from 'react';
-import { ArrowLeft, CalendarDays, Check, MapPin, Share2 } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, MapPin, Share2, Users } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { usePlans } from '../context/PlansContext';
 import { Button, Card, Chip, Section, go } from '../redesign/ui';
 import { askToJoin } from '../auth/joinPrompt';
 import ShareSheet from '../share/ShareSheet';
-import { getMyTown } from '../join/api';
-import { cityOf, longDay } from './starters';
+import { CORE_CAMPAIGNS, GOAL } from '../data/coreCampaigns.js';
+import { getProject } from '../data/projectGuides.js';
+import { longDay } from './starters';
+import ProjectGuide from './ProjectGuide';
 import * as api from './causesApi';
-
-const NETS_PER_LIFE = 920;
 
 // Drag to see the same place before and after. A made-up place, and it says so.
 function BeforeAfter() {
-    const [at, setAt] = useState(50);
+    const [at, setAt] = useState(38);
     return (
         <figure className="cb-ba" style={{ '--at': `${at}%` }}>
-            <img src="/campaigns/bring-it-back-after.webp" alt="After: the same mall with homes, shade trees, a market and a pond" width="1400" height="788" />
-            <img className="cb-ba-before" src="/campaigns/bring-it-back-before.webp" alt="Before: an empty strip mall and a cracked parking lot" width="1400" height="788" />
+            <img src="/campaigns/village-after.webp" alt="After: the same lot with small colorful homes, food gardens, a free grocery store and a shared kitchen" width="1408" height="792" />
+            <img className="cb-ba-before" src="/campaigns/village-before.webp" alt="Before: an empty, fenced parking lot and a closed shop" width="1408" height="792" />
             <span className="cb-ba-line" aria-hidden="true" />
             <input type="range" min="0" max="100" value={at} aria-label="Slide between before and after" onChange={(e) => setAt(Number(e.target.value))} />
             <figcaption><span>Before</span><span className="cb-concept">Concept</span><span>After</span></figcaption>
         </figure>
     );
 }
+const PICTURES = {
+    homes: 'Small colorful homes with porches, planters and solar roofs',
+    garden: 'Raised beds full of vegetables with neighbors picking',
+    store: 'A shop with a striped awning and a sign that says Free Grocery Store',
+};
+const Picture = ({ name }) => (
+    <figure className="cb-pic"><img src={`/campaigns/${name}.webp`} alt={PICTURES[name]} width="960" height="540" /><figcaption className="cb-concept">Concept</figcaption></figure>
+);
+const Num = ({ n }) => (
+    <Card className="cb-number"><strong>{n.value}</strong><p>{n.text} <a href={n.url} target="_blank" rel="noopener noreferrer">{n.source}</a></p></Card>
+);
 
-function TownSign({ town }) {
+// The big goal: one picture, two numbers, three projects.
+export function GoalPage({ live, onBack, onCore, onBuild }) {
+    const [sharing, setSharing] = useState(false);
     return (
-        <figure className="cb-sign-scene">
-            <div className="cb-sign" role="img" aria-label={`A town sign that says: ${town}. We saved a child's life.`}>
-                <span className="cb-sign-small">Welcome to</span>
-                <span className="cb-sign-town" style={{ '--len': Math.max(8, town.length) }}>{town}</span>
-                <span className="cb-sign-line">We saved a child’s life</span>
-            </div>
-            <span className="cb-sign-concept">Concept</span>
-        </figure>
+        <article className="cb-core" style={{ '--cz-hue': GOAL.color }}>
+            <button type="button" className="ds-link cb-back" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> All causes</button>
+            <BeforeAfter />
+            <header className="cb-core-head">
+                <h1 className="ds-h1">{GOAL.title}</h1>
+                <p className="cb-hook">{GOAL.hook}</p>
+                <p className="cb-why">{GOAL.why}</p>
+                <div className="ds-row ds-wrap" style={{ '--gap': '10px' }}>
+                    <Button kind="primary" className="cb-big" onClick={() => onBuild()}>Start in my town</Button>
+                    <Button className="cb-big" kind="ghost" onClick={() => setSharing(true)}><Share2 size={16} aria-hidden="true" /> Share</Button>
+                </div>
+            </header>
+            <Section title="Pick a project"><ProjectCards live={live} onCore={onCore} /></Section>
+            <div className="cb-two">{GOAL.numbers.map((n) => <Num key={n.value} n={n} />)}</div>
+            <Section title="How one town does it">
+                <ol className="cb-how">
+                    <li><b>Feed people first</b><span>Put up one free table this month. It costs little and shows you who’s in.</span></li>
+                    <li><b>Grow it</b><span>Plant a garden on an empty lot. The table gets fresh food and you get a crew.</span></li>
+                    <li><b>Then build homes</b><span>By now you have people, a partner charity and the city’s trust. Ask for the land.</span></li>
+                </ol>
+            </Section>
+            {sharing && <ShareSheet kind="core" id={GOAL.slug} data={{ ...GOAL, towns: 0 }} title={`Share ${GOAL.title}`} onClose={() => setSharing(false)} />}
+        </article>
     );
 }
 
-export function CoreVisual({ slug }) {
-    if (slug === 'bring-it-back') return <BeforeAfter />;
-    return <TownSign town={cityOf(getMyTown()?.city) || 'Your Town'} />;
-}
+export const ProjectCards = ({ live = [], onCore }) => (
+    <div className="cb-strip">
+        {CORE_CAMPAIGNS.filter((w) => !live.length || live.some((c) => c.core_slug === w.slug)).map((w) => (
+            <button key={w.slug} type="button" className="cb-strip-card" style={{ '--cz-hue': w.color }} onClick={() => onCore(w.slug)}>
+                <img className="cb-strip-pic" src={`/campaigns/${w.picture}.webp`} alt="" width="960" height="540" loading="lazy" />
+                <span className="cb-strip-body"><b>{w.title}</b><span>{w.short}</span></span>
+            </button>
+        ))}
+    </div>
+);
 
-export default function CorePage({ words, live, run, busy, onBack, onBuild, onOpen, onChanged }) {
+export default function CorePage({ words, live, run, busy, onGoal, onBuild, onOpen, onChanged }) {
     const { user, setCurrentPage } = useAppContext();
     const { ageBand } = usePlans();
     const [sharing, setSharing] = useState(false);
@@ -59,40 +93,35 @@ export default function CorePage({ words, live, run, busy, onBack, onBuild, onOp
         if (!user) { askToJoin(`Join to be part of ${words.title}.`, { core: words.slug }); return; }
         if (await run(() => (mine ? api.leave(live.id) : api.join(live.id)), mine ? 'You’re out. Come back any time.' : 'You’re in. Now bring one friend.')) onChanged();
     };
-    const lives = Math.floor(real / NETS_PER_LIFE);
+    const project = getProject(words.starter);
+    const groups = live?.groups || [];
+    const makeGroup = () => { api.startGroup(project.group); go(setCurrentPage, 'groups'); };
     return (
         <article className="cb-core" style={{ '--cz-hue': words.color }}>
-            <button type="button" className="ds-link cb-back" onClick={onBack}><ArrowLeft size={15} aria-hidden="true" /> All causes</button>
+            <button type="button" className="ds-link cb-back" onClick={onGoal}><ArrowLeft size={15} aria-hidden="true" /> {GOAL.title}</button>
             {live && !open && <p className="cz-safety">Only staff can see this page. It opens when an admin sets this campaign live in Founder home, Causes.</p>}
-            <CoreVisual slug={words.slug} />
+            <Picture name={words.picture} />
             <header className="cb-core-head">
                 <h1 className="ds-h1">{words.title}</h1>
                 <p className="cb-hook">{words.hook}</p>
                 <p className="cb-why">{words.why}</p>
                 <div className="ds-row ds-wrap" style={{ '--gap': '10px' }}>
-                    {canBuild && <Button kind="primary" className="cb-big" onClick={() => onBuild(words.starter)}>Run this in my town</Button>}
+                    {canBuild && <Button kind="primary" className="cb-big" onClick={() => onBuild(words.starter)}>Start one in my town</Button>}
+                    <Button className="cb-big" onClick={makeGroup}><Users size={16} aria-hidden="true" /> Make a group</Button>
                     {open && <Button className="cb-big" aria-pressed={!!mine} disabled={busy} onClick={toggle}>{mine ? <><Check size={16} aria-hidden="true" /> You’re in</> : 'I’m in'}</Button>}
                     <Button className="cb-big" kind="ghost" onClick={() => setSharing(true)}><Share2 size={16} aria-hidden="true" /> Share</Button>
                 </div>
                 {words.note && <p className="ds-muted cz-small">{words.note}</p>}
             </header>
 
-            <Card className="cb-number">
-                <strong>{words.number.value}</strong>
-                <p>{words.number.text} <a href={words.number.url} target="_blank" rel="noopener noreferrer">{words.number.source}</a></p>
-            </Card>
-
-            <Section title="How it works">
-                <ol className="cb-how">{words.how.map(([head, text]) => <li key={head}><b>{head}</b><span>{text}</span></li>)}</ol>
-                {words.first && <Button onClick={() => go(setCurrentPage, words.first.page)}>{words.first.label}</Button>}
-            </Section>
+            <Num n={words.number} />
+            <ProjectGuide project={project} />
 
             <Section title="Towns taking part">
                 {live && <p className="cb-counts">
                     <span><b>{api.fmt(towns.length)}</b> {towns.length === 1 ? 'town' : 'towns'}</span>
                     <span><b>{api.fmt(live.joined)}</b> {Number(live.joined) === 1 ? 'person' : 'people'} in</span>
                     <span><b>{api.fmt(real)}</b> {live.unit}</span>
-                    {words.slug === 'save-a-child' && <span>{lives > 0 ? <>about <b>{api.fmt(lives)}</b> {lives === 1 ? 'life' : 'lives'}</> : <><b>{api.fmt(NETS_PER_LIFE - real)}</b> nets to the first life</>}</span>}
                 </p>}
                 {next && <p className="cb-next"><CalendarDays size={16} aria-hidden="true" /> Next: <button type="button" className="ds-link" onClick={() => onOpen(next.id)}>{next.place}, {longDay(next.event_on)}</button></p>}
                 {towns.length ? towns.map((t) => (
@@ -102,22 +131,29 @@ export default function CorePage({ words, live, run, busy, onBack, onBuild, onOp
                     </button>
                 )) : <p className="ds-muted">No towns yet. Yours could be the first.</p>}
             </Section>
+            <Section title="Groups building this">
+                {groups.length ? groups.map((g) => (
+                    <button key={g.id} type="button" className="cz-fork" onClick={() => { api.openClub(g.id, 'project'); go(setCurrentPage, 'groups'); }}>
+                        <span><span aria-hidden="true">{g.badge || '🏘️'}</span> {g.name}{g.place ? ` · ${g.place}` : ''}</span>
+                        <span className="ds-muted">{g.done} of {project.stages.length} steps</span>
+                    </button>
+                )) : <p className="ds-muted">No groups yet. Make one and you get a page, a chat and this guide as a shared checklist.</p>}
+            </Section>
             {sharing && <ShareSheet kind="core" id={words.slug} data={{ ...words, towns: towns.length }} title={`Share ${words.title}`} onClose={() => setSharing(false)} />}
         </article>
     );
 }
 
-export function CoreStrip({ words, onOpen, onBuild }) {
+export function CoreStrip({ live, onGoal, onCore, onBuild }) {
     return (
-        <section className="cb-strip" aria-label="Core campaigns">
-            {words.map((w) => (
-                <button key={w.slug} type="button" className="cb-strip-card" style={{ '--cz-hue': w.color }} onClick={() => onOpen(w.slug)}>
-                    <span className={`cb-strip-pic is-${w.slug}`} aria-hidden="true">{w.slug === 'save-a-child' && <i>We saved a<br />child’s life</i>}</span>
-                    <span className="cb-strip-body"><b>{w.title}</b><span>{w.hook}</span></span>
-                </button>
-            ))}
+        <section className="cb-goal-box" aria-label={GOAL.title}>
+            <button type="button" className="cb-goal-hero" onClick={onGoal}>
+                <img src="/campaigns/village-after.webp" alt="" width="1408" height="792" />
+                <span><b>{GOAL.title}</b><span>{GOAL.hook}</span></span>
+            </button>
+            <ProjectCards live={live} onCore={onCore} />
             <button type="button" className="cb-strip-card is-start" onClick={() => onBuild()}>
-                <span className="cb-strip-body"><b>Start your own</b><span>Five questions. We write the flyer, the words and the plan.</span><Chip tone="brand">About two minutes</Chip></span>
+                <span className="cb-strip-body"><b>Start one in your town</b><span>Five questions. We write the flyer, the words and the plan.</span><Chip tone="brand">About two minutes</Chip></span>
             </button>
         </section>
     );

@@ -6,7 +6,7 @@ body[data-variant] .ts-cover {
 body[data-variant] .ts-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 20%, rgba(0,0,0,.55)); }
 body[data-variant] .ts-cover > * { position: relative; z-index: 1; }
 body[data-variant] .ts-cover-emoji { font-size: 40px; line-height: 1; margin-right: var(--s3); filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
-body[data-variant] .ts-cover h1 { font-family: var(--f-head); font-size: var(--t-2xl); margin: 0; line-height: var(--lh-tight); }
+body[data-variant] .ts-cover h1 { color: inherit; font-family: var(--f-head); font-size: var(--t-2xl); margin: 0; line-height: var(--lh-tight); }
 body[data-variant] .ts-cover p { margin: 4px 0 0; opacity: .92; font-size: var(--t-sm); max-width: 60ch; }
 body[data-variant] .ts-headbar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-bottom: var(--s4); }
 body[data-variant] .ts-headbar .ts-grow { flex: 1; }
