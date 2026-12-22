@@ -35,15 +35,16 @@ export const useNewcomer = () => useSyncExternalStore(subscribe, () => newcomer)
 /** "Show everything now": the full menu, remembered on this device. */
 export function showEverything() { write(FULL_KEY); set(false); }
 
-const countMine = async (table, uid) => {
-    const { count, error } = await supabase.from(table).select('user_id', { count: 'exact', head: true }).eq('user_id', uid);
+const countMine = async (table, uid, column = 'user_id') => {
+    const { count, error } = await supabase.from(table).select(column, { count: 'exact', head: true }).eq(column, uid);
     if (error) throw error;
     return count || 0;
 };
 async function hasJoinedAnything(uid) {
     const status = await getGoingStatus();
     if (status && (status.club || status.idea || status.big_day || status.challenge)) return true;
-    const counts = await Promise.all(['mission_claims', 'event_signups', 'commitments'].map((table) => countMine(table, uid)));
+    // Spots came later than this check: a database without them counts as none.
+    const counts = await Promise.all([...['mission_claims', 'event_signups', 'commitments'].map((table) => countMine(table, uid)), countMine('spots', uid, 'creator_id').catch(() => 0)]);
     return counts.some((n) => n > 0);
 }
 

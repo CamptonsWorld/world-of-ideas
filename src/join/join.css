@@ -51,6 +51,13 @@ body[data-variant] .jf-town input { flex: 1; min-width: 0; border: 0; background
 .jf-idea { margin-top: var(--s6); }
 .jf-idea .hero-input-container { margin-top: var(--s3) !important; }
 
+/* The row on Home. */
+.jf-spot { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: var(--s3); width: 100%; max-width: 600px; margin: var(--s5) auto 0; padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); font: 400 var(--t-md)/1.4 var(--f-ui); color: var(--ink-2); }
+.jf-spot strong { color: var(--ink); }
+.jf-spot svg { flex: none; color: var(--c-ideas); }
+.jf-spot:hover { border-color: color-mix(in srgb, var(--c-ideas) 45%, var(--line)); }
+.jf-spot:focus-visible { outline: 3px solid color-mix(in srgb, var(--info) 60%, transparent); outline-offset: 2px; }
+
 /* You're in */
 .jf-after .ds-sheet-body { display: grid; gap: var(--s5); padding: var(--s4); align-content: start; }
 .jf-after-what { display: flex; align-items: flex-start; gap: var(--s2); margin: 0; font: 600 var(--t-md)/1.4 var(--f-ui); color: var(--ink); }

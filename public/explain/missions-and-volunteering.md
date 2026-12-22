@@ -9,6 +9,8 @@
 2. Join it, pick a day, and bring one friend.
 3. Do it, send proof (or get checked in), and earn points when it's confirmed.
 
+**Spot something.** Not ready to join? Post something that needs fixing: a photo, a public place and one line. If the city fixes it, like a pothole or a street light, we open that city's own report page and you send the report there. If neighbors can fix it, like litter or a blocked drain, it becomes a small mission with five places and a day. If it's one of your first in-person missions, a moderator checks it before others can join.
+
 **Some are examples.** A few missions and events show how it works. They come last and have no Join button; use **Run one like this** or **Host one like this** to start a real one.
 
 **Nobody gets forgotten.** If you take a mission, we remind you once before it ends. If you post one, we tell you when proof has waited 2 days, so people get credit fast. Everything you have on is under **Your to-dos** on your You page.

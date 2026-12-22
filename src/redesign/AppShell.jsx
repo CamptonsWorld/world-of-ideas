@@ -5,7 +5,7 @@
 // Desktop: a left sidebar with every section; each section has its own colour,
 // which the shell puts on <body data-tone> so the page picks it up.
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid, ChevronDown, ArrowLeft, Globe2 } from 'lucide-react';
+import { Eye, Home, Users, Plus, MessageCircle, Bell, BellRing, UserRound, Shield, Sparkles, Coins, Moon, Sun, Lightbulb, BookMarked, Sprout, MessagesSquare, Library, UsersRound, Languages, Bot, ClipboardList, GalleryVerticalEnd, LayoutGrid, ChevronDown, ArrowLeft, Globe2 } from 'lucide-react';
 import { stashDraft } from '../commons/drafts';
 import { useAppContext } from '../context/AppContext';
 import AuthModal from '../components/AuthModal';
@@ -373,6 +373,7 @@ const AppShell = ({ variant, children }) => {
 
             {sheet === 'create' && (
                 <Sheet title={createLabel} onClose={() => setSheet(null)}>
+                    {isOn('spots') && <Item lead={<Lead tone="volunteer" icon={Eye} solid />} title={t('spot.title')} meta={t('spot.see')} onClick={() => nav('spots')} />}
                     <Item lead={<Lead tone="ideas" icon={Lightbulb} solid />} title={t('create.idea')} meta={t('create.ideaMeta')} onClick={newIdea} />
                     {!newcomer && <Item lead={<Lead tone="guide" icon={BookMarked} solid />} title={t('create.guide')} meta={t('create.guideMeta')} onClick={() => nav('guides')} />}
                     <Item lead={<Lead tone="clubs" icon={Users} solid />} title={t('create.club')} meta={t('create.clubMeta')} onClick={() => { try { localStorage.setItem('woi_open_club_create', '1'); } catch { /* */ } nav('groups'); }} />

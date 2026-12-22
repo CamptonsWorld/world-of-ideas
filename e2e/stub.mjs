@@ -26,6 +26,16 @@ export const MISSIONS = [
     mission(3, 'Map the shade at five bus stops', 'research'), mission(4, 'Welcome three new members', 'outreach'),
     mission(5, 'Demo beach cleanup', 'cleanup', { is_seed: true, is_remote: false, city: 'Galveston, TX', lat: 29.3, lng: -94.8 }),
 ];
+// "Spot something": what list_spots answers. One the city fixes, one neighbors are fixing.
+const spot = (n, kind, lane, line, extra = {}) => ({
+    id: `5b00000${n}-0000-4000-8000-000000000000`, creator_id: IDEA.author_id, creator_name: 'Pat', creator_avatar: null, kind, lane, line, photo_path: null,
+    city: 'Phoenix, Arizona', place_name: 'Encanto Park, north gate', lat: 33.45, lng: -112.07, status: 'open', held: false, created_at: new Date(Date.now() - 2 * 36e5).toISOString(), fixed_at: null, is_seed: false,
+    mission_id: null, mission_status: null, mission_ends: null, mission_taken: null, mission_slots: null, my_mission: false, seen: 0, told: 0, my_marks: [], mine: false, ...extra,
+});
+export const SPOTS = [
+    spot(1, 'pothole', 'city', 'Deep pothole by the bus stop', { seen: 3, told: 1 }),
+    spot(2, 'litter', 'neighbors', 'Broken glass by the swings', { mission_id: MISSIONS[0].id, mission_status: 'open', mission_ends: new Date(Date.now() + 5 * 864e5).toISOString(), mission_taken: 2, mission_slots: 5 }),
+];
 // A member who signed up today, for opts.member.
 export const MEMBER = { id: '33333333-3333-4333-8333-333333333333', email: 'sam@example.test', username: 'Sam', handle: 'sam', display_name: 'Sam', role: 'member', created_at: '2027-01-02T00:00:00Z' };
 
@@ -109,6 +119,10 @@ export async function stubSite(page, opts = {}) {
             if (fn === 'list_missions') {
                 const { p_mission_id: id } = route.request().postDataJSON() || {};
                 return json(id ? MISSIONS.filter((m) => m.id === id) : MISSIONS);
+            }
+            if (fn === 'list_spots') {
+                const { p_spot: id, p_mine: mine } = route.request().postDataJSON() || {};
+                return json(SPOTS.filter((s) => (!id || s.id === id) && (!mine || s.mine)));
             }
             if (AGENT_SIDE[fn]) {
                 return opts.agentSide === false

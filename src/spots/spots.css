@@ -1,0 +1,32 @@
+/* "Spot something" (src/spots). Chips, notes and the sheet reuse join.css. */
+.sp-form { display: grid; gap: var(--s5); padding: var(--s5); max-width: 760px; }
+.sp-kinds h2 { margin: 0 0 var(--s2); }
+.sp-fields { display: grid; gap: var(--s5); justify-items: start; }
+.sp-field { display: grid; gap: var(--s2); width: 100%; min-width: 0; }
+.sp-label { font: 600 var(--t-md)/1.3 var(--f-ui); color: var(--ink); }
+.sp-hint { margin: 0; font: 400 var(--t-sm)/1.45 var(--f-ui); color: var(--ink-2); }
+body[data-variant] .sp-fields > label.sp-field input { box-sizing: border-box; width: 100%; height: 48px; padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font: 400 16px/1 var(--f-ui); color: var(--ink); }
+.sp-form .jf-town-box { margin: 0; max-width: none; }
+.sp-form .jf-town.is-set { justify-content: flex-start; min-height: 40px; }
+.sp-photo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.sp-photo img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--r-md); }
+.sp-photo label { position: relative; cursor: pointer; }
+.sp-photo input[type='file'] { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.sp-photo label:focus-within { outline: 3px solid color-mix(in srgb, var(--info) 60%, transparent); outline-offset: 2px; }
+.sp-photo .sp-hint { flex-basis: 100%; }
+
+.sp-list { margin-top: var(--s6); }
+.sp-list > h2 { margin-bottom: var(--s3); }
+.sp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--s4); align-items: start; }
+.sp-card { padding: 0; overflow: hidden; }
+.sp-card-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--bg-pill); }
+.sp-card-body { display: grid; justify-items: start; gap: var(--s3); padding: var(--s4); }
+.sp-card-body h3, .sp-card-body .jf-facts { margin: 0; overflow-wrap: anywhere; }
+.sp-card-body .jf-facts { margin-top: calc(var(--s2) * -1); }
+.sp-mission { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); width: 100%; padding: var(--s3); border-radius: var(--r-md); background: var(--bg-pill); font: 500 var(--t-sm)/1.4 var(--f-ui); color: var(--ink); }
+.sp-card-foot { box-sizing: border-box; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); width: 100%; padding-top: var(--s2); border-top: 1px solid var(--line); font: 500 var(--t-sm)/1.3 var(--f-ui); }
+.sp-card-foot > button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--ink-2); font: 500 var(--t-sm)/1.3 var(--f-ui); }
+.sp-card-foot > button:hover { color: var(--ink); }
+.sp-card-foot > button[aria-pressed='true'] { color: var(--go); font-weight: 600; }
+.sp-card-foot > button:focus-visible { outline: 3px solid color-mix(in srgb, var(--info) 60%, transparent); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 760px) { .sp-form { padding: var(--s4); } }
