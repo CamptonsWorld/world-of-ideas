@@ -248,7 +248,6 @@ export default {
     'globe.ideaAbout': 'خطط تبحث عن مشاركين',
     'globe.here': 'في هذا المكان',
     'globe.copy': 'نظّم واحدة مثلها',
-    'globe.more': 'أشياء أخرى يمكنك فعلها',
 
     // The Commons on Home
     'commons.talk': 'النقاش',

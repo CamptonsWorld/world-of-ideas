@@ -1,7 +1,5 @@
 /* Home (HomeScreen) and its parts: the town box, three things to join (JoinFirst), the globe, groups and people; and the "You're in" sheet (JoinFollowUp). */
-.jf { max-width: var(--page-max); margin: 0 auto; padding: var(--s3) 0 var(--s5); }
 .jf-title { margin: 0; font: 600 var(--t-xl)/1.2 var(--f-head); letter-spacing: -0.01em; color: var(--ink); text-align: center; text-wrap: balance; }
-.jf > .jf-title { margin-bottom: var(--s4); }
 
 /* The globe sits on the page itself, with a soft light behind it, and what it shows is beside it. */
 .jf-globe-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s6); align-items: center; }
@@ -21,12 +19,11 @@
 .jf-key i { flex: none; width: 14px; height: 14px; border: 2px solid var(--pin); border-radius: 50%; background: var(--pin); }
 .jf-key button[aria-pressed='false'] { opacity: 0.6; }
 .jf-key button[aria-pressed='false'] i { background: none; }
-.jf-key span, .jf-do span:not([aria-hidden]) { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.jf-key span, .jf-do span { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .jf-key strong, .jf-do strong { font: 600 var(--t-sm)/1.35 var(--f-ui); color: var(--ink); }
 .jf-key small, .jf-do small { font: 400 var(--t-xs)/1.4 var(--f-ui); color: var(--ink-3); }
 .jf-do { list-style: none; margin-block: 0; padding: 0; display: grid; gap: 2px; }
 .jf-do i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
-.jf-do span[aria-hidden] { flex: none; font-size: 18px; }
 .jf-do svg { flex: none; color: var(--ink-3); }
 [dir='rtl'] :is(.jf-do, .jf-all) svg { scale: -1 1; }
 .jf-all { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 10px 0; }
@@ -86,6 +83,7 @@ body[data-variant] .feed-toolbar.is-simple { display: flex; align-items: center;
 
 /* The parts under the ideas: one heading style, one rhythm. */
 .hm-part { max-width: var(--page-max); margin: 56px auto 0; }
+.hm-near { outline: none; }
 .hm-part > .jf-title { margin-bottom: var(--s4); }
 .hm-sub { margin: calc(var(--s2) * -1) 0 var(--s4); text-align: center; font: 400 var(--t-md)/1.45 var(--f-ui); color: var(--ink-2); }
 .hm-part .hero-input-container { margin-top: 0 !important; }
@@ -95,7 +93,7 @@ body[data-variant] .feed-toolbar.is-simple { display: flex; align-items: center;
 .hm-panel-head h3 { margin: 0; }
 
 /* Older dark-mode rules paint every section as a panel; Home's parts sit on the page itself. */
-body.dark-mode[data-variant] :is(.jf, .hm-part) { background: none !important; border-color: transparent !important; }
+body.dark-mode[data-variant] .hm-part { background: none !important; border-color: transparent !important; }
 
 /* The way into the welcome. */
 .hm-around { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; margin-top: var(--s4); padding: 0 var(--s4); border-radius: 99px; font: 500 var(--t-sm)/1.2 var(--f-ui); color: var(--ink); background: color-mix(in srgb, var(--c-ideas) 10%, var(--surface)); }
@@ -139,11 +137,8 @@ body.dark-mode[data-variant] :is(.jf, .hm-part) { background: none !important; b
     .hm-panel { padding: var(--s3) var(--s4); }
     .feed-next .ds-btn { flex: 1 1 140px; min-width: 0; }
     .hm-around { margin-bottom: var(--s3); }
-    .jf { padding: var(--s2) 0 var(--s3); }
-    .jf > .jf-title { margin-bottom: var(--s3); }
     .jf-town { min-height: 50px; font-size: var(--t-sm); }
     form.jf-town { padding-inline-start: var(--s4); }
     .jf-help button { height: 44px; padding: 0 var(--s3); }
     body[data-variant] .feed-toolbar-title.is-kept { display: block; }
 }
-body[data-variant] .ds-shell-main > .jf { animation: ds-rise var(--dur-3) var(--ease-out) backwards; }

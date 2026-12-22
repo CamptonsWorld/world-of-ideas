@@ -14,8 +14,11 @@ import './join.css';
 
 const TONES = { cleanup: 'volunteer', neighbors: 'people', town: 'needs', home: 'inbox' };
 const EFFORT_KEYS = { hour: 'join.hour', day: 'join.day', week: 'join.week' };
-export const emojiOf = (p) => (p.kind === 'idea' ? '💡' : p.kind === 'event' ? kindInfo(p.category).emoji : (MISSION_CATEGORIES[p.category] || MISSION_CATEGORIES.other).emoji);
+const emojiOf = (p) => (p.kind === 'idea' ? '💡' : p.kind === 'event' ? kindInfo(p.category).emoji : (MISSION_CATEGORIES[p.category] || MISSION_CATEGORIES.other).emoji);
 const firstLine = (text) => String(text || '').replace(/[#*_>`]/g, '').split(/\n/).map((s) => s.trim()).find(Boolean) || '';
+
+/** Room to keep for the cards until they are drawn. */
+export const PICKS_SPACE = typeof window !== 'undefined' && window.innerWidth < 900 ? 700 : 340;
 
 /** When, where and how long, in one line. */
 export function factsOf(pick, t, lang) {
@@ -67,7 +70,7 @@ export default function JoinFirst({ rows, picks, onOthers }) {
     };
 
     return (
-        <section className="jf" aria-labelledby="jf-title">
+        <section className="hm-part jf" aria-labelledby="jf-title">
             <h2 id="jf-title" className="jf-title">{t('join.pick')}</h2>
             {error && <p className="jf-note is-error" role="alert">{error}</p>}
             {rows === null ? (

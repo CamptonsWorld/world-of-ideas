@@ -248,7 +248,6 @@ export default {
     'globe.ideaAbout': 'Mipango inayotafuta watu',
     'globe.here': 'Mahali hapa',
     'globe.copy': 'Anzisha kama hii',
-    'globe.more': 'Mengine unayoweza kufanya',
 
     // The Commons on Home
     'commons.talk': 'Zungumza',

@@ -248,7 +248,6 @@ export default {
     'globe.ideaAbout': 'Planes que buscan gente',
     'globe.here': 'En este lugar',
     'globe.copy': 'Organizar una parecida',
-    'globe.more': 'Más cosas que puedes hacer',
 
     // The Commons on Home
     'commons.talk': 'Conversar',
