@@ -7,6 +7,7 @@ import { getCategory } from '../data/categories';
 import ShareSheet from '../share/ShareSheet';
 import ForkIcon from './icons/ForkIcon';
 import StageBadge from './plan/StageBadge';
+import VoteCount from './VoteCount';
 import { licenseInfo } from './legal/api';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
 import { asButton } from '../a11y/asButton';
@@ -322,7 +323,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                             </svg>
                         </span>
                         <span className="action-count" style={{ fontSize: '1.2rem', fontWeight: '800', color: typeColor, lineHeight: '1', minWidth: '1.5ch', textAlign: 'center' }}>
-                            {voteCount}
+                            <VoteCount votes={voteCount} />
                         </span>
                         <span
                             onClick={(e) => { e.stopPropagation(); voteIdea(idea.id, 'down'); }}
@@ -354,7 +355,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
 
                     {/* View Count - Lower and Off-Kilter */}
                     <div style={{
-                        display: 'flex',
+                        display: viewCount > 0 ? 'flex' : 'none',
                         alignItems: 'center',
                         gap: '0.25rem',
                         color: 'var(--color-text-muted)',
@@ -389,7 +390,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--color-text-muted)' }}>
                             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                         </svg>
-                        <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{commentCount}</span>
+                        {commentCount > 0 && <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{commentCount}</span>}
                     </div>
 
                     {/* Forks - Outline Branch */}
@@ -404,7 +405,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                             <circle cx="6" cy="18" r="3"></circle>
                             <path d="M18 9a9 9 0 0 1-9 9"></path>
                         </svg>
-                        <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{idea.forks || 0}</span>
+                        {idea.forks > 0 && <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{idea.forks}</span>}
                     </div>
 
                     {/* Share - Outline Curve Arrow (Forward) with Count */}
@@ -420,7 +421,7 @@ const IdeaCard = ({ idea, rank, onOpen }) => {
                             <polyline points="15 14 20 9 15 4" />
                             <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
                         </svg>
-                        <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{idea.shares || 0}</span>
+                        {idea.shares > 0 && <span className="action-count" style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--color-text-main)' }}>{idea.shares}</span>}
                     </div>
 
 

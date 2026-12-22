@@ -85,6 +85,7 @@ test('what a visitor wrote is still there after they sign up', async ({ page }) 
     await sheet(page).getByRole('button', { name: 'Continue with Google' }).click();
     await expect.poll(() => oauth.length).toBe(1);
     expect(new URL(oauth[0]).searchParams.get('page')).toBe('spots');
+    await expect(page.getByText('Provider sign-in page')).toBeVisible(); // fully there before coming back
     await page.goto('/?page=spots');
     await expect(page.getByLabel('Say it in one line')).toHaveValue('Deep pothole by the school');
     await expect(page.getByAltText('The photo you picked')).toBeVisible();

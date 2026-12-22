@@ -37,7 +37,8 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Roles | `src/components/roles/` | `..._roles_marketplace.sql` |
 | Missions and globe | `src/components/missions/` | `..._missions_and_globe.sql`, `..._mission_categories_and_done_pins.sql` |
 | Flagship missions (big days) | `src/components/flagship/`, words in `src/data/flagshipMissions.js` | `..._flagship_missions.sql`, `..._launch_season.sql` |
-| Join-first Home, short menu for newcomers, "You're in" sheet | `src/join/` (rules in `picks.js`, who counts as new in `newcomer.js`) | none |
+| Home (order of its parts in `HomeScreen.jsx`), short menu for newcomers, "You're in" sheet | `src/join/` (rules in `picks.js`, who counts as new in `newcomer.js`), ideas in `src/components/Feed.jsx`, Commons row in `src/commons/CommonsRow.jsx` | none |
+| The welcome (visitors and members) | `src/onboarding/` | `..._onboarding_and_search.sql` |
 | Spot something (city report pages in `src/data/cityReports.js`) | `src/spots/` | `..._spots.sql` |
 | Launch season: state boards, daily question, challenges, Start here | `src/launch/`, words in `src/data/challenges.js`, `src/data/usStates.js` | `..._launch_season.sql` |
 | Sponsors | `src/components/sponsors/` | `..._sponsors_and_grants.sql` |
@@ -69,7 +70,7 @@ Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_
 4. **Privacy.** Age band lives in `profile_private` (owner-only); check it with `woi_age_band(uid)`. In-person locations are rounded to about 1 km in public views; exact addresses are only for people with a spot.
 5. **New features ship behind a switch.** Add the key to `FEATURES` in `src/features.jsx` and a row in `feature_flags`; it defaults to off. Core features (ideas, plans, clubs, profiles, Field Guide, safety) are always on.
 6. **Money stays off-site and paused.** Don't build payment flows, fund changes or legal pages unless the maintainer asks; that work waits for its wave.
-7. **Seed and demo data stay.** Demo content is marked `is_seed` and labeled as an example; don't delete seeds when adding real data paths.
+7. **Seed and demo data stay.** Demo content is marked `is_seed` (its "Example" labels are switched off for now in `src/data/exampleLabels.js`). Only demo content carries sample numbers; ideas from members and the team show true ones; don't delete seeds when adding real data paths.
 8. **Add a test** in `supabase/tests/` for new database rules, and a `test:<name>` script in `package.json`. When you change a path a member walks (joining, posting, taking work, profile), add or update a browser test in `e2e/`.
 9. **Keep the agent guide true.** When you add, change or switch on a feature, update `public/agents.md` (and the matching explainer in `public/explain/`) in the same pull request.
 10. **Plain language** in anything members read: short sentences, no jargon.

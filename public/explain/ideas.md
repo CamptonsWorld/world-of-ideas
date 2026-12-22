@@ -11,6 +11,8 @@
 
 **The idea bar.** Before an idea posts, a quick check scores how clear it is (out of 100): a clear title, a one-line pitch, enough detail, the problem and who it helps, how it would work, and a first step. Under the bar, the form shows what to add, or you can post it as a mini idea and grow it later. Posts that look like spam go up but wait for a person to check them. Nothing is deleted by a machine.
 
+**New.** An idea says "New" until someone votes for it. Be the first.
+
 **Forks.** Anyone can start a new idea from yours ("same idea, for my city"). The link back to yours always stays.
 
 **Stages.** Your idea moves from *spark* to *shaped*, *planned*, *active* and *proven* as its plan fills in and work gets confirmed. You can't set the stage by hand; the work sets it.

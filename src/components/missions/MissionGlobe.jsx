@@ -2,8 +2,9 @@
 // plus small check marks for work already done. Zoomed in, a click on the map
 // drops a pin for a new mission. Loaded on demand (React.lazy) so three.js
 // stays out of the main bundle. Pins are built with textContent only: titles
-// come from users. On Home it sits in the middle of a page people scroll, so
-// there (`zoomLabels`) the mouse wheel scrolls the page and buttons do the zooming.
+// come from users. On Home (`zoomLabels`) it is part of a page people scroll: no
+// box around it, the mouse wheel scrolls the page, buttons do the zooming, and
+// the list beside it (`onList`) says what a pin is.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLessMotion } from '../../a11y/settings';
 import Globe from 'react-globe.gl';
@@ -59,7 +60,7 @@ function buildDraft() {
     return root;
 }
 
-function buildPin(c, { onSelect, onZoomTo, onHover }) {
+function buildPin(c, { onSelect, onZoomTo, onHover, tips }) {
     if (c.draft) return buildDraft();
     const root = el('div', 'transform: translate(-50%, -100%); cursor: pointer; pointer-events: auto; position: relative;');
     root.setAttribute('role', 'button');
@@ -91,10 +92,16 @@ function buildPin(c, { onSelect, onZoomTo, onHover }) {
             <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 22 12 22s12-13 12-22C24 5.37 18.63 0 12 0z" fill="${color}"/>
             <circle cx="12" cy="12" r="5" fill="white"/></svg>`;
         }
+        const kicker = kickerFor(p);
+        root.setAttribute('aria-label', `${kicker}: ${p.title}`);
+        root.onclick = () => onSelect(p);
+        root.onkeydown = (e) => { if (e.key === 'Enter') onSelect(p); };
+        root.onmouseenter = () => onHover(true);
+        root.onmouseleave = () => onHover(false);
+        if (!tips) { root.title = p.title; return root; }
         const tip = el('div', `position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:230px;background:#fff;color:#2d3436;
             border-radius:12px;border-top:4px solid ${color};padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.3);
             font:13px system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .15s;text-align:left;z-index:5;`);
-        const kicker = kickerFor(p);
         tip.appendChild(el('div', `font-size:11px;font-weight:800;text-transform:uppercase;color:${color};letter-spacing:.04em;`, kicker));
         tip.appendChild(el('div', 'font-weight:800;font-size:14px;line-height:1.25;margin:2px 0 4px;', p.title));
         const bits = p.pin_type === 'done'
@@ -103,16 +110,13 @@ function buildPin(c, { onSelect, onZoomTo, onHover }) {
                 p.starts_at ? shortDate(p.starts_at) : null].filter(Boolean);
         if (bits.length) tip.appendChild(el('div', 'color:#636e72;font-size:12px;', bits.join(' · ')));
         root.appendChild(tip);
-        root.setAttribute('aria-label', `${kicker}: ${p.title}`);
         root.onmouseenter = () => { tip.style.opacity = '1'; root.style.zIndex = '10'; onHover(true); };
         root.onmouseleave = () => { tip.style.opacity = '0'; root.style.zIndex = ''; onHover(false); };
-        root.onclick = () => onSelect(p);
-        root.onkeydown = (e) => { if (e.key === 'Enter') onSelect(p); };
     }
     return root;
 }
 
-export default function MissionGlobe({ pins, onSelect, focus, height = 560, draft = null, onDropPin = null, onZoomChange = null, start = null, zoomLabels = null }) {
+export default function MissionGlobe({ pins, onSelect, focus, height = 560, draft = null, onDropPin = null, onZoomChange = null, start = null, zoomLabels = null, onList = null }) {
     const globeRef = useRef();
     const boxRef = useRef();
     const [width, setWidth] = useState(800);
@@ -181,18 +185,22 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
     }, [pins, bucket, draft]);
 
     const handlers = useMemo(() => ({
-        onSelect,
+        // It holds still from then on, so the pin they are reading about stays in view.
+        onSelect: (p) => { touched.current = true; if (globeRef.current) globeRef.current.controls().autoRotate = false; onSelect(p); },
         // Zoom into a cluster; once zoomed all the way in, or when its pins share one spot, list what's there.
         onZoomTo: (c) => {
-            if (altRef.current <= 0.26 || c.items.every((p) => Math.abs(p.lat - c.lat) < 0.05 && Math.abs(p.lng - c.lng) < 0.05)) { setPicked(c); return; }
+            if (altRef.current <= 0.26 || c.items.every((p) => Math.abs(p.lat - c.lat) < 0.05 && Math.abs(p.lng - c.lng) < 0.05)) { if (onList) onList(c.items); else setPicked(c); return; }
             globeRef.current?.pointOfView({ lat: c.lat, lng: c.lng, altitude: Math.max(0.2, altRef.current / 3) }, 900);
         },
+        tips: !inPage,
         onHover: (on) => { const g = globeRef.current; if (g && !touched.current && !still) g.controls().autoRotate = !on && !focus; },
-    }), [onSelect, focus, still]);
+    }), [onSelect, onList, inPage, focus, still]);
 
     return (
         // Always left to right: the pins are placed from the left edge, so in Arabic they would land outside the box.
-        <div ref={boxRef} dir="ltr" style={{ width: '100%', height, borderRadius: 20, overflow: 'hidden', background: 'radial-gradient(circle at 50% 40%, #0b1a33, #020409 70%)', position: 'relative' }}>
+        <div ref={boxRef} dir="ltr" style={{ width: '100%', height, position: 'relative', ...(inPage ? {} : { borderRadius: 20, overflow: 'hidden', background: 'radial-gradient(circle at 50% 40%, #0b1a33, #020409 70%)' }) }}>
+            {/* On Home the picture is cut to a circle, so zoomed in it still sits on the page like a globe. */}
+            <div style={inPage ? { clipPath: 'circle()' } : undefined}>
             <Globe
                 ref={globeRef}
                 width={width}
@@ -208,6 +216,7 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
                 htmlElement={(c) => buildPin(c, handlers)}
                 onGlobeClick={({ lat, lng }) => {
                     setPicked(null);
+                    onList?.([]);
                     if (onDropPin && altRef.current <= DROP_ALTITUDE) onDropPin({ lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 });
                 }}
                 onZoom={(pov) => {
@@ -217,11 +226,11 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
                     onZoomChange?.(altRef.current <= DROP_ALTITUDE);
                 }}
             />
+            </div>
             {inPage && (
-                <div style={{ position: 'absolute', right: 12, bottom: 12, display: 'grid', gap: 6 }}>
+                <div className="jf-zoom">
                     {[[0.55, '+'], [1.8, '−']].map(([by, sign], i) => (
-                        <button key={sign} type="button" onClick={() => zoom(by)} aria-label={zoomLabels[i]} title={zoomLabels[i]}
-                            style={{ width: 40, height: 40, borderRadius: 12, border: '1px solid rgba(255,255,255,.28)', background: 'rgba(4,10,24,.72)', color: '#fff', font: '600 20px/1 system-ui,sans-serif', cursor: 'pointer' }}>{sign}</button>
+                        <button key={sign} type="button" onClick={() => zoom(by)} aria-label={zoomLabels[i]} title={zoomLabels[i]}>{sign}</button>
                     ))}
                 </div>
             )}

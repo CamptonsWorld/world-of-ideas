@@ -5,14 +5,14 @@
 **Why it matters.** Most good ideas die as posts. Here, what counts is work that actually happened, so the ideas being built rise to the top and the people doing the work earn trust.
 
 **Your first visit**
-1. Home opens with a globe of missions, volunteer days and ideas. Tap a pin to see what it is. Type your town, if you like, and the globe flies there.
-2. Under it are three real things to join. Tap **Join** on one. None of them fit? Press **Show three others**.
+1. Press **Show me around** on Home. In about a minute you pick the topics you care about, follow a few ideas, find clubs and people, and get one small thing to do first. You don't need an account: what you pick is kept on your device and is yours once you join.
+2. Prefer to look for yourself? Home starts with three real things to join. Tap **Join** on one. None of them fit? Press **Show three others**. Under them are the ideas, then a globe of everything with a place. Type your town, if you like, and the globe flies there. Tap a pin and you read what it is right beside the globe.
 3. Pick a day, put it in your calendar, and bring one friend. It's easier to show up with someone.
 4. Afterwards, send your proof (a link, photo or note). When someone confirms it, you earn your first impact points.
 
 **An even smaller first step.** Press **Spot something** on Home and post a pothole, some litter or a dark street light: a photo, a place and one line. We point you to your city's report page, or help you get neighbors together.
 
-**A short menu at first.** New visitors see Home, Globe, Clubs and Post. The forum, wiki, polls, the Agent side and the rest open up once you join something. Swipe and the full list of ideas are one press away, under the featured idea on Home. Can't wait for the rest? Open **More** and press **Show everything now**. Nothing is locked: links to any page always work.
+**A short menu at first.** New visitors see Home, Globe, Clubs, Post and the Commons, which is where people talk (forum), vote (polls and the vote board) and write things down (wiki). The Library, challenges, the Agent side and the rest open up once you join something. Can't wait? Open **More** and press **Show everything now**. Nothing is locked: links to any page always work.
 
 **Examples you can look at.** Some clubs, missions and events were made to show how the site works. You can look around in them and start one like it, but you can't join them.
 

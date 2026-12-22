@@ -1,6 +1,7 @@
-// Onboarding suggestions: from the themes a new member picks (and how they like
-// to help), choose one club to join, one idea to follow and one task to try.
-// Pure functions, no React, so `npm run test:onboarding` runs the same code.
+// Suggestions for the welcome and for Home: from the topics someone picks, the
+// ideas, clubs and people to show them first. Real ones only, never demo rows.
+// Each result carries the `topic` that matched, so the page can say why.
+// Pure functions, no React, so `npm run test:search` runs the same code.
 import { THEMES, getCategory } from '../data/categories.js';
 
 export const THEME_IDS = THEMES.map((t) => t.id);
@@ -36,20 +37,6 @@ export const THEME_WORDS = {
     community: ['community', 'neighbor', 'neighbour', 'volunteer', 'mutual aid', 'together', 'friends', 'support'],
 };
 
-// Words in a task's skills or title that suit each way of helping.
-export const WAY_WORDS = {
-    maker: ['prototype', '3d', 'cad', 'electronic', 'hardware', 'make', 'invent', 'build'],
-    developer: ['code', 'software', 'web', 'app', 'design', 'data', 'map', 'site', 'ui', 'ux'],
-    organizer: ['outreach', 'event', 'organiz', 'community', 'social', 'recruit', 'host', 'contact', 'call'],
-    builder: ['construct', 'carpent', 'install', 'solar', 'repair', 'build', 'fix', 'wiring'],
-    grower: ['garden', 'farm', 'soil', 'plant', 'seed', 'compost', 'grow'],
-    educator: ['teach', 'write', 'writing', 'guide', 'explain', 'training', 'workshop', 'translate'],
-    researcher: ['research', 'data', 'analys', 'survey', 'study', 'source', 'review', 'interview'],
-    city: ['policy', 'planning', 'council', 'permit', 'zoning', 'advoca', 'letter'],
-    funder: ['fundrais', 'grant', 'budget', 'sponsor', 'donor', 'cost'],
-    learner: [],
-};
-
 const lc = (v) => String(v ?? '').toLowerCase();
 const logPop = (n, factor, cap) => Math.min(cap, Math.log(1 + Math.max(0, Number(n) || 0)) * factor);
 
@@ -75,7 +62,6 @@ export function clubThemes(club) {
         .map((x) => x.t);
 }
 
-const themeLabel = (id) => THEMES.find((t) => t.id === id)?.label || id;
 const memberIds = (club) => (Array.isArray(club?.members) ? club.members.map((m) => String(m?.user_id ?? m?.id ?? m)) : []);
 const memberCount = (club) => (Array.isArray(club?.members) ? club.members.length : Number(club?.member_count ?? 0) || 0);
 
@@ -89,7 +75,7 @@ export function rankClubs(clubs = [], { interests = [], userId = null } = {}) {
             const matched = themes.filter((t) => want.has(t));
             const score = matched.length * 10 + (themes[0] && want.has(themes[0]) ? 4 : 0)
                 + logPop(memberCount(c), 4, 12) + (c.join_policy === 'request' ? -3 : 2);
-            return { item: c, score, reason: matched.length ? `Because you picked ${themeLabel(matched[0])}` : 'An active club to start with' };
+            return { item: c, score, topic: matched[0] || '' };
         })
         .sort((a, b) => b.score - a.score || String(a.item.name).localeCompare(String(b.item.name)));
 }
@@ -110,45 +96,40 @@ export function rankIdeas(ideas = [], { interests = [], userId = null, savedIds 
                 + logPop(votes, 3, 18)
                 + (['planned', 'active'].includes(i.stage) ? 4 : 0)
                 + (i.title_image || i.thumbnail_url || i.image ? 1 : 0);
-            return { item: i, score, reason: hit ? `Because you picked ${themeLabel(theme)}` : 'Popular right now' };
+            return { item: i, score, topic: hit ? theme : '' };
         })
         .sort((a, b) => b.score - a.score || String(a.item.title).localeCompare(String(b.item.title)));
 }
 
-/** Open tasks (rows from fetch_needs_you) ranked for this member. */
-export function rankTasks(tasks = [], { interests = [], ways = [] } = {}) {
+/** Takes turns between the topics they picked, so the first few ideas aren't all from one. */
+export function mixTopics(ranked = [], interests = []) {
+    const lines = interests.map((t) => ranked.filter((r) => themeOfIdea(r.item) === t));
+    const longest = Math.max(0, ...lines.map((l) => l.length));
+    const mixed = Array.from({ length: longest }, (_, n) => lines.map((l) => l[n])).flat().filter(Boolean);
+    return [...mixed, ...ranked.filter((r) => !interests.includes(themeOfIdea(r.item)))];
+}
+
+/** People to follow. Leaves out demo people, themselves, and anyone they already follow. */
+export function rankPeople(people = [], { interests = [], userId = null, following = [] } = {}) {
+    const skip = new Set([...following, userId].filter(Boolean).map(String));
+    return people
+        .filter((p) => p && p.id && !p.is_seed && !skip.has(String(p.id)))
+        .map((p) => {
+            const text = `${lc(p.bio)} ${lc(p.job || p.jobTitle)} ${[...(p.expertise || []), ...(p.skills || [])].map(lc).join(' ')}`;
+            const theme = interests.find((t) => (THEME_WORDS[t] || []).some((w) => hasWord(text, w)));
+            const score = (theme ? 10 : 0) + (p.bio ? 4 : 0) + logPop(p.followersCount ?? p.followers_count, 2, 8) + logPop(p.submissions, 2, 6);
+            return { item: p, score, topic: theme || '' };
+        })
+        .sort((a, b) => b.score - a.score || String(a.item.username).localeCompare(String(b.item.username)));
+}
+
+/** Ideas in the topics they picked come first; the order is otherwise kept. */
+export const topicsFirst = (ideas = [], interests = []) => {
+    if (!interests.length) return ideas;
     const want = new Set(interests);
-    return tasks
-        .filter((t) => t && (t.task_id || t.id))
-        .map((t) => {
-            const theme = themeOfIdea({ category: t.idea_category });
-            const hit = theme && want.has(theme);
-            const text = `${lc(t.title)} ${lc(t.details)} ${(t.skills || []).map(lc).join(' ')}`;
-            const way = ways.find((w) => (WAY_WORDS[w] || []).some((k) => hasWord(text, k)));
-            const score = (hit ? 12 : 0) + (way ? 6 : 0) + (Number(t.score) || 0)
-                + (t.size === 'hour' ? 4 : t.size === 'day' ? 1 : 0)
-                + (t.is_remote ? 2 : 0)
-                + (ways.includes('learner') && t.size === 'hour' ? 2 : 0);
-            const reason = way ? `Fits how you like to help`
-                : hit ? `Because you picked ${themeLabel(theme)}`
-                    : t.size === 'hour' ? 'Takes about an hour' : (t.reason || 'Needs a hand');
-            return { item: t, score, reason };
-        })
-        .sort((a, b) => b.score - a.score || String(a.item.title).localeCompare(String(b.item.title)));
-}
-
-/** One club, one idea and one task, with a few spares for "Show another". */
-export function pickFirstSteps({ interests = [], ways = [], ideas = [], clubs = [], tasks = [], userId = null, savedIds = [] } = {}, spares = 4) {
-    const clubsRanked = rankClubs(clubs, { interests, userId }).slice(0, spares + 1);
-    const ideasRanked = rankIdeas(ideas, { interests, userId, savedIds }).slice(0, spares + 1);
-    // Don't suggest a task on the same idea we suggest following, when there is another.
-    const demo = new Set(ideas.filter((i) => i?.is_seed).map((i) => String(i.id)));
-    const tasksAll = rankTasks(tasks.filter((t) => !demo.has(String(t?.idea_id))), { interests, ways });
-    const firstIdea = ideasRanked[0]?.item?.id;
-    const tasksRanked = [...tasksAll.filter((t) => String(t.item.idea_id) !== String(firstIdea)), ...tasksAll.filter((t) => String(t.item.idea_id) === String(firstIdea))]
-        .slice(0, spares + 1);
-    return { clubs: clubsRanked, ideas: ideasRanked, tasks: tasksRanked };
-}
+    const hit = (i) => want.has(themeOfIdea(i));
+    return [...ideas.filter(hit), ...ideas.filter((i) => !hit(i))];
+};
 
 /** Keep picks valid: known ids only, no repeats, within the limits. */
 export function cleanPicks({ interests = [], ways = [] } = {}) {

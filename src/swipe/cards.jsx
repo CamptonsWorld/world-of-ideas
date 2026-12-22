@@ -9,6 +9,7 @@ import {
 import { getCategory, getTheme } from '../data/categories';
 import { Avatar, compact, timeAgo } from '../redesign/ui';
 import { SHOW_EXAMPLE_LABELS } from '../data/exampleLabels.js';
+import VoteCount from '../components/VoteCount';
 
 const SIZE_WORDS = { hour: 'About an hour', day: 'About a day', week: 'About a week', month: 'A month or more' };
 const themeColor = (theme) => getTheme(theme)?.color || null;
@@ -81,7 +82,7 @@ export const IdeaCard = ({ item, a, posinset }) => {
                 </div>
             </div>
             <div className="sw-rail">
-                <RailButton icon={ArrowBigUp} label={voted ? `Remove your vote, ${idea.votes} votes` : `Vote for this idea, ${idea.votes} votes`} count={compact(idea.votes)} pressed={voted} onClick={() => a.vote(item)} />
+                <RailButton icon={ArrowBigUp} label={voted ? `Remove your vote, ${idea.votes} votes` : `Vote for this idea, ${idea.votes || 'no'} votes`} count={idea.votes ? compact(idea.votes) : <VoteCount />} pressed={voted} onClick={() => a.vote(item)} />
                 <RailButton icon={MessageCircle} label={`Comments, ${idea.commentCount || 0}`} count={compact(idea.commentCount || 0)} onClick={() => a.openIdea(item, 'discussion')} />
                 <RailButton icon={saved ? BookmarkCheck : Bookmark} label={saved ? 'Saved. Tap to unsave' : 'Save for later'} count={saved ? 'Saved' : 'Save'} pressed={saved} onClick={() => a.save(item)} />
                 <RailButton icon={Share2} label="Share this idea" count="Share" onClick={() => a.share(item)} />

@@ -9,7 +9,7 @@ import { Page, Section, Stat, Tabs, List, Item, Empty, Tile, Avatar, Button, Lea
 import useOpenIdea from '../useOpenIdea';
 import { openShell } from '../AppShell';
 import { useFeatures } from '../../features';
-import { useI18n } from '../../i18n/index.jsx';
+import { useI18n, useT } from '../../i18n/index.jsx';
 import { YOU_GROUPS, youTiles } from '../../pages';
 import { getMyTodos, todoWhen } from '../../followthrough/todos';
 import { openNotification } from '../../notify/notificationLink';
@@ -28,16 +28,19 @@ const TODO_LOOK = {
 
 const countOf = (u, key) => Number(u?.[`${key}Count`] ?? u?.[`${key}_count`] ?? (Array.isArray(u?.[key]) ? u[key].length : 0)) || 0;
 
-export const IdeaRow = ({ idea, onOpen }) => (
-    <Item
-        lead={idea.title_image || idea.titleImage
-            ? <span className="ds-item-lead"><img src={idea.title_image || idea.titleImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} /></span>
-            : <Lead tone="ideas" icon={Lightbulb} />}
-        title={idea.title}
-        meta={[(idea.type || idea.category) && categoryLabel(idea.type || idea.category), `▲ ${compact(idea.votes)}`, `${compact(idea.commentCount ?? idea.comment_count ?? 0)} comments`, timeAgo(idea.created_at || idea.timestamp)].filter(Boolean).join(' · ')}
-        onClick={() => onOpen(idea)}
-    />
-);
+export const IdeaRow = ({ idea, onOpen }) => {
+    const t = useT();
+    return (
+        <Item
+            lead={idea.title_image || idea.titleImage
+                ? <span className="ds-item-lead"><img src={idea.title_image || idea.titleImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} /></span>
+                : <Lead tone="ideas" icon={Lightbulb} />}
+            title={idea.title}
+            meta={[(idea.type || idea.category) && categoryLabel(idea.type || idea.category), idea.votes ? `▲ ${compact(idea.votes)}` : t('idea.new'), `${compact(idea.commentCount ?? idea.comment_count ?? 0)} comments`, timeAgo(idea.created_at || idea.timestamp)].filter(Boolean).join(' · ')}
+            onClick={() => onOpen(idea)}
+        />
+    );
+};
 
 const YouScreen = () => {
     const { user, ideas, getUserActivity, getGroups, setCurrentPage, viewProfile, setShowMessaging, setIsFormOpen, setDraftTitle, canModerate, isAdmin, isDarkMode, toggleTheme, logout } = useAppContext();

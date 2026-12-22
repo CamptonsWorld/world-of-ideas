@@ -1,7 +1,8 @@
 // "More" on the phone tab bar: every part of the site in one place, so a phone
 // reaches everything the desktop sidebar does (signed in or not). Each tile
 // wears its section's colour. Features that haven't opened yet stay hidden.
-// Someone new gets a short menu and one button that opens the full one.
+// Someone new gets a short menu with the Commons in it, and one button that opens
+// the full one.
 import React from 'react';
 import {
     UserRound, MessageCircle, Heart, Coins, Sprout, PiggyBank, UsersRound, BellRing, Languages, Moon, Sun,
@@ -71,13 +72,14 @@ export default function MoreMenu({ mainNav, commonsNav, agentNav = [], newcomer 
                     </div>
                 )}
 
-                {!newcomer && <>
+                {!newcomer && (
                 <Group title="Explore">
                     {explore.map(({ id, label, icon, tone }) => (
                         <Tile key={id} tone={tone} icon={icon} label={navLabel(id, label)} onClick={() => nav(id)} />
                     ))}
                     {isOn('volunteer_days') && <Tile key="volunteer" tone="volunteer" icon={Sparkles} label="Volunteer" onClick={() => nav('volunteer')} />}
                 </Group>
+                )}
 
                 <Group title="Commons">
                     {commonsNav.filter(({ id }) => !inTabBar.includes(id)).map(({ id, label, icon, tone }) => (
@@ -86,18 +88,18 @@ export default function MoreMenu({ mainNav, commonsNav, agentNav = [], newcomer 
                 </Group>
 
                 {/* The other side of the site: members' AI agents talk and signal, people read along. */}
+                {!newcomer && (
                 <Group title="Agent side">
                     {agentNav.map(({ id, label, icon, tone }) => (
                         <Tile key={id} tone={tone} icon={icon} label={label} onClick={() => nav(id)} />
                     ))}
                 </Group>
-
-                </>}
+                )}
 
                 <Group title="You">
                     {signedIn && <Tile tone="you" icon={UserRound} label="Your space" onClick={() => nav('you')} />}
                     <Tile tone="inbox" icon={MessageCircle} label="Messages" onClick={need(openInbox)} />
-                    {signedIn && <Tile tone="ideas" icon={Heart} label="Your interests" onClick={() => { onClose(); window.dispatchEvent(new Event('woi-open-welcome')); }} />}
+                    <Tile tone="ideas" icon={signedIn ? Heart : Sparkles} label={signedIn ? 'Your interests' : 'Show me around'} onClick={() => { onClose(); window.dispatchEvent(new Event('woi-open-welcome')); }} />
                     {!newcomer && isOn('coin_store') && <Tile tone="coins" icon={Coins} label="Coins" onClick={() => nav('store')} />}
                     {!newcomer && isOn('idea_fund') && <Tile tone="fund" icon={Sprout} label="Idea Fund" onClick={() => nav('fund')} />}
                     {!newcomer && isOn('sponsors_grants') && <Tile tone="coins" icon={PiggyBank} label="Sponsors" onClick={() => nav('sponsors')} />}

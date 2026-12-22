@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HELP_WITH, calendarFile, dayChoices, eventPick, helpGroupOf, isNewcomer, missionPick, pickThree } from '../src/join/picks.js';
-import { rankClubs, rankIdeas, pickFirstSteps } from '../src/onboarding/picks.js';
+import { mixTopics, rankClubs, rankIdeas, rankPeople, topicsFirst } from '../src/onboarding/picks.js';
 import { MAIN_NAV, NEWCOMER_NAV } from '../src/pages.js';
 
 const now = Date.parse('2026-12-22T18:00:00Z');
@@ -98,9 +98,17 @@ test('the calendar file is an all-day entry, or the real times of a volunteer da
   assert.match(calendarFile({ id: 'e1', title: 'Wash', link: '', startsAt: now, endsAt: now + 72e5, now }), /DTSTART:20261222T180000Z\r\nDTEND:20261222T200000Z/);
 });
 
-test('the welcome suggests no demo clubs, ideas or their tasks', () => {
+test('the welcome and Home suggest no demo clubs, ideas or people', () => {
   assert.equal(rankClubs([{ id: 'c1', name: 'Demo club', is_seed: true }, { id: 'c2', name: 'Real club' }]).length, 1);
   assert.deepEqual(rankIdeas([{ id: 'i1', title: 'Demo', is_seed: true }, { id: 'i2', title: 'Real' }]).map((r) => r.item.id), ['i2']);
-  const steps = pickFirstSteps({ ideas: [{ id: 'i1', title: 'Demo', is_seed: true }], tasks: [{ task_id: 't1', idea_id: 'i1', title: 'Demo task' }, { id: 'm1', mission: true, title: 'Litter pick' }] });
-  assert.deepEqual(steps.tasks.map((t) => t.item.title), ['Litter pick']);
+  const people = [{ id: 'me', username: 'Me' }, { id: 'p1', username: 'Demo', is_seed: true }, { id: 'p2', username: 'Followed' }, { id: 'p3', username: 'Rosa', bio: 'Community garden and farm' }, { id: 'p4', username: 'Al' }];
+  assert.deepEqual(rankPeople(people, { interests: ['health'], userId: 'me', following: ['p2'] }).map((r) => r.item.id), ['p3', 'p4']);
+});
+
+test('ideas in the topics they picked come first, taking turns between topics', () => {
+  const ideas = [{ id: 'a', category: 'arts' }, { id: 'e1', category: 'energy' }, { id: 'c1', category: 'infrastructure' }, { id: 'e2', category: 'ecology' }];
+  assert.deepEqual(topicsFirst(ideas, ['planet']).map((i) => i.id), ['e1', 'e2', 'a', 'c1']);
+  assert.deepEqual(topicsFirst(ideas, []).map((i) => i.id), ['a', 'e1', 'c1', 'e2']);
+  const ranked = [ideas[1], ideas[3], ideas[2], ideas[0]].map((item) => ({ item }));
+  assert.deepEqual(mixTopics(ranked, ['planet', 'cities']).map((r) => r.item.id), ['e1', 'c1', 'e2', 'a']);
 });

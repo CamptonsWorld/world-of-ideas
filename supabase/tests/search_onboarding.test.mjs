@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import { normalizeQuery, wordsOf, hitAll, titleScore, localRows, mergeResults, flatten, linkFor, addRecent, KIND_IDS } from '../../src/search/searchCore.js';
-import { clubThemes, rankClubs, rankIdeas, rankTasks, pickFirstSteps, cleanPicks, THEME_IDS, WAY_IDS, WAYS } from '../../src/onboarding/picks.js';
+import { clubThemes, rankClubs, rankIdeas, rankPeople, cleanPicks, THEME_IDS, WAY_IDS, WAYS } from '../../src/onboarding/picks.js';
 import { LENSES } from '../../src/utils/libraryForYou.js';
 
 process.on('uncaughtException', (e) => { console.log('ERROR:', e.message, e.where || '', e.detail || ''); process.exit(2); });
@@ -85,7 +85,7 @@ const clubs = [
     { id: 'g4', name: 'Secret climate cabal', description: 'climate', members: [], join_policy: 'invite' },
 ];
 const rc = rankClubs(clubs, { interests: ['planet'], userId: me });
-ok('club matching their topic comes first', rc[0].item.id === 'g1' && /Climate/.test(rc[0].reason));
+ok('club matching their topic comes first', rc[0].item.id === 'g1' && rc[0].topic === 'planet');
 ok('clubs they are in and invite-only clubs are left out', !rc.some((r) => ['g3', 'g4'].includes(r.item.id)));
 const ideas = [
     { id: 'a', title: 'Solar Commons', category: 'energy', votes: 50 },
@@ -96,17 +96,14 @@ const ideas = [
 const ri = rankIdeas(ideas, { interests: ['planet'], userId: me, savedIds: ['d'] });
 ok('an idea in their topic beats a bigger one outside it', ri[0].item.id === 'a');
 ok('own and saved ideas are left out', !ri.some((r) => ['c', 'd'].includes(r.item.id)));
-const tasks = [
-    { task_id: 't1', idea_id: 'a', title: 'Write the welcome guide', idea_category: 'energy', size: 'week', is_remote: true, skills: ['writing'] },
-    { task_id: 't2', idea_id: 'z', title: 'Map rooftops', idea_category: 'energy', size: 'hour', is_remote: true, skills: ['data'] },
-    { task_id: 't3', idea_id: 'y', title: 'Paint a mural', idea_category: 'arts', size: 'hour', is_remote: false, city: 'Phoenix' },
+const followable = [
+    { id: me, username: 'Me', bio: 'Solar' }, { id: 'u1', username: 'Ana', bio: 'Solar installer' }, { id: 'u2', username: 'Bo', followersCount: 900 },
+    { id: 'u3', username: 'Cy', bio: 'Climate writer' }, { id: 'u4', username: 'Demo', bio: 'Climate', is_seed: true },
 ];
-const rt = rankTasks(tasks, { interests: ['planet'], ways: ['researcher'] });
-ok('tasks that fit their topic and way of helping come first', rt[0].item.task_id === 't2' && rt[0].reason === 'Fits how you like to help');
-const first = pickFirstSteps({ interests: ['planet'], ways: [], ideas, clubs, tasks, userId: me, savedIds: ['d'] });
-ok('first steps give one of each with spares', first.clubs.length >= 1 && first.ideas.length >= 1 && first.tasks.length >= 1);
-ok('the task is from another idea than the one suggested to follow', String(first.tasks[0].item.idea_id) !== String(first.ideas[0].item.id));
-ok('nothing to suggest is fine', pickFirstSteps({}).clubs.length === 0);
+const rp = rankPeople(followable, { interests: ['planet'], userId: me, following: ['u3'] });
+ok('people into their topics come before bigger names', rp[0].item.id === 'u1' && rp[0].topic === 'planet');
+ok('they, the people they follow and demo people are left out', rp.length === 2 && rp[1].item.id === 'u2');
+ok('nothing to suggest is fine', rankPeople().length === 0 && rankClubs().length === 0 && rankIdeas().length === 0);
 ok('picks are cleaned', JSON.stringify(cleanPicks({ interests: ['planet', 'planet', 'wizard'], ways: ['maker', 'developer', 'grower'] })) === JSON.stringify({ interests: ['planet'], ways: ['maker', 'developer'] }));
 
 // ---- database ---------------------------------------------------------------------------
