@@ -27,7 +27,7 @@ test('a visitor sees three real things to join, then ideas, then the globe', asy
 });
 
 test('four rows of ideas come before Swipe and More ideas', async ({ page, isMobile }) => {
-    const many = Array.from({ length: 30 }, (_, n) => ({ ...IDEA, id: `1111${String(n).padStart(4, '0')}-1111-4111-8111-111111111111`, title: `Idea number ${n + 1}`, is_seed: n >= 28 }));
+    const many = Array.from({ length: 30 }, (_, n) => ({ ...IDEA, id: `1111${String(n).padStart(4, '0')}-1111-4111-8111-111111111111`, title: `Idea number ${n + 1}`, is_seed: n >= 20, votes: n >= 20 ? 41 : 0 }));
     await stubSite(page, { flags: { swipe_feed: 'on' }, ideas: many });
     await page.goto('/');
     const list = page.locator('.feed-list .idea-card');
@@ -40,7 +40,11 @@ test('four rows of ideas come before Swipe and More ideas', async ({ page, isMob
         expect(new Set(lefts).size).toBe(3);
         expect(lefts[0]).toBe(Math.round((await page.locator('.jf-card').first().boundingBox()).x));
     }
-    // The featured idea is not repeated under itself, and demo ideas wait.
+    // Example ideas with their numbers and real ones take turns; a real one says "New" until someone votes.
+    await expect(page.locator('.featured-idea-container .action-count').first()).toHaveText('New');
+    for (const [n, votes] of ['41', 'New', '41', 'New'].entries()) await expect(list.nth(n).locator('.action-bar-votes .action-count')).toHaveText(votes);
+    await expect(list.nth(1).locator('.action-items-group')).toHaveText('');
+    // The featured idea is not repeated under itself.
     const top = await page.locator('.featured-idea-title').textContent();
     await expect(list.filter({ has: page.getByText(top, { exact: true }) })).toHaveCount(0);
     await expect(page.getByRole('main').getByText('Search ideas, tags')).toHaveCount(0);

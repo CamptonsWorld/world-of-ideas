@@ -226,6 +226,7 @@ export default {
 
     // Home: the parts around the ideas
     'common.seeAll': 'عرض الكل',
+    'idea.new': 'جديد',
     'home.new': 'هل هذه زيارتك الأولى؟',
     'home.around': 'خذني في جولة',
     'home.minute': 'دقيقة واحدة',

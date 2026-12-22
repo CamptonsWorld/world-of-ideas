@@ -540,22 +540,25 @@ const Feed = ({ simple = false }) => {
             </div>
     );
 
-    // Someone new sees real ideas first, the ones in their topics on top of those.
+    // Someone new gets a real idea on top, then example and real ideas in turn, so the
+    // rows aren't empty while the community is young. Their topics come first in both.
     const newList = simple && activeTab === 'hot' && !searchQuery.trim();
     let shownIdeas = Array.from(new Map(ideasToRender.map((item) => [item.id, item])).values());
     let top = null;
     if (newList) {
         const real = topicsFirst(shownIdeas.filter((i) => i.is_seed === false), interests);
+        const examples = topicsFirst(shownIdeas.filter((i) => i.is_seed !== false), interests);
         const topics = interests.join();
         top = (topRef.current?.topics === topics && real.find((i) => i.id === topRef.current.id)) || real[0] || null;
         if (top) topRef.current = { id: top.id, topics };
-        shownIdeas = showAll ? [...real, ...shownIdeas.filter((i) => i.is_seed !== false)] : real;
+        const rest = real.filter((i) => i !== top || i.id === newlyCreatedIdeaId);
+        shownIdeas = Array.from({ length: Math.max(rest.length, examples.length) }, (_, n) => [examples[n], rest[n]]).flat().filter(Boolean);
     }
     // The featured idea isn't repeated in the first rows right under it.
     const topId = newList ? top?.id : activeTab === 'hot' && !searchQuery.trim() ? featuredId : null;
     if (topId) shownIdeas = shownIdeas.filter((i) => i.id !== topId || i.id === newlyCreatedIdeaId);
     const waiting = newList && shownIdeas.length > 0 ? false : isLoading;
-    const moreIdeas = shownIdeas.length > visibleCount || (newList && !showAll && ideasToRender.length > shownIdeas.length + 1);
+    const moreIdeas = shownIdeas.length > visibleCount;
     const showMore = () => { setVisibleCount((n) => n + firstRows()); setShowAll(true); };
 
     return (

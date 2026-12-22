@@ -226,6 +226,7 @@ export default {
 
     // Home: the parts around the ideas
     'common.seeAll': 'Ona zote',
+    'idea.new': 'Mpya',
     'home.new': 'Mgeni hapa?',
     'home.around': 'Nionyeshe tovuti',
     'home.minute': 'Dakika 1',

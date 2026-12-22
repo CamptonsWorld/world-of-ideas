@@ -226,6 +226,7 @@ export default {
 
     // Home: the parts around the ideas
     'common.seeAll': 'Lihat semua',
+    'idea.new': 'Baru',
     'home.new': 'Baru di sini?',
     'home.around': 'Ajak aku berkeliling',
     'home.minute': '1 menit',

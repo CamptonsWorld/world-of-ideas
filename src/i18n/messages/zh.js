@@ -226,6 +226,7 @@ export default {
 
     // Home: the parts around the ideas
     'common.seeAll': '查看全部',
+    'idea.new': '新',
     'home.new': '第一次来？',
     'home.around': '带我看看',
     'home.minute': '1分钟',

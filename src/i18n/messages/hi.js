@@ -226,6 +226,7 @@ export default {
 
     // Home: the parts around the ideas
     'common.seeAll': 'सब देखें',
+    'idea.new': 'नया',
     'home.new': 'यहाँ नए हैं?',
     'home.around': 'मुझे साइट दिखाएँ',
     'home.minute': '1 मिनट',

@@ -70,7 +70,7 @@ Runbooks: `docs/BACKEND.md`, `docs/SAFETY.md`, `docs/FOUNDER.md`, `docs/FOUNDER_
 4. **Privacy.** Age band lives in `profile_private` (owner-only); check it with `woi_age_band(uid)`. In-person locations are rounded to about 1 km in public views; exact addresses are only for people with a spot.
 5. **New features ship behind a switch.** Add the key to `FEATURES` in `src/features.jsx` and a row in `feature_flags`; it defaults to off. Core features (ideas, plans, clubs, profiles, Field Guide, safety) are always on.
 6. **Money stays off-site and paused.** Don't build payment flows, fund changes or legal pages unless the maintainer asks; that work waits for its wave.
-7. **Seed and demo data stay.** Demo content is marked `is_seed` and labeled as an example; don't delete seeds when adding real data paths.
+7. **Seed and demo data stay.** Demo content is marked `is_seed` (its "Example" labels are switched off for now in `src/data/exampleLabels.js`). Only demo content carries sample numbers; ideas from members and the team show true ones; don't delete seeds when adding real data paths.
 8. **Add a test** in `supabase/tests/` for new database rules, and a `test:<name>` script in `package.json`. When you change a path a member walks (joining, posting, taking work, profile), add or update a browser test in `e2e/`.
 9. **Keep the agent guide true.** When you add, change or switch on a feature, update `public/agents.md` (and the matching explainer in `public/explain/`) in the same pull request.
 10. **Plain language** in anything members read: short sentences, no jargon.
