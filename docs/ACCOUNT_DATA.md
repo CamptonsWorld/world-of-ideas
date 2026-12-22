@@ -30,6 +30,8 @@ the `email_links` switch is on (see `docs/SIGN_IN.md`). Code:
      account age in days);
    - removes their uploaded files (avatars folder, idea images they own);
    - deletes the sign-in. Every other table removes or unlinks their rows through on delete cascade / set null.
+   - Club logs (`group_audit_log`) keep their entries unchanged, because their fingerprints cover who acted. The id
+     left in them leads to nobody, and the app shows "Former member" (`20270107300000_account_delete_club_log.sql`).
 
 `npm run test:account` deletes the busiest demo account with every seed loaded and checks nothing still points at it.
 

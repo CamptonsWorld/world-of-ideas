@@ -254,9 +254,16 @@ export const deleteFile = async (row) => {
 
 // ----------------------------------------------------------- moderation ----
 export const removeContent = (type, id, ruleId, note = '') => rpc('remove_club_content', { p_type: type, p_id: id, p_rule_id: ruleId, p_note: note });
-export const getLog = async (groupId, limit = 60) => unwrap(await supabase.from('group_audit_log')
-    .select(`*, actor:profiles!group_audit_log_actor_id_fkey(${PROFILE})`)
-    .eq('group_id', groupId).order('id', { ascending: false }).limit(limit));
+// Names are looked up separately: the log doesn't link to profiles, so it can keep
+// its entries unchanged when someone deletes their account (they show as Former member).
+export const getLog = async (groupId, limit = 60) => {
+    const rows = unwrap(await supabase.from('group_audit_log').select('*')
+        .eq('group_id', groupId).order('id', { ascending: false }).limit(limit)) || [];
+    const ids = [...new Set(rows.map((r) => r.actor_id).filter(Boolean))];
+    const people = ids.length ? unwrap(await supabase.from('profiles').select(PROFILE).in('id', ids)) || [] : [];
+    const byId = new Map(people.map((p) => [p.id, p]));
+    return rows.map((r) => ({ ...r, actor: r.actor_id ? byId.get(r.actor_id) || { display_name: 'Former member' } : null }));
+};
 
 // The whole log, oldest first, with the fields the browser check needs
 // (src/team/logCheck.js). Up to 5,000 entries.

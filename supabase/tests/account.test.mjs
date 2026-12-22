@@ -76,11 +76,36 @@ const err = await fails(async () => {
 ok('a demo account with ideas, clubs, missions and points deletes cleanly', err === false, err || busiest.display_name);
 ok('no rows still point at the deleted account', await (async () => {
   const links = await q('select * from woi_owner_links()');
-  for (const l of links) {
+  for (const l of links.filter((x) => x.on_delete !== 'keep')) {
     const r = await one(`select count(*)::int n from public.${l.tbl} where ${l.col} = $1`, [busiest.id]);
     if (r.n) { console.log('  left in', l.tbl, l.col, r.n); return false; }
   }
   return true;
 })());
+
+// --- members who started or joined a club -------------------------------------------------
+const [LEAD, JOINER] = ['00000000-0000-4000-8000-00000000c001', '00000000-0000-4000-8000-00000000c002'];
+await addUsers([{ id: LEAD, name: 'Lee' }, { id: JOINER, name: 'Jo' }]);
+const makeClub = async (who, name) => {
+  const g = await as(who, () => one(`insert into groups (name, description, kind, place, leader_id, badge, color, category) values ($1, 'About us', 'local', 'Phoenix, Arizona', $2, 'x', '#15803d', 'Community') returning id`, [name, who]));
+  await as(who, () => q(`insert into group_members (group_id, user_id, role) values ($1, $2, 'leader') on conflict do nothing`, [g.id, who]));
+  return g.id;
+};
+const club = await makeClub(LEAD, 'Encanto Seed Swap');
+await as(JOINER, () => q(`insert into group_members (group_id, user_id, role) values ($1, $2, 'member')`, [club, JOINER]));
+const logOf = async (g) => JSON.stringify(await q('select seq, actor_id, action, hash from group_audit_log where group_id = $1 order by seq', [g]));
+const before = JSON.parse(await logOf(club));
+ok('the club log knows who joined', before.some((r) => r.actor_id === JOINER));
+ok('my data includes what I did in clubs', (await as(JOINER, async () => (await one('select export_my_data() e')).e)).data['group_audit_log (actor_id)']?.length > 0);
+const remove = (who) => fails(async () => { await asService(() => q('select woi_prepare_account_deletion($1, false)', [who])); await db.query('delete from auth.users where id = $1', [who]); });
+const joinerGone = await remove(JOINER);
+ok('someone who joined a club can delete their account', joinerGone === false, joinerGone);
+ok('the club log keeps its old entries exactly', JSON.stringify(JSON.parse(await logOf(club)).slice(0, before.length)) === JSON.stringify(before));
+ok('and still checks out', (await one('select club_log_verify($1) v', [club])).v.ok === true);
+ok('nobody is left behind that id', !(await q('select 1 from profiles where id = $1', [JOINER])).length && !(await q('select 1 from group_members where user_id = $1', [JOINER])).length);
+const leadGone = await remove(LEAD);
+ok('someone who started clubs can delete their account', leadGone === false, leadGone);
+ok('clubs they still led go with it, as the warning says', !(await q('select 1 from groups where id = any($1)', [[club]])).length);
+ok('the log still cannot be edited', /append-only/.test(await fails(() => db.query(`update group_audit_log set action = 'x'`))));
 
 done('account');
