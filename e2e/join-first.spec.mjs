@@ -52,7 +52,7 @@ test('four rows of ideas come before Swipe and More ideas', async ({ page, isMob
     noErrors(page);
 });
 
-test('pins on the Home globe open what they stand for, and the wheel still scrolls the page', async ({ page, isMobile }) => {
+test('the Home globe says what a pin is beside it, and the wheel still scrolls the page', async ({ page, isMobile }) => {
     const pin = { pin_type: 'idea', id: IDEA.id, title: IDEA.title, category: 'urban', kind: null, lat: 52, lng: 5, city: 'Utrecht', is_seed: false };
     await page.emulateMedia({ reducedMotion: 'reduce' }); // a globe that holds still
     await page.addInitScript(() => localStorage.setItem('woi_my_town', JSON.stringify({ lat: 33.45, lng: -112.07, city: 'Phoenix' })));
@@ -65,13 +65,38 @@ test('pins on the Home globe open what they stand for, and the wheel still scrol
     const here = globe.getByRole('button', { name: '3 pins here. Zoom in' });
     await expect(here).toBeVisible();
     if (!isMobile) {
-        await globe.locator('canvas').hover({ position: { x: 60, y: 60 } });
+        await globe.locator('canvas').hover({ position: { x: 250, y: 110 } });
         const from = await page.evaluate(() => window.scrollY);
         await page.mouse.wheel(0, 120);
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(from + 50);
     }
     await here.click();
-    await globe.getByRole('dialog', { name: 'Pins here' }).getByRole('button', { name: MISSIONS[0].title }).click();
+    const spot = globe.getByRole('status');
+    await expect(spot.getByRole('heading', { name: 'In this spot' })).toBeVisible();
+    await expect(spot.getByRole('listitem')).toHaveCount(3);
+    // Switching missions off takes their pins and the list away; the rest of the panel stays.
+    await globe.getByRole('button', { name: /^Missions/ }).click();
+    await expect(here).toHaveCount(0);
+    await expect(spot).toHaveCount(0);
+    await globe.getByRole('button', { name: /^Missions/ }).click();
+    await here.click();
+    await spot.getByRole('button', { name: MISSIONS[0].title }).click();
+    await expect(page).toHaveTitle(/Globe/);
+    noErrors(page);
+});
+
+test('a demo pin on the Home globe is not counted, and offers a copy', async ({ page }) => {
+    const pin = { pin_type: 'mission', id: MISSIONS[4].id, title: 'Demo beach cleanup', subtitle: 'Pier 21', category: 'cleanup', kind: 'volunteer', lat: 45, lng: 5, city: 'Galveston, TX', is_seed: true };
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await stubSite(page, { rpc: { globe_pins: () => [pin, { ...pin, pin_type: 'idea', id: IDEA.id, title: IDEA.title, subtitle: 'One line about it.', lat: 5, lng: 0, is_seed: false }] } });
+    await page.goto('/');
+    const globe = page.getByRole('region', { name: 'Globe of missions and ideas' });
+    await scrollTo(page, globe.locator('canvas'));
+    await expect(globe.getByRole('button', { name: /^Missions Small/ })).toBeVisible();
+    await expect(globe.getByRole('button', { name: /^Ideas · 1/ })).toBeVisible();
+    await globe.getByRole('button', { name: /mission: Demo beach cleanup/ }).dispatchEvent('click');
+    await expect(globe.getByRole('status')).toContainText('Pier 21 · Galveston, TX');
+    await globe.getByRole('status').getByRole('button', { name: 'Run one like this' }).click();
     await expect(page).toHaveTitle(/Globe/);
     noErrors(page);
 });

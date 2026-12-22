@@ -23,7 +23,7 @@ import { useFollow } from '../onboarding/useFollow';
 import { useWelcome } from '../onboarding/welcomeState';
 import { pickThree } from './picks';
 import { getMyTown, loadJoinables, setMyTown } from './api';
-import HomeGlobe, { GLOBE_HEIGHT } from './HomeGlobe';
+import HomeGlobe, { GLOBE_SPACE } from './HomeGlobe';
 import JoinFirst from './JoinFirst';
 import TownRow from './TownRow';
 import WhenNear from './WhenNear';
@@ -39,15 +39,15 @@ function GroupsAndPeople() {
     const { loading, clubs, people } = useSuggestions(interests);
     return (
         <section className="hm-part" aria-labelledby="hm-people">
-            <h2 id="hm-people" className="jf-title">{t('home.people', null, 'Find your people')}</h2>
+            <h2 id="hm-people" className="jf-title">{t('home.people')}</h2>
             {follow.error && <p className="jf-note is-error" role="alert">{follow.error}</p>}
             <div className="hm-two">
                 <div className="ds-card hm-panel">
-                    <div className="hm-panel-head"><h3 className="ds-h3">{t('nav.groups')}</h3><button type="button" className="ds-link" onClick={() => go(setCurrentPage, 'groups')}>{t('common.seeAll', null, 'See all')}</button></div>
+                    <div className="hm-panel-head"><h3 className="ds-h3">{t('nav.groups')}</h3><button type="button" className="ds-link" onClick={() => go(setCurrentPage, 'groups')}>{t('common.seeAll')}</button></div>
                     {!loading && <GroupList clubs={clubs} follow={follow} onStart={(kind) => startGroup(kind, setCurrentPage)} />}
                 </div>
                 <div className="ds-card hm-panel">
-                    <div className="hm-panel-head"><h3 className="ds-h3">{t('nav.people')}</h3><button type="button" className="ds-link" onClick={() => go(setCurrentPage, 'people')}>{t('common.seeAll', null, 'See all')}</button></div>
+                    <div className="hm-panel-head"><h3 className="ds-h3">{t('nav.people')}</h3><button type="button" className="ds-link" onClick={() => go(setCurrentPage, 'people')}>{t('common.seeAll')}</button></div>
                     <PeopleList people={people} follow={follow} onOpen={(id) => setSelectedProfileUserId(String(id))} />
                 </div>
             </div>
@@ -69,7 +69,12 @@ export default function HomeScreen({ onPost, newHere }) {
         loadJoinables().then((r) => { if (live) setRows(r); });
         return () => { live = false; };
     }, [user?.id]);
-    const { picks, more } = useMemo(() => pickThree({ ...(rows || {}), ideas: ideas || [], origin: town, turn, userId: user?.id }), [rows, ideas, town, turn, user?.id]);
+    // Three on the cards at the top, and the three after them beside the globe.
+    const { picks, more, next } = useMemo(() => {
+        const at = (n) => pickThree({ ...(rows || {}), ideas: ideas || [], origin: town, turn: n, userId: user?.id });
+        const now = at(turn);
+        return { ...now, next: now.more ? at(turn + 1).picks.filter((p) => !now.picks.some((x) => x.id === p.id)) : [] };
+    }, [rows, ideas, town, turn, user?.id]);
     const pickTown = (next) => { setMyTown(next); setTown(next); setTurn(0); };
 
     const home = !selectedIdea;
@@ -81,8 +86,8 @@ export default function HomeScreen({ onPost, newHere }) {
                     <TownRow town={town} onTown={pickTown} />
                     {!finished && (
                         <button type="button" className="hm-around" onClick={openWelcome}>
-                            <Sparkles size={16} aria-hidden="true" /> <span><strong>{t('home.new', null, 'New here?')}</strong> {t('home.around', null, 'Show me around')}</span>
-                            <span className="hm-around-time">{t('home.minute', null, '1 minute')}</span><ArrowRight size={16} aria-hidden="true" />
+                            <Sparkles size={16} aria-hidden="true" /> <span><strong>{t('home.new')}</strong> {t('home.around')}</span>
+                            <span className="hm-around-time">{t('home.minute')}</span><ArrowRight size={16} aria-hidden="true" />
                         </button>
                     )}
                 </div>
@@ -91,7 +96,7 @@ export default function HomeScreen({ onPost, newHere }) {
             {home && !newHere && <FlagshipBanner />}
             {/* Always in the same place: Feed also draws the open idea. */}
             <Feed simple={newHere} />
-            {home && <WhenNear height={GLOBE_HEIGHT + 120}><HomeGlobe town={town} picks={picks} /></WhenNear>}
+            {home && <WhenNear height={GLOBE_SPACE}><HomeGlobe town={town} onTown={pickTown} picks={picks} next={next} /></WhenNear>}
             {home && (onPost || canSpot) && (
                 <section className="hm-part home-hero" aria-labelledby="hm-turn">
                     <h2 id="hm-turn" className="jf-title">{t('join.ownIdea')}</h2>

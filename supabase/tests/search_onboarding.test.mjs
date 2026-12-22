@@ -85,7 +85,7 @@ const clubs = [
     { id: 'g4', name: 'Secret climate cabal', description: 'climate', members: [], join_policy: 'invite' },
 ];
 const rc = rankClubs(clubs, { interests: ['planet'], userId: me });
-ok('club matching their topic comes first', rc[0].item.id === 'g1' && /Climate/.test(rc[0].reason));
+ok('club matching their topic comes first', rc[0].item.id === 'g1' && rc[0].topic === 'planet');
 ok('clubs they are in and invite-only clubs are left out', !rc.some((r) => ['g3', 'g4'].includes(r.item.id)));
 const ideas = [
     { id: 'a', title: 'Solar Commons', category: 'energy', votes: 50 },
@@ -101,7 +101,7 @@ const followable = [
     { id: 'u3', username: 'Cy', bio: 'Climate writer' }, { id: 'u4', username: 'Demo', bio: 'Climate', is_seed: true },
 ];
 const rp = rankPeople(followable, { interests: ['planet'], userId: me, following: ['u3'] });
-ok('people into their topics come before bigger names', rp[0].item.id === 'u1' && rp[0].reason === 'Into Climate & nature');
+ok('people into their topics come before bigger names', rp[0].item.id === 'u1' && rp[0].topic === 'planet');
 ok('they, the people they follow and demo people are left out', rp.length === 2 && rp[1].item.id === 'u2');
 ok('nothing to suggest is fine', rankPeople().length === 0 && rankClubs().length === 0 && rankIdeas().length === 0);
 ok('picks are cleaned', JSON.stringify(cleanPicks({ interests: ['planet', 'planet', 'wizard'], ways: ['maker', 'developer', 'grower'] })) === JSON.stringify({ interests: ['planet'], ways: ['maker', 'developer'] }));

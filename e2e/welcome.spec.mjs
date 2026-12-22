@@ -62,7 +62,7 @@ test('joining makes a visitor\u2019s picks real, once', async ({ page }) => {
         localStorage.setItem('woi_welcome_guest_v1', JSON.stringify({ interests: ['community'], finished: true, ideas: [{ id: idea }], clubs: [{ id: club }], people: [{ id: person }] }));
     }, [IDEA.id, CREW.id, ROSA.id]);
     await page.goto('/');
-    await expect(page.getByRole('alert').filter({ hasText: 'We kept what you picked: 1 idea, 1 person, 1 club.' })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'We kept what you picked: 1 idea, 1 club and 1 person.' })).toBeVisible();
     const tables = writes.map((w) => w.table);
     expect(clubs).toEqual([CREW.id]);
     for (const table of ['saved_ideas', 'follows', 'member_onboarding']) expect(tables.filter((t) => t === table), table).toHaveLength(1);
@@ -115,5 +115,23 @@ test('the Commons row on Home opens an open poll, and invites where nothing is t
     await expect(row.getByRole('button', { name: /start the first conversation/ })).toBeVisible();
     await row.getByRole('button', { name: new RegExp(POLL.question.replace('?', '')) }).click();
     await expect(page).toHaveTitle(/Polls/);
+    noErrors(page);
+});
+
+test('Home and the welcome speak the reader\u2019s language', async ({ page }) => {
+    await site(page);
+    await page.goto('/?lang=es');
+    await page.getByRole('button', { name: /Enséñame el sitio/ }).click();
+    const box = page.getByRole('dialog');
+    await box.getByRole('button', { name: 'Comunidad', exact: true }).click();
+    await box.getByRole('button', { name: 'Muéstrame ideas' }).click();
+    await box.getByRole('button', { name: `Seguir a ${IDEA.title}` }).click();
+    await box.getByRole('button', { name: 'Siguiente' }).click();
+    await box.getByRole('button', { name: 'Seguir a Rosa' }).click();
+    await box.getByRole('button', { name: 'Siguiente' }).click();
+    await expect(box).toContainText('Elegiste 1 idea y 1 persona.');
+    await box.getByRole('button', { name: 'Primero quiero mirar' }).click();
+    await scrollTo(page, page.getByRole('heading', { name: 'Los bienes comunes' }));
+    await expect(page.getByRole('heading', { name: 'Encuentra a tu gente' })).toBeVisible();
     noErrors(page);
 });

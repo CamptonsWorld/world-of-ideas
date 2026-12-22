@@ -1,5 +1,6 @@
 // Suggestions for the welcome and for Home: from the topics someone picks, the
 // ideas, clubs and people to show them first. Real ones only, never demo rows.
+// Each result carries the `topic` that matched, so the page can say why.
 // Pure functions, no React, so `npm run test:search` runs the same code.
 import { THEMES, getCategory } from '../data/categories.js';
 
@@ -61,7 +62,6 @@ export function clubThemes(club) {
         .map((x) => x.t);
 }
 
-const themeLabel = (id) => THEMES.find((t) => t.id === id)?.label || id;
 const memberIds = (club) => (Array.isArray(club?.members) ? club.members.map((m) => String(m?.user_id ?? m?.id ?? m)) : []);
 const memberCount = (club) => (Array.isArray(club?.members) ? club.members.length : Number(club?.member_count ?? 0) || 0);
 
@@ -75,7 +75,7 @@ export function rankClubs(clubs = [], { interests = [], userId = null } = {}) {
             const matched = themes.filter((t) => want.has(t));
             const score = matched.length * 10 + (themes[0] && want.has(themes[0]) ? 4 : 0)
                 + logPop(memberCount(c), 4, 12) + (c.join_policy === 'request' ? -3 : 2);
-            return { item: c, score, reason: matched.length ? `Because you picked ${themeLabel(matched[0])}` : '' };
+            return { item: c, score, topic: matched[0] || '' };
         })
         .sort((a, b) => b.score - a.score || String(a.item.name).localeCompare(String(b.item.name)));
 }
@@ -96,7 +96,7 @@ export function rankIdeas(ideas = [], { interests = [], userId = null, savedIds 
                 + logPop(votes, 3, 18)
                 + (['planned', 'active'].includes(i.stage) ? 4 : 0)
                 + (i.title_image || i.thumbnail_url || i.image ? 1 : 0);
-            return { item: i, score, reason: hit ? `Because you picked ${themeLabel(theme)}` : '' };
+            return { item: i, score, topic: hit ? theme : '' };
         })
         .sort((a, b) => b.score - a.score || String(a.item.title).localeCompare(String(b.item.title)));
 }
@@ -118,7 +118,7 @@ export function rankPeople(people = [], { interests = [], userId = null, followi
             const text = `${lc(p.bio)} ${lc(p.job || p.jobTitle)} ${[...(p.expertise || []), ...(p.skills || [])].map(lc).join(' ')}`;
             const theme = interests.find((t) => (THEME_WORDS[t] || []).some((w) => hasWord(text, w)));
             const score = (theme ? 10 : 0) + (p.bio ? 4 : 0) + logPop(p.followersCount ?? p.followers_count, 2, 8) + logPop(p.submissions, 2, 6);
-            return { item: p, score, reason: theme ? `Into ${themeLabel(theme)}` : '' };
+            return { item: p, score, topic: theme || '' };
         })
         .sort((a, b) => b.score - a.score || String(a.item.username).localeCompare(String(b.item.username)));
 }

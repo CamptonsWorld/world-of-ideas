@@ -10,18 +10,20 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { usePlans } from '../context/PlansContext';
 import { Notice } from '../redesign/ui';
+import { useI18n } from '../i18n/index.jsx';
+import { countOf, listOf } from '../i18n/words';
 import { applyGuestPicks, loadOnboarding, saveOnboarding } from './api';
 import { pendingGuest, setMember, setVisitor, updateGuest } from './welcomeState';
 import { hasWanted } from '../join/api';
 import { noteJoined } from '../join/joined';
 
 const WelcomeFlow = lazy(() => import('./WelcomeFlow'));
-const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
 
 export default function Onboarding() {
     const app = useAppContext();
     const { user, loading, currentPage, selectedIdea, selectedProfileUserId, isFormOpen, showMessaging } = app;
     const { ageBand } = usePlans();
+    const { t, lang } = useI18n();
     const userId = user?.id || null;
     const [status, setStatus] = useState(null); // { userId, finished, interests, ways }
     const [open, setOpen] = useState(false);
@@ -66,8 +68,8 @@ export default function Onboarding() {
         (async () => {
             const done = await applyGuestPicks(userId, guest, appRef.current);
             if (!status.finished) await saveOnboarding(userId, { interests: topics, ways: status.ways, took: { ...done, before_joining: true }, done: 'completed' });
-            const said = [done.ideas && many(done.ideas, 'idea', 'ideas'), done.people && many(done.people, 'person', 'people'), done.clubs && many(done.clubs, 'club', 'clubs')].filter(Boolean);
-            if (said.length) setNotice(`You’re in. We kept what you picked: ${said.join(', ')}.`);
+            const said = [['idea', done.ideas], ['club', done.clubs], ['person', done.people]].filter(([, n]) => n).map(([kind, n]) => countOf(t, `count.${kind}`, n, lang));
+            if (said.length) setNotice(t('welcome.kept', { list: listOf(said, lang) }));
             if (done.clubs) noteJoined();
         })();
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -77,8 +79,8 @@ export default function Onboarding() {
     const calm = !joinedNow && currentPage === 'home' && !selectedIdea && !selectedProfileUserId && !isFormOpen && !showMessaging;
     useEffect(() => {
         if (!ready || status.finished || open || !calm || pendingGuest()) return undefined;
-        const t = setTimeout(() => setOpen(true), 900);
-        return () => clearTimeout(t);
+        const timer = setTimeout(() => setOpen(true), 900);
+        return () => clearTimeout(timer);
     }, [ready, status?.finished, open, calm]);
 
     const done = ({ how, interests, took, seconds }) => {

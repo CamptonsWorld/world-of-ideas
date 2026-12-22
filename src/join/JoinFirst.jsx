@@ -14,21 +14,26 @@ import './join.css';
 
 const TONES = { cleanup: 'volunteer', neighbors: 'people', town: 'needs', home: 'inbox' };
 const EFFORT_KEYS = { hour: 'join.hour', day: 'join.day', week: 'join.week' };
-const emojiOf = (p) => (p.kind === 'idea' ? '💡' : p.kind === 'event' ? kindInfo(p.category).emoji : (MISSION_CATEGORIES[p.category] || MISSION_CATEGORIES.other).emoji);
+export const emojiOf = (p) => (p.kind === 'idea' ? '💡' : p.kind === 'event' ? kindInfo(p.category).emoji : (MISSION_CATEGORIES[p.category] || MISSION_CATEGORIES.other).emoji);
 const firstLine = (text) => String(text || '').replace(/[#*_>`]/g, '').split(/\n/).map((s) => s.trim()).find(Boolean) || '';
 
-function PickCard({ pick, busy, onJoin, onOpen }) {
-    const { t, lang } = useI18n();
+/** When, where and how long, in one line. */
+export function factsOf(pick, t, lang) {
+    if (pick.kind === 'idea') return t('join.idea');
     const when = pick.startsAt ? new Date(pick.startsAt).toLocaleString(lang, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
     const where = { yours: t('join.yours'), online: t('join.online') }[pick.where] || pick.place;
     const until = !when && pick.ends ? new Date(pick.ends).toLocaleDateString(lang, { month: 'short', day: 'numeric' }) : null;
-    const facts = [when, where, pick.effort && t(EFFORT_KEYS[pick.effort]), until && t('join.until', { date: until })].filter(Boolean);
+    return [when, where, pick.effort && t(EFFORT_KEYS[pick.effort]), until && t('join.until', { date: until })].filter(Boolean).join(' · ');
+}
+
+function PickCard({ pick, busy, onJoin, onOpen }) {
+    const { t, lang } = useI18n();
     return (
         <article className="ds-card jf-card" data-tone={TONES[pick.group] || 'ideas'}>
             <span className="jf-emoji" aria-hidden="true">{emojiOf(pick)}</span>
             <div className="jf-card-text">
                 <h3 className="ds-h3" dir="auto"><button type="button" onClick={() => onOpen(pick)}>{pick.title}</button></h3>
-                <p className="jf-facts">{pick.kind === 'idea' ? t('join.idea') : facts.join(' · ')}</p>
+                <p className="jf-facts">{factsOf(pick, t, lang)}</p>
                 <p className="jf-line" dir="auto">{firstLine(pick.text)}</p>
             </div>
             <div className="jf-card-foot">

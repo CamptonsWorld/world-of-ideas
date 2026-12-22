@@ -566,7 +566,7 @@ const Feed = ({ simple = false }) => {
                 <div className="feed-toolbar is-simple">
                     <h2 className="feed-toolbar-title is-kept">{t('join.ideas')}</h2>
                     <button type="button" className="ds-link" onClick={() => window.dispatchEvent(new Event('woi-open-welcome'))}>
-                        {interests.length ? t('home.topicsChange', null, 'Change topics') : t('home.topics', null, 'Pick topics')}
+                        {interests.length ? t('home.topicsChange') : t('home.topics')}
                     </button>
                 </div>
             ) : (
@@ -757,7 +757,7 @@ const Feed = ({ simple = false }) => {
             {activeTab !== 'needs' && activeTab !== 'groups' && viewMode === 'ideas' && !waiting && (swipeOn || moreIdeas) && (
                 <div className="jf-more feed-next">
                     {swipeOn && <Button onClick={() => { setCurrentPage('swipe'); window.scrollTo(0, 0); }}><GalleryVerticalEnd size={16} aria-hidden="true" /> {t('join.swipe')}</Button>}
-                    {moreIdeas && <Button kind="primary" onClick={showMore}>{t('join.moreIdeas', null, 'More ideas')}</Button>}
+                    {moreIdeas && <Button kind="primary" onClick={showMore}>{t('join.moreIdeas')}</Button>}
                 </div>
             )}
         </div >

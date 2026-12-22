@@ -3,21 +3,19 @@
 // real when they join (welcomeState.js).
 import { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { useI18n } from '../i18n/index.jsx';
 import { askToJoin } from '../auth/joinPrompt';
 import { noteJoined } from '../join/joined';
 import { toggleGuest, useWelcome } from './welcomeState';
 
 const LIST = { idea: 'ideas', club: 'clubs', person: 'people' };
-const REASON = {
-    idea: 'Join to follow this idea. It’s free.',
-    club: 'Join to be part of this group. It’s free.',
-    person: 'Join to follow people and see what they build. It’s free.',
-};
+const REASON = { idea: 'welcome.askIdea', club: 'welcome.askClub', person: 'welcome.askPerson' };
 const has = (list, id) => (list || []).map(String).includes(String(id));
 
 // `ask`: a visitor's tap opens the Join sheet right away (Home). The welcome asks once, at the end.
 export function useFollow({ ask = false } = {}) {
     const { user, savedIdeaIds, saveIdea, joinGroup, followUser } = useAppContext();
+    const { t } = useI18n();
     const guest = useWelcome();
     const [joined, setJoined] = useState({}); // club id -> 'joined' | 'requested'
     const [busy, setBusy] = useState('');
@@ -35,7 +33,7 @@ export function useFollow({ ask = false } = {}) {
         if (!user) {
             const adding = !stateOf(kind, item);
             toggleGuest(LIST[kind], { id: item.id, name: item.title || item.name || item.username });
-            if (ask && adding) askToJoin(REASON[kind]);
+            if (ask && adding) askToJoin(t(REASON[kind]));
             return;
         }
         if (busy || (kind === 'club' && stateOf(kind, item))) return;
@@ -44,7 +42,7 @@ export function useFollow({ ask = false } = {}) {
             const res = await (kind === 'idea' ? saveIdea(item.id) : kind === 'person' ? followUser(item.id) : joinGroup(item.id, user.id));
             if (res && res.success === false) throw new Error(res.reason);
             if (kind === 'club') { setJoined((j) => ({ ...j, [item.id]: res?.requested ? 'requested' : 'joined' })); if (!res?.requested) noteJoined(); }
-        } catch (e) { setError(e?.message || 'That didn’t work. Try again in a minute.'); }
+        } catch (e) { setError(e?.message || t('welcome.failed')); }
         setBusy('');
     };
 
