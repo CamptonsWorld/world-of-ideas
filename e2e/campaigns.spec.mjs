@@ -33,7 +33,7 @@ test('a share link opens the goal, its projects and the full guide, with sources
     await expect(page.getByText('No towns yet. Yours could be the first.')).toBeVisible();
     const guide = page.getByRole('region', { name: 'Full guide: Micro-home village' });
     await expect(guide.getByRole('tabpanel', { name: 'Steps' })).toBeVisible();
-    for (const [tab, words] of [['Pay for it', 'How to pay for it'], ['Legal', 'It isn’t legal advice'], ['Get people moving', ''], ['What to post', 'Short videos to film'], ['Rewards', '']]) {
+    for (const [tab, words] of [['Pay for it', 'Money open now and next'], ['Who to email', 'Emails to copy'], ['Legal', 'It isn’t legal advice'], ['Get people moving', ''], ['What to post', 'Short videos to film'], ['Rewards', '']]) {
         await guide.getByRole('tab', { name: tab }).click();
         await expect(guide.getByRole('tabpanel', { name: tab })).toContainText(words);
     }
