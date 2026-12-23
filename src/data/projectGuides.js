@@ -1,4 +1,4 @@
-// The full guides for the three projects that end hunger and houselessness in one
+// The full guides for the projects that end hunger and houselessness in one
 // town: what to do in order, what it costs, how to pay for it, the legal side, how
 // to get people moving, what to post, and what people get back.
 // Shown on each core campaign page (src/causes/CorePage.jsx) and inside a group
@@ -18,6 +18,12 @@ export const SOURCES = {
     boise: src('City of Boise, tiny houses', 'https://cityofboise.org/departments/planning-and-development-services/building/tiny-houses/'),
     wood: src('Earth911, pallet wood', 'https://earth911.com/living-well-being/health/how-to-safely-use-pallet-wood/'),
     byname: src('Bloomberg Cities, functional zero', 'https://bloombergcities.jhu.edu/news/reaching-functional-zero-homelessness-heres-how-communities-are-getting-there'),
+    preapproved: src('Arizona law 9-461.20', 'https://www.azleg.gov/ars/9/00461-20.htm'),
+    phxcode: src('City of Phoenix, building code', 'https://www.phoenix.gov/administration/departments/pdd/tools-resources/codes-ordinance/building-code.html'),
+    earthcost: src('Arizona Agenda, December 2025', 'https://www.arizonaagenda.com/p/dirt-cheap-housing-literally'),
+    tempe: src('Maricopa County, Tempe Micro Estates', 'https://www.maricopa.gov/CivicAlerts.aspx?AID=2662'),
+    phxmoney: src('City of Phoenix, October 2026', 'https://www.phoenix.gov/newsroom/housing-news/phoenix-city-council-expands-affordable-housing-by-approving-hou.html'),
+    canelo: src('The Canelo Project', 'https://caneloproject.com/'),
     ncstate: src('NC State Extension', 'https://content.ces.ncsu.edu/funding-and-resources'),
     aces: src('Alabama Extension, starting a garden', 'https://www.aces.edu/blog/topics/business-community-urban/a-guide-to-starting-a-community-garden/'),
     epa: src('EPA, gardens on old sites', 'https://www.epa.gov/brownfields/steps-creating-community-garden-or-expand-urban-agriculture-brownfields-site'),
@@ -126,6 +132,58 @@ export const PROJECTS = [
             video('The size of a home', ['Tape out 8 by 12 feet on a parking lot', 'Put in a bed, a shelf and a lamp', 'A neighbor walks in and stops talking', '“It’s this small. It’s this possible.”']),
         ],
         event: { title: 'Build day: beds and planters', bring: 'Closed shoes, gloves, water and one friend' },
+    },
+    // =================================================================================================
+    {
+        key: 'earth', slug: 'earth-homes', group: 'earth-homes', emoji: '🧱', name: 'Earth homes',
+        size: 'Start with one home of about 600 sq ft', time: 'Months for the plan and permits, then weeks of wall building in dry weather',
+        intro: 'Solid homes with thick walls of clay and straw. Neighbors can do much of the wall work. The first one takes the longest. After that, the plan is there for everyone.',
+        stages: [
+            stage('team', 'Find two people first', 'Month 1', 'You need one engineer or architect, and one charity that can hold the money, the land and the insurance. Nothing else matters until you have both.', ['Ask ten builders, teachers and engineers for one name each', 'Ask three charities, churches or land trusts', 'Say plainly what you don’t have yet']),
+            stage('residents', 'Ask who will live there', 'Month 1', 'Talk with people who need a home and the groups that already help them. The charity decides who lives there, by fair rules written down before you build.', ['Invite two people who’ve been without a home to help lead', 'Ask what the home must have: steps, a bath, room for a pet', 'Write down how the home stays affordable for the next person']),
+            stage('plan', 'Pick one small plan', 'Months 2 and 3', 'A simple box with a wide roof is easiest to build and approve. Let the engineer choose the wall for your weather and soil.', ['Ask if your town has a preapproved plan program and who can submit', 'Ask which wall your code already covers: straw-clay, straw bale, cob or adobe', 'Get a written price for drawings with an engineer’s seal']),
+            stage('practice', 'Build a practice wall', 'One Saturday', 'Build a garden wall or a bench first. Everyone learns, and the engineer sees your mix. It isn’t part of a home.', ['Get the owner’s written yes', 'Have someone who’s done it before teach the mix', 'Film the same spot before and after']),
+            stage('land', 'Get the land in writing', 'Months 3 to 6', 'Look for a lot with water, sewer and power at the street. A backyard, a church lot, a city lot or a land trust can all work.', ['Ask the city for a list of land it owns', 'Ask a community land trust how it keeps homes affordable', 'Call 811 before anyone digs']),
+            stage('permit', 'Get the plan approved', 'Months 4 to 9', 'The engineer or architect submits the plan. The city’s answer decides when you build, so don’t set a date before it.', ['Submit the plan and answer every comment', 'Ask how many inspections there are and when', 'Ask an insurer about the walls before you start']),
+            stage('build', 'Build it in dry weather', 'A few weeks, plus drying time', 'Put the base and roof up first, then pack the walls under cover. Licensed people do the wiring, pipes and roof.', ['Keep straw and walls dry the whole time', 'Give each team one wall and one skilled lead', 'Wear a dust mask when you mix dry clay']),
+            stage('share', 'Move in, then give it away', 'After the final inspection', 'Someone moves in only after the inspector signs off. Then share the plan, the real costs and the mistakes with the next town.', ['Celebrate with the person’s okay, and don’t show their face or address', 'Post what every part really cost', 'Help one other town start']),
+        ],
+        costs: [
+            cost('Straw bale materials', '$15 to $40 a sq ft', 'A rough estimate from Arizona locals. No pipes or power.', 'earthcost'),
+            cost('Adobe materials', '$15 to $25 a sq ft', 'Same source. The work is slow and heavy.', 'earthcost'),
+            cost('Wood frame materials, to compare', '$50 to $100 a sq ft', 'Same source.', 'earthcost'),
+            cost('A well, if there’s no water at the street', '$30,000 to $80,000', 'This is why land with pipes nearby matters so much.', 'earthcost'),
+            cost('13 finished homes of 600 sq ft, land and pipes too', 'About $255,000 each', 'Regular homes in Tempe, Arizona: $3,314,499 for all 13.', 'tempe'),
+        ],
+        costNote: 'Cheap walls don’t make a cheap home. Land, plans, pipes, power and the roof cost more than the clay. Free land and donated trades save the most.',
+        fund: [
+            item('Split the house into parts', 'Ask one giver for each part: the plan, the land, the base, the roof, the pipes, the windows. Nobody is asked for a whole house.'),
+            item('Ask the city for the plan and the land', 'Phoenix set aside $1 million for preapproved plans that are free to owners, and $4 million to build homes on city land. Ask what your city has.', 'phxmoney'),
+            item('Ask a land trust', 'A community land trust keeps the land so the home stays affordable. In Tempe, 13 small homes sit on a 99-year land trust.', 'tempe'),
+            item('Ask trades for one day', 'One day from an electrician, a plumber and a roofer is worth more than most cash gifts. Get their license number and thank them by name if they like.'),
+            item('Teach it', 'Your charity can sell seats at a weekend wall class with a skilled teacher. People already pay to learn this.', 'canelo'),
+            ...MONEY_HOME,
+        ],
+        legal: [
+            item('Preapproved plans', 'In Arizona, a city can’t limit who submits a plan to its preapproved plan program, and it must post the plans it approves. Other Arizona cities may use them too. You still need a permit for each home.', 'preapproved'),
+            item('Which walls the code covers', 'Phoenix’s home code includes the chapters on light straw-clay (BI) and straw bale (BJ). It doesn’t list cob (BK). A wall outside the code usually needs its own engineered design. Your town may differ, so ask.', 'phxcode'),
+            item('No permit, no home', 'Some rural counties let owners build with fewer inspections. That can make loans, insurance and selling hard. Don’t use it for a home you give to someone else.'),
+            item('Fair housing', 'The rules for who gets the home must be fair and written down. The charity applies them, not the builders. Have a lawyer read them.'),
+            item('Taxes for the person moving in', 'A free or cheap home can affect taxes and benefits. Have the charity check before anyone signs.'),
+            ...LEGAL_ALL,
+        ],
+        posts: [
+            'We want to give away a house plan. First we need one engineer. Who do you know?',
+            'This wall is clay and straw. It started this morning as a pile on the ground.',
+            'You don’t need to know how to build. Can you stomp in mud? Saturday at 9.',
+            'We need one lot with water at the street. Do you know who owns one? Tag them.',
+            'One plan. One home. Then any town can use it. Here’s how far we are.',
+        ],
+        videos: [
+            video('Mud to wall, ten seconds', ['A pile of clay and straw on a tarp', 'Bare feet mixing it, one laugh', 'The same spot at noon: a wall', '“Next Saturday, 9 o’clock. Bring one friend.”']),
+            video('Who do you know?', ['One person holds up a hand-drawn house plan', '“We want to give this away.”', '“An engineer has to stamp it first.”', '“Send this to one person who builds for a living.”']),
+        ],
+        event: { title: 'Build a practice wall', bring: 'Old clothes, closed shoes, gloves, water and one friend' },
     },
     // =================================================================================================
     {

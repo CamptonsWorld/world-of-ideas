@@ -41,6 +41,21 @@ test('a share link opens the goal, its projects and the full guide, with sources
     noErrors(page);
 });
 
+test('earth homes: its own page, guide and open money, with no way to pay here', async ({ page }) => {
+    await stubSite(page, { rpc: site() });
+    await page.goto('/go/earth-homes');
+    await expect(page.getByRole('heading', { level: 1, name: 'Build Earth Homes' })).toBeVisible();
+    const guide = page.getByRole('region', { name: 'Full guide: Earth homes' });
+    await expect(guide.getByText('Find two people first')).toBeVisible();
+    await guide.getByRole('tab', { name: 'Pay for it' }).click();
+    await expect(guide.getByText('Split the house into parts')).toBeVisible();
+    await guide.getByRole('tab', { name: 'Legal' }).click();
+    await expect(guide.getByRole('link', { name: 'Arizona law 9-461.20' })).toHaveAttribute('href', /azleg\.gov/);
+    await expect(page.locator('.cb-core').getByRole('link', { name: /donate|give now/i })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    noErrors(page);
+});
+
 test('a visitor answers five questions, and it is all still there to send after joining', async ({ page }) => {
     await stubSite(page, { rpc: site() });
     await page.goto('/?page=causes&core=food-gardens');

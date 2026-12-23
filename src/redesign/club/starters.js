@@ -12,7 +12,7 @@ const PRIVATE = ['Keep private details private', 'This page is public. No phone 
 const NEIGHBORS = ['We work on places, not politics', 'Talk about the street, the park or the shelf. Leave candidates and parties for somewhere else.'];
 
 export const STARTERS = [
-    // The three projects that end hunger and houselessness (src/data/projectGuides.js).
+    // The projects that end hunger and houselessness (src/data/projectGuides.js).
     // `project` gives the club its Project tab with the full guide.
     {
         id: 'free-grocery', project: 'store', label: 'Free grocery store', emoji: '🛒', color: '#1f6f78', category: 'Health & food',
@@ -45,6 +45,17 @@ export const STARTERS = [
             description: 'We build beds and planters from safe, heat-treated pallets and plan our first home around one table. A skilled lead works with each team.\n\nPlease bring one friend.',
             bring: 'Closed shoes, gloves and water. Eye protection if you have it.',
             safety: 'Eye protection and gloves on. Only pallets stamped HT, never ones that are stained or stamped MB. The team lead runs the power tools.',
+        },
+    },
+    {
+        id: 'earth-homes', project: 'earth', label: 'Earth home builders', emoji: '🧱', color: '#a65f34', category: 'Community',
+        about: 'We build with clay and straw, starting with one practice wall. Next comes one approved plan, one real home, and a plan any town can use. Beginners welcome.',
+        rules: [EVERYONE, ['People who need a home help lead', 'They decide with us what gets built and how it runs.'], ['Practice walls first', 'Nobody lives in anything we build until an engineer has designed it and the inspector has signed off.']],
+        event: {
+            kind: 'build', title: 'Wall day: clay and straw', hours: 2, spots: 12,
+            description: 'We mix clay and straw and build one practice wall or bench together. Someone who has done it before shows us how.\n\nPlease bring one friend.',
+            bring: 'Old clothes, closed shoes, gloves and water.',
+            safety: 'We only build where the owner has said yes in writing, and call 811 before digging. Wear a dust mask near dry clay and eye protection when mixing. This is a garden wall, not part of a home. Take breaks in the shade.',
         },
     },
     {
