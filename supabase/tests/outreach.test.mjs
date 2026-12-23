@@ -28,6 +28,7 @@ ok('an older change loses', (await sync(BOSS, 0, [person('Old', T - 5)])).rows[0
 ok('a later change wins', (await sync(BOSS, r1.rev, [person('Ada L', T + 5)])).rows[0].data.name === 'Ada L');
 await sync(BOSS, 0, [person('Future', Date.now() + 9e9)]);
 ok('a clock that runs ahead does not win forever', (await one(`select changed_ms from outreach_docs where id = 'p1'`)).changed_ms <= Date.now() + 5000);
+ok('programs are kept', (await sync(BOSS2, 0, [{ col: 'programs', id: 'g1', data: { name: 'Homes', steps: [] }, t: T }])).rows.length === 1);
 ok('unknown kinds are refused', !!(await fails(() => sync(BOSS, 0, [{ col: 'secrets', id: 'a', data: {}, t: T }]))));
 ok('too many at once are refused', /500/.test(await fails(() => sync(BOSS, 0, Array.from({ length: 501 }, (_, i) => ({ col: 'people', id: 'x' + i, data: {}, t: T }))))));
 
