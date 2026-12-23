@@ -5,14 +5,54 @@ import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import { Button, Tabs } from '../redesign/ui';
 import { LEGAL_NOTE, PEOPLE, POST_RULES, REWARDS, REWARD_RULES, SOURCES } from '../data/projectGuides.js';
+import { CHECKED, EMAIL_RULES, SPRINT, WATCH_FOR, emailsFor, jobList, jobsFor, moneyFor } from '../data/openMoney.js';
 import { CopyBox } from './bits';
 
 const PARTS = [
-    { id: 'steps', label: 'Steps' }, { id: 'money', label: 'Pay for it' }, { id: 'legal', label: 'Legal' },
+    { id: 'steps', label: 'Steps' }, { id: 'money', label: 'Pay for it' }, { id: 'email', label: 'Who to email' }, { id: 'legal', label: 'Legal' },
     { id: 'people', label: 'Get people moving' }, { id: 'content', label: 'What to post' }, { id: 'rewards', label: 'Rewards' },
 ];
 const Source = ({ id }) => (id ? <a className="pg-src" href={SOURCES[id].url} target="_blank" rel="noopener noreferrer">{SOURCES[id].text}</a> : null);
 const Points = ({ list }) => <ul className="pg-points">{list.map((x) => <li key={x.title}><b>{x.title}</b><p>{x.text} <Source id={x.from} /></p></li>)}</ul>;
+
+const dayWords = (d, year) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', ...(year && { year: 'numeric' }) });
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const whenWords = (m) => (m.status === 'soon' ? `Opens ${dayWords(m.opens)}` : m.closes ? `Open until ${dayWords(m.closes)}` : 'Open all year');
+
+function OpenMoney({ project }) {
+    const list = moneyFor(project, localDay());
+    const watch = WATCH_FOR.filter((w) => w.projects.includes(project));
+    return (
+        <>
+            <h3>Money open now and next</h3>
+            <ul className="pg-grants">{list.map((m) => (
+                <li key={m.id}>
+                    <p className="pg-when" data-open={m.status === 'open'}>{whenWords(m)}{m.where && `, ${m.where} only`}</p>
+                    <b>{m.name}</b><span className="pg-amount">{m.amount}</span>
+                    <p>{m.who} {m.note}</p>
+                    <a href={m.url} target="_blank" rel="noopener noreferrer">See the rules and apply<span className="cb-sr"> to {m.name}</span></a>
+                </li>
+            ))}</ul>
+            {watch.length > 0 && <><h3>Coming up</h3><ul className="pg-plain">{watch.map((w) => <li key={w.name}><a href={w.url} target="_blank" rel="noopener noreferrer">{w.name}</a>. {w.text}</li>)}</ul></>}
+            <p className="pg-note">We checked these on {dayWords(CHECKED, true)}. Dates move, so check before you start. The money goes from the funder to your host, never through World of Ideas.</p>
+        </>
+    );
+}
+
+function WhoToEmail({ project }) {
+    return (
+        <>
+            <h3>Five people, five jobs</h3>
+            <Points list={jobsFor(project)} />
+            <CopyBox label="Job list for your club’s chat" text={jobList(project)} />
+            <h3>Two weeks, in your club</h3>
+            <dl className="pg-costs">{SPRINT.map((s) => <div key={s.when}><dt>{s.when}</dt><dd><b>{s.tab}</b><span>{s.text}</span></dd></div>)}</dl>
+            <h3>Emails to copy</h3>
+            <ul className="pg-plain">{EMAIL_RULES.map((r) => <li key={r}>{r}</li>)}</ul>
+            <div className="pg-two pg-mails">{emailsFor(project).map((e) => <CopyBox key={e.id} label={e.label} text={`Subject: ${e.subject}\n\n${e.body}`} />)}</div>
+        </>
+    );
+}
 
 export default function ProjectGuide({ project: p, done = [], onTick, busy, canTick }) {
     const [part, setPart] = useState('steps');
@@ -47,6 +87,7 @@ export default function ProjectGuide({ project: p, done = [], onTick, busy, canT
                 )}
                 {part === 'money' && (
                     <>
+                        <OpenMoney project={p.key} />
                         <h3>What it costs</h3>
                         <dl className="pg-costs">{p.costs.map((c) => <div key={c.what}><dt>{c.what}</dt><dd><b>{c.price}</b><span>{c.note} <Source id={c.from} /></span></dd></div>)}</dl>
                         <p className="pg-note">{p.costNote}</p>
@@ -54,6 +95,7 @@ export default function ProjectGuide({ project: p, done = [], onTick, busy, canT
                         <Points list={p.fund} />
                     </>
                 )}
+                {part === 'email' && <WhoToEmail project={p.key} />}
                 {part === 'legal' && <><Points list={p.legal} /><p className="pg-note">{LEGAL_NOTE}</p></>}
                 {part === 'people' && <Points list={PEOPLE} />}
                 {part === 'content' && (
