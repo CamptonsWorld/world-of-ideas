@@ -48,6 +48,7 @@
     "test:security": "node supabase/tests/security_hardening.test.mjs",
     "test:social": "node supabase/tests/social_signin.test.mjs",
     "test:join": "node --test test/join-prompt.test.mjs",
+    "test:outreach": "node supabase/tests/outreach.test.mjs",
     "test:spots": "node supabase/tests/spots.test.mjs && node --test test/spots.test.mjs",
     "test:ready-made": "node supabase/tests/ready_made_clubs.test.mjs && node --test test/ready-made.test.mjs",
     "test:join-first": "node --test test/join-first.test.mjs",
