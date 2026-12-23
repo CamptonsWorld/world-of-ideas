@@ -51,7 +51,7 @@ export default function ReadyMade({ kind = null, onBack, onOpenClub }) {
     const canEvent = useFeature('volunteer_days');
     // The project groups open with the campaigns they belong to.
     const projects = useFeature('campaign_builder');
-    const kinds = STARTERS.filter((s) => !s.project || (projects && !(s.project === 'homes' && ageBand && ageBand !== '18+')));
+    const kinds = STARTERS.filter((s) => !s.project || (projects && !(['homes', 'earth'].includes(s.project) && ageBand && ageBand !== '18+')));
     const [form, setForm] = useState(() => readDraft() || blank(kind));
     const [check, setCheck] = useState(null); // { problem, similar }
     const [busy, setBusy] = useState(false);

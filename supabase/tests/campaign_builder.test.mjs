@@ -27,13 +27,13 @@ const core = async (who) => (who ? as(who, () => one('select core_campaigns() c'
 const rows = await q('select key, unit, target, adults_only from cause_starters order by key');
 ok('the same starters, units, goals and age rule on both sides', JSON.stringify(rows) === JSON.stringify([...STARTERS].sort((a, b) => a.key.localeCompare(b.key)).map((s) => ({ key: s.key, unit: s.unit, target: s.target, adults_only: !!s.adults }))), JSON.stringify(rows));
 const cores = await q('select core_slug, title, starter, status, is_seed, owner_id from cause_campaigns where core_slug is not null order by created_at, core_slug');
-ok('all three core campaigns exist, as drafts, and match their pages', cores.length === CORE_CAMPAIGNS.length && cores.every((c) => c.status === 'draft' && !c.is_seed && CORE_CAMPAIGNS.some((w) => w.slug === c.core_slug && w.title === c.title && w.starter === c.starter)), JSON.stringify(cores));
+ok('every core campaign exists, as drafts, and match their pages', cores.length === CORE_CAMPAIGNS.length && cores.every((c) => c.status === 'draft' && !c.is_seed && CORE_CAMPAIGNS.some((w) => w.slug === c.core_slug && w.title === c.title && w.starter === c.starter)), JSON.stringify(cores));
 
 // --- the switch ---
 await flag('cause_campaigns', 'on');
 ok('it starts for staff only', (await one(`select state from feature_flags where key = 'campaign_builder'`)).state === 'staff');
 ok('members and visitors see nothing yet', (await core(ANA)).length === 0 && (await core(null)).length === 0);
-ok('staff see the drafts, to look first', (await core(ADMIN)).length === 3);
+ok('staff see the drafts, to look first', (await core(ADMIN)).length === CORE_CAMPAIGNS.length);
 ok('members cannot start one yet', /isn't open yet/.test(await fails(() => start(ANA))));
 await flag('campaign_builder', 'on');
 ok('a draft core campaign stays hidden after it opens', (await core(ANA)).length === 0);
@@ -45,7 +45,7 @@ ok('needs a starter it knows', /what you want to start/.test(await fails(() => s
 ok('no street addresses', /letters only/.test(await fails(() => start(ANA, { place: '12 Main St' }))));
 ok('needs the place and what done looks like', /Name the place/.test(await fails(() => start(ANA, { thing: '' }))) && /looks like/.test(await fails(() => start(ANA, { fixed: '' }))));
 ok('a sane goal', /goal between/.test(await fails(() => start(ANA, { target: 0 }))));
-ok('building homes is led by adults', /18 and over/.test(await fails(() => start(TEEN, { starter: 'homes' }))));
+ok('building homes is led by adults', /18 and over/.test(await fails(() => start(TEEN, { starter: 'homes' }))) && /18 and over/.test(await fails(() => start(TEEN, { starter: 'earth' }))));
 ok('nobody writes the tables directly', !!(await fails(() => as(ANA, () => q(`insert into cause_joins values ('${id(9)}','${ANA}')`)))) && !!(await fails(() => as(ANA, () => q(`insert into cause_guides (campaign_id, thing, fixed) values ('${id(9)}','abc','abc')`)))));
 
 // --- every starter's ready words fit ---
@@ -125,6 +125,14 @@ ok('the core page shows the town, its day and its numbers', (await core(null)).l
 ok('no names on it', !JSON.stringify(page).includes('Ben') && !JSON.stringify(page).includes('review_note'));
 await as(ADMIN, () => q(`select set_cause_campaign(id, '{"status":"live"}') from cause_campaigns where core_slug = 'micro-homes'`));
 const homesCore = (await one(`select id from cause_campaigns where core_slug = 'micro-homes'`)).id;
+// Micro homes and earth homes count the same thing for the same agent, so each town must find its own core campaign.
+const parentOf = async (k) => (await one('select woi_starter_parent($1) id', [k])).id;
+const earthCore = (await one(`select id from cause_campaigns where core_slug = 'earth-homes'`)).id;
+ok('earth homes wait for their own core campaign', (await parentOf('homes')) === homesCore && (await parentOf('earth')) !== homesCore);
+await as(ADMIN, () => q(`select set_cause_campaign($1, '{"status":"live"}')`, [earthCore]));
+ok('and join it once it is live, while micro homes stay put', (await parentOf('earth')) === earthCore && (await parentOf('homes')) === homesCore);
+await as(ADMIN, () => q(`select set_cause_campaign($1, '{"status":"paused","paused_reason":"Checking the plan"}')`, [earthCore]));
+ok('food rescue still adds to the free groceries campaign or its agent', (await parentOf('rescue')) === (await parentOf('store')));
 await db.exec(`update profiles set created_at = now() - interval '9 days' where id = '${TEEN}'`);
 ok('a plain fork cannot get around the builder\'s checks', /own page/.test(await fails(() => as(TEEN, () => q(`select fork_cause_campaign($1, 'Mesa')`, [homesCore])))));
 
@@ -141,7 +149,7 @@ const link = (who, g, c) => as(who, async () => (await one('select link_group_ca
 const project = async (who, g) => (who ? as(who, () => one('select group_project($1) r', [g])) : asAnon(() => one('select group_project($1) r', [g]))).then((r) => r.r);
 ok('a club has no project until a lead picks one', (await project(BEN, G)) === null);
 ok('only leads pick it', !!(await fails(() => pick(BEN, G, 'garden'))) && !!(await fails(() => asAnon(() => q(`select set_group_project('${G}','garden')`)))));
-ok('only real projects, and homes are led by adults', /three projects/.test(await fails(() => pick(ANA, G, 'castle'))) && /18 and over/.test(await fails(() => pick(TEEN, TG, 'homes'))) && (await pick(TEEN, TG, 'garden')).project === 'garden');
+ok('only real projects, and homes are led by adults', /projects on the list/.test(await fails(() => pick(ANA, G, 'castle'))) && /18 and over/.test(await fails(() => pick(TEEN, TG, 'homes'))) && /18 and over/.test(await fails(() => pick(TEEN, TG, 'earth'))) && (await pick(TEEN, TG, 'garden')).project === 'garden');
 await pick(ANA, G, 'garden'); await stage(ANA, G, 'land'); await stage(ANA, G, 'land');
 ok('leads tick steps, everyone sees them', (await stage(ANA, G, 'agree')).join() === 'land,agree' && (await project(null, G)).done.length === 2 && !!(await fails(() => stage(BEN, G, 'soil'))));
 ok('nobody writes the table directly', !!(await fails(() => as(ANA, () => q(`insert into group_projects (group_id, project) values ('${CG}','store')`)))));

@@ -28,6 +28,7 @@ function BeforeAfter() {
 }
 const PICTURES = {
     homes: 'Small colorful homes with porches, planters and solar roofs',
+    earth: 'Homes with thick clay walls and solar roofs, and neighbors packing a new wall',
     garden: 'Raised beds full of vegetables with neighbors picking',
     store: 'A shop with a striped awning and a sign that says Free Grocery Store',
 };

@@ -24,6 +24,7 @@ export const FEATURE_PAGES = [
   { feature: 'missions_globe', path: '/?page=missions', changefreq: 'daily', priority: '0.6' },
   { feature: 'campaign_builder', path: '/go/end-hunger-and-houselessness', changefreq: 'daily', priority: '0.7' },
   { feature: 'campaign_builder', path: '/go/micro-homes', changefreq: 'daily', priority: '0.7' },
+  { feature: 'campaign_builder', path: '/go/earth-homes', changefreq: 'daily', priority: '0.7' },
   { feature: 'campaign_builder', path: '/go/food-gardens', changefreq: 'daily', priority: '0.7' },
   { feature: 'campaign_builder', path: '/go/free-groceries', changefreq: 'daily', priority: '0.7' },
   { feature: 'agent_side', path: '/agents', changefreq: 'daily', priority: '0.6' },
