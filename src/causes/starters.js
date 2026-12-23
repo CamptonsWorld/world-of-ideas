@@ -28,6 +28,16 @@ export const STARTERS = [
         permitTitle: 'Ask about the land', permitText: 'Your county assessor’s website shows who owns a lot. Churches and cities are the best ones to ask first. Nobody builds or moves in until the owner and the city say yes in writing.',
     },
     {
+        key: 'earth', project: 'earth', emoji: '🧱', label: 'Earth homes', hint: 'Clay and straw walls, one shared plan', adults: true,
+        thing: 'the empty lot behind the church', fixed: 'one approved plan and one home someone can live in',
+        name: (t, city) => `Earth homes for ${city}`, unit: 'hours', target: 300, want: 'build a small home with thick walls of clay and straw, then share the plan', short: 'building homes from clay and straw',
+        jobs: [job('Engineer finder', 'Ask ten people who build for a living for one name each.'), job('Wall lead', 'Learn the mix, then lead one small team for a morning.'), job('Door opener', 'Talk to charities, the city and whoever owns the land.')],
+        day: 'Build a practice wall together', bring: 'Old clothes, closed shoes, gloves, water and one friend',
+        ask: 'I need ten people for one morning.',
+        permit: (k) => `Hi, my name is [your name] and I live in ${k.city}. A few of us want to build one small home with walls of clay and straw, and we’re asking about ${k.t}. A local charity would be responsible, an engineer would design it, the city would approve every step, and nothing would start without your written yes. Could we meet for 20 minutes?`,
+        permitTitle: 'Ask about the land', permitText: 'Your county assessor’s website shows who owns a lot. For a practice wall you need the owner’s written yes, and call 811 before you dig. For a home you also need an engineer and the city’s permit.',
+    },
+    {
         key: 'garden', project: 'garden', emoji: '🥕', label: 'Free food garden', hint: 'Raised beds on an empty lot',
         thing: 'the empty lot by the library', fixed: 'six raised beds and a free food table every Saturday',
         name: (t, city) => `A free food garden for ${city}`, unit: 'pounds', target: 300, want: 'grow food that anyone can pick up for free', short: 'planting a free food garden',

@@ -11,19 +11,19 @@ export const CHECKED = '2026-12-22';
 
 export const OPEN_MONEY = [
     {
-        id: 'walmart', name: 'Walmart Spark Good Local Grants', amount: '$250 to $5,000', closes: '2026-12-31', projects: ['homes', 'garden', 'store'],
+        id: 'walmart', name: 'Walmart Spark Good Local Grants', amount: '$250 to $5,000', closes: '2026-12-31', projects: ['homes', 'earth', 'garden', 'store'],
         who: 'A charity, a school, a city, or a church whose project helps everyone.',
         note: 'Your host needs a verified Spark Good account first, so this round suits one that already has it. One copy of the rules said November 30, so check the date when you sign in.',
         url: 'https://walmart.org/how-we-give/local-community-grants',
     },
     {
-        id: 'awesome', name: 'Awesome Foundation', amount: '$1,000', projects: ['homes', 'garden', 'store'],
+        id: 'awesome', name: 'Awesome Foundation', amount: '$1,000', projects: ['homes', 'earth', 'garden', 'store'],
         who: 'Anyone. Most chapters don’t ask for a charity.',
         note: 'Chapters are local, and some are asleep. Look for one near you that gave a grant in the last six months. Phoenix’s is inactive.',
         url: 'https://www.awesomefoundation.org/en/chapters',
     },
     {
-        id: 'pollination', name: 'The Pollination Project', amount: 'A small seed grant', opens: '2027-01-01', projects: ['homes', 'garden', 'store'],
+        id: 'pollination', name: 'The Pollination Project', amount: 'A small seed grant', opens: '2027-01-01', projects: ['homes', 'earth', 'garden', 'store'],
         who: 'One person or a group, registered or not. Volunteers only, with a project budget under $10,000.',
         note: 'You need someone who’ll vouch for you. Answers take 6 to 12 weeks.',
         url: 'https://thepollinationproject.org/apply/',
@@ -41,7 +41,13 @@ export const OPEN_MONEY = [
         url: 'https://fedcoseeds.com/donations.htm',
     },
     {
-        id: 'aps', name: 'APS Community Impact Grants', amount: 'Amount not listed', opens: '2027-02-01', closes: '2027-10-01', where: 'Arizona', projects: ['homes', 'garden', 'store'],
+        id: 'oneaz', name: 'OneAZ Community Impact Grant', amount: '$5,000', opens: '2027-02-01', closes: '2027-02-12', where: 'Arizona', projects: ['homes', 'earth', 'garden', 'store'],
+        who: 'An Arizona charity at least two years old with a yearly budget of $250,000 to $5 million.',
+        note: 'Closes at 4 PM. Your host needs its Form 990 and audited or reviewed financials. Religious programs don’t qualify.',
+        url: 'https://www.oneazcu.com/community/apply/',
+    },
+    {
+        id: 'aps', name: 'APS Community Impact Grants', amount: 'Amount not listed', opens: '2027-02-01', closes: '2027-10-01', where: 'Arizona', projects: ['homes', 'earth', 'garden', 'store'],
         who: 'A charity at least three years old in the area APS serves.',
         note: 'One request a year, so agree with your host what to ask for.',
         url: 'https://www.aps.com/en/About/Community/In-the-Community/Community-Impact-Grants',
@@ -50,7 +56,7 @@ export const OPEN_MONEY = [
 
 // Real programs with no date yet. Words, not dates, so nobody plans around a guess.
 export const WATCH_FOR = [
-    { name: 'AARP Community Challenge', text: '2027 dates aren’t out. The 2026 round closed on March 4.', url: 'https://www.aarp.org/communitychallenge', projects: ['homes', 'garden', 'store'] },
+    { name: 'AARP Community Challenge', text: '2027 dates aren’t out. The 2026 round closed on March 4.', url: 'https://www.aarp.org/communitychallenge', projects: ['homes', 'earth', 'garden', 'store'] },
     { name: 'Sprouts Foundation', text: 'Up to $5,000 for charities and schools near a Sprouts store. Opens in spring 2027.', url: 'https://www.sprouts.com/about/sprouts-foundation/grants/', projects: ['garden', 'store'] },
     { name: 'Phoenix Food Systems Grant', text: 'Up to $20,000, inside Phoenix. The 2027 round closed on August 31, 2026.', url: 'https://www.phoenix.gov/administration/departments/oep/oep-programs/food/food-systems.html', projects: ['garden', 'store'] },
 ];
@@ -69,11 +75,13 @@ export const moneyFor = (project, today) => OPEN_MONEY
 // --- Five people, five jobs -----------------------------------------------------------------
 const PLACE = {
     homes: 'Churches, the city’s land office and owners of empty lots',
+    earth: 'Community land trusts, churches and the city’s land office',
     garden: 'The owner of the lot, plus one school, one church and one clinic',
     store: 'Churches, libraries and owners of empty shops',
 };
 const SUPPLIES = {
     homes: 'Lumber yards, roofers, electricians and mattress shops',
+    earth: 'Farms for straw, brick yards for clay, window shops and lumber yards',
     garden: 'Garden centers, tree crews and hardware stores',
     store: 'Bakeries, grocers, farms and your food bank',
 };
@@ -87,6 +95,7 @@ export const jobsFor = (project) => [
 
 const THING = {
     homes: { what: 'a small village of micro homes', first: 'one model home', ask: 'framing lumber, one door and one window', day: 'build beds and planters' },
+    earth: { what: 'a small home with walls of clay and straw, free for the person who lives there', first: 'one practice wall', ask: 'straw bales, clay or one good window', day: 'build a practice wall' },
     garden: { what: 'a free food garden', first: 'six raised beds', ask: 'boards and soil for two raised beds', day: 'build the first two beds' },
     store: { what: 'a free grocery store', first: 'one free table a week', ask: 'whatever you can’t sell on one set day a week', day: 'run our first free table' },
 };

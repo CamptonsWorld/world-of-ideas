@@ -1,5 +1,5 @@
-// A club's project: end hunger and houselessness with a micro-home village, a food
-// garden or a free grocery store. Leads pick one and tick its steps; everyone sees
+// A club's project: end hunger and houselessness with a micro-home village, earth
+// homes, a food garden or a free grocery store. Leads pick one and tick its steps; everyone sees
 // the guide and how far the club has come. (supabase/migrations/20270107200000_campaign_builder.sql)
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
@@ -35,7 +35,7 @@ export default function ProjectTab({ ctx }) {
         if (out !== false && out !== undefined) { setPicking(false); load(); }
     };
     if (!data || picking) {
-        if (!canLead) return <Empty icon="🏡" title="No project yet">The people leading this club can pick one: micro homes, a food garden or a free grocery store.</Empty>;
+        if (!canLead) return <Empty icon="🏡" title="No project yet">The people leading this club can pick one: micro homes, earth homes, a food garden or a free grocery store.</Empty>;
         return (
             <>
                 <h2 className="ds-h2">Pick a project for {club.name}</h2>

@@ -47,6 +47,7 @@ const coreRow = (n, o) => campaignCard({ id: `7c00000${n}-0000-4000-8000-0000000
 export const CORE_ROWS = [
     coreRow(2, { title: 'Build a Micro-Home Village', unit: 'hours', target: 10000, core_slug: 'micro-homes', starter: 'homes' }),
     coreRow(3, { title: 'Grow a Free Food Garden', target: 10000, core_slug: 'food-gardens', starter: 'garden' }),
+    coreRow(5, { title: 'Build Earth Homes', unit: 'hours', target: 10000, core_slug: 'earth-homes', starter: 'earth' }),
     coreRow(4, { title: 'Open a Free Grocery Store', unit: 'meals', target: 100000, core_slug: 'free-groceries', starter: 'store' }),
 ];
 export const causesRpc = (over = {}) => ({
