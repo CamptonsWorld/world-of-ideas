@@ -204,6 +204,8 @@ export default function MissionGlobe({ pins, onSelect, focus, height = 560, draf
             <div style={{ isolation: 'isolate', ...(inPage ? { clipPath: 'circle()' } : {}) }}>
             <Globe
                 ref={globeRef}
+                // The opening spin would leave pins hidden when nothing moves after it, and less motion means no spin.
+                animateIn={!still}
                 width={width}
                 height={height}
                 backgroundColor="rgba(0,0,0,0)"
