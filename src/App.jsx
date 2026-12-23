@@ -60,6 +60,7 @@ import HomeScreen from './join/HomeScreen';
 import { noteJoined } from './join/joined';
 import { useNewcomer, useNewcomerWatch } from './join/newcomer';
 const SpotsPage = lazy(() => import('./spots/SpotsPage'));
+const DeedsPage = lazy(() => import('./deeds/DeedsPage'));
 const StartHerePage = lazy(() => import('./launch/StartHerePage'));
 const ChallengesPage = lazy(() => import('./launch/ChallengesPage'));
 const QuestionPage = lazy(() => import('./launch/QuestionPage'));
@@ -100,6 +101,7 @@ const ITEM_LINKS = {
     board: { page: 'leaderboard', key: 'woi_open_board', event: 'woi-open-board' },
     mission: { page: 'missions', key: 'woi_open_mission_id', event: 'woi-open-mission' },
     spot: { page: 'spots', key: 'woi_open_spot_id', event: 'woi-open-spot' },
+    deed: { page: 'deeds', key: 'woi_open_deed_id', event: 'woi-open-deed' },
     // /?start=church: a ready-made page for a group that already exists (src/redesign/club/ReadyMade.jsx).
     start: { page: 'groups', key: 'woi_open_start', event: 'woi-open-start' },
     pledge: { page: 'sponsors', key: 'woi_open_pledge_id', event: 'woi-open-pledge' },
@@ -491,6 +493,7 @@ function AppContent() {
             {currentPage === 'legal' && <LegalPage />}
             {(currentPage === 'missions' || currentPage === 'map') && <Gate page feature="missions_globe"><MissionsPage /></Gate>}
             {v2 && currentPage === 'spots' && <Gate page feature="spots"><SpotsPage /></Gate>}
+            {v2 && currentPage === 'deeds' && <Gate page feature="good_deeds"><DeedsPage /></Gate>}
             {currentPage === 'sponsors' && <Gate page feature="sponsors_grants"><SponsorsPage /></Gate>}
             {currentPage === 'impact' && <Gate page feature="impact_dashboard"><ImpactDashboard /></Gate>}
             {currentPage === 'work' && <Gate page feature="open_work"><OpenWorkPage /></Gate>}

@@ -43,8 +43,8 @@ const countMine = async (table, uid, column = 'user_id') => {
 async function hasJoinedAnything(uid) {
     const status = await getGoingStatus();
     if (status && (status.club || status.idea || status.big_day || status.challenge)) return true;
-    // Spots came later than this check: a database without them counts as none.
-    const counts = await Promise.all([...['mission_claims', 'event_signups', 'commitments'].map((table) => countMine(table, uid)), countMine('spots', uid, 'creator_id').catch(() => 0)]);
+    // Spots and good deeds came later than this check: a database without them counts as none.
+    const counts = await Promise.all([...['mission_claims', 'event_signups', 'commitments'].map((table) => countMine(table, uid)), countMine('spots', uid, 'creator_id').catch(() => 0), countMine('deeds', uid, 'creator_id').catch(() => 0)]);
     return counts.some((n) => n > 0);
 }
 

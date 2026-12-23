@@ -138,6 +138,8 @@ export default {
     'join.swipe': 'Swipe through ideas',
 
     // Spot something
+    'nav.deeds': 'Good deeds',
+    'deeds.see': 'Do one, get it checked, wake up your town.',
     'nav.spots': 'Spot something',
     'spot.title': 'Spot something',
     'spot.see': 'Seen something that needs fixing?',

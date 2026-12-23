@@ -130,6 +130,8 @@ export default {
     'join.swipe': 'Telezesha kuona mawazo',
 
     // Spot something
+    'nav.deeds': 'Matendo mema',
+    'deeds.see': 'Fanya moja, lithibitishwe, na uamshe mji wako.',
     'nav.spots': 'Onyesha kitu',
     'spot.title': 'Onyesha kitu',
     'spot.see': 'Umeona kitu kinachohitaji kurekebishwa?',

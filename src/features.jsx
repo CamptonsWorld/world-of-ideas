@@ -22,6 +22,8 @@ export const FEATURES = {
     missions_globe: { label: 'The missions map', wave: 'Launch ready' },
     // "Spot something" (supabase/migrations/20270107000000_spots.sql, src/spots)
     spots: { label: 'Spot something', wave: 'Launch ready', preview: true },
+    // supabase/migrations/20270108000000_good_deeds.sql, src/deeds
+    good_deeds: { label: 'Good deeds map', wave: 'Launch ready', preview: true },
     // supabase/migrations/20270107100000_ready_made_clubs.sql, src/redesign/club/ReadyMade.jsx
     ready_made_clubs: { label: 'Ready-made club pages', wave: 'Launch ready', preview: true },
     open_work: { label: 'Open Work and the Work Record', wave: 'Launch ready' },

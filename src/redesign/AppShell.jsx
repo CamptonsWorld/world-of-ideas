@@ -376,6 +376,7 @@ const AppShell = ({ variant, children }) => {
 
             {sheet === 'create' && (
                 <Sheet title={createLabel} onClose={() => setSheet(null)}>
+                    {isOn('good_deeds') && <Item lead={<Lead tone="volunteer" icon={Sun} solid />} title={t('nav.deeds')} meta={t('deeds.see')} onClick={() => nav('deeds')} />}
                     {isOn('spots') && <Item lead={<Lead tone="volunteer" icon={Eye} solid />} title={t('spot.title')} meta={t('spot.see')} onClick={() => nav('spots')} />}
                     <Item lead={<Lead tone="ideas" icon={Lightbulb} solid />} title={t('create.idea')} meta={t('create.ideaMeta')} onClick={newIdea} />
                     {!newcomer && <Item lead={<Lead tone="guide" icon={BookMarked} solid />} title={t('create.guide')} meta={t('create.guideMeta')} onClick={() => nav('guides')} />}

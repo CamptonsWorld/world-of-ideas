@@ -1,0 +1,58 @@
+/* Good deeds (src/deeds). Cards, chips and notes reuse spots.css and join.css. */
+.gd-town { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-bottom: var(--s4); }
+.gd-town .jf-town-box { flex: 1 1 280px; margin: 0; max-width: 460px; }
+.gd-town .jf-town.is-set { justify-content: flex-start; min-height: 40px; }
+
+.gd-map { position: relative; height: clamp(360px, 60vh, 560px); overflow: hidden; border-radius: var(--r-lg); background: #bfe9f2; }
+.gd-map canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.gd-map canvas:active { cursor: grabbing; }
+.gd-map.is-loading .gd-pin { visibility: hidden; }
+.gd-pin { all: unset; box-sizing: border-box; position: absolute; top: 0; left: 0; cursor: pointer; display: grid; justify-items: center; gap: 4px; min-width: 46px; padding: 6px 8px; border-radius: var(--r-md); background: #fffdf7; box-shadow: 0 3px 10px rgba(20, 35, 45, 0.28); font-size: 20px; line-height: 1; }
+.gd-pin i { display: block; width: 32px; height: 5px; border-radius: 3px; overflow: hidden; background: #d9d2c2; }
+.gd-pin b { display: block; height: 100%; background: #0f8a6a; }
+.gd-pin[aria-pressed='true'] { background: #ffe39a; }
+.gd-pin:focus-visible, .gd-back:focus-visible, .gd-place:focus-visible { outline: 3px solid color-mix(in srgb, var(--info) 60%, transparent); outline-offset: 2px; }
+.gd-back { all: unset; position: absolute; top: 12px; left: 12px; cursor: pointer; padding: 10px 16px; border-radius: var(--r-pill); background: #fffdf7; color: #1d2b33; font: 600 var(--t-sm)/1 var(--f-ui); box-shadow: 0 2px 8px rgba(20, 35, 45, 0.25); }
+.gd-status { margin: var(--s3) 0; font: 500 var(--t-md)/1.45 var(--f-ui); color: var(--ink); }
+.gd-actions { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); margin-bottom: var(--s5); }
+
+.gd-places { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); }
+.gd-place { all: unset; box-sizing: border-box; cursor: pointer; display: grid; align-content: start; gap: 6px; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); font: 400 var(--t-sm)/1.3 var(--f-ui); color: var(--ink); }
+.gd-place:hover { border-color: color-mix(in srgb, var(--go) 45%, var(--line)); }
+.gd-place[aria-pressed='true'] { border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); }
+.gd-emoji { font-size: 24px; line-height: 1; }
+.gd-place small { color: var(--ink-2); font-size: var(--t-xs); }
+.gd-bar { display: block; height: 6px; border-radius: 3px; overflow: hidden; background: var(--bg-pill); }
+.gd-bar b { display: block; height: 100%; background: var(--go); }
+.gd-detail { margin-top: var(--s3); padding: var(--s4); }
+.gd-detail p { margin: var(--s2) 0 var(--s3); font: 400 var(--t-md)/1.5 var(--f-ui); color: var(--ink-2); }
+
+.gd-note { margin: 0; font: 400 var(--t-md)/1.45 var(--f-ui); color: var(--ink); overflow-wrap: anywhere; }
+.gd-ask { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.gd-ask p { flex-basis: 100%; margin: 0; font: 600 var(--t-md)/1.4 var(--f-ui); color: var(--ink); }
+.gd-opened { margin: 0 0 var(--s5); max-width: 520px; }
+.gd-form { display: grid; gap: var(--s5); padding: var(--s4); }
+body[data-variant] .gd-form input:not([type='file']) { box-sizing: border-box; width: 100%; height: 48px; padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font: 400 16px/1 var(--f-ui); color: var(--ink); }
+
+.gd-tabs { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
+.gd-board { overflow: hidden; list-style: none; margin: 0; padding: 0; max-width: 680px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.gd-board li { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); font: 400 var(--t-md)/1.3 var(--f-ui); color: var(--ink); }
+.gd-board li + li { border-top: 1px solid var(--line); }
+.gd-board li.is-me { background: var(--go-soft); }
+.gd-board b { width: 1.6em; text-align: end; font-variant-numeric: tabular-nums; }
+.gd-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gd-who small { display: block; color: var(--ink-2); font-size: var(--t-xs); }
+.gd-points { white-space: nowrap; color: var(--ink-2); font-size: var(--t-sm); }
+.gd-points strong { color: var(--ink); font-size: var(--t-md); font-variant-numeric: tabular-nums; }
+.gd-town-dot { font-size: 24px; }
+.gd-rules { margin-top: var(--s6); padding: var(--s4); }
+.gd-rules summary { cursor: pointer; font: 600 var(--t-md)/1.4 var(--f-ui); color: var(--ink); }
+.gd-rules li { margin-top: var(--s2); font: 400 var(--t-sm)/1.55 var(--f-ui); color: var(--ink-2); }
+.gd-more { margin: var(--s5) 0 0; font: 400 var(--t-md)/1.5 var(--f-ui); color: var(--ink-2); }
+
+@media (max-width: 900px) { .gd-places { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+    .gd-places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+    .gd-place { padding: var(--s3); }
+    .gd-map { height: 420px; }
+}

@@ -8,7 +8,7 @@
 //   7. The Commons: what people are talking about, voting on and writing down
 // Parts 3 to 7 load as the reader gets near them. An open idea replaces the page.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, MapPin, Sparkles, Sun } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useI18n } from '../i18n/index.jsx';
 import { useFeature } from '../features';
@@ -80,6 +80,7 @@ export default function HomeScreen({ onPost, newHere }) {
     const { selectedIdea, setCurrentPage } = useAppContext();
     const { t } = useI18n();
     const canSpot = useFeature('spots');
+    const deeds = useFeature('good_deeds');
     const { finished } = useWelcome();
     const still = useLessMotion();
     const nearTown = useRef(null);
@@ -114,10 +115,16 @@ export default function HomeScreen({ onPost, newHere }) {
             {/* Always in the same place: Feed also draws the open idea. */}
             <Feed simple={newHere} />
             {home && <div ref={nearTown} className="hm-near" tabIndex={-1}><WhenNear height={GLOBE_SPACE + PICKS_SPACE}><GlobeAndPicks town={town} onTown={pickTown} /></WhenNear></div>}
-            {home && (onPost || canSpot) && (
+            {home && (onPost || canSpot || deeds) && (
                 <section className="hm-part home-hero" aria-labelledby="hm-turn">
                     <h2 id="hm-turn" className="jf-title">{t('join.ownIdea')}</h2>
                     {onPost && <QuickSubmit onExpand={onPost} />}
+                    {deeds && (
+                        <button type="button" className="ds-card jf-spot" onClick={() => go(setCurrentPage, 'deeds')}>
+                            <Sun size={20} aria-hidden="true" />
+                            <span><strong>{t('nav.deeds')}</strong> {t('deeds.see')}</span>
+                        </button>
+                    )}
                     {canSpot && (
                         <button type="button" className="ds-card jf-spot" onClick={() => go(setCurrentPage, 'spots')}>
                             <MapPin size={20} aria-hidden="true" />
