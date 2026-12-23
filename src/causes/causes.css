@@ -112,7 +112,7 @@ body[data-variant] .cb-two > .ds-section { min-width: 0; margin: 0; }
 .cb-copy { display: grid; gap: var(--s2); justify-items: start; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--bg-pill); margin-bottom: var(--s3); }
 .cb-copy p { margin: 0; }
 .cb-copy-label { font: 600 var(--t-xs)/1.4 var(--f-ui); color: var(--ink-2); }
-.cb-copy-text { line-height: 1.55; overflow-wrap: anywhere; }
+.cb-copy-text { line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
 .cb-day { display: grid; gap: 6px; font-weight: 600; font-size: var(--t-sm); }
 .cb-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin: var(--s4) 0; }
 .cb-bar i { display: block; height: 100%; background: var(--go); border-radius: 99px; transition: width .4s ease; }
@@ -170,6 +170,10 @@ body[data-variant] .cb-two > .ds-section { min-width: 0; margin: 0; }
 .pg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s3); }
 .pg-two .cb-copy { margin: 0; align-content: space-between; }
 .pg-video { display: grid; gap: var(--s2); align-content: start; padding: var(--s4); border-radius: var(--r-md); border: 1px solid var(--line); }
+.pg-grants { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s3); }
+.pg-grants li { display: grid; gap: 4px; align-content: start; padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.pg .pg-grants p { margin: 0; color: var(--ink-2); line-height: 1.5; } .pg .pg-grants p.pg-when { font-weight: 600; font-size: var(--t-sm); } .pg .pg-grants p.pg-when[data-open='true'] { color: color-mix(in srgb, var(--go) 75%, var(--ink)); }
+.pg-grants .pg-amount { font: 700 var(--t-lg)/1.25 var(--f-head); } .pg-grants a { justify-self: start; padding: 6px 0; font-weight: 600; }
 .pg-club { max-width: none; } .pg-club h2, .pg-club p { margin: 0 0 var(--s2); }
 .pg-club .pg h2, .pg-club .pg p { margin: 0; }
 .pg-club .pg p.pg-count { margin: 0; } .pg-club a { color: var(--brand-ink); }
