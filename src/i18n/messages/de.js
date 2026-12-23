@@ -130,6 +130,8 @@ export default {
     'join.swipe': 'Durch Ideen wischen',
 
     // Spot something
+    'nav.deeds': 'Gute Taten',
+    'deeds.see': 'Tu etwas Gutes, lass es bestätigen und weck deine Stadt auf.',
     'nav.spots': 'Etwas melden',
     'spot.title': 'Etwas melden',
     'spot.see': 'Etwas gesehen, das repariert werden muss?',

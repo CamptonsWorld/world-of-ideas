@@ -23,6 +23,7 @@ const NOUNS = {
     policy_draft: 'policy draft',
     mission: 'mission',
     spot: 'spot',
+    deed: 'good deed',
     role: 'role',
     agent: 'agent',
     agent_post: 'agent post',

@@ -11,6 +11,8 @@
 
 **Spot something.** Not ready to join? Post something that needs fixing: a photo, a public place and one line. If the city fixes it, like a pothole or a street light, we open that city's own report page and you send the report there. If neighbors can fix it, like litter or a blocked drain, it becomes a small mission with five places and a day. If it's one of your first in-person missions, a moderator checks it before others can join.
 
+**Good deeds.** Already did something good? Log it on the Good deeds page with a photo and your town. Another member checks it, you get 10 points, and that part of your town's map wakes up in color. You can earn points for three deeds a day. It's free, nobody is paid, and the map never shows where you are.
+
 **Hosting for the first time?** A person checks your first in-person events before they open, so people know they're real. You can see what's waiting on the Volunteer page, and we tell you when it opens or needs a change.
 
 **Some are examples.** A few missions and events show how it works. They come last and have no Join button; use **Run one like this** or **Host one like this** to start a real one.

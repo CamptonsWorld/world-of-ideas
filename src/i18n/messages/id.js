@@ -130,6 +130,8 @@ export default {
     'join.swipe': 'Geser untuk melihat ide',
 
     // Spot something
+    'nav.deeds': 'Perbuatan baik',
+    'deeds.see': 'Lakukan satu, minta dicek, dan bangunkan kotamu.',
     'nav.spots': 'Laporkan sesuatu',
     'spot.title': 'Laporkan sesuatu',
     'spot.see': 'Lihat sesuatu yang perlu diperbaiki?',

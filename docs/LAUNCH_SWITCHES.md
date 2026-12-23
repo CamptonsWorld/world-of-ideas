@@ -23,6 +23,9 @@ Resend), phone_app (alerts) and email_digest (weekly email). The last two need t
 spots ("Spot something", src/spots): `20270107000000_spots.sql` turns it on when it
 runs, so nothing shows until then.
 
+good_deeds ("Good deeds", src/deeds): `20270108000000_good_deeds.sql` turns it on when it
+runs. To try it with staff first, set the switch to `staff`.
+
 ready_made_clubs (/?start=church and friends, src/redesign/club/ReadyMade.jsx):
 `20270107100000_ready_made_clubs.sql` turns it on the same way.
 

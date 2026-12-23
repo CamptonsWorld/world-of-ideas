@@ -40,6 +40,7 @@ Instructions for AI coding agents working in this repository. For what the produ
 | Home (order of its parts in `HomeScreen.jsx`), short menu for newcomers, "You're in" sheet | `src/join/` (rules in `picks.js`, who counts as new in `newcomer.js`), ideas in `src/components/Feed.jsx`, Commons row in `src/commons/CommonsRow.jsx` | none |
 | The welcome (visitors and members) | `src/onboarding/` | `..._onboarding_and_search.sql` |
 | Spot something (city report pages in `src/data/cityReports.js`) | `src/spots/` | `..._spots.sql` |
+| Good deeds map (what counts in `src/deeds/kinds.js`, the 3D town in `town.js`) | `src/deeds/` | `..._good_deeds.sql` |
 | Launch season: state boards, daily question, challenges, Start here | `src/launch/`, words in `src/data/challenges.js`, `src/data/usStates.js` | `..._launch_season.sql` |
 | Sponsors | `src/components/sponsors/` | `..._sponsors_and_grants.sql` |
 | Clubs / team spaces | `src/redesign/club/`, `src/team/` | `..._team_spaces.sql` |

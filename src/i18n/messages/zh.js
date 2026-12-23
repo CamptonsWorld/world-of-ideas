@@ -130,6 +130,8 @@ export default {
     'join.swipe': '滑动浏览点子',
 
     // Spot something
+    'nav.deeds': '善行',
+    'deeds.see': '做一件好事，请人确认，唤醒你的城市。',
     'nav.spots': '随手报',
     'spot.title': '随手报',
     'spot.see': '看到需要修的东西了吗？',

@@ -50,6 +50,7 @@
     "test:join": "node --test test/join-prompt.test.mjs",
     "test:outreach": "node supabase/tests/outreach.test.mjs",
     "test:spots": "node supabase/tests/spots.test.mjs && node --test test/spots.test.mjs",
+    "test:deeds": "node supabase/tests/deeds.test.mjs",
     "test:ready-made": "node supabase/tests/ready_made_clubs.test.mjs && node --test test/ready-made.test.mjs",
     "test:open-money": "node --test test/open-money.test.mjs",
     "test:join-first": "node --test test/join-first.test.mjs",
