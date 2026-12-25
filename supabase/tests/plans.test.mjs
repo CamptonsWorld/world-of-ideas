@@ -167,6 +167,13 @@ await as(A, async () => {
 ok('helper told it was confirmed', (await one(`select count(*)::int n from notifications where user_id = $1 and type = 'proof_reviewed'`, [B])).n === 1);
 ok('activity log records the finished task', (await one(`select count(*)::int n from activity_log where user_id = $1 and action = 'task_done'`, [B])).n === 1);
 
+// the Apply form on an idea: the author reads the applicant's words with the request
+await as(C, () => db.query(`insert into applications (idea_id, applicant_id, role_name, message) values ($1, $2, 'Organizer', 'Why this idea: I live nearby')`, [ideaId, C]));
+await as(A, async () => {
+  const r = await one(`select requested_level, role, message from commitments where space_id = $1 and user_id = $2`, [ideaId, C]);
+  ok('an application reaches the idea\'s author with its message', r?.requested_level === 'crew' && r.role === 'Organizer' && r.message === 'Why this idea: I live nearby', JSON.stringify(r));
+});
+
 // crew request, approval and a proven milestone
 await as(D, async () => {
   const c = await one(`select * from set_commitment('idea', $1, 'crew', 'Volunteer lead', '{organizing}', 5, 'I run cleanups')`, [ideaId]);

@@ -2642,43 +2642,67 @@ const IdeaDetails = ({ idea, onClose, initialView = 'details' }) => {
                             </p>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                                 <div>
-                                    <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.3rem', fontSize: '0.9rem' }}>Portfolio/LinkedIn</label>
+                                    <label htmlFor="apply-link" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.3rem', fontSize: '0.9rem' }}>Portfolio/LinkedIn</label>
                                     <input
+                                        id="apply-link"
+                                        maxLength={300}
+                                        value={modalData.link || ''}
+                                        onChange={e => setModalData({ ...modalData, link: e.target.value })}
                                         type="text"
                                         placeholder="https://..."
                                         style={{ width: '100%', padding: '0.7rem', borderRadius: '10px', border: '1px solid var(--color-border)', fontSize: '1rem', boxSizing: 'border-box' }}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.3rem', fontSize: '0.9rem' }}>Relevant Experience</label>
+                                    <label htmlFor="apply-experience" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.3rem', fontSize: '0.9rem' }}>Relevant Experience</label>
                                     <textarea
+                                        id="apply-experience"
+                                        maxLength={1500}
+                                        value={modalData.experience || ''}
+                                        onChange={e => setModalData({ ...modalData, experience: e.target.value })}
                                         placeholder="Briefly describe your experience..."
                                         style={{ width: '100%', padding: '0.7rem', borderRadius: '10px', border: '1px solid var(--color-border)', fontSize: '1rem', minHeight: '80px', fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.3rem', fontSize: '0.9rem' }}>Why this idea?</label>
+                                    <label htmlFor="apply-why" style={{ display: 'block', fontWeight: 'bold', marginBottom: '0.3rem', fontSize: '0.9rem' }}>Why this idea?</label>
                                     <textarea
+                                        id="apply-why"
+                                        maxLength={1500}
+                                        value={modalData.why || ''}
+                                        onChange={e => setModalData({ ...modalData, why: e.target.value })}
                                         placeholder="What excites you about contributing to this idea?"
                                         style={{ width: '100%', padding: '0.7rem', borderRadius: '10px', border: '1px solid var(--color-border)', fontSize: '1rem', minHeight: '60px', fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }}
                                     />
                                 </div>
                             </div>
+                            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: '1rem 0 0' }}>
+                                Other people may be able to see what you write here, so leave out your phone number and address.
+                            </p>
+                            {modalData.error && <p role="alert" style={{ color: '#d63031', fontSize: '0.9rem', margin: '0.8rem 0 0' }}>{modalData.error}</p>}
                             <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
                                 <button
                                     onClick={() => setActiveModal(null)}
                                     style={{ flex: 1, padding: '0.8rem', borderRadius: '12px', border: '1px solid var(--color-border)', background: 'transparent', cursor: 'pointer', fontWeight: 'bold' }}
                                 >Cancel</button>
                                 <button
+                                    disabled={modalData.sending}
                                     onClick={async () => {
-                                        await applyForRole({
+                                        const form = modalData;
+                                        setModalData({ ...form, sending: true, error: '' });
+                                        const saved = await applyForRole({
                                             ideaId: idea.id,
-                                            role: modalData.role,
-                                            description: 'User applied via form',
-                                            applicantName: user.username,
-                                            applicantId: user.id,
-                                            status: 'applied'
+                                            role: form.role,
+                                            message: [['Why this idea', form.why], ['Experience', form.experience], ['Link', form.link]]
+                                                .filter(([, text]) => text?.trim())
+                                                .map(([label, text]) => `${label}: ${text.trim()}`)
+                                                .join('\n\n')
                                         });
+                                        if (!saved) {
+                                            // Keep what they typed so they can try again.
+                                            setModalData({ ...form, sending: false, error: 'Your application did not save. Please try again in a minute.' });
+                                            return;
+                                        }
                                         getApplications(idea.id).then(setApplications);
                                         setActiveModal(null);
                                         alert('✅ Application submitted! The idea creator will review it.');
