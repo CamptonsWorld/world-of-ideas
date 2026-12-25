@@ -173,6 +173,20 @@ await as(A, async () => {
   const r = await one(`select requested_level, role, message from commitments where space_id = $1 and user_id = $2`, [ideaId, C]);
   ok('an application reaches the idea\'s author with its message', r?.requested_level === 'crew' && r.role === 'Organizer' && r.message === 'Why this idea: I live nearby', JSON.stringify(r));
 });
+const applied = async (uid) => q(`select message, link, actor_id from notifications where user_id = $1 and type = 'crew_request' and actor_id = $2`, [uid, C]);
+{
+  const n = await applied(A);
+  ok('the author is told someone applied, with a link to the idea', n.length === 1 && / applied to help with ".+"\. Answer on its Plan tab\.$/.test(n[0].message)
+    && n[0].link === `/?idea=${ideaId}`, JSON.stringify(n));
+  ok('the notification leaves out what they wrote and the role', !/I live nearby|Organizer/.test(n[0]?.message));
+  ok('the applicant is not told about their own application', (await applied(C)).length === 0);
+  const again = () => as(C, () => db.query(`insert into applications (idea_id, applicant_id, role_name) values ($1, $2, 'Designer')`, [ideaId, C]));
+  await again();
+  ok('a second application does not notify again while the first is unread', (await applied(A)).length === 1);
+  await db.query(`update notifications set read = true where user_id = $1 and actor_id = $2`, [A, C]);
+  await again();
+  ok('but it does once the author has read it', (await applied(A)).length === 2);
+}
 
 // crew request, approval and a proven milestone
 await as(D, async () => {
@@ -181,7 +195,7 @@ await as(D, async () => {
   ok('crew request files an application', (await one(`select status, role_name from applications where idea_id = $1 and applicant_id = $2`, [ideaId, D])).role_name === 'Volunteer lead');
   ok('cannot approve own request', !!(await fails(() => db.query(`select review_commitment($1, true)`, [c.id]))));
 });
-ok('stewards told about crew request', (await one(`select count(*)::int n from notifications where user_id = $1 and type = 'crew_request'`, [A])).n === 1);
+ok('stewards told about crew request, once', (await one(`select count(*)::int n from notifications where user_id = $1 and type = 'crew_request' and actor_id = $2`, [A, D])).n === 1);
 await as(A, async () => {
   const c = await one(`select id from commitments where space_id = $1 and user_id = $2`, [ideaId, D]);
   ok('steward approves crew', (await one(`select (review_commitment($1, true)).level l`, [c.id])).l === 'crew');
