@@ -667,7 +667,7 @@ const PlanPanel = ({ idea, refreshKey = 0, onChanged, onStageChange }) => {
                                     {c.hours_per_week != null && <span style={ui.chip}>{c.hours_per_week} h/week</span>}
                                     {(c.skills || []).map((s) => <span key={s} style={ui.chip}>{s}</span>)}
                                 </div>
-                                {c.message && <div style={{ ...ui.muted, margin: '0.3rem 0' }}>{c.message}</div>}
+                                {c.message && <div style={{ ...ui.muted, margin: '0.3rem 0', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{c.message}</div>}
                                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.3rem' }}>
                                     <button type="button" disabled={busy} onClick={() => run(() => plans.reviewCommitment(c.id, true), 'Welcomed to the crew.')} style={ui.btnPrimary}>Accept</button>
                                     <button type="button" disabled={busy} onClick={() => run(() => plans.reviewCommitment(c.id, false))} style={ui.btnGhost}>Not now</button>

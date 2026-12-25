@@ -93,7 +93,15 @@ const WHY = 'I have moderated two forums for years and want to keep this place k
   const t = await groupsFor(TEEN);
   ok('under-18s are told teams are 18+', t.moderators.can_apply === false && /18 and older/.test(t.moderators.why_not));
   const n = await groupsFor(NEWBIE);
-  ok('new accounts are told when they can offer', /Open after 30 days/.test(n.moderators.why_not) && n.social_team.can_apply === false, n.moderators.why_not);
+  ok('new accounts are told when they can offer', /Open after 30 days/.test(n.moderators.why_not) && /Open after 30 days/.test(n.safety_committee.why_not), n.moderators.why_not);
+  const dayOne = ['social_team', 'build_committee', 'growth_committee', 'welcome_committee'];
+  await q(`update profiles set created_at = now() where id = $1`, [NEWBIE]);
+  const d = await groupsFor(NEWBIE);
+  ok('someone who joined today can offer to help with Social, Build, Growth and Welcome', dayOne.every((k) => d[k].can_apply === true),
+    JSON.stringify(dayOne.map((k) => d[k].why_not)));
+  ok('and those cards no longer ask for days as a member', dayOne.every((k) => !d[k].needs.some((x) => /A member for/.test(x)) && d[k].needs.includes('18 or older')));
+  ok('their offer is saved on day one', !!(await as(NEWBIE, () => one(`select team_apply('welcome_committee', $1) id`, [WHY]))).id);
+  await q(`delete from team_applications where user_id = $1`, [NEWBIE]);
   const s = await groupsFor(STRUCK);
   ok('a recent strike keeps someone off clean-record teams', /90 days without a strike/.test(s.moderators.why_not));
   ok('but not off the others', s.social_team.can_apply === true);
