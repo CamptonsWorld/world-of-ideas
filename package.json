@@ -130,7 +130,7 @@
     "eslint-plugin-react-refresh": "^0.4.5",
     "js-yaml": "^4.3.3",
     "satori": "^0.67.1",
-    "vite": "^5.0.8",
+    "vite": "^8.4.4",
     "vite-plugin-singlefile": "^2.3.0"
   }
 }
